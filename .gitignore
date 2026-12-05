@@ -1,0 +1,10 @@
+# Godot
+.godot/
+*.translation
+export_presets.cfg
+
+# sprite pipeline cache (re-created by tools/blender/build.py)
+build/
+__pycache__/
+*.pyc
+*.blend1

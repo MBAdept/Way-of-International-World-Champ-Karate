@@ -1,0 +1,123 @@
+extends Control
+## On-screen help: move list of the active moveset with scores, the current
+## move, a little joystick display and the key bindings.
+
+const DIRS := {
+	"up": Vector2(0, -1), "up_forward": Vector2(1, -1), "forward": Vector2(1, 0), "down_forward": Vector2(1, 1),
+	"down": Vector2(0, 1), "down_back": Vector2(-1, 1), "back": Vector2(-1, 0), "up_back": Vector2(-1, -1),
+}
+const COL_PANEL := Color(0.05, 0.07, 0.12, 0.72)
+const COL_TEXT := Color(0.93, 0.94, 0.97)
+const COL_DIM := Color(0.62, 0.68, 0.78)
+const COL_HOT := Color(1.0, 0.86, 0.35)
+const COL_FIRE := Color(0.96, 0.36, 0.26)
+
+var main: Node = null
+var font: Font
+
+
+func setup(main_node: Node) -> void:
+	main = main_node
+	font = get_theme_default_font()
+
+
+func _process(_delta: float) -> void:
+	queue_redraw()
+
+
+func _text(pos: Vector2, text: String, size: int, color: Color, align := HORIZONTAL_ALIGNMENT_LEFT, width := -1.0) -> void:
+	draw_string_outline(font, pos, text, align, width, size, 6, Color(0.03, 0.04, 0.08, 0.85))
+	draw_string(font, pos, text, align, width, size, color)
+
+
+func _arrow(c: Vector2, dir: Vector2, r: float, color: Color) -> void:
+	var d := dir.normalized()
+	var n := Vector2(-d.y, d.x)
+	var tip := c + d * r
+	var base := c + d * (r * 0.15)
+	draw_line(c - d * r, base, color, r * 0.32, true)
+	draw_colored_polygon(PackedVector2Array([tip, base + n * r * 0.62, base - n * r * 0.62]), color)
+
+
+func _split_key(key: String) -> Array:
+	var fire := key.ends_with("fire")
+	var dir := key.trim_suffix("+fire")
+	if dir == "fire":
+		dir = ""
+	return [dir, fire]
+
+
+func _draw() -> void:
+	if main == null:
+		return
+	var fighter: Karateka = main.fighter
+	var facing := float(fighter.facing)
+	var size := get_size()
+
+	# ---- title ------------------------------------------------------------
+	_text(Vector2(40, 62), "KARATE · Proof of Concept", 40, COL_TEXT)
+	_text(Vector2(42, 96), "Karateka-Sprite · weißer Gi, weißer Gürtel · Blender → Godot", 22, COL_DIM)
+
+	# ---- move list -----------------------------------------------------------
+	var order: Array = main.moves["order"]
+	var row_h := 37.0
+	var panel := Rect2(30, 124, 640, 62 + row_h * order.size())
+	draw_rect(panel, COL_PANEL)
+	draw_rect(panel, Color(1, 1, 1, 0.10), false, 2.0)
+	_text(panel.position + Vector2(18, 38), main.set_label(), 28, COL_HOT)
+	_text(panel.position + Vector2(panel.size.x - 18 - 300, 36), "Tab: Moveset wechseln", 20, COL_DIM,
+			HORIZONTAL_ALIGNMENT_RIGHT, 300)
+	var active: String = main.current_key()
+	var y := panel.position.y + 58.0
+	for key: String in order:
+		var mv: Dictionary = main.table.get(key, {})
+		var parts := _split_key(key)
+		var hot := key == active
+		if hot:
+			draw_rect(Rect2(panel.position.x + 4, y + 2, panel.size.x - 8, row_h - 3), Color(1.0, 0.86, 0.35, 0.16))
+		var c := Vector2(panel.position.x + 34, y + row_h * 0.5)
+		if parts[0] != "":
+			var d: Vector2 = DIRS[parts[0]]
+			_arrow(c, Vector2(d.x * facing, d.y), 12.0, COL_HOT if hot else COL_TEXT)
+		else:
+			draw_circle(c, 4.0, COL_DIM)
+		if parts[1]:
+			draw_circle(c + Vector2(34, 0), 10.0, COL_FIRE)
+			draw_arc(c + Vector2(34, 0), 10.0, 0, TAU, 20, Color(0.1, 0.05, 0.05), 2.0, true)
+		_text(Vector2(panel.position.x + 96, y + 26), mv.get("name", ""), 21, COL_HOT if hot else COL_TEXT)
+		var sc := ""
+		if mv.has("half"):
+			sc = "%d / %d" % [int(mv["half"]), int(mv["full"])]
+		elif mv.has("double"):
+			sc = "%d / 2× %d" % [int(mv["full"]), int(mv["double"])]
+		_text(Vector2(panel.position.x + panel.size.x - 18 - 200, y + 26), sc, 21, COL_HOT if hot else COL_DIM,
+				HORIZONTAL_ALIGNMENT_RIGHT, 200)
+		y += row_h
+	_text(Vector2(panel.position.x + 18, panel.end.y + 28), "Punkte: halber / voller Punkt", 18, COL_DIM)
+
+	# ---- joystick ------------------------------------------------------------
+	var jc := Vector2(size.x - 150, 150)
+	draw_circle(jc, 86.0, COL_PANEL)
+	draw_arc(jc, 86.0, 0, TAU, 48, Color(1, 1, 1, 0.14), 2.0, true)
+	var st: Vector2i = main.stick()
+	for key: String in DIRS:
+		var d: Vector2 = DIRS[key]
+		var on := st.x == int(d.x) and st.y == int(d.y)
+		_arrow(jc + d.normalized() * 56.0, d, 11.0, COL_HOT if on else Color(1, 1, 1, 0.25))
+	draw_circle(jc + Vector2(st).normalized() * 22.0, 15.0, COL_TEXT)
+	var fc := jc + Vector2(-140, 44)
+	draw_circle(fc, 26.0, COL_FIRE if main.fire_pressed() else Color(0.36, 0.14, 0.12, 0.9))
+	draw_arc(fc, 26.0, 0, TAU, 32, Color(1, 1, 1, 0.3), 2.0, true)
+	_text(fc + Vector2(-60, 60), "Feuer", 20, COL_DIM, HORIZONTAL_ALIGNMENT_CENTER, 120)
+
+	# ---- current move ----------------------------------------------------------
+	var cur: Dictionary = main.current_move()
+	if not cur.is_empty():
+		_text(Vector2(0, size.y - 92), cur.get("name", ""), 46, COL_TEXT, HORIZONTAL_ALIGNMENT_CENTER, size.x)
+		_text(Vector2(0, size.y - 50), main.score_text(cur), 28, COL_HOT, HORIZONTAL_ALIGNMENT_CENTER, size.x)
+
+	# ---- help ---------------------------------------------------------------------
+	var help := "Pfeile/WASD: Richtung   Leertaste/Strg: Feuer   T: Zeitlupe   H: Trefferpunkte   P: Demo   F11: Vollbild"
+	if main.demo:
+		help = "DEMO läuft – P beendet"
+	_text(Vector2(0, size.y - 14), help, 19, COL_DIM, HORIZONTAL_ALIGNMENT_RIGHT, size.x - 30)

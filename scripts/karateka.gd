@@ -1,0 +1,170 @@
+class_name Karateka
+extends Node2D
+## The fighter: plays the pre-rendered sprite animations and applies the root
+## motion (travel, jump height, turning) that the Blender pipeline exported to
+## assets/karateka/karateka.json.
+
+signal move_started(anim: StringName)
+signal move_finished(anim: StringName)
+
+const META_PATH := "res://assets/karateka/karateka.json"
+const SHADOW_SQUASH := 0.17
+## the shadow is tucked a little under the soles so it does not look detached
+const SHADOW_LIFT := 7.0
+
+## 1 = looking right, -1 = looking left
+@export var facing: int = 1:
+	set(value):
+		facing = 1 if value >= 0 else -1
+		if is_node_ready():
+			visual.scale.x = facing
+@export var min_x: float = 220.0
+@export var max_x: float = 1700.0
+## playback speed (1 = normal, e.g. 0.25 for slow motion)
+@export var time_scale: float = 1.0
+
+@onready var visual: Node2D = $Visual
+@onready var sprite: AnimatedSprite2D = $Visual/Sprite
+@onready var shadow: AnimatedSprite2D = $Visual/Shadow
+
+var meta: Dictionary = {}
+var anims: Dictionary = {}
+var current: StringName = &"idle"
+## a one-shot move is playing and cannot be interrupted
+var busy := false
+## -1 walking backward, 1 forward, 0 standing
+var walking := 0
+var _stopping := false
+
+
+func _ready() -> void:
+	meta = JSON.parse_string(FileAccess.get_file_as_string(META_PATH))
+	anims = meta["animations"]
+	var anchor := Vector2(meta["anchor"][0], meta["anchor"][1])
+	for s: AnimatedSprite2D in [sprite, shadow]:
+		s.centered = false
+		s.offset = -anchor
+	# cheap projected shadow: the same frame, squashed onto the ground
+	shadow.scale = Vector2(1.0, -SHADOW_SQUASH)
+	shadow.modulate = Color(0.02, 0.03, 0.08, 0.30)
+	visual.scale.x = facing
+	sprite.animation_finished.connect(_on_animation_finished)
+	sprite.animation_looped.connect(_on_animation_looped)
+	_play(&"idle")
+
+
+func has_move(anim: StringName) -> bool:
+	return anims.has(String(anim))
+
+
+func info(anim: StringName) -> Dictionary:
+	return anims.get(String(anim), {})
+
+
+## Start a one-shot move. Returns false while another move is still running.
+func play_move(anim: StringName) -> bool:
+	if busy or not has_move(anim):
+		return false
+	if anims[String(anim)]["loop"]:
+		return false
+	walking = 0
+	_stopping = false
+	busy = true
+	_play(anim)
+	move_started.emit(anim)
+	return true
+
+
+## dir: 1 forward, -1 backward, 0 stop. Walking is relative to the facing.
+func walk(dir: int) -> void:
+	if busy:
+		return
+	if dir == 0:
+		if walking != 0:
+			_stopping = true      # finish the current step, then stand
+		return
+	_stopping = false
+	if walking != dir:
+		walking = dir
+		_play(&"walk_forward" if dir > 0 else &"walk_backward")
+
+
+func stop_now() -> void:
+	if busy:
+		return
+	walking = 0
+	_stopping = false
+	_play(&"idle")
+
+
+func _play(anim: StringName) -> void:
+	current = anim
+	sprite.position = Vector2.ZERO
+	shadow.position = Vector2(0.0, -SHADOW_LIFT)
+	sprite.speed_scale = time_scale
+	sprite.play(anim)
+	_sync_shadow()
+
+
+func _process(delta: float) -> void:
+	sprite.speed_scale = time_scale * (1.7 if _stopping else 1.0)
+	if walking != 0 and not busy:
+		var a: Dictionary = anims[String(current)]
+		position.x += facing * float(a["speed"]) * delta * sprite.speed_scale
+		position.x = clampf(position.x, min_x, max_x)
+	elif busy:
+		var a: Dictionary = anims[String(current)]
+		var travel: Array = a["travel"]
+		var t: Array = travel[mini(sprite.frame, travel.size() - 1)]
+		sprite.position = Vector2(t[0], -t[1])
+		# the shadow stays on the ground and drifts a little with the height
+		shadow.position = Vector2(t[0], t[1] * SHADOW_SQUASH - SHADOW_LIFT)
+		shadow.modulate.a = 0.30 * clampf(1.0 - float(t[1]) / 500.0, 0.35, 1.0)
+	_sync_shadow()
+
+
+func _sync_shadow() -> void:
+	if shadow.animation != sprite.animation:
+		shadow.animation = sprite.animation
+	shadow.frame = sprite.frame
+
+
+func _on_animation_looped() -> void:
+	if _stopping and not busy:
+		stop_now()
+
+
+func _on_animation_finished() -> void:
+	if not busy:
+		return
+	var a: Dictionary = anims[String(current)]
+	position.x = clampf(position.x + facing * float(a["end_travel"][0]), min_x, max_x)
+	if a["turn"]:
+		facing = -facing
+	var done := current
+	busy = false
+	shadow.modulate.a = 0.30
+	_play(&"idle")
+	move_finished.emit(done)
+
+
+## World position of an exported body point (e.g. "fist_R", "ball_R", "head")
+## for the frame that is currently shown.
+func point(point_name: String) -> Vector2:
+	var a: Dictionary = anims[String(current)]
+	var pts: Array = a["points"][point_name]
+	var p: Array = pts[mini(sprite.frame, pts.size() - 1)]
+	return global_position + Vector2(facing * (float(p[0]) + sprite.position.x), -float(p[1]) + sprite.position.y)
+
+
+## True while the current frame lies inside the move's hit window.
+func is_striking() -> bool:
+	var a: Dictionary = anims[String(current)]
+	if not busy or not a.has("strike"):
+		return false
+	return sprite.frame >= int(a["strike"]["from"]) and sprite.frame <= int(a["strike"]["to"])
+
+
+func strike_points() -> Array:
+	var a: Dictionary = anims[String(current)]
+	return a["strike"]["points"] if a.has("strike") else []
