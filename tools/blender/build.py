@@ -9,7 +9,7 @@ Commands
     render [--moves a,b] [--shard i/n] [--force]   render frames into build/frames (cached)
     pack                                           build atlas pages, SpriteFrames and metadata
     blend                                          save tools/blender/karateka.blend with all moves baked
-    sheet                                          contact sheet of every move (docs/)
+    sheet                                          contact sheet of every move (docs/karateka_moves.jpg)
     all                                            render + pack + blend + sheet
 """
 import argparse
@@ -226,7 +226,7 @@ def cmd_pack(args):
 
     # metadata ----------------------------------------------------------------------
     c = math.cos(math.radians(kk_render.TILT))
-    meta = {"px_per_m": kk_render.PX_PER_M, "cell": [stage_w, stage_h], "anchor": [ax, ay], "animations": {}}
+    meta = {"px_per_m": kk_render.PX_PER_M, "cell": [stage_w, stage_h], "anchor": [round(ax, 2), round(ay, 2)], "animations": {}}
     for mv in kk_moves.MOVES:
         frames = data[mv.name]
         end = kk_pose.resolve(mv.keys[-1][1])["root"]
@@ -255,7 +255,7 @@ def cmd_pack(args):
 
 def cmd_sheet(args):
     """Contact sheet of all moves on a neutral background (for the README)."""
-    from PIL import Image, ImageDraw
+    from PIL import Image, ImageDraw, ImageFont
     data = _load_frames()
     bg = np.array([70, 86, 100], dtype=np.float64)
     scale = 0.5
@@ -279,13 +279,26 @@ def cmd_sheet(args):
     H = sum(im.height + 26 for _, im in rows) + 10
     sheet = Image.new("RGB", (W, H), tuple(int(v) for v in bg))
     d = ImageDraw.Draw(sheet)
+    font, asc = None, False
+    for fn in ("DejaVuSans.ttf", "LiberationSans-Regular.ttf", "Arial.ttf", "arial.ttf"):
+        try:
+            font = ImageFont.truetype(fn, 14)
+            break
+        except OSError:
+            pass
+    if font is None:             # the built-in bitmap font has no umlauts
+        font, asc = ImageFont.load_default(), True
     y = 6
     for mv, im in rows:
-        d.text((8, y), "%s  -  %s" % (mv.name, mv.label), fill=(255, 240, 170))
+        text = "%s  -  %s" % (mv.name, mv.label)
+        if asc:
+            for a, b in (("ä", "ae"), ("ö", "oe"), ("ü", "ue"), ("ß", "ss")):
+                text = text.replace(a, b)
+        d.text((8, y - 2), text, fill=(255, 240, 170), font=font)
         sheet.paste(im, (8, y + 16))
         y += im.height + 26
     os.makedirs(os.path.join(REPO, "docs"), exist_ok=True)
-    sheet.save(os.path.join(REPO, "docs", "karateka_moves.png"), optimize=True)
+    sheet.save(os.path.join(REPO, "docs", "karateka_moves.jpg"), quality=90)
     print("sheet", sheet.size)
 
 

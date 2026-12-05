@@ -9,9 +9,12 @@ Spielmechanik – also die Belegung „Richtung (+ Feuer) → Technik“ samt Pu
 aus der Move-Tabelle. Namen, Grafik und Musik bestehender Spiele werden nicht
 verwendet.
 
-![Alle Animationen](docs/karateka_moves.png)
+![Alle Animationen](docs/karateka_moves.jpg)
 
 ![Demo-Szene in Godot](docs/screenshot.png)
+
+Alle Techniken in Bewegung: [docs/demo.mp4](docs/demo.mp4) (50 Sekunden,
+Demo-Modus mit beiden Movesets).
 
 ## Ausprobieren
 
@@ -162,7 +165,7 @@ blender -b -P tools/blender/build.py -- all
 |---|---|
 | `render [--moves a,b] [--shard i/n] [--threads n] [--force]` | rendert Einzelbilder nach `build/frames/`; unveränderte Bilder kommen aus dem Cache |
 | `pack` | Atlasseiten, `karateka_frames.tres` und `karateka.json` |
-| `sheet` | Übersichtsbild `docs/karateka_moves.png` |
+| `sheet` | Übersichtsbild `docs/karateka_moves.jpg` |
 | `blend` | `tools/blender/karateka.blend` mit Modell, Rig und allen Animationen auf der Zeitleiste (ein Marker je Technik) |
 | `all` | alles nacheinander |
 

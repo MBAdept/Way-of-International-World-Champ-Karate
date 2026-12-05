@@ -313,4 +313,5 @@ func _run_shots(dir: String) -> void:
 		if fighter.facing < 0:
 			fighter.facing = 1
 		fighter.position.x = HOME_X
+		await get_tree().create_timer(1.0).timeout      # let the score popup fade out
 	get_tree().quit()
