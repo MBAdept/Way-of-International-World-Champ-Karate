@@ -194,7 +194,7 @@ blender -b -P tools/blender/build.py -- all
 | `blend` | `tools/blender/karateka.blend` mit Modell, Rig und allen Animationen auf der Zeitleiste (ein Marker je Technik) |
 | `all` | alles nacheinander |
 
-Ein kompletter Render dauert auf 4 CPU-Kernen etwa 30 Minuten (Cycles auf der
+Ein kompletter Render dauert auf 4 CPU-Kernen etwa eine Stunde (Cycles auf der
 CPU, eine GPU wird nicht benötigt).
 
 | Datei | Inhalt |

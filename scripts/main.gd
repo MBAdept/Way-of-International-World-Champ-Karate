@@ -272,6 +272,9 @@ func _demo_step(delta: float) -> void:
 		_demo_wait = 0.5
 		return
 	if _demo_list.is_empty():
+		if _demo_round >= 2 and OS.has_feature("movie"):
+			get_tree().quit()      # a recorded demo ends after both movesets
+			return
 		if _demo_round > 0:
 			_select_set("b" if set_id == "a" else "a")
 		_demo_round += 1
