@@ -1,10 +1,11 @@
 """Moves: key poses over time -> sampled frames (pose deltas + root motion)."""
+import bisect
 import copy
 
 import numpy as np
 from mathutils import Vector
 
-from kk_pose import flatten, resolve, root_matrix, solve, unflatten
+from kk_pose import flatten, planted_z, resolve, root_matrix, solve, unflatten
 from kk_util import Pchip
 
 FPS = 20
@@ -50,6 +51,8 @@ class Move:
 
     def sample(self, verbose=False):
         keys = []
+        planted = [tuple(p["foot_" + s]["z"] is None for s in "LR") for _t, p in self.keys]
+        kt = [t for t, _p in self.keys]
         for t, p in self.keys:
             q = resolve(p)
             if self.air:
@@ -67,6 +70,12 @@ class Move:
             p = unflatten(sp(t))
             if self.air:
                 p["root"]["x"], p["root"]["z"] = self._air(t)
+            # a foot that stands on the ground at both neighbouring keys stays exactly on it
+            i = max(0, min(len(kt) - 2, bisect.bisect_right(kt, t + 1e-9) - 1))
+            for j, s in enumerate("LR"):
+                if planted[i][j] and planted[i + 1][j]:
+                    f = p["foot_" + s]
+                    f["z"] = planted_z(f["pitch"])
             if self.feet == "world":
                 Mi = root_matrix(p["root"], travel=True).inverted()
                 for s in "LR":

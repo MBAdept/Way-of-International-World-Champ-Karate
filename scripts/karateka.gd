@@ -34,7 +34,11 @@ var current: StringName = &"idle"
 var busy := false
 ## -1 walking backward, 1 forward, 0 standing
 var walking := 0
+## Set by the controller while the input of the running technique is still
+## pressed: a standing punch or kick then stays in its hit pose.
+var hold := false
 var _stopping := false
+var _holding := false
 
 
 func _ready() -> void:
@@ -107,7 +111,11 @@ func _play(anim: StringName) -> void:
 
 
 func _process(delta: float) -> void:
-	sprite.speed_scale = time_scale * (1.7 if _stopping else 1.0)
+	_holding = false
+	if busy and hold:
+		var st: Dictionary = anims[String(current)].get("strike", {})
+		_holding = st.get("hold", false) and sprite.frame == int(st["to"])
+	sprite.speed_scale = 0.0 if _holding else time_scale * (1.7 if _stopping else 1.0)
 	if walking != 0 and not busy:
 		var a: Dictionary = anims[String(current)]
 		position.x += facing * float(a["speed"]) * delta * sprite.speed_scale
@@ -143,6 +151,7 @@ func _on_animation_finished() -> void:
 		facing = -facing
 	var done := current
 	busy = false
+	hold = false
 	shadow.modulate.a = 0.30
 	_play(&"idle")
 	move_finished.emit(done)
@@ -163,6 +172,11 @@ func is_striking() -> bool:
 	if not busy or not a.has("strike"):
 		return false
 	return sprite.frame >= int(a["strike"]["from"]) and sprite.frame <= int(a["strike"]["to"])
+
+
+## True while a technique is frozen in its hit pose (see `hold`).
+func is_holding() -> bool:
+	return _holding
 
 
 func strike_points() -> Array:

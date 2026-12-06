@@ -3,6 +3,7 @@ extends Node2D
 ## fire) mapped through data/moves.json, two switchable movesets.
 ##
 ## Keys:  arrows / WASD = direction, Space / Ctrl / J = fire
+##        (a punch or kick stays in its hit pose while the input is held)
 ##        Tab = switch moveset, T = slow motion, H = hit points, P = demo,
 ##        F11 = fullscreen
 ## Command line (after "--"):  --demo   --shots=<directory>
@@ -11,6 +12,8 @@ const MOVES_PATH := "res://data/moves.json"
 ## a direction has to be held this long before a move *without* fire starts,
 ## so that diagonals and direction + fire can be entered cleanly
 const INPUT_SETTLE := 0.07
+## how long the demo keeps a punch or kick in its hit pose
+const DEMO_HOLD := 0.4
 const HOME_X := 1280.0
 
 @onready var fighter: Karateka = $Karateka
@@ -28,6 +31,7 @@ var _stable := 0.0
 var _demo_list: Array = []
 var _demo_wait := 0.0
 var _demo_round := 0
+var _demo_hold := 0.0
 var _popup_done := false
 var _current: Dictionary = {}
 
@@ -148,6 +152,8 @@ func _process(delta: float) -> void:
 		_demo_step(delta)
 		return
 	var key := input_key()
+	# a punch or kick stays out as long as its input is held
+	fighter.hold = fighter.busy and key == _current.get("key", "")
 	if key != _last_key:
 		_last_key = key
 		_stable = 0.0
@@ -254,6 +260,9 @@ func _draw_markers() -> void:
 # ----------------------------------------------------------------- demo ----
 func _demo_step(delta: float) -> void:
 	if fighter.busy:
+		if fighter.is_holding():
+			_demo_hold -= delta
+		fighter.hold = _demo_hold > 0.0
 		return
 	_demo_wait -= delta
 	if _demo_wait > 0.0:
@@ -275,7 +284,7 @@ func _demo_step(delta: float) -> void:
 	# by a turn, so the demo stays on stage
 	var dx := 0.0
 	if anim.begins_with("walk"):
-		dx = 170.0 if anim == "walk_forward" else -170.0
+		dx = 240.0 if anim == "walk_forward" else -240.0
 	else:
 		dx = float(fighter.info(anim).get("end_travel", [0.0, 0.0])[0])
 	var off := fighter.position.x - HOME_X
@@ -285,6 +294,7 @@ func _demo_step(delta: float) -> void:
 		_demo_wait = 0.3
 		return
 	_demo_list.pop_front()
+	_demo_hold = DEMO_HOLD
 	_execute(key)
 	_demo_wait = 1.0 if anim.begins_with("walk") else 0.45
 
@@ -292,10 +302,10 @@ func _demo_step(delta: float) -> void:
 func _run_shots(dir: String) -> void:
 	DirAccess.make_dir_recursive_absolute(dir)
 	await get_tree().create_timer(0.6).timeout
-	var shots := [["idle", 0, "a", ""], ["punch_head", 3, "a", "up_forward"], ["high_kick", 4, "a", "down_forward+fire"],
-			["spin_side_kick", 6, "a", "back+fire"], ["leg_sweep", 5, "a", "down"],
-			["split_kick", 8, "b", "up_back+fire"], ["flik_flak", 7, "b", "back+fire"],
-			["turn_high_kick", 8, "b", "down_back+fire"]]
+	var shots := [["idle", 0, "a", ""], ["punch_head", 4, "a", "up_forward"], ["high_kick", 5, "a", "down_forward+fire"],
+			["spin_side_kick", 6, "a", "back+fire"], ["leg_sweep", 6, "a", "down"], ["jump_kick", 8, "a", "up+fire"],
+			["split_kick", 7, "b", "up_back+fire"], ["flik_flak", 7, "b", "back+fire"],
+			["turn_high_kick", 7, "b", "down_back+fire"]]
 	show_points = false
 	for shot in shots:
 		_select_set(shot[2])

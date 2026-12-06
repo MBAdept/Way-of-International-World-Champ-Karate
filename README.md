@@ -2,19 +2,20 @@
 
 Ein vorgerendertes Spielersprite für ein Karate-Kampfspiel mit klassischer
 Joystick-Steuerung (8 Richtungen + Feuer): Karateka im weißen Keikogi mit
-weißem Gürtel, 20 Animationen, 257 Einzelbilder.
+weißem Gürtel, 20 Animationen, 267 Einzelbilder.
 
-Figur, Animationen und Kulisse sind Eigenentwicklungen. Übernommen ist nur die
-Spielmechanik – also die Belegung „Richtung (+ Feuer) → Technik“ samt Punkten
-aus der Move-Tabelle. Namen, Grafik und Musik bestehender Spiele werden nicht
-verwendet.
+Figur, Animationen und Kulisse sind Eigenentwicklungen. Übernommen ist die
+Spielmechanik – die Belegung „Richtung (+ Feuer) → Technik“ samt Punkten aus
+der Move-Tabelle – und der Bewegungsstil klassischer Karatespiele (siehe
+[Bewegungsstil](#bewegungsstil)). Namen, Grafik und Musik bestehender Spiele
+werden nicht verwendet.
 
 ![Alle Animationen](docs/karateka_moves.jpg)
 
 ![Demo-Szene in Godot](docs/screenshot.png)
 
-Alle Techniken in Bewegung: [docs/demo.mp4](docs/demo.mp4) (50 Sekunden,
-Demo-Modus mit beiden Movesets).
+Alle Techniken in Bewegung: [docs/demo.mp4](docs/demo.mp4) (Demo-Modus mit
+beiden Movesets).
 
 ## Ausprobieren
 
@@ -36,6 +37,10 @@ Die Eingaben gelten relativ zur Blickrichtung: „vorwärts“ ist dort, wohin d
 Figur schaut. Nach einer Drehung sind links und rechts also vertauscht.
 Techniken ohne Feuer starten erst, wenn die Richtung 70 ms stabil anliegt,
 damit sich Diagonalen und Richtung + Feuer sauber eingeben lassen.
+
+Schläge und Tritte am Boden bleiben in der Trefferpose stehen, solange die
+Eingabe gedrückt bleibt. Erst beim Loslassen geht die Figur zurück in die
+Grundstellung.
 
 ## Movesets
 
@@ -62,6 +67,23 @@ Codeänderung anpassen. Punkte: halber / voller Punkt.
 | ↖ + Feuer | Salto rückwärts | – | Grätsch-Sprungtritt | 1000, Doppeltreffer 2000 |
 | Feuer | – | | | |
 
+## Bewegungsstil
+
+Die Bewegungen sind bewusst steif und posenbetont gehalten:
+
+- **Grundstellung:** breiter Stand mit gestreckten Beinen, Oberkörper aufrecht,
+  vorderer Unterarm angehoben, hintere Faust vor dem Gürtel.
+- **Aufbau jeder Technik:** ein bis zwei kurze Übergangsposen (Füße schließen,
+  Knie anheben, Hocke), dann die Trefferpose, danach derselbe Weg zurück. Die
+  Schlüsselposen liegen 0,05 bis 0,10 s auseinander.
+- **Trefferpose:** schlagender Arm oder tretendes Bein sind durchgestreckt, der
+  Rumpf bleibt in sich starr und lehnt sich als Ganzes zurück oder vor.
+- **Gehen:** Nachstellschritt, die Beine bleiben gestreckt.
+- **Sprünge:** kompakte Hocke, eng angezogene Beine in der Luft, kompakte
+  Landung. Salti drehen als enge Kugel.
+- **Drehungen:** eine frontale Zwischenpose, dann die Technik in die neue
+  Richtung.
+
 ## Das Sprite
 
 | | |
@@ -81,13 +103,14 @@ Dateien in `assets/karateka/`:
 - `karateka.json` – Metadaten je Animation
 
 ```jsonc
-"jump_kick": {
-  "label": "Sprungtritt", "fps": 20, "loop": false, "turn": false,
-  "frames": 16, "duration": 0.86,
+"high_kick": {
+  "label": "Hoher Fußstoß", "fps": 20, "loop": false, "turn": false,
+  "frames": 13, "duration": 0.7,
   "travel": [[x, y], …],          // Versatz der Figur je Bild in px (x vorwärts, y hoch)
-  "end_travel": [110.0, 0.0],     // bleibender Versatz nach der Technik
+  "end_travel": [0.0, 0.0],       // bleibender Versatz nach der Technik
   "points": {"fist_R": [[x, y], …], "ball_R": …, "head": …},   // Körperpunkte relativ zum Anker
-  "strike": {"points": ["ball_R"], "from": 7, "to": 9}         // Trefferfenster (Bildnummern)
+  "strike": {"points": ["ball_R"], "from": 4, "to": 7,         // Trefferfenster (Bildnummern)
+             "hold": true}        // bleibt auf Bild "to" stehen, solange die Eingabe gehalten wird
 }
 ```
 
@@ -102,21 +125,22 @@ Figur schaut danach in die andere Richtung.
 | Name | Bilder | Technik |
 |---|---|---|
 | `idle` | 16 | Grundstellung (Schleife) |
-| `walk_forward`, `walk_backward` | je 10 | Gleitschritt vor / zurück (Schleife) |
-| `punch_head` | 9 | Fauststoß zum Kopf |
+| `walk_forward`, `walk_backward` | je 8 | Nachstellschritt vor / zurück (Schleife) |
+| `punch_head` | 10 | Fauststoß zum Kopf |
 | `kneel_punch` | 11 | Kniestand + Fauststoß zum Bauch |
-| `front_kick` | 11 | Fußstoß vorwärts |
-| `high_kick` | 12 | Hoher Fußstoß |
-| `low_kick` | 8 | Tiefer Fußstoß |
+| `front_kick` | 13 | Fußstoß vorwärts |
+| `high_kick` | 13 | Hoher Fußstoß |
+| `low_kick` | 11 | Tiefer Fußstoß |
 | `leg_sweep` | 13 | Fußfeger |
-| `turn_punch_head`, `turn_punch_body` | je 11 | Drehung + Fauststoß (Kopf / Bauch) |
+| `turn_punch_head` | 10 | Drehung + Fauststoß zum Kopf |
+| `turn_punch_body` | 13 | Drehung + Fauststoß zum Bauch |
 | `turn_high_kick` | 15 | Drehung + hoher Fußstoß |
-| `spin_side_kick` | 13 | Gedrehter Seitstoß zum Kopf |
-| `headbutt` | 9 | Kopfstoß |
-| `jump` | 15 | Sprung |
-| `jump_kick` | 16 | Sprungtritt |
+| `spin_side_kick` | 14 | Gedrehter Seitstoß zum Kopf |
+| `headbutt` | 10 | Kopfstoß |
+| `jump` | 16 | Sprung |
+| `jump_kick` | 17 | Sprungtritt |
 | `split_kick` | 17 | Grätsch-Sprungtritt |
-| `somersault_forward`, `somersault_backward` | je 17 | Salto vor / zurück |
+| `somersault_forward`, `somersault_backward` | je 18 | Salto vor / zurück |
 | `flik_flak` | 16 | Flick-Flack rückwärts |
 
 ### In eigenen Szenen verwenden
@@ -128,6 +152,7 @@ Figur schaut danach in die andere Richtung.
 fighter.facing = -1                  # 1 = schaut nach rechts, -1 = nach links
 fighter.walk(1)                      # 1 vor, -1 zurück, 0 stehen bleiben
 fighter.play_move(&"high_kick")      # false, solange noch eine Technik läuft
+fighter.hold = true                  # Trefferpose halten (je Bild setzen, solange die Eingabe anliegt)
 fighter.is_striking()                # aktuelles Bild liegt im Trefferfenster
 fighter.point("ball_R")              # Weltposition eines Körperpunkts
 fighter.move_finished.connect(...)   # Signale: move_started, move_finished
@@ -169,7 +194,7 @@ blender -b -P tools/blender/build.py -- all
 | `blend` | `tools/blender/karateka.blend` mit Modell, Rig und allen Animationen auf der Zeitleiste (ein Marker je Technik) |
 | `all` | alles nacheinander |
 
-Ein kompletter Render dauert auf 4 CPU-Kernen etwa 25 Minuten (Cycles auf der
+Ein kompletter Render dauert auf 4 CPU-Kernen etwa 30 Minuten (Cycles auf der
 CPU, eine GPU wird nicht benötigt).
 
 | Datei | Inhalt |
@@ -177,7 +202,7 @@ CPU, eine GPU wird nicht benötigt).
 | `kk_model.py` | Prozedurales Modell: Körper, Gi mit Faltenwurf, Gürtel mit Knoten, Kopf, Materialien, Rig |
 | `kk_pose.py` | Posenbeschreibung (Hüfte, Brust, Kopf, Hände, Füße) und IK-Löser für Arme und Beine |
 | `kk_anim.py` | Schlüsselposen → Einzelbilder: formtreue Interpolation, Flugbahnen, Bodenkontakt |
-| `kk_moves.py` | Alle Techniken als Schlüsselposen mit Trefferfenster |
+| `kk_moves.py` | Alle Techniken als Schlüsselposen mit Trefferfenster; Hilfen für durchgestreckte Arme und Beine |
 | `kk_render.py` | Kamera, Licht, Render und Nachbearbeitung (Konturen, Kantenglättung) |
 | `build.py` | Kommandozeile, Cache, Atlas-Packer, Export für Godot |
 

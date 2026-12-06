@@ -2,27 +2,36 @@
 
 All numbers are metres / degrees in the fighter's root frame (see kk_pose).
 The fighter looks to the right (+X); the camera sees his right side.
+
+Style: classic "stiff" karate.  The fighter stands upright in a wide stance
+with straight legs, every technique goes through one or two short transition
+poses (chamber) into a fully locked hit pose that is held, and returns the
+same way.  Striking arms and legs are straight, the torso stays rigid.
 """
+import math
+
 from mathutils import Vector
 
 from kk_anim import K, Move
-from kk_pose import P, mirror, planted_z, root_matrix
+from kk_model import FOREARM, SHIN, SIDES, THIGH, UPPER_ARM, jv
+from kk_pose import P, mirror, planted_z, resolve, root_matrix, solve
 
 # ---------------------------------------------------------------------------
-# Fighting stance (kamae): left leg leads, chest turned towards the camera.
+# Fighting stance: wide, both legs straight, torso upright and turned towards
+# the camera, lead (left) forearm raised, rear fist in front of the belt.
 # ---------------------------------------------------------------------------
 STANCE = P(
-    hips=dict(x=0.0, y=0.0, z=0.865, yaw=-38.0, pitch=2.0, roll=0.0),
-    chest=dict(yaw=-48.0, pitch=7.0, roll=0.0),
-    head=dict(yaw=-14.0, pitch=4.0, roll=0.0),
-    hand_L=dict(x=0.40, y=0.07, z=1.22, pole=(-0.3, 0.5, -1.0), twist=0.0),
-    hand_R=dict(x=0.17, y=-0.16, z=1.04, pole=(-0.8, -0.5, -0.6), twist=0.0),
-    foot_L=dict(x=0.29, y=0.10, yaw=-6.0, pole=(1.0, 0.05, 0.0)),
-    foot_R=dict(x=-0.33, y=-0.15, yaw=-52.0, pole=(0.62, -0.78, 0.0)),
+    hips=dict(x=0.0, y=0.0, z=0.885, yaw=-35.0, pitch=0.0, roll=0.0),
+    chest=dict(yaw=-45.0, pitch=2.0, roll=0.0),
+    head=dict(yaw=-12.0, pitch=2.0, roll=0.0),
+    hand_L=dict(x=0.42, y=0.04, z=1.38, pole=(-0.3, 0.5, -1.0), twist=0.0),
+    hand_R=dict(x=0.18, y=-0.12, z=1.03, pole=(-0.8, -0.5, -0.6), twist=0.0),
+    foot_L=dict(x=0.42, y=0.09, yaw=-5.0, pole=(1.0, 0.05, 0.0)),
+    foot_R=dict(x=-0.42, y=-0.13, yaw=-48.0, pole=(0.62, -0.78, 0.0)),
 )
 S = STANCE
-FOOT_L_W = dict(x=0.29, y=0.10, yaw=-6.0)       # stance feet in stage space
-FOOT_R_W = dict(x=-0.33, y=-0.15, yaw=-52.0)
+FRONT_X = 0.42          # stance feet in stage space
+REAR_X = -0.42
 
 
 def world_feet(p, L=None, R=None):
@@ -46,6 +55,83 @@ def world_feet(p, L=None, R=None):
     return p
 
 
+# ---------------------------------------------------------------------------
+# Locked limbs.  The target of a locked arm or leg is placed *beyond* reach,
+# which straightens the elbow / knee - and because the path between two such
+# targets also stays out of reach, the limb remains straight while it swings
+# from one key pose to the next.  With over < 1 the same helpers give a bent
+# limb that points in a given direction (chamber poses).
+# ---------------------------------------------------------------------------
+_SIGN = dict(SIDES)
+LEG = THIGH + SHIN
+ARM = UPPER_ARM + FOREARM
+
+
+def _joint(p, name, side):
+    """Shoulder ("shoulder") or hip joint ("hipj") of pose `p` in the root frame."""
+    D, _info = solve(resolve(p))
+    bone = "chest" if name == "shoulder" else "hips"
+    return D["root"].inverted() @ (D[bone] @ jv(name, _SIGN[side]))
+
+
+def _dir(elev, azim):
+    e, a = math.radians(elev), math.radians(azim)
+    return Vector((math.cos(e) * math.cos(a), math.cos(e) * math.sin(a), math.sin(e)))
+
+
+def _set(d, vals):
+    for k, v in vals.items():
+        if k not in d:
+            raise KeyError(k)
+        d[k] = v
+
+
+def leg_to(p, side, elev, azim=0.0, flex=None, over=1.5, **foot):
+    """Aim a leg from the hip joint.  elev: degrees above the horizon, azim:
+    degrees towards the fighter's left (0 = forward), over: distance of the
+    ankle target in leg lengths (>= 1 locks the knee), flex: how far the foot
+    is pointed (0 = sole at a right angle to the shin)."""
+    t = _joint(p, "hipj", side) + _dir(elev, azim) * LEG * over
+    f = p["foot_" + side]
+    f["x"], f["y"], f["z"] = t.x, t.y, t.z
+    if flex is not None:
+        f["pitch"] = flex - (elev + 90.0)
+    _set(f, foot)
+    return p
+
+
+def arm_to(p, side, elev, azim=0.0, over=1.4, **hand):
+    """Aim an arm from the shoulder (angles as for leg_to, over >= 1 locks the elbow)."""
+    t = _joint(p, "shoulder", side) + _dir(elev, azim) * ARM * over
+    h = p["hand_" + side]
+    h["x"], h["y"], h["z"] = t.x, t.y, t.z
+    _set(h, hand)
+    return p
+
+
+def arm_at(p, side, dx, dy, dz, **hand):
+    """Wrist at an offset from the shoulder (root frame axes) - for bent arms."""
+    t = _joint(p, "shoulder", side)
+    h = p["hand_" + side]
+    h["x"], h["y"], h["z"] = t.x + dx, t.y + dy, t.z + dz
+    _set(h, hand)
+    return p
+
+
+def guard(p, lift=0.0):
+    """The stance guard, carried along with wherever the shoulders are now."""
+    arm_at(p, "L", 0.29, -0.09, 0.02 + lift, pole=(-0.3, 0.5, -1.0), twist=0.0)
+    arm_at(p, "R", 0.31, 0.01, -0.33 + lift, pole=(-0.8, -0.5, -0.6), twist=0.0)
+    return p
+
+
+def fists_in(p):
+    """Both fists pulled in to the body: rear fist at the hip, lead fist at the chest."""
+    arm_at(p, "L", 0.22, -0.10, -0.16, pole=(-0.3, 0.6, -1.0), twist=0.0)
+    arm_at(p, "R", 0.12, -0.02, -0.36, pole=(-1.0, -0.4, -0.2), twist=0.0)
+    return p
+
+
 MOVES = []
 
 
@@ -56,241 +142,336 @@ def move(*a, **kw):
 
 
 # ---------------------------------------------------------------------------
-# idle + walking
+# idle + walking (stiff step-together-step, the legs stay straight)
 # ---------------------------------------------------------------------------
-_breath = P(S, hips=dict(z=0.851, x=0.006), chest=dict(pitch=8.8), head=dict(pitch=5.0),
-            hand_L=dict(x=0.392, z=1.202), hand_R=dict(x=0.175, z=1.028))
-move("idle", [K(0.0, S), K(0.8, _breath), K(1.6, S)], fps=10, loop=True, label="Kamae")
+_breath = P(S, chest=dict(pitch=3.4), head=dict(pitch=2.8),
+            hand_L=dict(z=1.37, x=0.415), hand_R=dict(z=1.022))
+move("idle", [K(0.0, S), K(0.8, _breath), K(1.6, S)], fps=10, loop=True, label="Grundstellung")
 
-_wf = [
-    P(S, root=dict(x=0.10), hips=dict(z=0.872), foot_L=dict(x=0.39, z=0.165, pitch=-10.0), foot_R=dict(x=-0.43, pitch=10.0),
-      hand_L=dict(x=0.41, z=1.23), hand_R=dict(x=0.16, z=1.05)),
-    P(S, root=dict(x=0.20), hips=dict(z=0.835, x=0.01), foot_L=dict(x=0.49), foot_R=dict(x=-0.53, pitch=30.0),
-      hand_L=dict(x=0.39, z=1.21)),
-    P(S, root=dict(x=0.30), hips=dict(z=0.868), foot_L=dict(x=0.39), foot_R=dict(x=-0.43, z=0.175, pitch=28.0),
-      hand_R=dict(x=0.18, z=1.03)),
-    P(S, root=dict(x=0.40)),
-]
-move("walk_forward", [K(0.0, S), K(0.125, _wf[0]), K(0.25, _wf[1]), K(0.375, _wf[2]), K(0.5, _wf[3])],
+STRIDE = 0.48
+
+
+def _step(root_x, hips_z, lx, rx, lift=None):
+    """Walk key: feet given in stage space relative to the start of the cycle."""
+    p = P(S, root=dict(x=root_x), hips=dict(z=hips_z),
+          foot_L=dict(x=lx - root_x), foot_R=dict(x=rx - root_x))
+    if lift == "L":
+        _set(p["foot_L"], dict(z=0.125, pitch=-10.0))
+    elif lift == "R":
+        _set(p["foot_R"], dict(z=0.13, pitch=14.0))
+    return guard(p)
+
+
+_close = FRONT_X - 0.36          # where the rear foot lands next to the front foot
+move("walk_forward",
+     [K(0.0, S),
+      K(0.1, _step(0.12, 0.93, FRONT_X, (REAR_X + _close) / 2.0, "R")),
+      K(0.2, _step(0.24, 0.958, FRONT_X, _close)),
+      K(0.3, _step(0.36, 0.93, FRONT_X + STRIDE / 2.0, _close, "L")),
+      K(0.4, P(S, root=dict(x=STRIDE)))],
      loop=True, label="Vorwärts")
 
-_wb = [
-    P(S, root=dict(x=-0.10), hips=dict(z=0.872), foot_R=dict(x=-0.43, z=0.165, pitch=22.0), foot_L=dict(x=0.39),
-      hand_L=dict(x=0.39, z=1.23)),
-    P(S, root=dict(x=-0.20), hips=dict(z=0.835, x=-0.01), foot_R=dict(x=-0.53), foot_L=dict(x=0.49)),
-    P(S, root=dict(x=-0.30), hips=dict(z=0.868), foot_L=dict(x=0.39, z=0.16, pitch=12.0), foot_R=dict(x=-0.43),
-      hand_R=dict(x=0.16, z=1.05)),
-    P(S, root=dict(x=-0.40)),
-]
-move("walk_backward", [K(0.0, S), K(0.125, _wb[0]), K(0.25, _wb[1]), K(0.375, _wb[2]), K(0.5, _wb[3])],
+_open = REAR_X + 0.36            # where the front foot lands next to the rear foot
+move("walk_backward",
+     [K(0.0, S),
+      K(0.1, _step(-0.12, 0.93, (FRONT_X + _open) / 2.0, REAR_X, "L")),
+      K(0.2, _step(-0.24, 0.958, _open, REAR_X)),
+      K(0.3, _step(-0.36, 0.93, _open, REAR_X - STRIDE / 2.0, "R")),
+      K(0.4, P(S, root=dict(x=-STRIDE)))],
      loop=True, label="Rückwärts")
 
 # ---------------------------------------------------------------------------
 # punches
 # ---------------------------------------------------------------------------
-PUNCH_WIND = P(S, hips=dict(yaw=-46.0, x=-0.02), chest=dict(yaw=-60.0, pitch=5.0),
-               hand_R=dict(x=-0.02, y=-0.25, z=1.02, pole=(-1.0, -0.3, -0.2)),
-               hand_L=dict(x=0.44, y=0.05, z=1.27))
-PUNCH_HEAD = P(S, hips=dict(yaw=-2.0, x=0.09, z=0.85, pitch=4.0), chest=dict(yaw=24.0, pitch=9.0),
-               head=dict(yaw=-6.0, pitch=3.0),
-               hand_R=dict(x=0.72, y=-0.04, z=1.47, pole=(0.0, -0.4, -1.0), twist=-90.0),
-               hand_L=dict(x=0.10, y=0.23, z=1.03, pole=(-1.0, 0.4, -0.2)),
-               foot_R=dict(pitch=28.0, yaw=-25.0))
-PUNCH_HEAD2 = P(PUNCH_HEAD, hand_R=dict(x=0.70, z=1.465), hips=dict(x=0.085))
-PUNCH_BODY = P(PUNCH_HEAD, hips=dict(z=0.80, x=0.10), chest=dict(yaw=24.0, pitch=15.0),
-               hand_R=dict(x=0.72, y=-0.04, z=1.08), hand_L=dict(z=0.98))
-PUNCH_BODY2 = P(PUNCH_BODY, hand_R=dict(x=0.70), hips=dict(x=0.095))
+# short, upright transition pose: the rear foot closes in, both fists at the body
+PRE = fists_in(P(S, hips=dict(x=0.14, z=0.935, yaw=-20.0), chest=dict(yaw=-20.0, pitch=0.0), head=dict(yaw=-8.0),
+                 foot_R=dict(x=-0.14, yaw=-35.0)))
 
-move("punch_head", [K(0.0, S), K(0.09, PUNCH_WIND), K(0.20, PUNCH_HEAD), K(0.30, PUNCH_HEAD2), K(0.52, S)],
-     strike=dict(limb="fist_R", t=(0.17, 0.32)), label="Fauststoß zum Kopf")
 
-KNEEL_WIND = P(S, hips=dict(x=0.02, z=0.68, yaw=-32.0, pitch=4.0), chest=dict(yaw=-48.0, pitch=12.0),
-               hand_R=dict(x=-0.02, y=-0.25, z=0.86, pole=(-1.0, -0.3, -0.2)), hand_L=dict(x=0.42, y=0.06, z=1.08),
-               foot_R=dict(pitch=40.0))
-KNEEL_PUNCH = P(S, hips=dict(x=0.04, z=0.55, yaw=-5.0, pitch=2.0), chest=dict(yaw=22.0, pitch=14.0),
-                head=dict(yaw=-6.0, pitch=0.0),
-                foot_L=dict(x=0.33, y=0.11, pole=(1.0, 0.1, 0.3)),
-                foot_R=dict(x=-0.46, y=-0.14, pitch=62.0, yaw=-10.0, pole=(0.55, -0.1, -1.0)),
-                hand_R=dict(x=0.72, y=-0.05, z=1.03, pole=(0.0, -0.4, -1.0), twist=-90.0),
-                hand_L=dict(x=0.10, y=0.23, z=0.76, pole=(-1.0, 0.4, -0.2)))
-KNEEL_PUNCH2 = P(KNEEL_PUNCH, hand_R=dict(x=0.70), hips=dict(z=0.545))
-move("kneel_punch", [K(0.0, S), K(0.12, KNEEL_WIND), K(0.25, KNEEL_PUNCH), K(0.36, KNEEL_PUNCH2), K(0.60, S)],
-     strike=dict(limb="fist_R", t=(0.22, 0.38)), label="Kniestand + Fauststoß zum Bauch")
+def _punch(elev, over, hips_x=0.03):
+    """Straight punch out of the stance: the legs stay where they are, the
+    torso stays upright, the lead arm locks out, the rear fist goes to the hip."""
+    p = P(S, hips=dict(x=hips_x, z=0.868, yaw=-27.0, pitch=2.0), chest=dict(yaw=-34.0, pitch=4.0),
+          head=dict(yaw=-8.0, pitch=2.0),
+          hand_L=dict(pole=(0.0, 0.4, -1.0), twist=90.0))
+    arm_to(p, "L", elev=elev, azim=-9.0, over=over)
+    arm_at(p, "R", -0.02, -0.06, -0.34, pole=(-1.0, -0.4, -0.2))        # fist at the hip, elbow back
+    return p
 
-# ---------------------------------------------------------------------------
-# kicks (rear / right leg)
-# ---------------------------------------------------------------------------
-FK_CHAMBER = P(S, hips=dict(x=0.10, z=0.90, yaw=-18.0, pitch=-2.0), chest=dict(yaw=-28.0, pitch=2.0),
-               foot_R=dict(x=0.22, y=-0.10, z=0.62, pitch=35.0, yaw=0.0, pole=(1.0, -0.15, 0.5)),
-               hand_L=dict(x=0.36, y=0.10, z=1.28), hand_R=dict(x=0.14, y=-0.22, z=1.08))
-FK_KICK = P(S, hips=dict(x=0.15, z=0.90, yaw=-8.0, pitch=-10.0), chest=dict(yaw=-20.0, pitch=-10.0),
-            head=dict(yaw=-10.0, pitch=2.0),
-            foot_R=dict(x=0.95, y=-0.07, z=1.03, pitch=-48.0, toe=-30.0, yaw=0.0, pole=(0.0, -0.1, 1.0)),
-            foot_L=dict(yaw=8.0),
-            hand_L=dict(x=0.30, y=0.12, z=1.25), hand_R=dict(x=-0.08, y=-0.27, z=1.00, pole=(-1.0, -0.4, -0.3)))
-FK_KICK2 = P(FK_KICK, foot_R=dict(x=0.93, z=1.02))
-FK_BACK = P(FK_CHAMBER, foot_R=dict(x=0.24, z=0.58), hips=dict(x=0.08))
-move("front_kick", [K(0.0, S), K(0.12, FK_CHAMBER), K(0.22, FK_KICK), K(0.30, FK_KICK2), K(0.42, FK_BACK), K(0.60, S)],
-     strike=dict(limb="ball_R", t=(0.19, 0.32)), label="Fußstoß vorwärts")
 
-HK_CHAMBER = P(S, hips=dict(x=0.10, z=0.92, yaw=-5.0, pitch=-6.0), chest=dict(yaw=-18.0, pitch=-6.0),
-               foot_R=dict(x=0.20, y=-0.14, z=0.80, pitch=40.0, yaw=0.0, pole=(1.0, -0.2, 1.0)),
-               hand_L=dict(x=0.34, y=0.10, z=1.30), hand_R=dict(x=0.10, y=-0.24, z=1.10))
-HK_KICK = P(S, hips=dict(x=0.16, z=0.94, yaw=10.0, pitch=-22.0), chest=dict(yaw=0.0, pitch=-30.0),
-            head=dict(yaw=-10.0, pitch=-6.0),
-            foot_R=dict(x=0.74, y=-0.06, z=1.50, pitch=-70.0, toe=-25.0, yaw=0.0, pole=(-0.3, -0.2, 1.0)),
-            foot_L=dict(yaw=22.0),
-            hand_L=dict(x=0.20, y=0.14, z=1.22), hand_R=dict(x=-0.20, y=-0.26, z=0.95, pole=(-1.0, -0.5, 0.0)))
-HK_KICK2 = P(HK_KICK, foot_R=dict(x=0.73, z=1.48))
-HK_BACK = P(HK_CHAMBER, foot_R=dict(x=0.22, z=0.70), hips=dict(x=0.08, z=0.90))
-move("high_kick", [K(0.0, S), K(0.12, HK_CHAMBER), K(0.24, HK_KICK), K(0.32, HK_KICK2), K(0.45, HK_BACK), K(0.64, S)],
-     strike=dict(limb="ball_R", t=(0.21, 0.34)), label="Hoher Fußstoß")
+PUNCH_HEAD = _punch(25.0, 1.4)
+PUNCH_HEAD2 = _punch(25.0, 1.04, hips_x=0.025)
+move("punch_head", [K(0.0, S), K(0.10, PRE), K(0.20, PUNCH_HEAD), K(0.35, PUNCH_HEAD2), K(0.45, PRE), K(0.55, S)],
+     strike=dict(limb="fist_L", t=(0.20, 0.35)), label="Fauststoß zum Kopf")
 
-LK_CHAMBER = P(S, hips=dict(x=0.08, z=0.84, yaw=-22.0), chest=dict(yaw=-34.0),
-               foot_R=dict(x=0.10, y=-0.12, z=0.34, pitch=30.0, yaw=0.0, pole=(1.0, -0.2, 0.2)))
-LK_KICK = P(S, hips=dict(x=0.13, z=0.80, yaw=-12.0, pitch=-4.0), chest=dict(yaw=-24.0, pitch=0.0),
-            foot_R=dict(x=0.82, y=-0.06, z=0.30, pitch=-25.0, toe=-20.0, yaw=0.0, pole=(0.3, -0.1, 1.0)),
-            hand_L=dict(x=0.34, y=0.10, z=1.20), hand_R=dict(x=0.0, y=-0.27, z=1.0, pole=(-1.0, -0.4, -0.3)))
-LK_KICK2 = P(LK_KICK, foot_R=dict(x=0.80, z=0.29))
-move("low_kick", [K(0.0, S), K(0.10, LK_CHAMBER), K(0.20, LK_KICK), K(0.27, LK_KICK2), K(0.46, S)],
-     strike=dict(limb="ball_R", t=(0.17, 0.29)), label="Tiefer Fußstoß")
+# kneeling punch: rear knee on the ground, torso upright, arm locked at stomach height
+KNEEL = fists_in(P(S, hips=dict(x=0.03, z=0.57, yaw=-14.0, pitch=0.0), chest=dict(yaw=-12.0, pitch=4.0),
+                   head=dict(yaw=-6.0, pitch=0.0),
+                   foot_L=dict(x=0.36, y=0.11, yaw=0.0, pole=(1.0, 0.1, 0.3)),
+                   foot_R=dict(x=-0.45, y=-0.14, pitch=62.0, yaw=-10.0, pole=(0.55, -0.1, -1.0))))
 
-SW_SIDE = P(S, hips=dict(x=0.14, y=0.03, z=0.46, yaw=-40.0, pitch=6.0), chest=dict(yaw=-40.0, pitch=22.0),
-            head=dict(yaw=-12.0, pitch=-5.0),
-            foot_L=dict(x=0.29, y=0.10, pitch=35.0, pole=(1.0, 0.3, 0.3)),
-            foot_R=dict(x=0.20, y=-0.78, z=0.10, pitch=-10.0, yaw=-80.0, pole=(0.3, -0.5, 1.0)),
-            hand_L=dict(x=0.36, y=0.16, z=0.80), hand_R=dict(x=0.05, y=-0.30, z=0.62))
-SW_FRONT = P(SW_SIDE, hips=dict(x=0.14, y=0.03, z=0.44, yaw=-10.0, pitch=0.0), chest=dict(yaw=-15.0, pitch=14.0),
-             foot_R=dict(x=0.90, y=-0.10, z=0.11, pitch=-25.0, yaw=-10.0, pole=(0.0, -0.3, 1.0)),
-             hand_L=dict(x=0.38, y=0.14, z=0.82), hand_R=dict(x=-0.10, y=-0.30, z=0.56))
-SW_FOLLOW = P(SW_FRONT, hips=dict(yaw=2.0), foot_R=dict(x=0.86, y=0.16, z=0.11, yaw=18.0))
-SW_BACK = P(S, hips=dict(x=0.06, z=0.58, yaw=-32.0, pitch=6.0), chest=dict(yaw=-44.0, pitch=18.0),
-            foot_L=dict(pitch=12.0), foot_R=dict(x=-0.26, y=-0.18, pitch=30.0),
-            hand_L=dict(x=0.38, y=0.10, z=0.95), hand_R=dict(x=0.14, y=-0.20, z=0.78))
-move("leg_sweep", [K(0.0, S), K(0.14, SW_SIDE), K(0.26, SW_FRONT), K(0.34, SW_FOLLOW), K(0.50, SW_BACK), K(0.68, S)],
-     strike=dict(limb="ball_R", t=(0.22, 0.36)), label="Fußfeger")
+
+def _kneel_punch(over, hips_z=0.55):
+    p = P(KNEEL, hips=dict(x=0.05, z=hips_z, yaw=-20.0), chest=dict(yaw=-30.0, pitch=5.0),
+          hand_L=dict(pole=(0.0, 0.4, -1.0), twist=90.0))
+    arm_to(p, "L", elev=1.0, azim=-9.0, over=over)
+    arm_at(p, "R", -0.02, -0.06, -0.34, pole=(-1.0, -0.4, -0.2))
+    return p
+
+
+KNEEL_PUNCH = _kneel_punch(1.4)
+KNEEL_PUNCH2 = _kneel_punch(1.04, hips_z=0.547)
+move("kneel_punch",
+     [K(0.0, S), K(0.10, KNEEL), K(0.20, KNEEL_PUNCH), K(0.35, KNEEL_PUNCH2), K(0.45, KNEEL), K(0.60, S)],
+     strike=dict(limb="fist_L", t=(0.20, 0.35)), label="Kniestand + Fauststoß zum Bauch")
 
 # ---------------------------------------------------------------------------
-# turning moves: end in the mirrored stance (the game flips the facing)
+# kicks with the rear (right) leg: stand up tall on the locked left leg, lift
+# the knee, then lock the leg out; the torso leans back as one rigid piece
 # ---------------------------------------------------------------------------
-def _turn_mid(**kw):
-    p = P(S, root=dict(yaw=-90.0), hips=dict(yaw=0.0, z=0.85, x=0.0), chest=dict(yaw=6.0, pitch=6.0),
-          head=dict(yaw=-62.0, pitch=4.0),
-          hand_L=dict(x=0.06, y=0.25, z=1.03, pole=(-1.0, 0.4, -0.2)),
-          hand_R=dict(x=0.30, y=-0.12, z=1.24, pole=(-0.3, -0.5, -1.0)), **kw)
+def _on_one_leg(lean, hips_yaw, chest_yaw, support_yaw=6.0, hips_x=0.30):
+    return P(S, hips=dict(x=hips_x, z=0.972, yaw=hips_yaw, pitch=-lean * 0.8), chest=dict(yaw=chest_yaw, pitch=-lean),
+             head=dict(yaw=-10.0, pitch=-lean * 0.3), foot_L=dict(yaw=support_yaw))
+
+
+# knee up, foot hanging below it
+CHAMBER = guard(leg_to(_on_one_leg(0.0, -18.0, -28.0), "R", elev=-64.0, over=0.74,
+                       pitch=25.0, yaw=0.0, toe=0.0, pole=(1.0, -0.15, 0.3)))
+
+
+def _half(elev, lean, hips_yaw, chest_yaw):
+    """Leg half way out, the torso starts to lean back."""
+    p = _on_one_leg(lean, hips_yaw, chest_yaw, hips_x=0.31)
+    leg_to(p, "R", elev=elev, over=0.90, flex=40.0, yaw=0.0, toe=-10.0, pole=(0.3, -0.1, 1.0))
+    arm_at(p, "L", 0.36, -0.10, -0.02, pole=(-0.3, 0.5, -1.0))
+    arm_at(p, "R", 0.05, -0.04, -0.36, pole=(-1.0, -0.4, -0.2))
+    return p
+
+
+def _kick(elev, lean, hips_yaw, chest_yaw, arm_L, arm_R=None, support_yaw=8.0, flex=55.0, head_pitch=None):
+    p = _on_one_leg(lean, hips_yaw, chest_yaw, support_yaw=support_yaw, hips_x=0.32)
+    if head_pitch is not None:
+        p["head"]["pitch"] = head_pitch
+    leg_to(p, "R", elev=elev, flex=flex, yaw=0.0, toe=-26.0, pole=(-0.1, -0.15, 1.0))
+    arm_to(p, "L", elev=arm_L, azim=-6.0, pole=(-0.2, 0.5, -1.0))          # lead arm locked, pointing at the target
+    if arm_R is None:
+        arm_at(p, "R", -0.08, -0.05, -0.35, pole=(-1.0, -0.4, -0.2))      # rear fist behind the hip
+    else:
+        arm_to(p, "R", elev=arm_R, azim=-172.0, pole=(-0.3, -1.0, 0.3))    # rear arm locked, held back
+    return p
+
+
+FK_HALF = _half(-18.0, 9.0, -12.0, -22.0)
+FK_KICK = _kick(3.0, 19.0, -8.0, -18.0, arm_L=12.0)
+FK_KICK2 = _kick(2.0, 20.0, -8.0, -18.0, arm_L=12.0)
+move("front_kick",
+     [K(0.0, S), K(0.10, CHAMBER), K(0.15, FK_HALF), K(0.25, FK_KICK), K(0.40, FK_KICK2), K(0.50, FK_HALF),
+      K(0.55, CHAMBER), K(0.70, S)],
+     strike=dict(limb="ball_R", t=(0.25, 0.40)), label="Fußstoß vorwärts")
+
+HK_HALF = _half(18.0, 24.0, -5.0, -12.0)
+HK_KICK = _kick(50.0, 38.0, 6.0, 0.0, arm_L=32.0, arm_R=-46.0, support_yaw=20.0, head_pitch=-12.0)
+HK_KICK2 = _kick(49.0, 39.0, 6.0, 0.0, arm_L=32.0, arm_R=-46.0, support_yaw=20.0, head_pitch=-12.0)
+move("high_kick",
+     [K(0.0, S), K(0.10, CHAMBER), K(0.15, HK_HALF), K(0.25, HK_KICK), K(0.40, HK_KICK2), K(0.50, HK_HALF),
+      K(0.55, CHAMBER), K(0.70, S)],
+     strike=dict(limb="ball_R", t=(0.25, 0.40)), label="Hoher Fußstoß")
+
+
+def _low_kick(elev, lean):
+    p = _on_one_leg(lean, -12.0, -22.0, hips_x=0.30)
+    leg_to(p, "R", elev=elev, flex=50.0, yaw=0.0, toe=-22.0, pole=(-0.1, -0.15, 1.0))
+    return guard(p)
+
+
+LK_KICK = _low_kick(-32.0, 7.0)
+LK_KICK2 = _low_kick(-33.0, 8.0)
+move("low_kick", [K(0.0, S), K(0.10, CHAMBER), K(0.20, LK_KICK), K(0.35, LK_KICK2), K(0.45, CHAMBER), K(0.60, S)],
+     strike=dict(limb="ball_R", t=(0.20, 0.35)), label="Tiefer Fußstoß")
+
+# ---------------------------------------------------------------------------
+# leg sweep: deep squat on the left leg, the locked right leg skims over the
+# floor from the side to the front
+# ---------------------------------------------------------------------------
+SQUAT = P(S, hips=dict(x=0.16, y=0.02, z=0.42, yaw=-30.0, pitch=4.0), chest=dict(yaw=-36.0, pitch=16.0),
+          head=dict(yaw=-12.0, pitch=0.0),
+          foot_L=dict(x=0.40, y=0.10, pitch=34.0, pole=(1.0, 0.3, 0.4)),
+          foot_R=dict(x=-0.20, y=-0.20, pitch=40.0, yaw=-40.0, pole=(0.8, -0.6, 0.2)),
+          hand_L=dict(x=0.44, y=0.14, z=0.80), hand_R=dict(x=0.22, y=-0.26, z=0.62))
+
+
+def _sweep(azim, hips_yaw, chest_yaw, foot_yaw, hand_rx):
+    p = P(SQUAT, hips=dict(x=0.15, z=0.315, yaw=hips_yaw, pitch=20.0), chest=dict(yaw=chest_yaw, pitch=44.0),
+          head=dict(yaw=-10.0, pitch=4.0),
+          foot_L=dict(pitch=44.0),
+          foot_R=dict(pitch=-16.0, yaw=foot_yaw, pole=(0.2, -0.4, 1.0)))
+    arm_at(p, "L", 0.24, -0.06, -0.22, pole=(-0.4, 0.6, -1.0))
+    arm_at(p, "R", 0.20 + hand_rx, -0.04, -0.30, pole=(-0.6, -0.8, -0.6))
+    return leg_to(p, "R", elev=-11.3, azim=azim)
+
+
+SW_ARC = [_sweep(-86.0, -38.0, -40.0, -80.0, 0.10), _sweep(-58.0, -30.0, -33.0, -56.0, 0.07),
+          _sweep(-30.0, -20.0, -25.0, -30.0, 0.04), _sweep(-3.0, -10.0, -16.0, -8.0, 0.0),
+          _sweep(6.0, -4.0, -12.0, 4.0, -0.02)]
+SW_RET = P(SQUAT, hips=dict(x=0.15, z=0.44), foot_R=dict(x=0.34, y=-0.16, z=0.20, pitch=5.0, yaw=-30.0, pole=(0.6, -0.5, 0.6)))
+move("leg_sweep",
+     [K(0.0, S), K(0.10, SQUAT), K(0.15, SW_ARC[0]), K(0.185, SW_ARC[1]), K(0.22, SW_ARC[2]), K(0.25, SW_ARC[3]),
+      K(0.40, SW_ARC[4]), K(0.47, SW_RET), K(0.55, SQUAT), K(0.70, S)],
+     strike=dict(limb="ball_R", t=(0.20, 0.40)), label="Fußfeger")
+
+# ---------------------------------------------------------------------------
+# turning moves: one frontal pose, then the technique in the new direction.
+# They end in the mirrored stance (the game flips the facing).
+# ---------------------------------------------------------------------------
+def _frontal():
+    p = P(S, root=dict(yaw=-90.0), hips=dict(yaw=0.0, z=0.885, x=0.0), chest=dict(yaw=0.0, pitch=2.0),
+          head=dict(yaw=-38.0, pitch=2.0),
+          hand_L=dict(x=0.24, y=0.20, z=1.10, pole=(-0.3, 1.0, -0.5)),
+          hand_R=dict(x=0.24, y=-0.20, z=1.10, pole=(-0.3, -1.0, -0.5)))
     p["foot_L"]["pole"] = (1.0, 0.45, 0.0)
     p["foot_R"]["pole"] = (1.0, -0.45, 0.0)
-    return world_feet(p, L=dict(x=0.31, y=-0.02, yaw=-67.0, pitch=14.0), R=dict(x=-0.31, y=-0.03, yaw=-113.0, pitch=14.0))
+    return world_feet(p, L=dict(x=FRONT_X, y=-0.02, yaw=-68.0), R=dict(x=REAR_X, y=-0.02, yaw=-112.0))
 
 
+FRONTAL = _frontal()
 move("turn_punch_head",
-     [K(0.0, S), K(0.14, _turn_mid()), K(0.27, mirror(PUNCH_HEAD)), K(0.37, mirror(PUNCH_HEAD2)), K(0.58, mirror(S))],
-     turn=True, strike=dict(limb="fist_L", t=(0.24, 0.39)), label="Drehung + Fauststoß zum Kopf")
+     [K(0.0, S), K(0.10, FRONTAL), K(0.22, mirror(PUNCH_HEAD)), K(0.37, mirror(PUNCH_HEAD2)), K(0.47, mirror(PRE)),
+      K(0.57, mirror(S))],
+     turn=True, strike=dict(limb="fist_R", t=(0.22, 0.37)), label="Drehung + Fauststoß zum Kopf")
 move("turn_punch_body",
-     [K(0.0, S), K(0.14, _turn_mid()), K(0.27, mirror(PUNCH_BODY)), K(0.37, mirror(PUNCH_BODY2)), K(0.58, mirror(S))],
-     turn=True, strike=dict(limb="fist_L", t=(0.24, 0.39)), label="Drehung + Fauststoß zum Bauch")
+     [K(0.0, S), K(0.10, FRONTAL), K(0.20, mirror(KNEEL)), K(0.30, mirror(KNEEL_PUNCH)), K(0.45, mirror(KNEEL_PUNCH2)),
+      K(0.55, mirror(KNEEL)), K(0.70, mirror(S))],
+     turn=True, strike=dict(limb="fist_R", t=(0.30, 0.45)), label="Drehung + Fauststoß zum Bauch")
 move("turn_high_kick",
-     [K(0.0, S), K(0.15, _turn_mid()), K(0.28, mirror(HK_CHAMBER)), K(0.40, mirror(HK_KICK)), K(0.48, mirror(HK_KICK2)),
-      K(0.61, mirror(HK_BACK)), K(0.80, mirror(S))],
-     turn=True, strike=dict(limb="ball_L", t=(0.37, 0.50)), label="Drehung + hoher Fußstoß")
+     [K(0.0, S), K(0.10, FRONTAL), K(0.20, mirror(CHAMBER)), K(0.25, mirror(HK_HALF)), K(0.35, mirror(HK_KICK)),
+      K(0.50, mirror(HK_KICK2)), K(0.60, mirror(HK_HALF)), K(0.65, mirror(CHAMBER)), K(0.80, mirror(S))],
+     turn=True, strike=dict(limb="ball_L", t=(0.35, 0.50)), label="Drehung + hoher Fußstoß")
 
-# spinning side kick: full 360 degree spin on the leading foot ------------------
+# spinning kick: full 360 degree spin on the leading foot, the kicking leg is
+# locked from the moment it leaves the floor, the torso leans far away -------------
 _sk1 = world_feet(
-    P(S, root=dict(x=0.14, yaw=-80.0), hips=dict(x=0.0, y=0.0, z=0.87, yaw=0.0, pitch=3.0),
-      chest=dict(yaw=-12.0, pitch=8.0), head=dict(yaw=-65.0, pitch=4.0),
-      hand_L=dict(x=0.26, y=0.14, z=1.18), hand_R=dict(x=0.24, y=-0.14, z=1.15, pole=(-0.3, -0.5, -1.0))),
-    L=dict(x=0.27 - 0.14, y=0.06, yaw=-90.0, pitch=12.0), R=dict(x=-0.25 - 0.14, y=-0.18, yaw=-110.0, pitch=30.0))
+    fists_in(P(S, root=dict(x=0.12, yaw=-80.0), hips=dict(x=0.0, y=0.0, z=0.90, yaw=0.0, pitch=2.0),
+               chest=dict(yaw=-12.0, pitch=4.0), head=dict(yaw=-65.0, pitch=4.0))),
+    L=dict(x=FRONT_X - 0.12, y=0.07, yaw=-90.0, pitch=10.0), R=dict(x=-0.22 - 0.12, y=-0.16, yaw=-110.0, pitch=30.0))
 _sk2 = world_feet(
-    P(S, root=dict(x=0.24, yaw=-200.0), hips=dict(x=0.0, y=-0.02, z=0.90, yaw=0.0, pitch=0.0, roll=-10.0),
-      chest=dict(yaw=-10.0, pitch=12.0, roll=-14.0), head=dict(yaw=-95.0, pitch=5.0),
+    P(S, root=dict(x=0.30, yaw=-200.0), hips=dict(x=0.0, y=-0.02, z=0.945, yaw=0.0, pitch=14.0, roll=-10.0),
+      chest=dict(yaw=-10.0, pitch=28.0, roll=-14.0), head=dict(yaw=-95.0, pitch=5.0),
       hand_L=dict(x=0.26, y=0.16, z=1.16), hand_R=dict(x=0.26, y=-0.10, z=1.22, pole=(-0.3, -0.5, -1.0)),
-      foot_R=dict(x=0.10, y=-0.22, z=0.62, pitch=20.0, yaw=0.0, roll=-30.0, pole=(0.6, -0.6, 0.6))),
-    L=dict(x=0.02, y=0.04, yaw=-195.0, pitch=14.0, pole=(1.0, 0.1, 0.0)))
-_sk3 = world_feet(
-    P(S, root=dict(x=0.24, yaw=-268.0), hips=dict(x=0.0, y=0.05, z=0.93, yaw=0.0, pitch=0.0, roll=-28.0),
-      chest=dict(yaw=8.0, pitch=4.0, roll=-42.0), head=dict(yaw=-80.0, pitch=0.0, roll=-8.0),
-      hand_R=dict(x=0.26, y=-0.02, z=1.28, pole=(-0.3, -0.5, -1.0)), hand_L=dict(x=0.28, y=0.27, z=1.10),
-      foot_R=dict(x=0.0, y=-0.66, z=1.50, yaw=0.0, pitch=10.0, roll=-125.0, pole=(0.25, -0.2, 1.0))),
-    L=dict(x=0.01, y=0.03, yaw=-250.0, pitch=0.0, pole=(1.0, 0.1, 0.0)))
-_sk4 = P(_sk3, root=dict(yaw=-274.0), foot_R=dict(y=-0.65, z=1.48))
-world_feet(_sk4, L=dict(x=0.01, y=0.03, yaw=-254.0, pitch=0.0, pole=(1.0, 0.1, 0.0)))
-_sk5 = world_feet(
-    P(S, root=dict(x=0.16, yaw=-325.0), hips=dict(x=0.0, y=0.0, z=0.90, yaw=-10.0, roll=-8.0),
-      chest=dict(yaw=-22.0, pitch=6.0, roll=-10.0), head=dict(yaw=-30.0, pitch=3.0),
-      foot_R=dict(x=0.0, y=-0.26, z=0.50, pitch=25.0, yaw=-20.0, pole=(0.7, -0.6, 0.3))),
-    L=dict(x=0.10, y=0.06, yaw=-325.0, pitch=8.0, pole=(1.0, 0.1, 0.0)))
+      foot_R=dict(pitch=25.0, yaw=0.0, roll=-30.0, pole=(0.6, -0.6, 0.6))),
+    L=dict(x=FRONT_X - 0.30, y=0.05, yaw=-195.0, pitch=12.0, pole=(1.0, 0.1, 0.0)))
+leg_to(_sk2, "R", elev=-44.0, azim=-160.0, over=1.15)
+
+
+def _sk_kick(root_yaw, elev, azim, foot_yaw):
+    p = world_feet(
+        P(S, root=dict(x=0.34, yaw=root_yaw), hips=dict(x=0.0, y=0.05, z=0.96, yaw=0.0, pitch=0.0, roll=-36.0),
+          chest=dict(yaw=8.0, pitch=4.0, roll=-56.0), head=dict(yaw=-80.0, pitch=0.0, roll=-14.0),
+          foot_R=dict(yaw=0.0, pitch=10.0, roll=-125.0, pole=(0.25, -0.2, 1.0))),
+        L=dict(x=FRONT_X - 0.34, y=0.04, yaw=foot_yaw, pitch=0.0, pole=(1.0, 0.1, 0.0)))
+    leg_to(p, "R", elev=elev, azim=azim)
+    arm_to(p, "R", elev=22.0, azim=-70.0, pole=(-0.3, -0.5, -1.0))      # along the kicking leg
+    arm_to(p, "L", elev=-20.0, azim=100.0, pole=(-0.3, 0.5, -1.0))      # counterweight
+    return p
+
+
+_sk3 = _sk_kick(-268.0, 38.0, -92.0, -250.0)
+_sk4 = _sk_kick(-274.0, 37.0, -86.0, -254.0)
+_TURNED = dict(root=dict(yaw=-360.0))
 move("spin_side_kick",
-     [K(0.0, S), K(0.12, _sk1), K(0.23, _sk2), K(0.32, _sk3), K(0.40, _sk4), K(0.53, _sk5),
-      K(0.70, P(S, root=dict(yaw=-360.0)))],
-     strike=dict(limb="heel_R", t=(0.29, 0.42)), label="Gedrehter Seitstoß zum Kopf")
+     [K(0.0, S), K(0.10, _sk1), K(0.20, _sk2), K(0.30, _sk3), K(0.45, _sk4), K(0.55, P(HK_HALF, **_TURNED)),
+      K(0.60, P(CHAMBER, **_TURNED)), K(0.75, P(S, **_TURNED))],
+     strike=dict(limb="heel_R", t=(0.30, 0.45)), label="Gedrehter Seitstoß zum Kopf")
 
 # ---------------------------------------------------------------------------
-# headbutt
+# headbutt: the whole body tips forward like a plank, arms locked back
 # ---------------------------------------------------------------------------
-HB_WIND = P(S, hips=dict(x=-0.04, z=0.86, pitch=-4.0), chest=dict(pitch=-10.0, yaw=-30.0), head=dict(pitch=-18.0, yaw=-8.0),
-            hand_L=dict(x=0.28, y=0.14, z=1.12), hand_R=dict(x=0.10, y=-0.22, z=1.0))
-HB_HIT = P(S, hips=dict(x=0.22, z=0.80, yaw=-12.0, pitch=14.0), chest=dict(yaw=-10.0, pitch=42.0), head=dict(yaw=-5.0, pitch=28.0),
-           hand_L=dict(x=0.05, y=0.27, z=0.95, pole=(-1.0, 0.3, 0.1)), hand_R=dict(x=-0.05, y=-0.28, z=0.92, pole=(-1.0, -0.3, 0.1)),
-           foot_L=dict(x=0.42), foot_R=dict(pitch=30.0, yaw=-30.0))
-HB_HIT2 = P(HB_HIT, hips=dict(x=0.21), chest=dict(pitch=40.0))
-move("headbutt", [K(0.0, S), K(0.10, HB_WIND), K(0.21, HB_HIT), K(0.30, HB_HIT2), K(0.52, S)],
-     strike=dict(limb="head", t=(0.18, 0.32)), label="Kopfstoß")
+def _headbutt(pitch, hips_x):
+    p = P(S, hips=dict(x=hips_x, z=0.80, yaw=-8.0, pitch=pitch * 0.7), chest=dict(yaw=-6.0, pitch=pitch),
+          head=dict(yaw=-4.0, pitch=pitch * 0.72),
+          foot_L=dict(x=0.80, yaw=0.0, pole=(1.0, 0.1, 0.3)), foot_R=dict(x=-0.14, yaw=-30.0, pitch=30.0))
+    arm_to(p, "L", elev=-28.0, azim=168.0, pole=(-0.2, 1.0, 0.3))
+    arm_to(p, "R", elev=-28.0, azim=-168.0, pole=(-0.2, -1.0, 0.3))
+    return p
+
+
+HB_HIT = _headbutt(46.0, 0.36)
+HB_HIT2 = _headbutt(45.0, 0.355)
+move("headbutt", [K(0.0, S), K(0.10, PRE), K(0.20, HB_HIT), K(0.35, HB_HIT2), K(0.45, PRE), K(0.55, S)],
+     strike=dict(limb="head", t=(0.20, 0.35)), label="Kopfstoß")
 
 # ---------------------------------------------------------------------------
-# jumps (feet are interpolated relative to the root, flight is ballistic)
+# jumps (feet are interpolated relative to the root, flight is ballistic):
+# compact crouch, tight tuck in the air, compact landing
 # ---------------------------------------------------------------------------
-CROUCH = P(S, hips=dict(z=0.70, pitch=8.0, yaw=-30.0), chest=dict(pitch=24.0, yaw=-36.0), head=dict(pitch=6.0),
-           hand_L=dict(x=0.10, y=0.24, z=0.80, pole=(-1.0, 0.4, 0.2)), hand_R=dict(x=-0.16, y=-0.26, z=0.78, pole=(-1.0, -0.4, 0.2)),
-           foot_R=dict(pitch=10.0))
-TAKEOFF = P(S, hips=dict(z=0.97, pitch=0.0, yaw=-25.0), chest=dict(pitch=2.0, yaw=-30.0), head=dict(pitch=-4.0),
-            hand_L=dict(x=0.34, y=0.20, z=1.55, pole=(-0.5, 0.6, -0.6)), hand_R=dict(x=0.26, y=-0.24, z=1.50, pole=(-0.5, -0.6, -0.6)),
-            foot_L=dict(x=0.25, y=0.10, z=0.14, pitch=48.0), foot_R=dict(x=-0.25, y=-0.14, z=0.14, pitch=48.0, yaw=-30.0))
-LAND = P(S, hips=dict(z=0.73, pitch=8.0), chest=dict(pitch=24.0), head=dict(pitch=2.0),
-         hand_L=dict(x=0.42, y=0.10, z=1.02), hand_R=dict(x=0.22, y=-0.20, z=0.92))
+CROUCH = P(S, hips=dict(z=0.64, pitch=10.0, yaw=-28.0), chest=dict(pitch=22.0, yaw=-34.0), head=dict(pitch=6.0),
+           hand_L=dict(x=0.26, y=0.20, z=0.68, pole=(-1.0, 0.4, 0.2)), hand_R=dict(x=0.16, y=-0.24, z=0.64, pole=(-1.0, -0.4, 0.2)),
+           foot_L=dict(x=0.20), foot_R=dict(x=-0.20, yaw=-30.0, pitch=8.0))
+TAKEOFF = P(S, hips=dict(z=0.97, pitch=0.0, yaw=-25.0), chest=dict(pitch=4.0, yaw=-30.0), head=dict(pitch=0.0),
+            hand_L=dict(x=0.34, y=0.14, z=1.26, pole=(-0.5, 0.6, -0.6)), hand_R=dict(x=0.24, y=-0.22, z=1.16, pole=(-0.5, -0.6, -0.6)),
+            foot_L=dict(x=0.16, y=0.10, pitch=48.0), foot_R=dict(x=-0.16, y=-0.13, pitch=48.0, yaw=-30.0))
+LAND = P(CROUCH, hips=dict(z=0.68, pitch=8.0), chest=dict(pitch=20.0), head=dict(pitch=2.0),
+         hand_L=dict(x=0.36, y=0.14, z=0.92), hand_R=dict(x=0.22, y=-0.22, z=0.80))
 
-J_APEX = P(S, hips=dict(z=0.98, pitch=8.0, yaw=-25.0), chest=dict(pitch=18.0, yaw=-30.0), head=dict(pitch=6.0),
-           foot_L=dict(x=0.16, y=0.10, z=0.55, pitch=25.0, pole=(1.0, 0.15, 0.6)),
-           foot_R=dict(x=-0.02, y=-0.13, z=0.52, pitch=30.0, yaw=-20.0, pole=(1.0, -0.3, 0.5)),
-           hand_L=dict(x=0.38, y=0.12, z=1.38), hand_R=dict(x=0.22, y=-0.22, z=1.20))
-J_DOWN = P(S, hips=dict(z=0.97), chest=dict(pitch=10.0),
-           foot_L=dict(z=0.14, pitch=30.0), foot_R=dict(z=0.14, pitch=30.0),
-           hand_L=dict(x=0.40, y=0.12, z=1.30), hand_R=dict(x=0.20, y=-0.22, z=1.12))
-move("jump", [K(0.0, S), K(0.09, CROUCH), K(0.16, TAKEOFF), K(0.38, J_APEX), K(0.56, J_DOWN), K(0.66, LAND), K(0.82, S)],
-     feet="local", air=(0.13, 0.63, 0.70, 0.0), label="Sprung")
+# knees pulled up in front, heels under the seat, fists in front of the chest
+J_TUCK = P(S, hips=dict(z=0.98, pitch=-2.0, yaw=-25.0), chest=dict(pitch=10.0, yaw=-30.0), head=dict(pitch=4.0),
+           foot_L=dict(x=0.15, y=0.10, z=0.60, pitch=35.0, yaw=0.0, pole=(1.0, 0.15, 0.5)),
+           foot_R=dict(x=0.11, y=-0.12, z=0.57, pitch=38.0, yaw=-10.0, pole=(1.0, -0.2, 0.5)),
+           hand_L=dict(x=0.38, y=0.10, z=1.30), hand_R=dict(x=0.26, y=-0.20, z=1.16))
+J_TUCK2 = P(J_TUCK, foot_L=dict(z=0.58), foot_R=dict(z=0.55), chest=dict(pitch=12.0))
+J_DOWN = P(S, hips=dict(z=0.95, yaw=-28.0), chest=dict(pitch=10.0, yaw=-34.0),
+           foot_L=dict(x=0.18, pitch=30.0), foot_R=dict(x=-0.18, pitch=30.0, yaw=-30.0),
+           hand_L=dict(x=0.38, y=0.12, z=1.22), hand_R=dict(x=0.22, y=-0.22, z=1.06))
+move("jump",
+     [K(0.0, S), K(0.10, CROUCH), K(0.15, TAKEOFF), K(0.30, J_TUCK), K(0.50, J_TUCK2), K(0.65, J_DOWN), K(0.72, LAND),
+      K(0.85, S)],
+     feet="local", air=(0.15, 0.65, 0.75, 0.0), label="Sprung")
 
-JK_CHAMBER = P(S, hips=dict(z=0.98, yaw=-10.0, pitch=-5.0), chest=dict(yaw=-20.0, pitch=0.0),
-               foot_R=dict(x=0.20, y=-0.10, z=0.72, pitch=30.0, yaw=0.0, pole=(1.0, -0.1, 0.8)),
-               foot_L=dict(x=-0.05, y=0.10, z=0.58, pitch=30.0, pole=(1.0, 0.2, 0.2)),
-               hand_L=dict(x=0.36, y=0.12, z=1.36), hand_R=dict(x=0.12, y=-0.24, z=1.18))
-JK_KICK = P(S, hips=dict(x=0.0, z=0.98, yaw=5.0, pitch=-14.0), chest=dict(yaw=-12.0, pitch=-16.0), head=dict(pitch=-2.0),
-            foot_R=dict(x=0.82, y=-0.05, z=0.98, pitch=-40.0, toe=-25.0, yaw=0.0, pole=(0.0, -0.1, 1.0)),
-            foot_L=dict(x=0.02, y=0.10, z=0.56, pitch=35.0, pole=(1.0, 0.2, 0.3)),
-            hand_L=dict(x=0.30, y=0.14, z=1.32), hand_R=dict(x=-0.12, y=-0.27, z=1.06, pole=(-1.0, -0.4, -0.2)))
-JK_KICK2 = P(JK_KICK, foot_R=dict(x=0.81, z=0.97))
-JK_DOWN = P(S, hips=dict(z=0.97, yaw=-20.0), chest=dict(pitch=8.0, yaw=-30.0),
-            foot_R=dict(x=-0.20, y=-0.14, z=0.20, pitch=25.0), foot_L=dict(x=0.25, y=0.10, z=0.14, pitch=30.0),
-            hand_L=dict(x=0.40, y=0.12, z=1.30), hand_R=dict(x=0.20, y=-0.22, z=1.12))
+
+def _fly(elev, lean):
+    """Flying kick: body laid back in one line with the locked leg, the other
+    leg tucked under, lead arm locked forward."""
+    p = P(S, hips=dict(x=0.0, z=0.98, yaw=4.0, pitch=-lean * 0.8), chest=dict(yaw=-8.0, pitch=-lean),
+          head=dict(yaw=-8.0, pitch=-lean * 0.3),
+          foot_R=dict(toe=-26.0, yaw=0.0, pole=(-0.1, -0.15, 1.0)),
+          foot_L=dict(x=-0.04, y=0.11, z=0.64, pitch=42.0, yaw=0.0, pole=(1.0, 0.2, -0.15)),
+          hand_L=dict(pole=(-0.2, 0.5, -1.0)), hand_R=dict(pole=(-1.0, -0.4, -0.2)))
+    leg_to(p, "R", elev=elev, flex=55.0)
+    arm_to(p, "L", elev=-3.0, azim=-8.0)
+    arm_at(p, "R", 0.10, -0.04, -0.26)
+    return p
+
+
+JK_FLY = _fly(2.0, 44.0)
+JK_FLY2 = _fly(1.0, 45.0)
 move("jump_kick",
-     [K(0.0, S), K(0.09, CROUCH), K(0.16, TAKEOFF), K(0.30, JK_CHAMBER), K(0.40, JK_KICK), K(0.50, JK_KICK2),
-      K(0.61, JK_DOWN), K(0.70, LAND), K(0.86, S)],
-     feet="local", air=(0.13, 0.67, 0.62, 0.55), strike=dict(limb="ball_R", t=(0.37, 0.52)), label="Sprungtritt")
+     [K(0.0, S), K(0.10, CROUCH), K(0.15, TAKEOFF), K(0.25, J_TUCK), K(0.35, JK_FLY), K(0.50, JK_FLY2), K(0.60, J_TUCK2),
+      K(0.70, J_DOWN), K(0.77, LAND), K(0.90, S)],
+     feet="local", air=(0.15, 0.70, 0.64, 0.60), strike=dict(limb="ball_R", t=(0.35, 0.50)), label="Sprungtritt")
 
 SP_TUCK = P(root=dict(yaw=-80.0), hips=dict(z=0.98, yaw=0.0, pitch=0.0), chest=dict(yaw=0.0, pitch=5.0), head=dict(yaw=0.0),
             foot_L=dict(x=0.10, y=0.25, z=0.60, pitch=20.0, pole=(1.0, 0.6, 0.5)),
             foot_R=dict(x=0.10, y=-0.25, z=0.60, pitch=20.0, pole=(1.0, -0.6, 0.5)),
             hand_L=dict(x=0.25, y=0.16, z=1.25, pole=(-0.3, 0.6, -1.0)), hand_R=dict(x=0.25, y=-0.16, z=1.25, pole=(-0.3, -0.6, -1.0)))
-SP_SPLIT = P(SP_TUCK, root=dict(yaw=-90.0), hips=dict(z=1.0, pitch=6.0), chest=dict(pitch=12.0), head=dict(pitch=6.0),
-             foot_L=dict(x=0.0, y=0.92, z=0.86, yaw=90.0, pitch=-80.0, pole=(0.2, 0.3, 1.0)),
-             foot_R=dict(x=0.0, y=-0.92, z=0.86, yaw=-90.0, pitch=-80.0, pole=(0.2, -0.3, 1.0)),
-             hand_L=dict(x=0.16, y=0.42, z=1.22, pole=(-0.6, 0.3, -1.0)), hand_R=dict(x=0.16, y=-0.42, z=1.22, pole=(-0.6, -0.3, -1.0)))
-SP_SPLIT2 = P(SP_SPLIT, foot_L=dict(z=0.84), foot_R=dict(z=0.84))
-SP_DOWN = P(S, root=dict(yaw=-40.0), hips=dict(z=0.97, yaw=-10.0), chest=dict(pitch=8.0, yaw=-12.0),
-            foot_L=dict(x=0.16, y=0.20, z=0.18, pitch=30.0), foot_R=dict(x=-0.16, y=-0.22, z=0.18, pitch=30.0),
-            hand_L=dict(x=0.36, y=0.16, z=1.25), hand_R=dict(x=0.22, y=-0.24, z=1.12))
+
+
+def _split(elev, over):
+    p = P(SP_TUCK, root=dict(yaw=-90.0), hips=dict(z=1.0, pitch=6.0), chest=dict(pitch=12.0), head=dict(pitch=6.0),
+          foot_L=dict(yaw=90.0, pitch=-80.0, pole=(0.2, 0.3, 1.0)),
+          foot_R=dict(yaw=-90.0, pitch=-80.0, pole=(0.2, -0.3, 1.0)),
+          hand_L=dict(x=0.16, y=0.42, z=1.22, pole=(-0.6, 0.3, -1.0)), hand_R=dict(x=0.16, y=-0.42, z=1.22, pole=(-0.6, -0.3, -1.0)))
+    leg_to(p, "L", elev=elev, azim=90.0, over=over)
+    leg_to(p, "R", elev=elev, azim=-90.0, over=over)
+    return p
+
+
+SP_SPLIT = _split(-6.0, 1.5)
+SP_SPLIT2 = _split(-7.5, 1.1)
+SP_DOWN = P(J_DOWN, root=dict(yaw=-40.0), hips=dict(yaw=-10.0), chest=dict(pitch=8.0, yaw=-12.0),
+            foot_L=dict(x=0.14, y=0.18), foot_R=dict(x=-0.14, y=-0.20))
 move("split_kick",
-     [K(0.0, S), K(0.09, CROUCH), K(0.16, P(TAKEOFF, root=dict(yaw=-15.0))), K(0.29, SP_TUCK), K(0.40, SP_SPLIT),
-      K(0.49, SP_SPLIT2), K(0.60, SP_DOWN), K(0.72, LAND), K(0.88, S)],
-     feet="local", air=(0.13, 0.69, 0.72, 0.0), strike=dict(limb="heel_L+heel_R", t=(0.37, 0.51)),
+     [K(0.0, S), K(0.10, CROUCH), K(0.15, P(TAKEOFF, root=dict(yaw=-15.0))), K(0.25, SP_TUCK), K(0.35, SP_SPLIT),
+      K(0.50, SP_SPLIT2), K(0.60, P(SP_TUCK, root=dict(yaw=-60.0))), K(0.70, SP_DOWN), K(0.77, LAND), K(0.90, S)],
+     feet="local", air=(0.15, 0.70, 0.74, 0.0), strike=dict(limb="heel_L+heel_R", t=(0.35, 0.50)),
      label="Grätsch-Sprungtritt")
 
 # ---------------------------------------------------------------------------
@@ -303,25 +484,28 @@ TUCK = P(hips=dict(x=0.0, z=0.98, yaw=0.0, pitch=20.0), chest=dict(yaw=0.0, pitc
 OPEN = P(hips=dict(x=0.0, z=0.97, yaw=-10.0, pitch=8.0), chest=dict(yaw=-14.0, pitch=28.0), head=dict(yaw=-5.0, pitch=20.0),
          foot_L=dict(x=0.16, y=0.10, z=0.26, pitch=25.0, pole=(1.0, 0.1, 0.3)),
          foot_R=dict(x=-0.06, y=-0.12, z=0.24, pitch=25.0, pole=(1.0, -0.2, 0.3)),
-         hand_L=dict(x=0.40, y=0.20, z=1.20, pole=(-0.5, 0.8, -0.5)), hand_R=dict(x=0.34, y=-0.24, z=1.10, pole=(-0.5, -0.8, -0.5)))
-F_TAKEOFF = P(TAKEOFF, root=dict(pitch=22.0), chest=dict(pitch=16.0, yaw=-12.0), hips=dict(yaw=-10.0, pitch=6.0),
-              hand_L=dict(x=0.42, y=0.20, z=1.62), hand_R=dict(x=0.38, y=-0.22, z=1.58),
+         hand_L=dict(x=0.36, y=0.20, z=1.00, pole=(-0.5, 0.8, -0.5)), hand_R=dict(x=0.30, y=-0.24, z=0.92, pole=(-0.5, -0.8, -0.5)))
+# dive off the toes: body stretched and tipped forward, arms down
+F_TAKEOFF = P(TAKEOFF, root=dict(pitch=30.0), chest=dict(pitch=14.0, yaw=-12.0), hips=dict(yaw=-10.0, pitch=6.0),
+              hand_L=dict(x=0.30, y=0.22, z=0.98, pole=(-1.0, 0.4, 0.0)), hand_R=dict(x=0.24, y=-0.24, z=0.94, pole=(-1.0, -0.4, 0.0)),
               foot_L=dict(x=0.06, y=0.10), foot_R=dict(x=-0.08, y=-0.12, yaw=-10.0))
 move("somersault_forward",
-     [K(0.0, S), K(0.10, CROUCH), K(0.17, F_TAKEOFF), K(0.30, P(TUCK, root=dict(pitch=115.0))),
-      K(0.44, P(TUCK, root=dict(pitch=222.0))), K(0.57, P(OPEN, root=dict(pitch=312.0))),
-      K(0.72, P(LAND, root=dict(pitch=357.0))), K(0.90, P(S, root=dict(pitch=360.0)))],
-     feet="local", air=(0.14, 0.72, 0.70, 0.90), floor=True, label="Salto vorwärts")
+     [K(0.0, S), K(0.10, CROUCH), K(0.15, F_TAKEOFF), K(0.30, P(TUCK, root=dict(pitch=110.0))),
+      K(0.44, P(TUCK, root=dict(pitch=205.0))), K(0.57, P(TUCK, root=dict(pitch=290.0))),
+      K(0.68, P(OPEN, root=dict(pitch=335.0))), K(0.82, P(LAND, root=dict(pitch=358.0))),
+      K(0.95, P(S, root=dict(pitch=360.0)))],
+     feet="local", air=(0.15, 0.80, 1.00, 1.10), floor=True, label="Salto vorwärts")
 
-B_TAKEOFF = P(TAKEOFF, root=dict(pitch=-22.0), chest=dict(pitch=-16.0, yaw=-10.0), hips=dict(yaw=-8.0, pitch=-6.0),
-              head=dict(pitch=-28.0),
-              hand_L=dict(x=-0.02, y=0.20, z=1.92, pole=(-1.0, 0.5, 0.0)), hand_R=dict(x=-0.06, y=-0.22, z=1.90, pole=(-1.0, -0.5, 0.0)),
+B_TAKEOFF = P(TAKEOFF, root=dict(pitch=-26.0), chest=dict(pitch=-12.0, yaw=-10.0), hips=dict(yaw=-8.0, pitch=-6.0),
+              head=dict(pitch=-20.0),
+              hand_L=dict(x=0.26, y=0.20, z=1.30, pole=(-0.6, 0.6, -0.5)), hand_R=dict(x=0.22, y=-0.22, z=1.26, pole=(-0.6, -0.6, -0.5)),
               foot_L=dict(x=0.06, y=0.10), foot_R=dict(x=-0.08, y=-0.12, yaw=-10.0))
 move("somersault_backward",
-     [K(0.0, S), K(0.10, CROUCH), K(0.17, B_TAKEOFF), K(0.30, P(TUCK, root=dict(pitch=-118.0))),
-      K(0.44, P(TUCK, root=dict(pitch=-225.0))), K(0.57, P(OPEN, root=dict(pitch=-312.0))),
-      K(0.72, P(LAND, root=dict(pitch=-357.0))), K(0.90, P(S, root=dict(pitch=-360.0)))],
-     feet="local", air=(0.14, 0.72, 0.70, -0.80), floor=True, label="Salto rückwärts")
+     [K(0.0, S), K(0.10, CROUCH), K(0.15, B_TAKEOFF), K(0.30, P(TUCK, root=dict(pitch=-112.0))),
+      K(0.44, P(TUCK, root=dict(pitch=-208.0))), K(0.57, P(TUCK, root=dict(pitch=-292.0))),
+      K(0.68, P(OPEN, root=dict(pitch=-336.0))), K(0.82, P(LAND, root=dict(pitch=-358.0))),
+      K(0.95, P(S, root=dict(pitch=-360.0)))],
+     feet="local", air=(0.15, 0.80, 1.00, -1.00), floor=True, label="Salto rückwärts")
 
 # flik flak (back handspring): keyed root travel, the floor constraint keeps hands / feet above ground
 _ARMS_UP = dict(hand_L=dict(x=0.02, y=0.19, z=2.0, pole=(-1.0, 0.3, 0.0)), hand_R=dict(x=0.02, y=-0.19, z=2.0, pole=(-1.0, -0.3, 0.0)))

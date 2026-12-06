@@ -247,6 +247,9 @@ def cmd_pack(args):
             ts = [fr[1]["t"] for fr in frames]
             idx = [i for i, t in enumerate(ts) if mv.strike["t"][0] - 1e-6 <= t <= mv.strike["t"][1] + 1e-6]
             a["strike"] = {"points": mv.strike["limb"].split("+"), "from": idx[0], "to": idx[-1]}
+            if not mv.air:
+                # a standing technique stays in its hit pose while the input is held
+                a["strike"]["hold"] = True
         meta["animations"][mv.name] = a
     with open(os.path.join(OUT, "karateka.json"), "w") as f:
         json.dump(meta, f, separators=(",", ":"))
