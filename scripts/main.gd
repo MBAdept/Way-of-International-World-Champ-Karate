@@ -306,7 +306,7 @@ func _run_shots(dir: String) -> void:
 	DirAccess.make_dir_recursive_absolute(dir)
 	await get_tree().create_timer(0.6).timeout
 	var shots := [["idle", 0, "a", ""], ["punch_head", 4, "a", "up_forward"], ["high_kick", 5, "a", "down_forward+fire"],
-			["spin_side_kick", 6, "a", "back+fire"], ["leg_sweep", 6, "a", "down"], ["jump_kick", 8, "a", "up+fire"],
+			["spin_side_kick", 9, "a", "back+fire"], ["leg_sweep", 6, "a", "down"], ["jump_kick", 8, "a", "up+fire"],
 			["split_kick", 7, "b", "up_back+fire"], ["flik_flak", 7, "b", "back+fire"],
 			["turn_high_kick", 7, "b", "down_back+fire"]]
 	show_points = false

@@ -2,7 +2,7 @@
 
 Ein vorgerendertes Spielersprite für ein Karate-Kampfspiel mit klassischer
 Joystick-Steuerung (8 Richtungen + Feuer): Karateka im weißen Keikogi mit
-weißem Gürtel, 20 Animationen, 267 Einzelbilder.
+weißem Gürtel, 20 Animationen, 270 Einzelbilder.
 
 Figur, Animationen und Kulisse sind Eigenentwicklungen. Übernommen ist die
 Spielmechanik – die Belegung „Richtung (+ Feuer) → Technik“ samt Punkten aus
@@ -78,6 +78,14 @@ Die Bewegungen sind bewusst steif und posenbetont gehalten:
   Schlüsselposen liegen 0,05 bis 0,10 s auseinander.
 - **Trefferpose:** schlagender Arm oder tretendes Bein sind durchgestreckt, der
   Rumpf bleibt in sich starr und lehnt sich als Ganzes zurück oder vor.
+- **Tritte:** Seittritte mit dem vorderen (linken) Bein. Der hintere Fuß rückt
+  als Standbein unter den Körper, das Becken öffnet sich zur Kamera, das Knie
+  kommt hoch, das Bein streckt durch. Der Oberkörper kippt dabei weit in die
+  Rücklage (rund 50° beim Fußstoß, rund 65° beim hohen Tritt und beim gedrehten
+  Seitstoß).
+- **Sprungtritt:** seitlicher Flugtritt – Oberkörper aufrecht und zur Kamera
+  geöffnet, vorderes Bein waagerecht gestreckt, das andere Bein unter dem Körper
+  angezogen, vorderer Arm über dem Trittbein, hintere Faust vor der Brust.
 - **Gehen:** Nachstellschritt, die Beine bleiben gestreckt.
 - **Sprünge:** kompakte Hocke, eng angezogene Beine in der Luft, kompakte
   Landung. Salti drehen als enge Kugel.
@@ -108,8 +116,8 @@ Dateien in `assets/karateka/`:
   "frames": 13, "duration": 0.7,
   "travel": [[x, y], …],          // Versatz der Figur je Bild in px (x vorwärts, y hoch)
   "end_travel": [0.0, 0.0],       // bleibender Versatz nach der Technik
-  "points": {"fist_R": [[x, y], …], "ball_R": …, "head": …},   // Körperpunkte relativ zum Anker
-  "strike": {"points": ["ball_R"], "from": 4, "to": 7,         // Trefferfenster (Bildnummern)
+  "points": {"fist_R": [[x, y], …], "ball_L": …, "head": …},   // Körperpunkte relativ zum Anker
+  "strike": {"points": ["ball_L"], "from": 4, "to": 7,         // Trefferfenster (Bildnummern)
              "hold": true}        // bleibt auf Bild "to" stehen, solange die Eingabe gehalten wird
 }
 ```
@@ -135,7 +143,7 @@ Figur schaut danach in die andere Richtung.
 | `turn_punch_head` | 10 | Drehung + Fauststoß zum Kopf |
 | `turn_punch_body` | 13 | Drehung + Fauststoß zum Bauch |
 | `turn_high_kick` | 15 | Drehung + hoher Fußstoß |
-| `spin_side_kick` | 14 | Gedrehter Seitstoß zum Kopf |
+| `spin_side_kick` | 17 | Gedrehter Seitstoß zum Kopf |
 | `headbutt` | 10 | Kopfstoß |
 | `jump` | 16 | Sprung |
 | `jump_kick` | 17 | Sprungtritt |
@@ -154,7 +162,7 @@ fighter.walk(1)                      # 1 vor, -1 zurück, 0 stehen bleiben
 fighter.play_move(&"high_kick")      # false, solange noch eine Technik läuft
 fighter.hold = true                  # Trefferpose halten (je Bild setzen, solange die Eingabe anliegt)
 fighter.is_striking()                # aktuelles Bild liegt im Trefferfenster
-fighter.point("ball_R")              # Weltposition eines Körperpunkts
+fighter.point("ball_L")              # Weltposition eines Körperpunkts
 fighter.move_finished.connect(...)   # Signale: move_started, move_finished
 ```
 
