@@ -80,9 +80,11 @@ Die Bewegungen sind bewusst steif und posenbetont gehalten:
   Rumpf bleibt in sich starr und lehnt sich als Ganzes zurück oder vor.
 - **Tritte:** Seittritte mit dem vorderen (linken) Bein. Der hintere Fuß rückt
   als Standbein unter den Körper, das Becken öffnet sich zur Kamera, das Knie
-  kommt hoch, das Bein streckt durch. Der Oberkörper kippt dabei weit in die
-  Rücklage (rund 50° beim Fußstoß, rund 65° beim hohen Tritt und beim gedrehten
-  Seitstoß).
+  kommt hoch, das Bein streckt durch. Becken, Oberkörper und Kopf kippen dabei
+  als eine Linie weit in die Rücklage (rund 30° beim tiefen Tritt, rund 65°
+  beim Fußstoß, rund 70° beim gedrehten Seitstoß, rund 75° – fast waagerecht –
+  beim hohen Tritt). Beide Füße sind im Profil zu sehen: der Standfuß zeigt zum
+  Gegner, der Trittfuß liegt gestreckt in Verlängerung des Beins.
 - **Sprungtritt:** seitlicher Flugtritt – Oberkörper aufrecht und zur Kamera
   geöffnet, vorderes Bein waagerecht gestreckt, das andere Bein unter dem Körper
   angezogen, vorderer Arm über dem Trittbein, hintere Faust vor der Brust.

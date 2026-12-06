@@ -256,14 +256,17 @@ def stand_on(p, side, slack=0.003):
 
 
 BODY_YAW = -84.0        # pelvis and chest opened to the camera
+STAND_YAW = -12.0       # standing foot: toes towards the opponent, seen from the side
+KICK_FOOT = dict(yaw=0.0, toe=-10.0, pole=(0.0, -0.45, 1.0))    # kicking foot in profile, instep on top
 
 
-def _side_on(lean, hip_part=0.78):
+def _side_on(lean, hip_part=0.9, head_part=0.9):
     """Standing on the right leg under the middle of the stance, body opened to
-    the camera and tipped back by `lean` degrees."""
+    the camera and tipped back by `lean` degrees: pelvis, chest and head stay
+    in one line.  The standing foot is seen in profile."""
     p = P(S, hips=dict(x=0.0, y=0.0, **tilt(BODY_YAW, lean * hip_part)), chest=tilt(BODY_YAW, lean),
-          head=tilt(-22.0, lean * 0.65),
-          foot_R=dict(x=0.0, y=0.0, yaw=-62.0, pitch=0.0, pole=(0.5, -0.87, 0.0)))
+          head=tilt(-22.0, lean * head_part),
+          foot_R=dict(x=0.0, y=0.0, yaw=STAND_YAW, pitch=0.0, pole=(1.0, -0.4, 0.0)))
     return stand_on(p, "R")
 
 
@@ -290,13 +293,14 @@ CHAMBER = _cross_guard(leg_to(_side_on(0.0), "L", elev=-54.0, over=0.61,
 def _half(elev, lean, arm_elev, over=0.92):
     """Leg half way out, the torso already tips back."""
     p = _side_on(lean)
-    leg_to(p, "L", elev=elev, over=over, flex=35.0, yaw=-20.0, toe=-10.0, pole=(0.25, -0.1, 1.0))
+    leg_to(p, "L", elev=elev, over=over, flex=60.0, yaw=0.0, toe=-6.0, pole=(0.25, -0.1, 1.0))
     return _kick_arms(p, arm_elev)
 
 
-def _kick(elev, lean, arm_elev, flex=32.0):
+def _kick(elev, lean, arm_elev, flex=62.0):
+    """Hit pose: leg locked, foot stretched along the leg and seen from the side."""
     p = _side_on(lean)
-    leg_to(p, "L", elev=elev, flex=flex, yaw=-28.0, toe=-22.0, pole=(0.0, -1.0, 0.25))
+    leg_to(p, "L", elev=elev, flex=flex, **KICK_FOOT)
     return _kick_arms(p, arm_elev)
 
 
@@ -310,27 +314,27 @@ def _kick_keys(half, kick, kick2, turned=None):
     return [K(t, q) for t, q in zip(_KICK_T, poses)]
 
 
-FK_HALF = _half(-22.0, 34.0, 16.0)
-FK_KICK = _kick(7.0, 58.0, 17.0)
-FK_KICK2 = _kick(6.0, 59.0, 17.0)
+FK_HALF = _half(-22.0, 40.0, 16.0)
+FK_KICK = _kick(8.0, 66.0, 15.0)
+FK_KICK2 = _kick(7.0, 67.0, 15.0)
 move("front_kick", [K(0.0, S)] + _kick_keys(FK_HALF, FK_KICK, FK_KICK2),
      strike=dict(limb="ball_L", t=(0.25, 0.40)), label="Fußstoß vorwärts")
 
-HK_HALF = _half(12.0, 48.0, 36.0, over=0.875)
-HK_KICK = _kick(48.0, 70.0, 44.0)
-HK_KICK2 = _kick(47.0, 71.0, 44.0)
+HK_HALF = _half(10.0, 52.0, 24.0, over=0.875)
+HK_KICK = _kick(41.0, 75.0, 29.0)
+HK_KICK2 = _kick(40.0, 76.0, 29.0)
 move("high_kick", [K(0.0, S)] + _kick_keys(HK_HALF, HK_KICK, HK_KICK2),
      strike=dict(limb="ball_L", t=(0.25, 0.40)), label="Hoher Fußstoß")
 
 
 def _low_kick(elev, lean):
     p = _side_on(lean)
-    leg_to(p, "L", elev=elev, flex=38.0, yaw=-25.0, toe=-18.0, pole=(0.0, -1.0, 0.25))
+    leg_to(p, "L", elev=elev, flex=62.0, **KICK_FOOT)
     return _cross_guard(p, lean)
 
 
-LK_KICK = _low_kick(-24.0, 28.0)
-LK_KICK2 = _low_kick(-25.0, 29.0)
+LK_KICK = _low_kick(-24.0, 32.0)
+LK_KICK2 = _low_kick(-25.0, 33.0)
 move("low_kick", [K(0.0, S), K(0.10, CHAMBER), K(0.20, LK_KICK), K(0.35, LK_KICK2), K(0.45, CHAMBER), K(0.60, S)],
      strike=dict(limb="ball_L", t=(0.20, 0.35)), label="Tiefer Fußstoß")
 
@@ -405,10 +409,10 @@ _sk_a = world_feet(
     L=dict(x=0.26, y=0.10, yaw=-125.0, pitch=32.0, pole=(1.0, 0.3, 0.0)),
     R=dict(x=0.0, y=0.0, yaw=-150.0, pole=(0.9, -0.4, 0.0)))
 SK_OUT = _kick(0.0, 60.0, 4.0)          # leg out, still pointing away from the opponent
-SK_ROUND = _kick(10.0, 66.0, 13.0)      # half way round
-SK_KICK = _kick(22.0, 72.0, 24.0)
-SK_KICK2 = _kick(21.0, 73.0, 24.0)
-SK_HALF = _half(-8.0, 44.0, 22.0)
+SK_ROUND = _kick(10.0, 67.0, 12.0)      # half way round
+SK_KICK = _kick(22.0, 73.0, 21.0)
+SK_KICK2 = _kick(21.0, 74.0, 21.0)
+SK_HALF = _half(-8.0, 46.0, 20.0)
 move("spin_side_kick",
      [K(0.0, S), K(0.10, _sk_a), K(0.20, _spun(CHAMBER, -180.0)), K(0.30, _spun(SK_OUT, -180.0)),
       K(0.38, _spun(SK_ROUND, -270.0)), K(0.45, _spun(SK_KICK, -360.0)), K(0.60, _spun(SK_KICK2, -360.0)),
