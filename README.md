@@ -78,22 +78,24 @@ Die Bewegungen sind bewusst steif und posenbetont gehalten:
   Schlüsselposen liegen 0,05 bis 0,10 s auseinander.
 - **Trefferpose:** schlagender Arm oder tretendes Bein sind durchgestreckt, der
   Rumpf bleibt in sich starr und lehnt sich als Ganzes zurück oder vor.
-- **Tritte:** Seittritte mit dem vorderen (linken) Bein. Der hintere Fuß rückt
-  als Standbein unter den Körper, das Becken öffnet sich zur Kamera, das Knie
-  kommt hoch, das Bein streckt durch, der Oberkörper geht weit in die
-  Rücklage.
-  - *Fußstoß und hoher Fußstoß* sind Stoßtritte mit der vollen Fußsohle (Zehen
-    angezogen). In der Endphase dreht das ganze Bein in der Hüfte, sodass die
-    Zehen zur Kamera zeigen (rund 90° beim Fußstoß, rund 75° beim hohen
-    Fußstoß), die Sohle bleibt zum Gegner gerichtet. Der Standfuß dreht dabei
-    auf dem Boden ebenfalls zur Kamera ein, das Knie folgt ihm (fester Stand,
-    Fuß, Knie und Becken in einer Linie). Der Knick sitzt in der Taille, der
-    Kopf bleibt aufrecht und schaut zum Gegner, die hintere Faust bleibt unten
-    am Gürtel. Die Linie Hüfte–Kopf liegt bei rund 60° (Fußstoß) bzw. rund 73°
-    (hoher Fußstoß, fast waagerecht).
-  - *Gedrehter Seitstoß und tiefer Tritt*: Becken, Oberkörper und Kopf kippen
-    als eine Linie (rund 67° bzw. 28°), der Trittfuß liegt gestreckt in
-    Verlängerung des Beins, der Standfuß zeigt im Profil zum Gegner.
+- **Tritte:** mit dem vorderen (linken) Bein. Der hintere Fuß rückt als
+  Standbein unter den Körper, das Becken öffnet sich zur Kamera, das Knie kommt
+  hoch, das Bein streckt durch, der Oberkörper geht weit in die Rücklage. Der
+  Knick sitzt in der Taille, der Kopf bleibt aufrecht und schaut zum Gegner.
+  Der Standfuß dreht während des Tritts auf dem Boden zur Kamera ein, das Knie
+  folgt ihm (fester Stand, Fuß, Knie und Becken in einer Linie).
+  - *Fußstoß, hoher Fußstoß und tiefer Fußstoß* sind Stoßtritte mit der vollen
+    Fußsohle (Zehen angezogen). In der Endphase dreht das ganze Bein in der
+    Hüfte, sodass die Zehen zur Kamera zeigen (rund 90°, beim hohen Fußstoß
+    rund 75°), die Sohle bleibt zum Gegner gerichtet. Die hintere Faust bleibt
+    unten am Gürtel, beim tiefen Fußstoß sind die Unterarme vor dem Körper
+    gekreuzt. Linie Hüfte–Kopf: rund 60° (Fußstoß), 73° (hoher Fußstoß, fast
+    waagerecht), 27° (tiefer Fußstoß).
+  - *Gedrehter Seitstoß zum Kopf:* volle Drehung auf dem Standfuß, das
+    gestreckte Bein schwingt (von oben gesehen im Uhrzeigersinn) von der
+    kamerafernen Seite heran und trifft die rechte Gesichtshälfte des Gegners
+    mit dem Fußrücken. Der Fuß ist dazu gestreckt und das Bein so gedreht, dass
+    der Fußrücken in Schwungrichtung zeigt. Linie Hüfte–Kopf rund 67°.
 - **Sprungtritt:** seitlicher Flugtritt – Oberkörper aufrecht und zur Kamera
   geöffnet, vorderes Bein waagerecht gestreckt, das andere Bein unter dem Körper
   angezogen, vorderer Arm über dem Trittbein, hintere Faust vor der Brust.
