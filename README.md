@@ -45,7 +45,11 @@ Grundstellung.
 Anders als in modernen Prüglern muss man erst an den Gegner herankommen, und
 das geht meist gefahrlos. Schläge und Tritte gewinnen deshalb keinen Raum: Die
 Figur steht danach wieder auf dem Punkt, an dem sie die Technik begonnen hat.
-Einzige Ausnahme ist der Sprungtritt (0,60 m nach vorn). Distanz überwinden
+Es gibt nur zwei Ausnahmen: den Sprungtritt (0,60 m nach vorn) und die
+Drehung + hoher Fußstoß aus Set B. Dort zieht der neue hintere Fuß während der
+Drehung bis an die Stelle des alten hinteren Fußes nach und wird zum Standbein,
+das Trittbein landet nach dem Tritt vorn. Die Figur steht danach in
+Gegenrichtung, eine Grundstellungsbreite (0,84 m) weiter. Distanz überwinden
 nur Gehen (0,42 m pro Schrittzyklus), Salto vorwärts (1,10 m), Salto
 rückwärts (1,00 m) und Flick-Flack (1,33 m), der Sprung ohne Tritt nur
 minimal (0,15 m).
@@ -167,7 +171,7 @@ Figur schaut danach in die andere Richtung.
 | `leg_sweep` | 13 | Fußfeger |
 | `turn_punch_head` | 10 | Drehung + Fauststoß zum Kopf |
 | `turn_punch_body` | 13 | Drehung + Fauststoß zum Bauch |
-| `turn_high_kick` | 15 | Drehung + hoher Fußstoß |
+| `turn_high_kick` | 16 | Drehung + hoher Fußstoß, endet 0,84 m weiter |
 | `spin_side_kick` | 17 | Gedrehter Seitstoß zum Kopf |
 | `headbutt` | 10 | Kopfstoß |
 | `jump` | 16 | Sprung |

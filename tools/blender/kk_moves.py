@@ -424,9 +424,29 @@ move("turn_punch_body",
      [K(0.0, S), K(0.10, FRONTAL), K(0.20, mirror(KNEEL)), K(0.30, mirror(KNEEL_PUNCH)), K(0.45, mirror(KNEEL_PUNCH2)),
       K(0.55, mirror(KNEEL)), K(0.70, mirror(S))],
      turn=True, strike=dict(limb="fist_R", t=(0.30, 0.45)), label="Drehung + Fauststoß zum Bauch")
+# The turning high kick gains ground: after the turn the new rear foot slides up
+# to where the new front foot stood and becomes the standing leg, the front leg
+# kicks and lands forward - the fighter ends one stance width (0.84 m) further
+# on in the new direction.
+def _shifted(pose, x):
+    return P(pose, root=dict(x=x))
+
+
+def _landed(x, settle=0.04):
+    """Turned stance at root x + settle, the feet already on their final spots
+    (the body settles the last few centimetres after the foot has landed)."""
+    p = _shifted(mirror(S), x + settle)
+    for side in "LR":
+        p["foot_" + side]["x"] += settle
+    return p
+
+
+_TK = -FRONT_X          # root during the kick: standing foot on the old rear foot's spot
 move("turn_high_kick",
-     [K(0.0, S), K(0.10, FRONTAL), K(0.20, mirror(CHAMBER)), K(0.25, mirror(HK_HALF)), K(0.35, mirror(HK_KICK)),
-      K(0.50, mirror(HK_KICK2)), K(0.60, mirror(HK_HALF)), K(0.65, mirror(CHAMBER)), K(0.80, mirror(S))],
+     [K(0.0, S), K(0.10, FRONTAL), K(0.20, _shifted(mirror(CHAMBER), _TK)), K(0.25, _shifted(mirror(HK_HALF), _TK)),
+      K(0.35, _shifted(mirror(HK_KICK), _TK)), K(0.50, _shifted(mirror(HK_KICK2), _TK)),
+      K(0.60, _shifted(mirror(HK_HALF), _TK)), K(0.65, _shifted(mirror(CHAMBER), _TK)),
+      K(0.80, _landed(2.0 * _TK)), K(0.85, _shifted(mirror(S), 2.0 * _TK))],
      turn=True, strike=dict(limb="ball_R", t=(0.35, 0.50)), label="Drehung + hoher Fußstoß")
 
 # spinning side kick: a full turn on the standing foot.  The fighter turns his
