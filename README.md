@@ -81,17 +81,19 @@ Die Bewegungen sind bewusst steif und posenbetont gehalten:
 - **Tritte:** Seittritte mit dem vorderen (linken) Bein. Der hintere Fuß rückt
   als Standbein unter den Körper, das Becken öffnet sich zur Kamera, das Knie
   kommt hoch, das Bein streckt durch, der Oberkörper geht weit in die
-  Rücklage. Der Standfuß zeigt im Profil zum Gegner.
+  Rücklage.
   - *Fußstoß und hoher Fußstoß* sind Stoßtritte mit der vollen Fußsohle (Zehen
     angezogen). In der Endphase dreht das ganze Bein in der Hüfte, sodass die
     Zehen zur Kamera zeigen (rund 90° beim Fußstoß, rund 75° beim hohen
-    Fußstoß), die Sohle bleibt zum Gegner gerichtet. Der Knick sitzt in der
-    Taille, der Kopf bleibt aufrecht und schaut zum Gegner, die hintere Faust
-    bleibt unten am Gürtel. Die Linie Hüfte–Kopf liegt bei rund 60° (Fußstoß)
-    bzw. rund 73° (hoher Fußstoß, fast waagerecht).
+    Fußstoß), die Sohle bleibt zum Gegner gerichtet. Der Standfuß dreht dabei
+    auf dem Boden ebenfalls zur Kamera ein, das Knie folgt ihm (fester Stand,
+    Fuß, Knie und Becken in einer Linie). Der Knick sitzt in der Taille, der
+    Kopf bleibt aufrecht und schaut zum Gegner, die hintere Faust bleibt unten
+    am Gürtel. Die Linie Hüfte–Kopf liegt bei rund 60° (Fußstoß) bzw. rund 73°
+    (hoher Fußstoß, fast waagerecht).
   - *Gedrehter Seitstoß und tiefer Tritt*: Becken, Oberkörper und Kopf kippen
     als eine Linie (rund 67° bzw. 28°), der Trittfuß liegt gestreckt in
-    Verlängerung des Beins.
+    Verlängerung des Beins, der Standfuß zeigt im Profil zum Gegner.
 - **Sprungtritt:** seitlicher Flugtritt – Oberkörper aufrecht und zur Kamera
   geöffnet, vorderes Bein waagerecht gestreckt, das andere Bein unter dem Körper
   angezogen, vorderer Arm über dem Trittbein, hintere Faust vor der Brust.

@@ -260,13 +260,16 @@ STAND_YAW = -12.0       # standing foot: toes towards the opponent, seen from th
 KICK_FOOT = dict(yaw=0.0, toe=-10.0, pole=(0.0, -0.45, 1.0))    # kicking foot in profile, instep on top
 
 
-def _side_on(lean, hip_part=0.9, head_part=0.9, head_yaw=-22.0):
+def _side_on(lean, hip_part=0.9, head_part=0.9, head_yaw=-22.0, stand_yaw=None):
     """Standing on the right leg under the middle of the stance, body opened to
     the camera and tipped back by `lean` degrees: pelvis, chest and head stay
     in one line.  The standing foot is seen in profile."""
     p = P(S, hips=dict(x=0.0, y=0.0, **tilt(BODY_YAW, lean * hip_part)), chest=tilt(BODY_YAW, lean),
           head=tilt(head_yaw, lean * head_part),
           foot_R=dict(x=0.0, y=0.0, yaw=STAND_YAW, pitch=0.0, pole=(1.0, -0.4, 0.0)))
+    if stand_yaw is not None:           # standing foot pivoted, the knee follows the toes
+        y = math.radians(stand_yaw)
+        p["foot_R"].update(yaw=stand_yaw, pole=(math.cos(y), math.sin(y), 0.0))
     return stand_on(p, "R")
 
 
@@ -316,13 +319,14 @@ def _kick_keys(half, kick, kick2, turned=None):
 
 # front and high kick: push kicks with the full sole.  The bend sits in the
 # waist (the pelvis tilts less than the chest), the head stays upright and
-# watches the opponent, the rear arm hangs down behind the body.
+# watches the opponent, the rear arm hangs down behind the body.  The standing
+# foot pivots on the ground until its toes point at the camera (grip).
 SOLE_FOOT = dict(yaw=0.0, roll=0.0, toe=0.0, pole=(0.0, -0.45, 1.0))
 
 
 def _push_body(lean, arm_elev, hip_part=0.7, head_part=0.3, head_yaw=-55.0, fist=(0.10, -0.06, -0.40),
-               elbow=(-0.7, -0.5, 0.0)):
-    p = _side_on(lean, hip_part=hip_part, head_part=head_part, head_yaw=head_yaw)
+               elbow=(-0.7, -0.5, 0.0), stand_yaw=-85.0):
+    p = _side_on(lean, hip_part=hip_part, head_part=head_part, head_yaw=head_yaw, stand_yaw=stand_yaw)
     arm_to(p, "L", elev=arm_elev, azim=-4.0, pole=(0.0, -0.3, -1.0), twist=0.0)
     arm_at(p, "R", *fist, pole=elbow, twist=0.0)          # rear fist down at the belt
     return p
@@ -348,8 +352,8 @@ def _roll_leg(p, side, elev, deg, azim=0.0):
     return p
 
 
-def _push_half(elev, lean, arm_elev, over=0.92, turn=0.0, **body):
-    p = _push_body(lean, arm_elev, **body)
+def _push_half(elev, lean, arm_elev, over=0.92, turn=0.0, stand_yaw=-50.0, **body):
+    p = _push_body(lean, arm_elev, stand_yaw=stand_yaw, **body)
     leg_to(p, "L", elev=elev, over=over, flex=12.0, yaw=0.0, roll=0.0, toe=0.0, pole=(0.25, -0.1, 1.0))
     return _roll_leg(p, "L", elev, turn)
 
