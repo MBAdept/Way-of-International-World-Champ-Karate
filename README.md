@@ -99,6 +99,10 @@ Die Bewegungen sind bewusst steif und posenbetont gehalten:
 - **Sprungtritt:** seitlicher Flugtritt – Oberkörper aufrecht und zur Kamera
   geöffnet, vorderes Bein waagerecht gestreckt, das andere Bein unter dem Körper
   angezogen, vorderer Arm über dem Trittbein, hintere Faust vor der Brust.
+- **Kopfstoß:** Technik für die kürzeste Distanz. Körper und Füße bleiben in
+  der Grundstellung, die Fäuste gehen an den Körper, der Kopf holt kurz aus
+  (Kinn hoch) und stößt aus dem Nacken nach vorn – ohne Einsatz des
+  Oberkörpers.
 - **Gehen:** Nachstellschritt, die Beine bleiben gestreckt.
 - **Sprünge:** kompakte Hocke, eng angezogene Beine in der Luft, kompakte
   Landung. Salti drehen als enge Kugel.

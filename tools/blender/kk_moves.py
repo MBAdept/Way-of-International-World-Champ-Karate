@@ -471,20 +471,18 @@ move("spin_side_kick",
      strike=dict(limb="ball_L", t=(0.45, 0.60)), label="Gedrehter Seitstoß zum Kopf")
 
 # ---------------------------------------------------------------------------
-# headbutt: the whole body tips forward like a plank, arms locked back
+# headbutt: a close-range technique.  Body and feet stay in the stance, the
+# head draws back (chin up) and snaps forward from the neck; both fists are
+# pulled in so the raised lead hand does not stand in front of the face.
 # ---------------------------------------------------------------------------
-def _headbutt(pitch, hips_x):
-    p = P(S, hips=dict(x=hips_x, z=0.80, yaw=-8.0, pitch=pitch * 0.7), chest=dict(yaw=-6.0, pitch=pitch),
-          head=dict(yaw=-4.0, pitch=pitch * 0.72),
-          foot_L=dict(x=0.80, yaw=0.0, pole=(1.0, 0.1, 0.3)), foot_R=dict(x=-0.14, yaw=-30.0, pitch=30.0))
-    arm_to(p, "L", elev=-28.0, azim=168.0, pole=(-0.2, 1.0, 0.3))
-    arm_to(p, "R", elev=-28.0, azim=-168.0, pole=(-0.2, -1.0, 0.3))
-    return p
+def _headbutt(nod):
+    return fists_in(P(S, head=dict(yaw=-4.0, pitch=nod)))
 
 
-HB_HIT = _headbutt(46.0, 0.36)
-HB_HIT2 = _headbutt(45.0, 0.355)
-move("headbutt", [K(0.0, S), K(0.10, PRE), K(0.20, HB_HIT), K(0.35, HB_HIT2), K(0.45, PRE), K(0.55, S)],
+HB_PREP = _headbutt(-14.0)
+HB_HIT = _headbutt(34.0)
+HB_HIT2 = _headbutt(33.0)
+move("headbutt", [K(0.0, S), K(0.10, HB_PREP), K(0.20, HB_HIT), K(0.35, HB_HIT2), K(0.45, HB_PREP), K(0.55, S)],
      strike=dict(limb="head", t=(0.20, 0.35)), label="Kopfstoß")
 
 # ---------------------------------------------------------------------------
