@@ -42,6 +42,14 @@ Schläge und Tritte am Boden bleiben in der Trefferpose stehen, solange die
 Eingabe gedrückt bleibt. Erst beim Loslassen geht die Figur zurück in die
 Grundstellung.
 
+Anders als in modernen Prüglern muss man erst an den Gegner herankommen, und
+das geht meist gefahrlos. Schläge und Tritte gewinnen deshalb keinen Raum: Die
+Figur steht danach wieder auf dem Punkt, an dem sie die Technik begonnen hat.
+Einzige Ausnahme ist der Sprungtritt (0,60 m nach vorn). Distanz überwinden
+nur Gehen (0,42 m pro Schrittzyklus), Salto vorwärts (1,10 m), Salto
+rückwärts (1,00 m) und Flick-Flack (1,33 m), der Sprung ohne Tritt nur
+minimal (0,15 m).
+
 ## Movesets
 
 Quelle ist die Tabelle `IK_Moves.ods` (aus dem Gedächtnis, unrecherchiert). Die

@@ -510,7 +510,7 @@ J_DOWN = P(S, hips=dict(z=0.95, yaw=-28.0), chest=dict(pitch=10.0, yaw=-34.0),
 move("jump",
      [K(0.0, S), K(0.10, CROUCH), K(0.15, TAKEOFF), K(0.30, J_TUCK), K(0.50, J_TUCK2), K(0.65, J_DOWN), K(0.72, LAND),
       K(0.85, S)],
-     feet="local", air=(0.15, 0.65, 0.75, 0.0), label="Sprung")
+     feet="local", air=(0.15, 0.65, 0.75, 0.15), label="Sprung")
 
 
 def _fly(elev, lean, hip_tilt):
