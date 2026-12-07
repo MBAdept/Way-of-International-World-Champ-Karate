@@ -10,7 +10,7 @@ same way.  Striking arms and legs are straight, the torso stays rigid.
 """
 import math
 
-from mathutils import Matrix, Vector
+from mathutils import Euler, Matrix, Vector
 
 from kk_anim import K, Move
 from kk_model import FOREARM, SHIN, SIDES, THIGH, UPPER_ARM, jv
@@ -260,12 +260,12 @@ STAND_YAW = -12.0       # standing foot: toes towards the opponent, seen from th
 KICK_FOOT = dict(yaw=0.0, toe=-10.0, pole=(0.0, -0.45, 1.0))    # kicking foot in profile, instep on top
 
 
-def _side_on(lean, hip_part=0.9, head_part=0.9):
+def _side_on(lean, hip_part=0.9, head_part=0.9, head_yaw=-22.0):
     """Standing on the right leg under the middle of the stance, body opened to
     the camera and tipped back by `lean` degrees: pelvis, chest and head stay
     in one line.  The standing foot is seen in profile."""
     p = P(S, hips=dict(x=0.0, y=0.0, **tilt(BODY_YAW, lean * hip_part)), chest=tilt(BODY_YAW, lean),
-          head=tilt(-22.0, lean * head_part),
+          head=tilt(head_yaw, lean * head_part),
           foot_R=dict(x=0.0, y=0.0, yaw=STAND_YAW, pitch=0.0, pole=(1.0, -0.4, 0.0)))
     return stand_on(p, "R")
 
@@ -314,15 +314,63 @@ def _kick_keys(half, kick, kick2, turned=None):
     return [K(t, q) for t, q in zip(_KICK_T, poses)]
 
 
-FK_HALF = _half(-22.0, 40.0, 16.0)
-FK_KICK = _kick(8.0, 66.0, 15.0)
-FK_KICK2 = _kick(7.0, 67.0, 15.0)
+# front and high kick: push kicks with the full sole.  The bend sits in the
+# waist (the pelvis tilts less than the chest), the head stays upright and
+# watches the opponent, the rear arm hangs down behind the body.
+SOLE_FOOT = dict(yaw=0.0, roll=0.0, toe=0.0, pole=(0.0, -0.45, 1.0))
+
+
+def _push_body(lean, arm_elev, hip_part=0.7, head_part=0.3, head_yaw=-55.0, fist=(0.10, -0.06, -0.40),
+               elbow=(-0.7, -0.5, 0.0)):
+    p = _side_on(lean, hip_part=hip_part, head_part=head_part, head_yaw=head_yaw)
+    arm_to(p, "L", elev=arm_elev, azim=-4.0, pole=(0.0, -0.3, -1.0), twist=0.0)
+    arm_at(p, "R", *fist, pole=elbow, twist=0.0)          # rear fist down at the belt
+    return p
+
+
+def _roll_leg(p, side, elev, deg, azim=0.0):
+    """Turn foot and knee together by `deg` degrees about the axis hip joint ->
+    ankle, positive = toes towards the camera (the whole leg rotates in the
+    hip, so the ankle does not twist)."""
+    if not deg:
+        return p
+    f = p["foot_" + side]
+    r = Matrix.Rotation(math.radians(deg), 3, _dir(elev, azim))
+    old = Euler((math.radians(f["roll"]), math.radians(f["pitch"]), math.radians(f["yaw"])), "XYZ")
+    e = (r @ old.to_matrix()).to_euler("XYZ")
+    # the same orientation has two Euler forms; take the one with the smaller
+    # angles so that the key poses interpolate without the foot flipping over
+    a = (math.degrees(e.x), math.degrees(e.y), math.degrees(e.z))
+    b = (a[0] + 180.0, 180.0 - a[1], a[2] + 180.0)
+    a, b = [tuple((v + 180.0) % 360.0 - 180.0 for v in c) for c in (a, b)]
+    f["roll"], f["pitch"], f["yaw"] = min((a, b), key=lambda c: sum(abs(v) for v in c))
+    f["pole"] = tuple(r @ Vector(f["pole"]))
+    return p
+
+
+def _push_half(elev, lean, arm_elev, over=0.92, turn=0.0, **body):
+    p = _push_body(lean, arm_elev, **body)
+    leg_to(p, "L", elev=elev, over=over, flex=12.0, yaw=0.0, roll=0.0, toe=0.0, pole=(0.25, -0.1, 1.0))
+    return _roll_leg(p, "L", elev, turn)
+
+
+def _push_kick(elev, lean, arm_elev, turn=0.0, **body):
+    """Hit pose: leg locked, toes pulled up so the whole sole meets the target,
+    the foot turned by `turn` degrees towards the camera (side kick foot)."""
+    p = leg_to(_push_body(lean, arm_elev, **body), "L", elev=elev, flex=0.0, **SOLE_FOOT)
+    return _roll_leg(p, "L", elev, turn)
+
+
+FK_HALF = _push_half(-22.0, 48.0, 16.0, turn=40.0)
+FK_KICK = _push_kick(8.0, 80.0, 18.0, turn=90.0)
+FK_KICK2 = _push_kick(7.0, 81.0, 18.0, turn=90.0)
 move("front_kick", [K(0.0, S)] + _kick_keys(FK_HALF, FK_KICK, FK_KICK2),
      strike=dict(limb="ball_L", t=(0.25, 0.40)), label="Fußstoß vorwärts")
 
-HK_HALF = _half(10.0, 52.0, 24.0, over=0.875)
-HK_KICK = _kick(41.0, 75.0, 29.0)
-HK_KICK2 = _kick(40.0, 76.0, 29.0)
+_HK_BODY = dict(hip_part=0.72, fist=(0.04, -0.06, -0.47))     # rear arm hangs almost straight
+HK_HALF = _push_half(10.0, 62.0, 24.0, over=0.875, turn=35.0, **_HK_BODY)
+HK_KICK = _push_kick(41.0, 94.0, 30.0, turn=75.0, **_HK_BODY)
+HK_KICK2 = _push_kick(40.0, 95.0, 30.0, turn=75.0, **_HK_BODY)
 move("high_kick", [K(0.0, S)] + _kick_keys(HK_HALF, HK_KICK, HK_KICK2),
      strike=dict(limb="ball_L", t=(0.25, 0.40)), label="Hoher Fußstoß")
 
