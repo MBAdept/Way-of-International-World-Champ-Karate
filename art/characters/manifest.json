@@ -1,0 +1,1158 @@
+{
+ "generator": "Higgsfield, seedream_5_5, 16:9, 2k (2720x1536 PNG)",
+ "date": "2026-12-19",
+ "images": [
+  {
+   "index": 0,
+   "figure": "player",
+   "variant": 1,
+   "job_id": "c594f6fb-d561-427d-8408-1556a04103be",
+   "file": "hf_20261219_133920_c594f6fb-d561-427d-8408-1556a04103be.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_133920_c594f6fb-d561-427d-8408-1556a04103be.png"
+  },
+  {
+   "index": 1,
+   "figure": "player",
+   "variant": 2,
+   "job_id": "b2ef09e8-1d44-4abf-9e19-3eab397236df",
+   "file": "hf_20261219_133920_b2ef09e8-1d44-4abf-9e19-3eab397236df.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_133920_b2ef09e8-1d44-4abf-9e19-3eab397236df.png"
+  },
+  {
+   "index": 2,
+   "figure": "player",
+   "variant": 3,
+   "job_id": "76e20808-dc79-4567-8d76-f73125c98939",
+   "file": "hf_20261219_133922_76e20808-dc79-4567-8d76-f73125c98939.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_133922_76e20808-dc79-4567-8d76-f73125c98939.png"
+  },
+  {
+   "index": 3,
+   "figure": "player",
+   "variant": 4,
+   "job_id": "0b326aa9-3ba8-46da-bb3f-080ca9acd220",
+   "file": "hf_20261219_133922_0b326aa9-3ba8-46da-bb3f-080ca9acd220.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_133922_0b326aa9-3ba8-46da-bb3f-080ca9acd220.png"
+  },
+  {
+   "index": 4,
+   "figure": "opp01",
+   "variant": 1,
+   "job_id": "86f8ed7e-f14b-464b-92e8-f7e602b218c8",
+   "file": "hf_20261219_134243_86f8ed7e-f14b-464b-92e8-f7e602b218c8.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134243_86f8ed7e-f14b-464b-92e8-f7e602b218c8.png"
+  },
+  {
+   "index": 5,
+   "figure": "opp01",
+   "variant": 2,
+   "job_id": "d8ecfb3f-bbbc-414b-897c-d4cd9443e2dc",
+   "file": "hf_20261219_134242_d8ecfb3f-bbbc-414b-897c-d4cd9443e2dc.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134242_d8ecfb3f-bbbc-414b-897c-d4cd9443e2dc.png"
+  },
+  {
+   "index": 6,
+   "figure": "opp01",
+   "variant": 3,
+   "job_id": "70efcd59-07a0-4797-bfdc-015d96edafd0",
+   "file": "hf_20261219_134245_70efcd59-07a0-4797-bfdc-015d96edafd0.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134245_70efcd59-07a0-4797-bfdc-015d96edafd0.png"
+  },
+  {
+   "index": 7,
+   "figure": "opp01",
+   "variant": 4,
+   "job_id": "5321352f-5cc2-4be5-907c-031bb44c9795",
+   "file": "hf_20261219_134245_5321352f-5cc2-4be5-907c-031bb44c9795.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134245_5321352f-5cc2-4be5-907c-031bb44c9795.png"
+  },
+  {
+   "index": 8,
+   "figure": "opp02",
+   "variant": 1,
+   "job_id": "799cc839-5f25-47e0-8e16-c579165b33be",
+   "file": "hf_20261219_134244_799cc839-5f25-47e0-8e16-c579165b33be.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134244_799cc839-5f25-47e0-8e16-c579165b33be.png"
+  },
+  {
+   "index": 9,
+   "figure": "opp02",
+   "variant": 2,
+   "job_id": "90809a1b-1110-4cbb-8d6f-b676f92689de",
+   "file": "hf_20261219_134240_90809a1b-1110-4cbb-8d6f-b676f92689de.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134240_90809a1b-1110-4cbb-8d6f-b676f92689de.png"
+  },
+  {
+   "index": 10,
+   "figure": "opp02",
+   "variant": 3,
+   "job_id": "874b936b-fc86-425e-8c0d-48cc9a3f0906",
+   "file": "hf_20261219_134245_874b936b-fc86-425e-8c0d-48cc9a3f0906.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134245_874b936b-fc86-425e-8c0d-48cc9a3f0906.png"
+  },
+  {
+   "index": 11,
+   "figure": "opp02",
+   "variant": 4,
+   "job_id": "911e435b-c4a9-4855-b073-cb773820b743",
+   "file": "hf_20261219_134246_911e435b-c4a9-4855-b073-cb773820b743.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134246_911e435b-c4a9-4855-b073-cb773820b743.png"
+  },
+  {
+   "index": 12,
+   "figure": "opp03",
+   "variant": 1,
+   "job_id": "6cf51467-b7da-460f-95d1-3bf3a64cf4a3",
+   "file": "hf_20261219_134239_6cf51467-b7da-460f-95d1-3bf3a64cf4a3.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134239_6cf51467-b7da-460f-95d1-3bf3a64cf4a3.png"
+  },
+  {
+   "index": 13,
+   "figure": "opp03",
+   "variant": 2,
+   "job_id": "fbabf178-f75a-4041-bdce-6b79bdd0c00c",
+   "file": "hf_20261219_134240_fbabf178-f75a-4041-bdce-6b79bdd0c00c.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134240_fbabf178-f75a-4041-bdce-6b79bdd0c00c.png"
+  },
+  {
+   "index": 14,
+   "figure": "opp03",
+   "variant": 3,
+   "job_id": "5642491f-6c84-4bda-93d8-6d357ad44a57",
+   "file": "hf_20261219_134246_5642491f-6c84-4bda-93d8-6d357ad44a57.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134246_5642491f-6c84-4bda-93d8-6d357ad44a57.png"
+  },
+  {
+   "index": 15,
+   "figure": "opp03",
+   "variant": 4,
+   "job_id": "8def55bf-5bc8-4cbd-bce7-a3f59760e976",
+   "file": "hf_20261219_134244_8def55bf-5bc8-4cbd-bce7-a3f59760e976.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134244_8def55bf-5bc8-4cbd-bce7-a3f59760e976.png"
+  },
+  {
+   "index": 16,
+   "figure": "opp04",
+   "variant": 1,
+   "job_id": "211f364b-df77-4f99-87bb-cd3ecfef5631",
+   "file": "hf_20261219_134304_211f364b-df77-4f99-87bb-cd3ecfef5631.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134304_211f364b-df77-4f99-87bb-cd3ecfef5631.png"
+  },
+  {
+   "index": 17,
+   "figure": "opp04",
+   "variant": 2,
+   "job_id": "f173803b-9611-40f5-9a3b-68352f8c25ac",
+   "file": "hf_20261219_134306_f173803b-9611-40f5-9a3b-68352f8c25ac.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134306_f173803b-9611-40f5-9a3b-68352f8c25ac.png"
+  },
+  {
+   "index": 18,
+   "figure": "opp04",
+   "variant": 3,
+   "job_id": "4014634c-529f-45c7-a848-8ceaa83b794e",
+   "file": "hf_20261219_134302_4014634c-529f-45c7-a848-8ceaa83b794e.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134302_4014634c-529f-45c7-a848-8ceaa83b794e.png"
+  },
+  {
+   "index": 19,
+   "figure": "opp04",
+   "variant": 4,
+   "job_id": "da355872-d4d6-49a9-a49c-4fffdc02dbed",
+   "file": "hf_20261219_134307_da355872-d4d6-49a9-a49c-4fffdc02dbed.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134307_da355872-d4d6-49a9-a49c-4fffdc02dbed.png"
+  },
+  {
+   "index": 20,
+   "figure": "opp05",
+   "variant": 1,
+   "job_id": "af00fce4-17ac-425b-9446-f43325bdc0ef",
+   "file": "hf_20261219_134302_af00fce4-17ac-425b-9446-f43325bdc0ef.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134302_af00fce4-17ac-425b-9446-f43325bdc0ef.png"
+  },
+  {
+   "index": 21,
+   "figure": "opp05",
+   "variant": 2,
+   "job_id": "02155445-dfa0-40f9-9ba2-6701dcb33c09",
+   "file": "hf_20261219_134302_02155445-dfa0-40f9-9ba2-6701dcb33c09.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134302_02155445-dfa0-40f9-9ba2-6701dcb33c09.png"
+  },
+  {
+   "index": 22,
+   "figure": "opp05",
+   "variant": 3,
+   "job_id": "5ca50669-c1f7-4bcc-bc36-23e18e541b37",
+   "file": "hf_20261219_134310_5ca50669-c1f7-4bcc-bc36-23e18e541b37.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134310_5ca50669-c1f7-4bcc-bc36-23e18e541b37.png"
+  },
+  {
+   "index": 23,
+   "figure": "opp05",
+   "variant": 4,
+   "job_id": "32d7409b-6aaa-4324-9b01-9767f692b0f1",
+   "file": "hf_20261219_134304_32d7409b-6aaa-4324-9b01-9767f692b0f1.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134304_32d7409b-6aaa-4324-9b01-9767f692b0f1.png"
+  },
+  {
+   "index": 24,
+   "figure": "opp06",
+   "variant": 1,
+   "job_id": "dbd1c983-1c03-482a-8fdf-240a37ae5a76",
+   "file": "hf_20261219_134305_dbd1c983-1c03-482a-8fdf-240a37ae5a76.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134305_dbd1c983-1c03-482a-8fdf-240a37ae5a76.png"
+  },
+  {
+   "index": 25,
+   "figure": "opp06",
+   "variant": 2,
+   "job_id": "f7f2df56-cbb8-4201-928c-63071d997386",
+   "file": "hf_20261219_134308_f7f2df56-cbb8-4201-928c-63071d997386.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134308_f7f2df56-cbb8-4201-928c-63071d997386.png"
+  },
+  {
+   "index": 26,
+   "figure": "opp06",
+   "variant": 3,
+   "job_id": "99fb7877-489c-412c-af01-b2bda3daa804",
+   "file": "hf_20261219_134305_99fb7877-489c-412c-af01-b2bda3daa804.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134305_99fb7877-489c-412c-af01-b2bda3daa804.png"
+  },
+  {
+   "index": 27,
+   "figure": "opp06",
+   "variant": 4,
+   "job_id": "246dd025-c6e6-4afb-8c12-69649c76d67f",
+   "file": "hf_20261219_134303_246dd025-c6e6-4afb-8c12-69649c76d67f.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134303_246dd025-c6e6-4afb-8c12-69649c76d67f.png"
+  },
+  {
+   "index": 28,
+   "figure": "opp07",
+   "variant": 1,
+   "job_id": "85251c7a-e579-45cf-b31e-586e01f3c16e",
+   "file": "hf_20261219_134323_85251c7a-e579-45cf-b31e-586e01f3c16e.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134323_85251c7a-e579-45cf-b31e-586e01f3c16e.png"
+  },
+  {
+   "index": 29,
+   "figure": "opp07",
+   "variant": 2,
+   "job_id": "e40802be-329b-438b-93c0-c138fc0da1a1",
+   "file": "hf_20261219_134317_e40802be-329b-438b-93c0-c138fc0da1a1.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134317_e40802be-329b-438b-93c0-c138fc0da1a1.png"
+  },
+  {
+   "index": 30,
+   "figure": "opp07",
+   "variant": 3,
+   "job_id": "51aefe65-e21f-4056-83ce-e77838394951",
+   "file": "hf_20261219_134316_51aefe65-e21f-4056-83ce-e77838394951.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134316_51aefe65-e21f-4056-83ce-e77838394951.png"
+  },
+  {
+   "index": 31,
+   "figure": "opp07",
+   "variant": 4,
+   "job_id": "cfd26d3b-d8cf-401f-90bd-3b36cf04a3c6",
+   "file": "hf_20261219_134321_cfd26d3b-d8cf-401f-90bd-3b36cf04a3c6.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134321_cfd26d3b-d8cf-401f-90bd-3b36cf04a3c6.png"
+  },
+  {
+   "index": 32,
+   "figure": "opp08",
+   "variant": 1,
+   "job_id": "e60984e3-5d94-4d86-ae0c-fde9118e356f",
+   "file": "hf_20261219_134322_e60984e3-5d94-4d86-ae0c-fde9118e356f.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134322_e60984e3-5d94-4d86-ae0c-fde9118e356f.png"
+  },
+  {
+   "index": 33,
+   "figure": "opp08",
+   "variant": 2,
+   "job_id": "995aad0a-a40e-4798-a240-c3504de55408",
+   "file": "hf_20261219_134319_995aad0a-a40e-4798-a240-c3504de55408.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134319_995aad0a-a40e-4798-a240-c3504de55408.png"
+  },
+  {
+   "index": 34,
+   "figure": "opp08",
+   "variant": 3,
+   "job_id": "179fd404-7295-41d3-a20c-2f11ac8d7b3e",
+   "file": "hf_20261219_134321_179fd404-7295-41d3-a20c-2f11ac8d7b3e.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134321_179fd404-7295-41d3-a20c-2f11ac8d7b3e.png"
+  },
+  {
+   "index": 35,
+   "figure": "opp08",
+   "variant": 4,
+   "job_id": "2c3ce6f2-b96a-45e0-8cd7-37e6ba2f0133",
+   "file": "hf_20261219_134316_2c3ce6f2-b96a-45e0-8cd7-37e6ba2f0133.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134316_2c3ce6f2-b96a-45e0-8cd7-37e6ba2f0133.png"
+  },
+  {
+   "index": 36,
+   "figure": "opp09",
+   "variant": 1,
+   "job_id": "5ba98737-febb-454c-a54d-8720a2bf2b22",
+   "file": "hf_20261219_134316_5ba98737-febb-454c-a54d-8720a2bf2b22.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134316_5ba98737-febb-454c-a54d-8720a2bf2b22.png"
+  },
+  {
+   "index": 37,
+   "figure": "opp09",
+   "variant": 2,
+   "job_id": "38c76cce-0914-40f5-86e4-91fcb0f55461",
+   "file": "hf_20261219_134320_38c76cce-0914-40f5-86e4-91fcb0f55461.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134320_38c76cce-0914-40f5-86e4-91fcb0f55461.png"
+  },
+  {
+   "index": 38,
+   "figure": "opp09",
+   "variant": 3,
+   "job_id": "3c57acad-ce22-4fe5-932c-b89d3ffafe91",
+   "file": "hf_20261219_134319_3c57acad-ce22-4fe5-932c-b89d3ffafe91.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134319_3c57acad-ce22-4fe5-932c-b89d3ffafe91.png"
+  },
+  {
+   "index": 39,
+   "figure": "opp09",
+   "variant": 4,
+   "job_id": "177ce326-48e6-4582-bb28-99c09b7007a4",
+   "file": "hf_20261219_134315_177ce326-48e6-4582-bb28-99c09b7007a4.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134315_177ce326-48e6-4582-bb28-99c09b7007a4.png"
+  },
+  {
+   "index": 40,
+   "figure": "opp10",
+   "variant": 1,
+   "job_id": "74a0a96f-6a4e-42d8-ad19-c3d906460caf",
+   "file": "hf_20261219_134334_74a0a96f-6a4e-42d8-ad19-c3d906460caf.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134334_74a0a96f-6a4e-42d8-ad19-c3d906460caf.png"
+  },
+  {
+   "index": 41,
+   "figure": "opp10",
+   "variant": 2,
+   "job_id": "5314d2da-d899-46c7-8ea3-5ea9b27f62ca",
+   "file": "hf_20261219_134328_5314d2da-d899-46c7-8ea3-5ea9b27f62ca.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134328_5314d2da-d899-46c7-8ea3-5ea9b27f62ca.png"
+  },
+  {
+   "index": 42,
+   "figure": "opp10",
+   "variant": 3,
+   "job_id": "d1d9461f-7d2b-4437-9483-40a7cf330266",
+   "file": "hf_20261219_134331_d1d9461f-7d2b-4437-9483-40a7cf330266.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134331_d1d9461f-7d2b-4437-9483-40a7cf330266.png"
+  },
+  {
+   "index": 43,
+   "figure": "opp10",
+   "variant": 4,
+   "job_id": "4f4473c3-3104-40cf-a910-9142aa949c4e",
+   "file": "hf_20261219_134327_4f4473c3-3104-40cf-a910-9142aa949c4e.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134327_4f4473c3-3104-40cf-a910-9142aa949c4e.png"
+  },
+  {
+   "index": 44,
+   "figure": "opp11",
+   "variant": 1,
+   "job_id": "2e99773a-21d0-4fc6-bc20-83966a0dc6b9",
+   "file": "hf_20261219_134331_2e99773a-21d0-4fc6-bc20-83966a0dc6b9.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134331_2e99773a-21d0-4fc6-bc20-83966a0dc6b9.png"
+  },
+  {
+   "index": 45,
+   "figure": "opp11",
+   "variant": 2,
+   "job_id": "6a151524-c549-49e7-9d69-bf6db302b5e3",
+   "file": "hf_20261219_134330_6a151524-c549-49e7-9d69-bf6db302b5e3.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134330_6a151524-c549-49e7-9d69-bf6db302b5e3.png"
+  },
+  {
+   "index": 46,
+   "figure": "opp11",
+   "variant": 3,
+   "job_id": "e0560a8e-e5bd-427b-b8b7-4ad3fb9c9e08",
+   "file": "hf_20261219_134331_e0560a8e-e5bd-427b-b8b7-4ad3fb9c9e08.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134331_e0560a8e-e5bd-427b-b8b7-4ad3fb9c9e08.png"
+  },
+  {
+   "index": 47,
+   "figure": "opp11",
+   "variant": 4,
+   "job_id": "b23e03f1-8dc5-44ad-bb21-55a4ef420cba",
+   "file": "hf_20261219_134327_b23e03f1-8dc5-44ad-bb21-55a4ef420cba.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134327_b23e03f1-8dc5-44ad-bb21-55a4ef420cba.png"
+  },
+  {
+   "index": 48,
+   "figure": "opp12",
+   "variant": 1,
+   "job_id": "46583bb6-2b4d-4183-9172-b17312f308c9",
+   "file": "hf_20261219_134328_46583bb6-2b4d-4183-9172-b17312f308c9.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134328_46583bb6-2b4d-4183-9172-b17312f308c9.png"
+  },
+  {
+   "index": 49,
+   "figure": "opp12",
+   "variant": 2,
+   "job_id": "01a1180d-e0c7-4613-a60d-8f10dc863cd5",
+   "file": "hf_20261219_134330_01a1180d-e0c7-4613-a60d-8f10dc863cd5.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134330_01a1180d-e0c7-4613-a60d-8f10dc863cd5.png"
+  },
+  {
+   "index": 50,
+   "figure": "opp12",
+   "variant": 3,
+   "job_id": "f02f2f8c-e7be-480d-addf-0cc968921ae7",
+   "file": "hf_20261219_134328_f02f2f8c-e7be-480d-addf-0cc968921ae7.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134328_f02f2f8c-e7be-480d-addf-0cc968921ae7.png"
+  },
+  {
+   "index": 51,
+   "figure": "opp12",
+   "variant": 4,
+   "job_id": "27acca52-67d7-4009-bd03-08beb8c8bf4d",
+   "file": "hf_20261219_134333_27acca52-67d7-4009-bd03-08beb8c8bf4d.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134333_27acca52-67d7-4009-bd03-08beb8c8bf4d.png"
+  },
+  {
+   "index": 52,
+   "figure": "opp13",
+   "variant": 1,
+   "job_id": "7d8e45e5-ab6d-4d2b-844a-441ffb96eb4a",
+   "file": "hf_20261219_134354_7d8e45e5-ab6d-4d2b-844a-441ffb96eb4a.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134354_7d8e45e5-ab6d-4d2b-844a-441ffb96eb4a.png"
+  },
+  {
+   "index": 53,
+   "figure": "opp13",
+   "variant": 2,
+   "job_id": "05b650e2-f71a-4414-bfac-f3fa00ba5641",
+   "file": "hf_20261219_134356_05b650e2-f71a-4414-bfac-f3fa00ba5641.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134356_05b650e2-f71a-4414-bfac-f3fa00ba5641.png"
+  },
+  {
+   "index": 54,
+   "figure": "opp13",
+   "variant": 3,
+   "job_id": "b6e663f4-ceb9-4928-b220-c09c3e01cd69",
+   "file": "hf_20261219_134357_b6e663f4-ceb9-4928-b220-c09c3e01cd69.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134357_b6e663f4-ceb9-4928-b220-c09c3e01cd69.png"
+  },
+  {
+   "index": 55,
+   "figure": "opp13",
+   "variant": 4,
+   "job_id": "a99fdf29-ba92-4def-b2df-454642d8b773",
+   "file": "hf_20261219_134354_a99fdf29-ba92-4def-b2df-454642d8b773.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134354_a99fdf29-ba92-4def-b2df-454642d8b773.png"
+  },
+  {
+   "index": 56,
+   "figure": "opp14",
+   "variant": 1,
+   "job_id": "212284d4-6f73-454f-9e53-baf95d9e9932",
+   "file": "hf_20261219_134357_212284d4-6f73-454f-9e53-baf95d9e9932.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134357_212284d4-6f73-454f-9e53-baf95d9e9932.png"
+  },
+  {
+   "index": 57,
+   "figure": "opp14",
+   "variant": 2,
+   "job_id": "a30f38c2-df8d-446a-9e28-643e076c7b5c",
+   "file": "hf_20261219_134359_a30f38c2-df8d-446a-9e28-643e076c7b5c.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134359_a30f38c2-df8d-446a-9e28-643e076c7b5c.png"
+  },
+  {
+   "index": 58,
+   "figure": "opp14",
+   "variant": 3,
+   "job_id": "d067c8a5-8238-4f4a-b5c0-a3f2ac07ea10",
+   "file": "hf_20261219_134355_d067c8a5-8238-4f4a-b5c0-a3f2ac07ea10.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134355_d067c8a5-8238-4f4a-b5c0-a3f2ac07ea10.png"
+  },
+  {
+   "index": 59,
+   "figure": "opp14",
+   "variant": 4,
+   "job_id": "cb9e6177-ed6c-4622-8c61-a37b9fa252e2",
+   "file": "hf_20261219_134359_cb9e6177-ed6c-4622-8c61-a37b9fa252e2.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134359_cb9e6177-ed6c-4622-8c61-a37b9fa252e2.png"
+  },
+  {
+   "index": 60,
+   "figure": "opp15",
+   "variant": 1,
+   "job_id": "b2293158-2434-411d-ab8e-b22f30dbd7d3",
+   "file": "hf_20261219_134357_b2293158-2434-411d-ab8e-b22f30dbd7d3.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134357_b2293158-2434-411d-ab8e-b22f30dbd7d3.png"
+  },
+  {
+   "index": 61,
+   "figure": "opp15",
+   "variant": 2,
+   "job_id": "7670969a-be87-43b6-a4b3-409eff5c87de",
+   "file": "hf_20261219_134359_7670969a-be87-43b6-a4b3-409eff5c87de.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134359_7670969a-be87-43b6-a4b3-409eff5c87de.png"
+  },
+  {
+   "index": 62,
+   "figure": "opp15",
+   "variant": 3,
+   "job_id": "46cfeccd-e883-41a8-ae53-7bfde0dbe56c",
+   "file": "hf_20261219_134355_46cfeccd-e883-41a8-ae53-7bfde0dbe56c.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134355_46cfeccd-e883-41a8-ae53-7bfde0dbe56c.png"
+  },
+  {
+   "index": 63,
+   "figure": "opp15",
+   "variant": 4,
+   "job_id": "4d45084b-40f3-4904-94ff-c1945f7d49a4",
+   "file": "hf_20261219_134358_4d45084b-40f3-4904-94ff-c1945f7d49a4.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134358_4d45084b-40f3-4904-94ff-c1945f7d49a4.png"
+  },
+  {
+   "index": 64,
+   "figure": "opp16",
+   "variant": 1,
+   "job_id": "8984446c-a12d-4046-995c-4a67d5889d59",
+   "file": "hf_20261219_134404_8984446c-a12d-4046-995c-4a67d5889d59.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134404_8984446c-a12d-4046-995c-4a67d5889d59.png"
+  },
+  {
+   "index": 65,
+   "figure": "opp16",
+   "variant": 2,
+   "job_id": "76731b00-677b-4232-8dab-aec286d81dd8",
+   "file": "hf_20261219_134405_76731b00-677b-4232-8dab-aec286d81dd8.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134405_76731b00-677b-4232-8dab-aec286d81dd8.png"
+  },
+  {
+   "index": 66,
+   "figure": "opp16",
+   "variant": 3,
+   "job_id": "a408c385-3b47-4b9f-808e-fb2006f7c8f9",
+   "file": "hf_20261219_134405_a408c385-3b47-4b9f-808e-fb2006f7c8f9.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134405_a408c385-3b47-4b9f-808e-fb2006f7c8f9.png"
+  },
+  {
+   "index": 67,
+   "figure": "opp16",
+   "variant": 4,
+   "job_id": "a04f9a2e-5037-4b50-8ea7-12436b241ee4",
+   "file": "hf_20261219_134412_a04f9a2e-5037-4b50-8ea7-12436b241ee4.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134412_a04f9a2e-5037-4b50-8ea7-12436b241ee4.png"
+  },
+  {
+   "index": 68,
+   "figure": "opp17",
+   "variant": 1,
+   "job_id": "4e4aeb73-c657-4fb8-b159-5647533a85a9",
+   "file": "hf_20261219_134408_4e4aeb73-c657-4fb8-b159-5647533a85a9.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134408_4e4aeb73-c657-4fb8-b159-5647533a85a9.png"
+  },
+  {
+   "index": 69,
+   "figure": "opp17",
+   "variant": 2,
+   "job_id": "73f50e3e-0bcd-4e80-8e7a-8b16c8875d5c",
+   "file": "hf_20261219_134406_73f50e3e-0bcd-4e80-8e7a-8b16c8875d5c.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134406_73f50e3e-0bcd-4e80-8e7a-8b16c8875d5c.png"
+  },
+  {
+   "index": 70,
+   "figure": "opp17",
+   "variant": 3,
+   "job_id": "d47559ac-1f44-479c-bdfb-58a5d6f1005c",
+   "file": "hf_20261219_134409_d47559ac-1f44-479c-bdfb-58a5d6f1005c.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134409_d47559ac-1f44-479c-bdfb-58a5d6f1005c.png"
+  },
+  {
+   "index": 71,
+   "figure": "opp17",
+   "variant": 4,
+   "job_id": "b9b2031f-8e7a-48de-88a1-fc98c8598545",
+   "file": "hf_20261219_134412_b9b2031f-8e7a-48de-88a1-fc98c8598545.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134412_b9b2031f-8e7a-48de-88a1-fc98c8598545.png"
+  },
+  {
+   "index": 72,
+   "figure": "opp18",
+   "variant": 1,
+   "job_id": "566fea8b-a3fa-4133-9b90-b3ba83ff0a7e",
+   "file": "hf_20261219_134409_566fea8b-a3fa-4133-9b90-b3ba83ff0a7e.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134409_566fea8b-a3fa-4133-9b90-b3ba83ff0a7e.png"
+  },
+  {
+   "index": 73,
+   "figure": "opp18",
+   "variant": 2,
+   "job_id": "010aaf35-762d-487a-b3b8-fbbe830783ff",
+   "file": "hf_20261219_134411_010aaf35-762d-487a-b3b8-fbbe830783ff.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134411_010aaf35-762d-487a-b3b8-fbbe830783ff.png"
+  },
+  {
+   "index": 74,
+   "figure": "opp18",
+   "variant": 3,
+   "job_id": "2e782379-aaa0-4f54-b8a1-0035770d2b4b",
+   "file": "hf_20261219_134411_2e782379-aaa0-4f54-b8a1-0035770d2b4b.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134411_2e782379-aaa0-4f54-b8a1-0035770d2b4b.png"
+  },
+  {
+   "index": 75,
+   "figure": "opp18",
+   "variant": 4,
+   "job_id": "b496105e-45ed-4fb4-85d6-3459effe773e",
+   "file": "hf_20261219_134408_b496105e-45ed-4fb4-85d6-3459effe773e.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134408_b496105e-45ed-4fb4-85d6-3459effe773e.png"
+  },
+  {
+   "index": 76,
+   "figure": "opp19",
+   "variant": 1,
+   "job_id": "44d9ff65-8093-483a-9784-04de57f6d6bb",
+   "file": "hf_20261219_134416_44d9ff65-8093-483a-9784-04de57f6d6bb.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134416_44d9ff65-8093-483a-9784-04de57f6d6bb.png"
+  },
+  {
+   "index": 77,
+   "figure": "opp19",
+   "variant": 2,
+   "job_id": "1d427685-775e-45d1-8286-2e89cecfd70a",
+   "file": "hf_20261219_134421_1d427685-775e-45d1-8286-2e89cecfd70a.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134421_1d427685-775e-45d1-8286-2e89cecfd70a.png"
+  },
+  {
+   "index": 78,
+   "figure": "opp19",
+   "variant": 3,
+   "job_id": "ed0ad94f-8374-4e08-a099-3732069e27dd",
+   "file": "hf_20261219_134418_ed0ad94f-8374-4e08-a099-3732069e27dd.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134418_ed0ad94f-8374-4e08-a099-3732069e27dd.png"
+  },
+  {
+   "index": 79,
+   "figure": "opp19",
+   "variant": 4,
+   "job_id": "76e4bec7-c216-465e-9d0d-ebc80c244920",
+   "file": "hf_20261219_134419_76e4bec7-c216-465e-9d0d-ebc80c244920.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134419_76e4bec7-c216-465e-9d0d-ebc80c244920.png"
+  },
+  {
+   "index": 80,
+   "figure": "opp20",
+   "variant": 1,
+   "job_id": "a12dcd54-4c12-4b2e-906b-bc0319dbdd67",
+   "file": "hf_20261219_134420_a12dcd54-4c12-4b2e-906b-bc0319dbdd67.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134420_a12dcd54-4c12-4b2e-906b-bc0319dbdd67.png"
+  },
+  {
+   "index": 81,
+   "figure": "opp20",
+   "variant": 2,
+   "job_id": "e10d0d23-8f58-45e2-9dfe-1796a4d83a82",
+   "file": "hf_20261219_134417_e10d0d23-8f58-45e2-9dfe-1796a4d83a82.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134417_e10d0d23-8f58-45e2-9dfe-1796a4d83a82.png"
+  },
+  {
+   "index": 82,
+   "figure": "opp20",
+   "variant": 3,
+   "job_id": "69288f06-3aa7-45a3-af3d-f0868b3f3559",
+   "file": "hf_20261219_134420_69288f06-3aa7-45a3-af3d-f0868b3f3559.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134420_69288f06-3aa7-45a3-af3d-f0868b3f3559.png"
+  },
+  {
+   "index": 83,
+   "figure": "opp20",
+   "variant": 4,
+   "job_id": "e8bdc378-4f49-4bff-9d55-594b5821c925",
+   "file": "hf_20261219_134422_e8bdc378-4f49-4bff-9d55-594b5821c925.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134422_e8bdc378-4f49-4bff-9d55-594b5821c925.png"
+  },
+  {
+   "index": 84,
+   "figure": "opp21",
+   "variant": 1,
+   "job_id": "df6a85b7-2c1f-4b28-8f70-2ba98479ae2c",
+   "file": "hf_20261219_134419_df6a85b7-2c1f-4b28-8f70-2ba98479ae2c.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134419_df6a85b7-2c1f-4b28-8f70-2ba98479ae2c.png"
+  },
+  {
+   "index": 85,
+   "figure": "opp21",
+   "variant": 2,
+   "job_id": "26a54184-e26f-4643-9594-dfbaa9d1af2c",
+   "file": "hf_20261219_134423_26a54184-e26f-4643-9594-dfbaa9d1af2c.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134423_26a54184-e26f-4643-9594-dfbaa9d1af2c.png"
+  },
+  {
+   "index": 86,
+   "figure": "opp21",
+   "variant": 3,
+   "job_id": "7804a474-34cd-4682-a6bb-6aa090cd1cbd",
+   "file": "hf_20261219_134421_7804a474-34cd-4682-a6bb-6aa090cd1cbd.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134421_7804a474-34cd-4682-a6bb-6aa090cd1cbd.png"
+  },
+  {
+   "index": 87,
+   "figure": "opp21",
+   "variant": 4,
+   "job_id": "f8135554-b78d-482d-9109-3053b49c50dd",
+   "file": "hf_20261219_134422_f8135554-b78d-482d-9109-3053b49c50dd.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134422_f8135554-b78d-482d-9109-3053b49c50dd.png"
+  },
+  {
+   "index": 88,
+   "figure": "opp22",
+   "variant": 1,
+   "job_id": "96a532d3-bda6-4b09-a6b4-d2371aa3706f",
+   "file": "hf_20261219_134428_96a532d3-bda6-4b09-a6b4-d2371aa3706f.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134428_96a532d3-bda6-4b09-a6b4-d2371aa3706f.png"
+  },
+  {
+   "index": 89,
+   "figure": "opp22",
+   "variant": 2,
+   "job_id": "25e56d91-5610-4c24-8902-9193bc07096b",
+   "file": "hf_20261219_134430_25e56d91-5610-4c24-8902-9193bc07096b.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134430_25e56d91-5610-4c24-8902-9193bc07096b.png"
+  },
+  {
+   "index": 90,
+   "figure": "opp22",
+   "variant": 3,
+   "job_id": "1e84a5c6-6635-4019-aed0-82b836f29e75",
+   "file": "hf_20261219_134428_1e84a5c6-6635-4019-aed0-82b836f29e75.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134428_1e84a5c6-6635-4019-aed0-82b836f29e75.png"
+  },
+  {
+   "index": 91,
+   "figure": "opp22",
+   "variant": 4,
+   "job_id": "43a83e73-3bb8-4010-8bf9-c91a7286ed51",
+   "file": "hf_20261219_134432_43a83e73-3bb8-4010-8bf9-c91a7286ed51.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134432_43a83e73-3bb8-4010-8bf9-c91a7286ed51.png"
+  },
+  {
+   "index": 92,
+   "figure": "opp23",
+   "variant": 1,
+   "job_id": "662e87c1-55fa-4989-a47c-47a97998efe2",
+   "file": "hf_20261219_134429_662e87c1-55fa-4989-a47c-47a97998efe2.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134429_662e87c1-55fa-4989-a47c-47a97998efe2.png"
+  },
+  {
+   "index": 93,
+   "figure": "opp23",
+   "variant": 2,
+   "job_id": "628d0407-1294-4c96-91d9-301f01024762",
+   "file": "hf_20261219_134431_628d0407-1294-4c96-91d9-301f01024762.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134431_628d0407-1294-4c96-91d9-301f01024762.png"
+  },
+  {
+   "index": 94,
+   "figure": "opp23",
+   "variant": 3,
+   "job_id": "69e3373d-e1de-4111-8a60-d564f865ea92",
+   "file": "hf_20261219_134430_69e3373d-e1de-4111-8a60-d564f865ea92.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134430_69e3373d-e1de-4111-8a60-d564f865ea92.png"
+  },
+  {
+   "index": 95,
+   "figure": "opp23",
+   "variant": 4,
+   "job_id": "f843c0a3-b371-4f49-bcc9-2d629e34c035",
+   "file": "hf_20261219_134431_f843c0a3-b371-4f49-bcc9-2d629e34c035.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134431_f843c0a3-b371-4f49-bcc9-2d629e34c035.png"
+  },
+  {
+   "index": 96,
+   "figure": "opp24",
+   "variant": 1,
+   "job_id": "88e17253-e90c-4ee3-b19d-47059a6b4553",
+   "file": "hf_20261219_134429_88e17253-e90c-4ee3-b19d-47059a6b4553.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134429_88e17253-e90c-4ee3-b19d-47059a6b4553.png"
+  },
+  {
+   "index": 97,
+   "figure": "opp24",
+   "variant": 2,
+   "job_id": "174ffef1-c4fa-480a-9a48-5dfdfbf1c809",
+   "file": "hf_20261219_134431_174ffef1-c4fa-480a-9a48-5dfdfbf1c809.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134431_174ffef1-c4fa-480a-9a48-5dfdfbf1c809.png"
+  },
+  {
+   "index": 98,
+   "figure": "opp24",
+   "variant": 3,
+   "job_id": "59c04a4c-9764-4a1a-9a01-c22e5f4b471c",
+   "file": "hf_20261219_134428_59c04a4c-9764-4a1a-9a01-c22e5f4b471c.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134428_59c04a4c-9764-4a1a-9a01-c22e5f4b471c.png"
+  },
+  {
+   "index": 99,
+   "figure": "opp24",
+   "variant": 4,
+   "job_id": "e19ceb7f-0e89-458e-b3c1-3e269442ed1b",
+   "file": "hf_20261219_134428_e19ceb7f-0e89-458e-b3c1-3e269442ed1b.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134428_e19ceb7f-0e89-458e-b3c1-3e269442ed1b.png"
+  },
+  {
+   "index": 100,
+   "figure": "opp25",
+   "variant": 1,
+   "job_id": "ce1ef7b2-37bd-45a9-a362-1dcd9d34e789",
+   "file": "hf_20261219_134501_ce1ef7b2-37bd-45a9-a362-1dcd9d34e789.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134501_ce1ef7b2-37bd-45a9-a362-1dcd9d34e789.png"
+  },
+  {
+   "index": 101,
+   "figure": "opp25",
+   "variant": 2,
+   "job_id": "41582f3e-72af-4db8-b84a-9e3d9779a2f7",
+   "file": "hf_20261219_134500_41582f3e-72af-4db8-b84a-9e3d9779a2f7.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134500_41582f3e-72af-4db8-b84a-9e3d9779a2f7.png"
+  },
+  {
+   "index": 102,
+   "figure": "opp25",
+   "variant": 3,
+   "job_id": "33f30e37-a5f7-4e11-a670-0720dd093050",
+   "file": "hf_20261219_134457_33f30e37-a5f7-4e11-a670-0720dd093050.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134457_33f30e37-a5f7-4e11-a670-0720dd093050.png"
+  },
+  {
+   "index": 103,
+   "figure": "opp25",
+   "variant": 4,
+   "job_id": "672c5255-9f88-4722-b275-990d5ff5249f",
+   "file": "hf_20261219_134502_672c5255-9f88-4722-b275-990d5ff5249f.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134502_672c5255-9f88-4722-b275-990d5ff5249f.png"
+  },
+  {
+   "index": 104,
+   "figure": "opp26",
+   "variant": 1,
+   "job_id": "1a566d43-189a-4292-83bb-f8bd5ecbfb6f",
+   "file": "hf_20261219_134457_1a566d43-189a-4292-83bb-f8bd5ecbfb6f.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134457_1a566d43-189a-4292-83bb-f8bd5ecbfb6f.png"
+  },
+  {
+   "index": 105,
+   "figure": "opp26",
+   "variant": 2,
+   "job_id": "047246dc-410b-4c28-b206-64062d9fbcad",
+   "file": "hf_20261219_134458_047246dc-410b-4c28-b206-64062d9fbcad.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134458_047246dc-410b-4c28-b206-64062d9fbcad.png"
+  },
+  {
+   "index": 106,
+   "figure": "opp26",
+   "variant": 3,
+   "job_id": "b4885020-1961-4bdc-8160-2d57186bbe28",
+   "file": "hf_20261219_134500_b4885020-1961-4bdc-8160-2d57186bbe28.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134500_b4885020-1961-4bdc-8160-2d57186bbe28.png"
+  },
+  {
+   "index": 107,
+   "figure": "opp26",
+   "variant": 4,
+   "job_id": "fde701ed-27fb-4eb3-91ed-7b45fb24c1ad",
+   "file": "hf_20261219_134455_fde701ed-27fb-4eb3-91ed-7b45fb24c1ad.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134455_fde701ed-27fb-4eb3-91ed-7b45fb24c1ad.png"
+  },
+  {
+   "index": 108,
+   "figure": "opp27",
+   "variant": 1,
+   "job_id": "fd96bd46-006e-49c7-acd2-bf6174b571d5",
+   "file": "hf_20261219_134459_fd96bd46-006e-49c7-acd2-bf6174b571d5.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134459_fd96bd46-006e-49c7-acd2-bf6174b571d5.png"
+  },
+  {
+   "index": 109,
+   "figure": "opp27",
+   "variant": 2,
+   "job_id": "1aef7ba3-8c5b-446c-b2a1-026121b4cc06",
+   "file": "hf_20261219_134459_1aef7ba3-8c5b-446c-b2a1-026121b4cc06.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134459_1aef7ba3-8c5b-446c-b2a1-026121b4cc06.png"
+  },
+  {
+   "index": 110,
+   "figure": "opp27",
+   "variant": 3,
+   "job_id": "d699f766-678f-4ce8-a131-0b9aadc5d59f",
+   "file": "hf_20261219_134456_d699f766-678f-4ce8-a131-0b9aadc5d59f.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134456_d699f766-678f-4ce8-a131-0b9aadc5d59f.png"
+  },
+  {
+   "index": 111,
+   "figure": "opp27",
+   "variant": 4,
+   "job_id": "425c7dec-3ffc-41ec-acf0-582cbbb6d3df",
+   "file": "hf_20261219_134500_425c7dec-3ffc-41ec-acf0-582cbbb6d3df.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134500_425c7dec-3ffc-41ec-acf0-582cbbb6d3df.png"
+  },
+  {
+   "index": 112,
+   "figure": "opp28",
+   "variant": 1,
+   "job_id": "ab02d6a7-0977-4b78-b79d-441b2d534a8c",
+   "file": "hf_20261219_134514_ab02d6a7-0977-4b78-b79d-441b2d534a8c.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134514_ab02d6a7-0977-4b78-b79d-441b2d534a8c.png"
+  },
+  {
+   "index": 113,
+   "figure": "opp28",
+   "variant": 2,
+   "job_id": "e1e718bd-71a8-4627-8160-c1e5e3262c67",
+   "file": "hf_20261219_134508_e1e718bd-71a8-4627-8160-c1e5e3262c67.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134508_e1e718bd-71a8-4627-8160-c1e5e3262c67.png"
+  },
+  {
+   "index": 114,
+   "figure": "opp28",
+   "variant": 3,
+   "job_id": "ebd5f7ca-ce24-4754-bb9f-14210b5da0eb",
+   "file": "hf_20261219_134513_ebd5f7ca-ce24-4754-bb9f-14210b5da0eb.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134513_ebd5f7ca-ce24-4754-bb9f-14210b5da0eb.png"
+  },
+  {
+   "index": 115,
+   "figure": "opp28",
+   "variant": 4,
+   "job_id": "5475455c-40e4-4899-b8fc-6ae8a2ded62a",
+   "file": "hf_20261219_134513_5475455c-40e4-4899-b8fc-6ae8a2ded62a.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134513_5475455c-40e4-4899-b8fc-6ae8a2ded62a.png"
+  },
+  {
+   "index": 116,
+   "figure": "opp29",
+   "variant": 1,
+   "job_id": "1beaed7a-7369-4484-b4f8-4998df1e5b98",
+   "file": "hf_20261219_134508_1beaed7a-7369-4484-b4f8-4998df1e5b98.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134508_1beaed7a-7369-4484-b4f8-4998df1e5b98.png"
+  },
+  {
+   "index": 117,
+   "figure": "opp29",
+   "variant": 2,
+   "job_id": "0a4bff1a-c6ba-489f-bf3d-d1f1832af9cc",
+   "file": "hf_20261219_134510_0a4bff1a-c6ba-489f-bf3d-d1f1832af9cc.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134510_0a4bff1a-c6ba-489f-bf3d-d1f1832af9cc.png"
+  },
+  {
+   "index": 118,
+   "figure": "opp29",
+   "variant": 3,
+   "job_id": "f46a7c36-fc1b-41bb-b913-2f5b039f0762",
+   "file": "hf_20261219_134515_f46a7c36-fc1b-41bb-b913-2f5b039f0762.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134515_f46a7c36-fc1b-41bb-b913-2f5b039f0762.png"
+  },
+  {
+   "index": 119,
+   "figure": "opp29",
+   "variant": 4,
+   "job_id": "68bb797f-8bc6-4aef-9977-c41b6b5d014e",
+   "file": "hf_20261219_134510_68bb797f-8bc6-4aef-9977-c41b6b5d014e.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134510_68bb797f-8bc6-4aef-9977-c41b6b5d014e.png"
+  },
+  {
+   "index": 120,
+   "figure": "opp30",
+   "variant": 1,
+   "job_id": "102d1365-f0ed-463f-b121-d69a5eea3de6",
+   "file": "hf_20261219_134515_102d1365-f0ed-463f-b121-d69a5eea3de6.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134515_102d1365-f0ed-463f-b121-d69a5eea3de6.png"
+  },
+  {
+   "index": 121,
+   "figure": "opp30",
+   "variant": 2,
+   "job_id": "327efa3f-77b6-4022-9fe4-19128664ba5e",
+   "file": "hf_20261219_134512_327efa3f-77b6-4022-9fe4-19128664ba5e.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134512_327efa3f-77b6-4022-9fe4-19128664ba5e.png"
+  },
+  {
+   "index": 122,
+   "figure": "opp30",
+   "variant": 3,
+   "job_id": "25115acc-3519-4202-ae9b-b513fff67e1e",
+   "file": "hf_20261219_134511_25115acc-3519-4202-ae9b-b513fff67e1e.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134511_25115acc-3519-4202-ae9b-b513fff67e1e.png"
+  },
+  {
+   "index": 123,
+   "figure": "opp30",
+   "variant": 4,
+   "job_id": "86f4e0ad-7c2c-4b11-92dc-ecf31eb1742f",
+   "file": "hf_20261219_134511_86f4e0ad-7c2c-4b11-92dc-ecf31eb1742f.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134511_86f4e0ad-7c2c-4b11-92dc-ecf31eb1742f.png"
+  },
+  {
+   "index": 124,
+   "figure": "opp31",
+   "variant": 1,
+   "job_id": "5370f46c-642b-4ab2-9ec2-29ad0895b159",
+   "file": "hf_20261219_134520_5370f46c-642b-4ab2-9ec2-29ad0895b159.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134520_5370f46c-642b-4ab2-9ec2-29ad0895b159.png"
+  },
+  {
+   "index": 125,
+   "figure": "opp31",
+   "variant": 2,
+   "job_id": "54d511f2-4cd9-467f-a843-6a37f2c990a9",
+   "file": "hf_20261219_134520_54d511f2-4cd9-467f-a843-6a37f2c990a9.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134520_54d511f2-4cd9-467f-a843-6a37f2c990a9.png"
+  },
+  {
+   "index": 126,
+   "figure": "opp31",
+   "variant": 3,
+   "job_id": "6cc1db36-1e5c-4f66-b069-12c563b424ba",
+   "file": "hf_20261219_134521_6cc1db36-1e5c-4f66-b069-12c563b424ba.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134521_6cc1db36-1e5c-4f66-b069-12c563b424ba.png"
+  },
+  {
+   "index": 127,
+   "figure": "opp31",
+   "variant": 4,
+   "job_id": "4c8749a3-080b-47dc-8221-b68010b38159",
+   "file": "hf_20261219_134520_4c8749a3-080b-47dc-8221-b68010b38159.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134520_4c8749a3-080b-47dc-8221-b68010b38159.png"
+  },
+  {
+   "index": 128,
+   "figure": "opp32",
+   "variant": 1,
+   "job_id": "5947926a-3a60-4fd6-bf32-68eaa562e1a8",
+   "file": "hf_20261219_134525_5947926a-3a60-4fd6-bf32-68eaa562e1a8.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134525_5947926a-3a60-4fd6-bf32-68eaa562e1a8.png"
+  },
+  {
+   "index": 129,
+   "figure": "opp32",
+   "variant": 2,
+   "job_id": "1a66fc9e-dec6-4ca1-a576-e02a11d2bad2",
+   "file": "hf_20261219_134523_1a66fc9e-dec6-4ca1-a576-e02a11d2bad2.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134523_1a66fc9e-dec6-4ca1-a576-e02a11d2bad2.png"
+  },
+  {
+   "index": 130,
+   "figure": "opp32",
+   "variant": 3,
+   "job_id": "b7be6706-5401-4fa2-a682-ee38a1fdd482",
+   "file": "hf_20261219_134522_b7be6706-5401-4fa2-a682-ee38a1fdd482.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134522_b7be6706-5401-4fa2-a682-ee38a1fdd482.png"
+  },
+  {
+   "index": 131,
+   "figure": "opp32",
+   "variant": 4,
+   "job_id": "ba5d994e-02f7-49a3-a3d2-6c7a2d1ebae9",
+   "file": "hf_20261219_134523_ba5d994e-02f7-49a3-a3d2-6c7a2d1ebae9.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134523_ba5d994e-02f7-49a3-a3d2-6c7a2d1ebae9.png"
+  },
+  {
+   "index": 132,
+   "figure": "opp33",
+   "variant": 1,
+   "job_id": "0f12d098-829b-44f9-a03d-d9eb1f00be04",
+   "file": "hf_20261219_134521_0f12d098-829b-44f9-a03d-d9eb1f00be04.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134521_0f12d098-829b-44f9-a03d-d9eb1f00be04.png"
+  },
+  {
+   "index": 133,
+   "figure": "opp33",
+   "variant": 2,
+   "job_id": "0a791cfb-e567-4c2e-b7e6-4e7f77c9de74",
+   "file": "hf_20261219_134526_0a791cfb-e567-4c2e-b7e6-4e7f77c9de74.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134526_0a791cfb-e567-4c2e-b7e6-4e7f77c9de74.png"
+  },
+  {
+   "index": 134,
+   "figure": "opp33",
+   "variant": 3,
+   "job_id": "502b1af6-12af-4055-bf6a-3e0859f223a6",
+   "file": "hf_20261219_134524_502b1af6-12af-4055-bf6a-3e0859f223a6.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134524_502b1af6-12af-4055-bf6a-3e0859f223a6.png"
+  },
+  {
+   "index": 135,
+   "figure": "opp33",
+   "variant": 4,
+   "job_id": "8acc7255-303a-45b8-b214-2ed9ce87141a",
+   "file": "hf_20261219_134524_8acc7255-303a-45b8-b214-2ed9ce87141a.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134524_8acc7255-303a-45b8-b214-2ed9ce87141a.png"
+  },
+  {
+   "index": 136,
+   "figure": "opp34",
+   "variant": 1,
+   "job_id": "2c2b2c98-03b1-4bcd-b573-77de9d0d3bd7",
+   "file": "hf_20261219_134532_2c2b2c98-03b1-4bcd-b573-77de9d0d3bd7.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134532_2c2b2c98-03b1-4bcd-b573-77de9d0d3bd7.png"
+  },
+  {
+   "index": 137,
+   "figure": "opp34",
+   "variant": 2,
+   "job_id": "6d37231b-c0fb-40ca-84bf-4d49cf20b62f",
+   "file": "hf_20261219_134533_6d37231b-c0fb-40ca-84bf-4d49cf20b62f.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134533_6d37231b-c0fb-40ca-84bf-4d49cf20b62f.png"
+  },
+  {
+   "index": 138,
+   "figure": "opp34",
+   "variant": 3,
+   "job_id": "75ddc57c-a12e-4317-a146-64fe4af653a1",
+   "file": "hf_20261219_134533_75ddc57c-a12e-4317-a146-64fe4af653a1.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134533_75ddc57c-a12e-4317-a146-64fe4af653a1.png"
+  },
+  {
+   "index": 139,
+   "figure": "opp34",
+   "variant": 4,
+   "job_id": "0fc99c25-0b72-4030-8a4a-4c8627c62479",
+   "file": "hf_20261219_134537_0fc99c25-0b72-4030-8a4a-4c8627c62479.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134537_0fc99c25-0b72-4030-8a4a-4c8627c62479.png"
+  },
+  {
+   "index": 140,
+   "figure": "opp35",
+   "variant": 1,
+   "job_id": "0bc68067-c123-47b5-b7ba-85b5bc38d53c",
+   "file": "hf_20261219_134535_0bc68067-c123-47b5-b7ba-85b5bc38d53c.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134535_0bc68067-c123-47b5-b7ba-85b5bc38d53c.png"
+  },
+  {
+   "index": 141,
+   "figure": "opp35",
+   "variant": 2,
+   "job_id": "135ee262-17ac-4bbd-be23-2901e36fd43f",
+   "file": "hf_20261219_134534_135ee262-17ac-4bbd-be23-2901e36fd43f.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134534_135ee262-17ac-4bbd-be23-2901e36fd43f.png"
+  },
+  {
+   "index": 142,
+   "figure": "opp35",
+   "variant": 3,
+   "job_id": "0f5c3935-d2ae-4fb6-95fd-7a968dff4f8f",
+   "file": "hf_20261219_134531_0f5c3935-d2ae-4fb6-95fd-7a968dff4f8f.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134531_0f5c3935-d2ae-4fb6-95fd-7a968dff4f8f.png"
+  },
+  {
+   "index": 143,
+   "figure": "opp35",
+   "variant": 4,
+   "job_id": "025f2c08-9f67-40f1-a26e-5beeb5299b2a",
+   "file": "hf_20261219_134536_025f2c08-9f67-40f1-a26e-5beeb5299b2a.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Nh5kfvmdWKXDheFZDQbdPArMMD/hf_20261219_134536_025f2c08-9f67-40f1-a26e-5beeb5299b2a.png"
+  }
+ ]
+}

@@ -253,6 +253,17 @@ Anpassungen:
 Änderungen an Modell, Pose-Löser oder Render-Einstellungen machen den Cache
 ungültig und lösen einen vollständigen Render aus.
 
+## Figurenentwürfe
+
+Für Spielerfigur und Gegner gibt es Charakterblätter aus Higgsfield: die
+Spielerfigur und 35 Gegner mit verschiedenen Körpermaßen und Kleidungen, je
+vier Varianten mit Front-, Dreiviertel-, Profil- und Rückansicht. Sie sind
+Vorlagen für das Aussehen; alle Figuren bekommen dasselbe Moveset. Details,
+Besetzungsliste und Neuerzeugung stehen in
+[art/characters/README.md](art/characters/README.md).
+
+![Figurenentwürfe, Seite 1](art/characters/overview_1.jpg)
+
 ## Stand und offene Punkte
 
 - Die Demo zeigt eine Figur ohne Gegner. Punkte erscheinen nur zur Anschauung
