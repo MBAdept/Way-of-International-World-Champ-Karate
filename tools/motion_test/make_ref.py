@@ -53,6 +53,11 @@ CLIPS = {
         ("idle", 10), "flik_flak", ("idle", 4), "somersault_forward", ("idle", 4),
         "somersault_backward", ("idle", 4), "jump", ("idle", 4), "jump_kick", ("idle", 4),
         "split_kick", ("idle", 6)]),
+    # the model kept only the last ten seconds of clip c: the three flips again,
+    # in a clip under ten seconds
+    "d": dict(scale=1.1, ground=(640, 682), seq=[
+        ("idle", 8), "flik_flak", ("idle", 4), "somersault_forward", ("idle", 4),
+        "somersault_backward", ("idle", 5)]),
 }
 
 

@@ -79,26 +79,38 @@ def key(rgb):
 
 def measure_timing(fps):
     """Result time = a * reference time + b, found by matching the outline of
-    the figure over the whole clip."""
+    the figure over the whole clip. The result may move and resize the figure,
+    so each outline measure is compared by correlation, not by distance."""
     def sig(m):
         out = []
         for f in m:
             cols, rows = np.where(f.any(axis=0))[0], np.where(f.any(axis=1))[0]
-            out.append([cols.max(), cols.min(), rows.min()] if cols.size else [0, 0, 0])
+            out.append([cols.max(), cols.min(), rows.min(), rows.max()] if cols.size else [0, 0, 0, 0])
         return np.array(out, float)
     sr, ss = sig(ref_mask(all_frames(REF))), sig(res_mask(all_frames(VID)))
-    best = None
-    for a in np.linspace(0.94, 1.04, 101):
-        for b in np.arange(-30, 30.01, 0.5):
-            idx = np.round(a * np.arange(len(sr)) + b).astype(int)
-            ok = (idx >= 0) & (idx < len(ss))
-            if ok.sum() < 0.8 * len(sr):
-                continue
-            e = np.abs(sr[ok] - ss[idx[ok]]).mean()
-            if best is None or e < best[0]:
-                best = (e, a, b)
-    e, a, b = best
-    print("timing: result = %.3f * ref %+.2f s (outline error %.1f px at 320 px)" % (a, b / fps, e))
+    need = 0.8 * min(len(sr), len(ss))    # the result may hold only part of the clip
+
+    def search(As, Bs):
+        best = None
+        for a in As:
+            for b in Bs:
+                idx = np.round(a * np.arange(len(sr)) + b).astype(int)
+                ok = (idx >= 0) & (idx < len(ss))
+                if ok.sum() < need:
+                    continue
+                x, y = sr[ok], ss[idx[ok]]
+                x, y = x - x.mean(0), y - y.mean(0)
+                c = (x * y).sum(0) / np.sqrt((x * x).sum(0) * (y * y).sum(0) + 1e-9)
+                if best is None or c.mean() > best[0]:
+                    best = (c.mean(), a, b)
+        return best
+    _, a, b = search(np.linspace(0.94, 1.04, 26), np.arange(-len(sr), len(ss), 2.0))
+    c, a, b = search(np.linspace(a - 0.006, a + 0.006, 13), np.arange(b - 3, b + 3.01, 0.5))
+    print("timing: result = %.3f * ref %+.2f s (outline correlation %.3f)" % (a, b / fps, c))
+    t0, t1 = max(0.0, -b / a), min(len(sr), (len(ss) - b) / a)
+    if t0 > 0.5 * fps or t1 < len(sr) - 0.5 * fps:
+        print("WARNING: the result covers only %.2f..%.2f s of the %.2f s reference"
+              % (t0 / fps, t1 / fps, len(sr) / fps))
     return a, b / fps
 
 
@@ -150,7 +162,7 @@ def main():
     print("result:", w, h, round(dur, 2), fps)
     a, b = measure_timing(fps)
     geo = measure_geometry(w, h, a, b, dur)
-    pairs = []
+    pairs, cells = [], {}
     for s in TL["slots"]:
         t = (s["t0"] + s["t1"]) / 2 * a + b
         if t < 0 or t > dur - 0.02:
@@ -158,11 +170,20 @@ def main():
         cell = to_cell(key(grab(VID, t, w, h)), s, geo)
         src = os.path.join(REPO, "build", "frames", s["anim"], f"{s['frame']:03d}.png")
         pairs.append((s, Image.open(src).convert("RGBA"), cell))
-        if s["anim"] == "idle" and not WITH_IDLE:
-            continue
-        os.makedirs(os.path.join(HERE, s["anim"]), exist_ok=True)
         # frames shown several times (stance, walk cycles): the last one wins
-        cell.save(os.path.join(HERE, s["anim"], f"{s['frame']:03d}.png"))
+        cells.setdefault(s["anim"], {})[s["frame"]] = cell
+    # only animations the result holds completely become sprite cells
+    for anim in dict.fromkeys(s["anim"] for s in TL["slots"]):
+        if anim == "idle" and not WITH_IDLE:
+            continue
+        want = {s["frame"] for s in TL["slots"] if s["anim"] == anim}
+        have = cells.get(anim, {})
+        if set(have) != want:
+            print("not in the result%s: %s" % (" completely" if have else "", anim))
+            continue
+        os.makedirs(os.path.join(HERE, anim), exist_ok=True)
+        for f, cell in have.items():
+            cell.save(os.path.join(HERE, anim, f"{f:03d}.png"))
 
     # side-by-side animation at real speed (20 fps): Blender left, result right
     bg = (96, 104, 112, 255)
