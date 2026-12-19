@@ -8,7 +8,9 @@ and move or resize the figure - and writes:
 
     <anim>/NNN.png        600x580 cells at the Blender sprite's scale and foot
                           point, looking right (frames shown mirrored in the
-                          clip are mirrored back); stance frames only with --idle
+                          clip are mirrored back); stance frames only with --idle.
+                          Frames of an animation the result holds only in part
+                          are written too; pack_drawn.py decides what is usable
     compare_<CLIP>.mp4    Blender left, result right, real speed
     keyframes_<CLIP>.jpg  per technique: Blender row above result row
 """
@@ -111,7 +113,7 @@ def measure_timing(fps):
     if t0 > 0.5 * fps or t1 < len(sr) - 0.5 * fps:
         print("WARNING: the result covers only %.2f..%.2f s of the %.2f s reference"
               % (t0 / fps, t1 / fps, len(sr) / fps))
-    return a, b / fps
+    return a, b / fps, c
 
 
 def measure_geometry(w, h, a, b, dur):
@@ -160,7 +162,9 @@ def to_cell(img, s, g):
 def main():
     w, h, dur, fps = probe(VID)
     print("result:", w, h, round(dur, 2), fps)
-    a, b = measure_timing(fps)
+    a, b, corr = measure_timing(fps)
+    if corr < 0.75:
+        sys.exit("the result does not follow the reference (outline correlation %.2f): nothing written" % corr)
     geo = measure_geometry(w, h, a, b, dur)
     pairs, cells = [], {}
     for s in TL["slots"]:
@@ -172,15 +176,17 @@ def main():
         pairs.append((s, Image.open(src).convert("RGBA"), cell))
         # frames shown several times (stance, walk cycles): the last one wins
         cells.setdefault(s["anim"], {})[s["frame"]] = cell
-    # only animations the result holds completely become sprite cells
+    # sprite cells for everything the result holds
     for anim in dict.fromkeys(s["anim"] for s in TL["slots"]):
         if anim == "idle" and not WITH_IDLE:
             continue
         want = {s["frame"] for s in TL["slots"] if s["anim"] == anim}
         have = cells.get(anim, {})
-        if set(have) != want:
-            print("not in the result%s: %s" % (" completely" if have else "", anim))
+        if not have:
+            print("not in the result:", anim)
             continue
+        if set(have) != want:
+            print("only in part: %s, frames %s missing" % (anim, sorted(want - set(have))))
         os.makedirs(os.path.join(HERE, anim), exist_ok=True)
         for f, cell in have.items():
             cell.save(os.path.join(HERE, anim, f"{f:03d}.png"))

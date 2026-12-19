@@ -56,7 +56,7 @@ func _draw() -> void:
 
 	# ---- title ------------------------------------------------------------
 	_text(Vector2(40, 62), "KARATE · Proof of Concept", 40, COL_TEXT)
-	var look := "gezeichnet per Motion-Transfer (Test)" if fighter.drawn else "Blender → Godot"
+	var look := "gezeichnet per Motion-Transfer" if fighter.drawn else "Blender → Godot"
 	_text(Vector2(42, 96), "Karateka-Sprite · weißer Gi, weißer Gürtel · " + look, 22, COL_DIM)
 
 	# ---- move list -----------------------------------------------------------

@@ -28,7 +28,7 @@ was neuer als 4.3 ist.
 | Pfeiltasten / WASD, Steuerkreuz, linker Stick | Richtung |
 | Leertaste, Strg, J, X, Pad-Taste A | Feuer |
 | Tab, Pad-Taste Y | Moveset A ↔ B |
-| G, Pad-Taste X | Aussehen: Blender ↔ gezeichnet (Test, siehe [Figurenentwürfe](#figurenentwürfe)) |
+| G, Pad-Taste X | Aussehen: Blender ↔ gezeichnet (siehe [Figurenentwürfe](#figurenentwürfe)) |
 | T | Zeitlupe (25 %) |
 | H | Körper- und Trefferpunkte einblenden |
 | P | Demo: spielt alle Techniken beider Movesets nacheinander ab |
@@ -265,13 +265,12 @@ Besetzungsliste und Neuerzeugung stehen in
 
 ![Figurenentwürfe, Seite 1](art/characters/overview_1.jpg)
 
-Ein erster Bewegungstest überträgt vier Techniken des Blender-Sprites per
-Motion-Transfer auf die gezeichnete Spielerfigur:
+18 der 20 Animationen des Blender-Sprites sind per Motion-Transfer auf die
+gezeichnete Spielerfigur übertragen:
 [art/motion_test/README.md](art/motion_test/README.md). In der Demo schaltet
-**G** auf diese gezeichnete Figur um. Gezeichnet sind bisher die Grundstellung,
-der Fauststoß zum Kopf sowie der Fußstoß vorwärts, der hohe und der tiefe
-Fußstoß. Alles andere kommt noch aus Blender. Mit `-- --drawn` startet die Demo
-gleich so.
+**G** auf diese gezeichnete Figur um. Flik-Flak und Salto vorwärts hat das
+Modell nicht mitgemacht; sie kommen weiter aus Blender, die Hilfezeile nennt
+die Zahl. Mit `-- --drawn` startet die Demo gleich so.
 
 ![Demo mit gezeichneter Figur](docs/screenshot_drawn.jpg)
 
