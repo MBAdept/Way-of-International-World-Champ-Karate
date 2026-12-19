@@ -56,7 +56,8 @@ func _draw() -> void:
 
 	# ---- title ------------------------------------------------------------
 	_text(Vector2(40, 62), "KARATE · Proof of Concept", 40, COL_TEXT)
-	_text(Vector2(42, 96), "Karateka-Sprite · weißer Gi, weißer Gürtel · Blender → Godot", 22, COL_DIM)
+	var look := "gezeichnet per Motion-Transfer (Test)" if fighter.drawn else "Blender → Godot"
+	_text(Vector2(42, 96), "Karateka-Sprite · weißer Gi, weißer Gürtel · " + look, 22, COL_DIM)
 
 	# ---- move list -----------------------------------------------------------
 	var order: Array = main.moves["order"]
@@ -94,6 +95,13 @@ func _draw() -> void:
 				HORIZONTAL_ALIGNMENT_RIGHT, 200)
 		y += row_h
 	_text(Vector2(panel.position.x + 18, panel.end.y + 28), "Punkte: halber / voller Punkt", 18, COL_DIM)
+	if fighter.drawn:
+		_text(Vector2(panel.position.x + 18, panel.end.y + 56),
+				"G: Aussehen · gezeichnet: Grundstellung, Fauststoß zum Kopf, Fußstoß vorwärts,", 18, COL_HOT)
+		_text(Vector2(panel.position.x + 18, panel.end.y + 80),
+				"hoher und tiefer Fußstoß · alles andere noch aus Blender", 18, COL_HOT)
+	else:
+		_text(Vector2(panel.position.x + 18, panel.end.y + 56), "G: Aussehen · Blender", 18, COL_DIM)
 
 	# ---- joystick ------------------------------------------------------------
 	var jc := Vector2(size.x - 150, 150)
@@ -117,7 +125,7 @@ func _draw() -> void:
 		_text(Vector2(0, size.y - 50), main.score_text(cur), 28, COL_HOT, HORIZONTAL_ALIGNMENT_CENTER, size.x)
 
 	# ---- help ---------------------------------------------------------------------
-	var help := "Pfeile/WASD: Richtung   Leertaste/Strg: Feuer   gedrückt halten: Technik bleibt stehen   T: Zeitlupe   H: Trefferpunkte   P: Demo   F11: Vollbild"
+	var help := "Pfeile/WASD: Richtung   Leertaste/Strg: Feuer   gedrückt halten: Technik bleibt stehen   G: Aussehen   T: Zeitlupe   H: Trefferpunkte   P: Demo   F11: Vollbild"
 	if main.demo:
 		help = "DEMO läuft – P beendet"
 	_text(Vector2(0, size.y - 14), help, 19, COL_DIM, HORIZONTAL_ALIGNMENT_RIGHT, size.x - 30)

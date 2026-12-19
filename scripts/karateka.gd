@@ -3,11 +3,17 @@ extends Node2D
 ## The fighter: plays the pre-rendered sprite animations and applies the root
 ## motion (travel, jump height, turning) that the Blender pipeline exported to
 ## assets/karateka/karateka.json.
+##
+## Two looks: the Blender render, and the drawn figure from the motion test
+## (assets/karateka_drawn). The drawn set has only some animations; the others
+## are shown from the Blender render. Both share timing, travel, body points
+## and hit windows.
 
 signal move_started(anim: StringName)
 signal move_finished(anim: StringName)
 
 const META_PATH := "res://assets/karateka/karateka.json"
+const DRAWN_PATH := "res://assets/karateka_drawn/drawn_frames.tres"
 const SHADOW_SQUASH := 0.17
 ## the shadow is tucked a little under the soles so it does not look detached
 const SHADOW_LIFT := 7.0
@@ -22,6 +28,12 @@ const SHADOW_LIFT := 7.0
 @export var max_x: float = 1700.0
 ## playback speed (1 = normal, e.g. 0.25 for slow motion)
 @export var time_scale: float = 1.0
+## show the drawn figure where the drawn set has the animation
+@export var drawn: bool = false:
+	set(value):
+		drawn = value
+		if is_node_ready():
+			_swap_frames()
 
 @onready var visual: Node2D = $Visual
 @onready var sprite: AnimatedSprite2D = $Visual/Sprite
@@ -29,6 +41,8 @@ const SHADOW_LIFT := 7.0
 
 var meta: Dictionary = {}
 var anims: Dictionary = {}
+var _frames_blender: SpriteFrames
+var _frames_drawn: SpriteFrames
 var current: StringName = &"idle"
 ## a one-shot move is playing and cannot be interrupted
 var busy := false
@@ -44,6 +58,9 @@ var _holding := false
 func _ready() -> void:
 	meta = JSON.parse_string(FileAccess.get_file_as_string(META_PATH))
 	anims = meta["animations"]
+	_frames_blender = sprite.sprite_frames
+	if ResourceLoader.exists(DRAWN_PATH):
+		_frames_drawn = load(DRAWN_PATH)
 	var anchor := Vector2(meta["anchor"][0], meta["anchor"][1])
 	for s: AnimatedSprite2D in [sprite, shadow]:
 		s.centered = false
@@ -63,6 +80,33 @@ func has_move(anim: StringName) -> bool:
 
 func info(anim: StringName) -> Dictionary:
 	return anims.get(String(anim), {})
+
+
+## The drawn set has this animation.
+func has_drawn(anim: StringName) -> bool:
+	return _frames_drawn != null and _frames_drawn.has_animation(anim)
+
+
+## The animation on screen is shown in the drawn look.
+func showing_drawn() -> bool:
+	return sprite.sprite_frames == _frames_drawn
+
+
+func _frames_for(anim: StringName) -> SpriteFrames:
+	return _frames_drawn if drawn and has_drawn(anim) else _frames_blender
+
+
+## Switch the look of the running animation without restarting it.
+func _swap_frames() -> void:
+	var frames := _frames_for(current)
+	if sprite.sprite_frames == frames:
+		return
+	var f := sprite.frame
+	var p := sprite.frame_progress
+	sprite.sprite_frames = frames
+	sprite.play(current)
+	sprite.set_frame_and_progress(f, p)
+	_sync_shadow()
 
 
 ## Start a one-shot move. Returns false while another move is still running.
@@ -106,6 +150,9 @@ func _play(anim: StringName) -> void:
 	sprite.position = Vector2.ZERO
 	shadow.position = Vector2(0.0, -SHADOW_LIFT)
 	sprite.speed_scale = time_scale
+	var frames := _frames_for(anim)
+	sprite.sprite_frames = frames
+	shadow.sprite_frames = frames
 	sprite.play(anim)
 	_sync_shadow()
 
@@ -132,6 +179,8 @@ func _process(delta: float) -> void:
 
 
 func _sync_shadow() -> void:
+	if shadow.sprite_frames != sprite.sprite_frames:
+		shadow.sprite_frames = sprite.sprite_frames
 	if shadow.animation != sprite.animation:
 		shadow.animation = sprite.animation
 	shadow.frame = sprite.frame

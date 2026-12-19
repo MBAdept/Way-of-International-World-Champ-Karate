@@ -28,6 +28,7 @@ was neuer als 4.3 ist.
 | Pfeiltasten / WASD, Steuerkreuz, linker Stick | Richtung |
 | Leertaste, Strg, J, X, Pad-Taste A | Feuer |
 | Tab, Pad-Taste Y | Moveset A ↔ B |
+| G, Pad-Taste X | Aussehen: Blender ↔ gezeichnet (Test, siehe [Figurenentwürfe](#figurenentwürfe)) |
 | T | Zeitlupe (25 %) |
 | H | Körper- und Trefferpunkte einblenden |
 | P | Demo: spielt alle Techniken beider Movesets nacheinander ab |
@@ -266,7 +267,13 @@ Besetzungsliste und Neuerzeugung stehen in
 
 Ein erster Bewegungstest überträgt vier Techniken des Blender-Sprites per
 Motion-Transfer auf die gezeichnete Spielerfigur:
-[art/motion_test/README.md](art/motion_test/README.md).
+[art/motion_test/README.md](art/motion_test/README.md). In der Demo schaltet
+**G** auf diese gezeichnete Figur um. Gezeichnet sind bisher die Grundstellung,
+der Fauststoß zum Kopf sowie der Fußstoß vorwärts, der hohe und der tiefe
+Fußstoß. Alles andere kommt noch aus Blender. Mit `-- --drawn` startet die Demo
+gleich so.
+
+![Demo mit gezeichneter Figur](docs/screenshot_drawn.jpg)
 
 ## Stand und offene Punkte
 

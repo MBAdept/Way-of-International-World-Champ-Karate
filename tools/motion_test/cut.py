@@ -2,9 +2,11 @@
 
     python3 tools/motion_test/cut.py RESULT.mp4
 
-Writes art/motion_test/<move>/NNN.png (600x580 cells, same anchor as the
-Blender sprite), compare.mp4 (Blender left, result right, real speed) and
-keyframes.jpg (Blender row above result row).
+Measures where the result sits in time and space (the model may drop the
+start of the clip and move or resize the figure), then writes
+art/motion_test/<anim>/NNN.png (600x580 cells at the Blender sprite's scale
+and foot point, stance included), compare.mp4 (Blender left, result right,
+real speed) and keyframes.jpg (Blender row above result row).
 """
 import json
 import os
@@ -18,11 +20,9 @@ from PIL import Image, ImageDraw, ImageFont
 VID = sys.argv[1]
 REPO = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 HERE = os.path.join(REPO, "art", "motion_test")
+REF = os.path.join(HERE, "ref.mp4")
 TL = json.load(open(os.path.join(HERE, "timeline.json")))
 S, ANCHOR, GROUND = TL["scale"], TL["anchor"], TL["ground"]
-REF_DUR = TL["slots"][-1]["t1"]
-T_RATE, T_SHIFT = 0.997, -11.5 / 30   # measured: result starts 0.38 s into the reference
-DX, DY = 40, 10                      # measured: result figure sits right / lower
 FONT = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 18)
 
 
@@ -35,10 +35,76 @@ def probe(path):
     return st["width"], st["height"], float(j["format"]["duration"]), st["r_frame_rate"]
 
 
-def grab(t, w, h):
-    raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{t:.4f}", "-i", VID, "-frames:v", "1",
+def grab(path, t, w, h):
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{t:.4f}", "-i", path, "-frames:v", "1",
                           "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True, check=True).stdout
     return np.frombuffer(raw, np.uint8).reshape(h, w, 3)
+
+
+def all_frames(path, w=320, h=180):
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-vf", f"scale={w}:{h}", "-f", "rawvideo",
+                          "-pix_fmt", "rgb24", "-"], capture_output=True, check=True).stdout
+    return np.frombuffer(raw, np.uint8).reshape(-1, h, w, 3).astype(np.int16)
+
+
+def ref_mask(rgb):
+    return np.abs(rgb.astype(np.int16) - 127).max(axis=-1) > 25      # figure on grey
+
+
+def res_mask(rgb):
+    f = rgb.astype(np.int16)
+    return f[..., 1] - np.maximum(f[..., 0], f[..., 2]) < 40          # figure on green
+
+
+def bbox(m):
+    ys, xs = np.where(m)
+    return np.array([xs.min(), ys.min(), xs.max() + 1, ys.max() + 1], float)
+
+
+def measure_timing(fps):
+    """Result time = a * reference time + b. The model may drop the start of
+    the clip; found by matching the silhouette outline over the whole clip."""
+    def sig(m):
+        out = []
+        for f in m:
+            cols, rows = np.where(f.any(axis=0))[0], np.where(f.any(axis=1))[0]
+            out.append([cols.max(), cols.min(), rows.min()] if cols.size else [0, 0, 0])
+        return np.array(out, float)
+    sr, ss = sig(ref_mask(all_frames(REF))), sig(res_mask(all_frames(VID)))
+    best = None
+    for a in np.linspace(0.94, 1.04, 101):
+        for b in np.arange(-30, 30.01, 0.5):
+            idx = np.round(a * np.arange(len(sr)) + b).astype(int)
+            ok = (idx >= 0) & (idx < len(ss))
+            if ok.sum() < 0.8 * len(sr):
+                continue
+            e = np.abs(sr[ok] - ss[idx[ok]]).mean()
+            if best is None or e < best[0]:
+                best = (e, a, b)
+    e, a, b = best
+    print("timing: result = %.3f * ref %+.2f s (outline error %.1f px at 320 px)" % (a, b / fps, e))
+    return a, b / fps
+
+
+def measure_geometry(w, h, a, b, dur):
+    """Scale and foot point of the figure in the result, from the stance frames:
+    the model may move and resize the figure a little."""
+    rb, sb = [], []
+    for s in TL["slots"]:
+        tm = (s["t0"] + s["t1"]) / 2
+        t = tm * a + b
+        if s["anim"] != "idle" or t < 0 or t > dur - 0.02:
+            continue
+        rb.append(bbox(ref_mask(grab(REF, tm, 1280, 720))))
+        sb.append(bbox(res_mask(grab(VID, t, w, h))))
+    rb, sb = np.median(rb, axis=0) * (w / 1280.0), np.median(sb, axis=0)
+    k = w / 1280.0
+    sc = (sb[3] - sb[1]) / (rb[3] - rb[1])
+    gx = (sb[0] + sb[2]) / 2 - sc * ((rb[0] + rb[2]) / 2 - GROUND[0] * k)
+    gy = sb[3] - sc * (rb[3] - GROUND[1] * k)
+    print("geometry: scale %.3f, foot point (%.1f, %.1f) instead of (%.1f, %.1f)"
+          % (sc, gx, gy, GROUND[0] * k, GROUND[1] * k))
+    return sc, gx, gy
 
 
 def key(rgb):
@@ -51,27 +117,29 @@ def key(rgb):
     return Image.fromarray(out, "RGBA")
 
 
-def to_cell(img, w, h):
-    # canvas was 1280x720; result may differ in size
-    k = w / 1280.0
-    x0 = (GROUND[0] - ANCHOR[0] * S + DX) * k
-    y0 = (GROUND[1] - ANCHOR[1] * S + DY) * k
-    box = (round(x0), round(y0), round(x0 + 600 * S * k), round(y0 + 580 * S * k))
-    return img.crop(box).resize((600, 580), Image.LANCZOS)
+def to_cell(img, w, geo):
+    """Crop the result back into a 600x580 cell at the Blender sprite's scale."""
+    sc, gx, gy = geo
+    k = sc * S * w / 1280.0
+    x0, y0 = gx - ANCHOR[0] * k, gy - ANCHOR[1] * k
+    return img.crop((round(x0), round(y0), round(x0 + 600 * k), round(y0 + 580 * k))).resize((600, 580), Image.LANCZOS)
 
 
 def main():
     w, h, dur, fr = probe(VID)
+    num, den = fr.split("/")
     print("result:", w, h, dur, fr)
+    a, b = measure_timing(float(num) / float(den))
+    geo = measure_geometry(w, h, a, b, dur)
     pairs = []
     for s in TL["slots"]:
-        t = (s["t0"] + s["t1"]) / 2 * T_RATE + T_SHIFT
+        t = (s["t0"] + s["t1"]) / 2 * a + b
         if t < 0 or t > dur - 0.02:
             continue
-        cell = to_cell(key(grab(t, w, h)), w, h)
-        if s["anim"] != "idle":
-            os.makedirs(os.path.join(HERE, s["anim"]), exist_ok=True)
-            cell.save(os.path.join(HERE, s["anim"], f"{s['frame']:03d}.png"))
+        cell = to_cell(key(grab(VID, t, w, h)), w, geo)
+        os.makedirs(os.path.join(HERE, s["anim"]), exist_ok=True)
+        # stance frames occur several times: the last one wins
+        cell.save(os.path.join(HERE, s["anim"], f"{s['frame']:03d}.png"))
         src = os.path.join(REPO, "build", "frames", s["anim"], f"{s['frame']:03d}.png")
         pairs.append((s, Image.open(src).convert("RGBA"), cell))
 

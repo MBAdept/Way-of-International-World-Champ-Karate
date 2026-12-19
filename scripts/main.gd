@@ -4,9 +4,9 @@ extends Node2D
 ##
 ## Keys:  arrows / WASD = direction, Space / Ctrl / J = fire
 ##        (a punch or kick stays in its hit pose while the input is held)
-##        Tab = switch moveset, T = slow motion, H = hit points, P = demo,
-##        F11 = fullscreen
-## Command line (after "--"):  --demo   --shots=<directory>
+##        Tab = switch moveset, G = drawn / Blender look, T = slow motion,
+##        H = hit points, P = demo, F11 = fullscreen
+## Command line (after "--"):  --demo   --drawn   --shots=<directory>
 
 const MOVES_PATH := "res://data/moves.json"
 ## a direction has to be held this long before a move *without* fire starts,
@@ -43,7 +43,9 @@ func _ready() -> void:
 	fighter.move_started.connect(_on_move_started)
 	fighter.move_finished.connect(_on_move_finished)
 	markers.draw.connect(_draw_markers)
-	for arg in OS.get_cmdline_user_args():
+	var args := OS.get_cmdline_user_args()
+	fighter.drawn = args.has("--drawn")
+	for arg in args:
 		if arg == "--demo":
 			demo = true
 		elif arg.begins_with("--shots="):
@@ -57,7 +59,7 @@ func _register_inputs() -> void:
 		"kk_left": [KEY_LEFT, KEY_A], "kk_right": [KEY_RIGHT, KEY_D],
 		"kk_up": [KEY_UP, KEY_W], "kk_down": [KEY_DOWN, KEY_S],
 		"kk_fire": [KEY_SPACE, KEY_CTRL, KEY_J, KEY_X],
-		"kk_set": [KEY_TAB], "kk_slow": [KEY_T], "kk_points": [KEY_H], "kk_demo": [KEY_P],
+		"kk_set": [KEY_TAB], "kk_look": [KEY_G], "kk_slow": [KEY_T], "kk_points": [KEY_H], "kk_demo": [KEY_P],
 		"kk_fullscreen": [KEY_F11],
 	}
 	for action: String in keys:
@@ -70,7 +72,7 @@ func _register_inputs() -> void:
 	var pad := {
 		"kk_left": JOY_BUTTON_DPAD_LEFT, "kk_right": JOY_BUTTON_DPAD_RIGHT,
 		"kk_up": JOY_BUTTON_DPAD_UP, "kk_down": JOY_BUTTON_DPAD_DOWN,
-		"kk_fire": JOY_BUTTON_A, "kk_set": JOY_BUTTON_Y,
+		"kk_fire": JOY_BUTTON_A, "kk_set": JOY_BUTTON_Y, "kk_look": JOY_BUTTON_X,
 	}
 	for action: String in pad:
 		var ev := InputEventJoypadButton.new()
@@ -113,6 +115,8 @@ func input_key() -> String:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("kk_set"):
 		_select_set("b" if set_id == "a" else "a")
+	elif event.is_action_pressed("kk_look"):
+		fighter.drawn = not fighter.drawn
 	elif event.is_action_pressed("kk_slow"):
 		fighter.time_scale = 0.25 if fighter.time_scale > 0.5 else 1.0
 	elif event.is_action_pressed("kk_points"):
@@ -309,6 +313,10 @@ func _run_shots(dir: String) -> void:
 			["spin_side_kick", 9, "a", "back+fire"], ["leg_sweep", 6, "a", "down"], ["jump_kick", 8, "a", "up+fire"],
 			["split_kick", 7, "b", "up_back+fire"], ["flik_flak", 7, "b", "back+fire"],
 			["turn_high_kick", 7, "b", "down_back+fire"]]
+	if fighter.drawn:
+		# the drawn look exists only for the stance and four techniques
+		shots = [["idle", 0, "a", ""], ["punch_head", 4, "a", "up_forward"], ["front_kick", 6, "a", "forward+fire"],
+				["high_kick", 5, "a", "down_forward+fire"], ["low_kick", 5, "a", "down_forward"]]
 	show_points = false
 	for shot in shots:
 		_select_set(shot[2])
@@ -319,7 +327,8 @@ func _run_shots(dir: String) -> void:
 			fighter.time_scale = 0.0
 		await get_tree().process_frame
 		await RenderingServer.frame_post_draw
-		get_viewport().get_texture().get_image().save_png(dir.path_join("%s.png" % shot[0]))
+		var tag := "_drawn" if fighter.drawn else ""
+		get_viewport().get_texture().get_image().save_png(dir.path_join("%s%s.png" % [shot[0], tag]))
 		fighter.time_scale = 1.0
 		while fighter.busy:
 			await get_tree().process_frame
