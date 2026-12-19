@@ -96,10 +96,9 @@ func _draw() -> void:
 		y += row_h
 	_text(Vector2(panel.position.x + 18, panel.end.y + 28), "Punkte: halber / voller Punkt", 18, COL_DIM)
 	if fighter.drawn:
-		_text(Vector2(panel.position.x + 18, panel.end.y + 56),
-				"G: Aussehen · gezeichnet: Grundstellung, Fauststoß zum Kopf, Fußstoß vorwärts,", 18, COL_HOT)
-		_text(Vector2(panel.position.x + 18, panel.end.y + 80),
-				"hoher und tiefer Fußstoß · alles andere noch aus Blender", 18, COL_HOT)
+		var dc := fighter.drawn_count()
+		var what := "alle Animationen" if dc.x == dc.y else "%d von %d Animationen, der Rest aus Blender" % [dc.x, dc.y]
+		_text(Vector2(panel.position.x + 18, panel.end.y + 56), "G: Aussehen · gezeichnet: " + what, 18, COL_HOT)
 	else:
 		_text(Vector2(panel.position.x + 18, panel.end.y + 56), "G: Aussehen · Blender", 18, COL_DIM)
 

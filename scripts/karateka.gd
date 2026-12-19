@@ -87,6 +87,15 @@ func has_drawn(anim: StringName) -> bool:
 	return _frames_drawn != null and _frames_drawn.has_animation(anim)
 
 
+## Number of animations the drawn set has, of all animations.
+func drawn_count() -> Vector2i:
+	var n := 0
+	for anim: String in anims:
+		if has_drawn(anim):
+			n += 1
+	return Vector2i(n, anims.size())
+
+
 ## The animation on screen is shown in the drawn look.
 func showing_drawn() -> bool:
 	return sprite.sprite_frames == _frames_drawn

@@ -314,9 +314,10 @@ func _run_shots(dir: String) -> void:
 			["split_kick", 7, "b", "up_back+fire"], ["flik_flak", 7, "b", "back+fire"],
 			["turn_high_kick", 7, "b", "down_back+fire"]]
 	if fighter.drawn:
-		# the drawn look exists only for the stance and four techniques
-		shots = [["idle", 0, "a", ""], ["punch_head", 4, "a", "up_forward"], ["front_kick", 6, "a", "forward+fire"],
-				["high_kick", 5, "a", "down_forward+fire"], ["low_kick", 5, "a", "down_forward"]]
+		# every drawn animation that has a shot
+		shots.append(["front_kick", 6, "a", "forward+fire"])
+		shots.append(["low_kick", 5, "a", "down_forward"])
+		shots = shots.filter(func(sh: Array) -> bool: return fighter.has_drawn(sh[0]))
 	show_points = false
 	for shot in shots:
 		_select_set(shot[2])

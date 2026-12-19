@@ -2,8 +2,9 @@
 
     python3 tools/motion_test/pack_drawn.py
 
-Reads art/motion_test/<anim>/NNN.png (600x580 cells, written by cut.py) and
-writes assets/karateka_drawn/:
+Reads art/motion_test/<anim>/NNN.png (600x580 cells, written by cut.py) for
+every animation that has all its frames there, and writes
+assets/karateka_drawn/:
 
     drawn_N.png         atlas pages (trimmed frames)
     drawn_frames.tres   SpriteFrames with the same animation names, frame counts
@@ -22,14 +23,26 @@ REPO = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 SRC = os.path.join(REPO, "art", "motion_test")
 OUT = os.path.join(REPO, "assets", "karateka_drawn")
 META = os.path.join(REPO, "assets", "karateka", "karateka.json")
-ANIMS = ["idle", "punch_head", "front_kick", "high_kick", "low_kick"]
 PAGE = 2048
 PAD = 3
+
+
+def available(meta):
+    """Animations with all their frames in art/motion_test, in the sprite's order."""
+    names = []
+    for anim, a in meta["animations"].items():
+        d = os.path.join(SRC, anim)
+        if all(os.path.exists(os.path.join(d, "%03d.png" % i)) for i in range(a["frames"])):
+            names.append(anim)
+        else:
+            print("not drawn yet:", anim)
+    return names
 
 
 def main():
     meta = json.load(open(META))
     cell_w, cell_h = meta["cell"]
+    ANIMS = available(meta)
     items = []
     for anim in ANIMS:
         n = meta["animations"][anim]["frames"]
