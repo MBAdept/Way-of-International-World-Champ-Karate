@@ -264,6 +264,10 @@ Besetzungsliste und Neuerzeugung stehen in
 
 ![Figurenentwürfe, Seite 1](art/characters/overview_1.jpg)
 
+Ein erster Bewegungstest überträgt vier Techniken des Blender-Sprites per
+Motion-Transfer auf die gezeichnete Spielerfigur:
+[art/motion_test/README.md](art/motion_test/README.md).
+
 ## Stand und offene Punkte
 
 - Die Demo zeigt eine Figur ohne Gegner. Punkte erscheinen nur zur Anschauung
