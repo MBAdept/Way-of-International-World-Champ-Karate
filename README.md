@@ -2,7 +2,7 @@
 
 Ein vorgerendertes Spielersprite für ein Karate-Kampfspiel mit klassischer
 Joystick-Steuerung (8 Richtungen + Feuer): Karateka im weißen Keikogi mit
-weißem Gürtel, 20 Animationen, 270 Einzelbilder.
+weißem Gürtel, 29 Animationen, 358 Einzelbilder.
 
 Figur, Animationen und Kulisse sind Eigenentwicklungen. Übernommen ist die
 Spielmechanik – die Belegung „Richtung (+ Feuer) → Technik“ samt Punkten aus
@@ -31,7 +31,8 @@ was neuer als 4.3 ist.
 | G, Pad-Taste X | Aussehen: Blender ↔ gezeichnet (siehe [Figurenentwürfe](#figurenentwürfe)) |
 | T | Zeitlupe (25 %) |
 | H | Körper- und Trefferpunkte einblenden |
-| P | Demo: spielt alle Techniken beider Movesets nacheinander ab |
+| 1 – 5 | Treffer einstecken: Kopf, Bauch, Sturz rückwärts, Beine weggefegt, Sturz nach vorn |
+| P | Demo: spielt alle Techniken beider Movesets und die Treffer nacheinander ab |
 | F11 | Vollbild |
 
 Die Eingaben gelten relativ zur Blickrichtung: „vorwärts“ ist dort, wohin die
@@ -122,13 +123,35 @@ Die Bewegungen sind bewusst steif und posenbetont gehalten:
 - **Drehungen:** eine frontale Zwischenpose, dann die Technik in die neue
   Richtung.
 
+## Treffer und Stürze
+
+| Taste | Animation | Ablauf |
+|---|---|---|
+| 1 | Treffer am Kopf | Kopf fliegt zurück, der hintere Fuß fängt das Gewicht ab, 0,20 m Raumverlust, nach 0,45 s wieder in Grundstellung |
+| 2 | Treffer am Bauch | klappt über beiden Unterarmen zusammen, 0,20 m Raumverlust, nach 0,50 s wieder in Grundstellung |
+| 3 | Sturz rückwärts | vom vorderen Fuß über den hinteren auf den Rücken, liegt nach 0,35 s |
+| 4 | Beine weggefegt | beide Füße fliegen nach vorn hoch, der Körper fällt waagerecht, liegt nach 0,35 s |
+| 5 | Sturz nach vorn | klappt zusammen, geht auf beide Knie und fällt aufs Gesicht, liegt nach 0,55 s |
+
+- Nach einem Sturz bleibt die Figur 1,1 s liegen (`down_time`) und steht dann
+  in 0,6 s von selbst auf, vom Rücken über den Sitz und die Hocke, vom Bauch
+  über den Liegestütz und den Kniestand. Vom Treffer bis zum Stand vergehen
+  damit rund 2 s.
+- Ein Treffer unterbricht jede Technik an der Stelle, an der sie gerade ist.
+- Wer in der Luft getroffen wird, taumelt nicht, sondern stürzt immer. Die Figur
+  fällt dabei aus ihrer aktuellen Höhe zu Boden.
+- Wer fällt, liegt oder aufsteht, kann nicht noch einmal getroffen werden.
+
+Einen Gegner gibt es noch nicht. Die Tasten 1 bis 5 stehen für seine Treffer.
+Welcher Treffer welche Reaktion auslöst, wird erst mit ihm festgelegt.
+
 ## Das Sprite
 
 | | |
 |---|---|
 | Maßstab | 200 px pro Meter, die Figur ist rund 350 px hoch |
 | Zelle | 600 × 580 px, Fußpunkt (Anker) bei (300, 510) |
-| Bildrate | 20 fps, Grundstellung 10 fps |
+| Bildrate | 20 fps, Grundstellung 10 fps, Liegen 5 fps |
 | Blickrichtung | nach rechts gerendert, nach links wird gespiegelt |
 | Stil | Cycles-Render mit Tuschekontur an Silhouette und Stoffkanten |
 
@@ -155,6 +178,8 @@ Dateien in `assets/karateka/`:
 Körperpunkte: `fist_L/R`, `ball_L/R`, `heel_L/R`, `knee_L/R`, `head`, `chest`,
 `hips`. Damit lassen sich später Trefferprüfung (schlagender Punkt gegen
 Körperpunkte des Gegners) und halbe / volle Punkte nach Trefferqualität bauen.
+Stürze haben zusätzlich `impact` (Bild, in dem der Körper am Boden ankommt) und
+`next` (Animation, die von selbst folgt: Sturz → Liegen → Aufstehen).
 `turn: true` heißt: Die Animation endet in der gespiegelten Grundstellung, die
 Figur schaut danach in die andere Richtung.
 
@@ -180,6 +205,12 @@ Figur schaut danach in die andere Richtung.
 | `split_kick` | 17 | Grätsch-Sprungtritt |
 | `somersault_forward`, `somersault_backward` | je 18 | Salto vor / zurück |
 | `flik_flak` | 16 | Flick-Flack rückwärts |
+| `hit_head`, `hit_body` | 8, 9 | Treffer am Kopf, am Bauch |
+| `fall_back` | 10 | Sturz rückwärts, endet 0,55 m weiter hinten |
+| `fall_sweep` | 10 | Beine weggefegt, endet 0,22 m weiter hinten |
+| `fall_front` | 12 | Sturz nach vorn, endet 0,30 m weiter vorn |
+| `lie_back`, `lie_front` | je 8 | Liegen auf dem Rücken, auf dem Bauch (Schleife) |
+| `get_up_back`, `get_up_front` | je 11 | Aufstehen vom Rücken, vom Bauch |
 
 ### In eigenen Szenen verwenden
 
@@ -193,7 +224,10 @@ fighter.play_move(&"high_kick")      # false, solange noch eine Technik läuft
 fighter.hold = true                  # Trefferpose halten (je Bild setzen, solange die Eingabe anliegt)
 fighter.is_striking()                # aktuelles Bild liegt im Trefferfenster
 fighter.point("ball_L")              # Weltposition eines Körperpunkts
-fighter.move_finished.connect(...)   # Signale: move_started, move_finished
+fighter.take_hit(&"fall_back")       # Treffer: hit_* taumelt, fall_* stürzt; false, solange die Figur am Boden ist
+fighter.is_down()                    # fällt, liegt oder steht gerade auf
+fighter.stay_down = true             # bleibt liegen, bis der Wert wieder false ist (Rundenende)
+fighter.move_finished.connect(...)   # Signale: move_started, move_finished (nach einem Sturz erst im Stand)
 ```
 
 Die Figur wendet die Bewegung aus den Metadaten selbst an (Schrittweite,
@@ -265,11 +299,12 @@ Besetzungsliste und Neuerzeugung stehen in
 
 ![Figurenentwürfe, Seite 1](art/characters/overview_1.jpg)
 
-19 der 20 Animationen des Blender-Sprites gibt es auch gezeichnet, per
+19 der 29 Animationen des Blender-Sprites gibt es auch gezeichnet, per
 Motion-Transfer auf die Spielerfigur übertragen:
 [art/motion_test/README.md](art/motion_test/README.md). In der Demo schaltet
 **G** auf diese gezeichnete Figur um. Den Flik-Flak hat das Modell nicht
-mitgemacht; er kommt weiter aus Blender. Mit `-- --drawn` startet die Demo gleich so.
+mitgemacht; er kommt weiter aus Blender, ebenso Treffer, Stürze, Liegen und
+Aufstehen, die erst danach entstanden sind. Mit `-- --drawn` startet die Demo gleich so.
 
 ![Demo mit gezeichneter Figur](docs/screenshot_drawn.jpg)
 
@@ -277,8 +312,9 @@ mitgemacht; er kommt weiter aus Blender. Mit `-- --drawn` startet die Demo gleic
 
 - Die Demo zeigt eine Figur ohne Gegner. Punkte erscheinen nur zur Anschauung
   am schlagenden Körperteil, wenn das Trefferfenster beginnt.
-- Es fehlen noch: Trefferreaktionen und Fallen, Block, Verbeugung, Sieg- und
-  Niederlage-Posen.
+- Es fehlen noch: Block, Verbeugung, Sieg- und Niederlage-Posen.
+- Treffer und Stürze gibt es nur als Blender-Bilder. Im gezeichneten Aussehen
+  wechselt die Figur dafür kurz zum Blender-Sprite.
 - Weitere Gürtel- und Gi-Farben brauchen bisher einen neuen Render. Ein
   Maskenkanal im Atlas würde das Umfärben im Shader erlauben.
 - Timing und Reichweiten der Techniken sind Schätzwerte und gehören beim Bau

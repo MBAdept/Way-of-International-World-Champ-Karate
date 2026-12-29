@@ -5,13 +5,14 @@ gezeichnete Spielerfigur aus den Charakterblättern übertragen. So entsteht ein
 2D-Sprite im Zeichenstil mit denselben Animationen, Bildzahlen und
 Fußpunkten wie das Blender-Sprite.
 
-Ergebnis: 19 der 20 Animationen sind gezeichnet. 18 stammen aus dem
+Ergebnis: 19 der 20 Techniken und Grundbewegungen sind gezeichnet. 18 stammen aus dem
 Motion-Transfer, der Salto vorwärts ist aus gezeichneten Posen anderer
 Techniken zusammengesetzt. Die Posen stimmen Bild für Bild mit der Vorlage
 überein, auch bei Drehungen, Sprüngen und Saltos. Die Figur behält den
 Zeichenstil des Charakterblatts mit Tuschekontur, Haaren und Stofffalten. Vor
 Grün lässt sie sich sauber freistellen. Es fehlt der Flik-Flak; im Spiel kommt
-er weiter aus Blender.
+er weiter aus Blender. Die neun später gebauten Animationen für Treffer,
+Stürze, Liegen und Aufstehen sind noch nicht übertragen.
 
 ## Clips
 
