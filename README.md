@@ -265,12 +265,11 @@ Besetzungsliste und Neuerzeugung stehen in
 
 ![Figurenentwürfe, Seite 1](art/characters/overview_1.jpg)
 
-18 der 20 Animationen des Blender-Sprites sind per Motion-Transfer auf die
-gezeichnete Spielerfigur übertragen:
+19 der 20 Animationen des Blender-Sprites gibt es auch gezeichnet, per
+Motion-Transfer auf die Spielerfigur übertragen:
 [art/motion_test/README.md](art/motion_test/README.md). In der Demo schaltet
-**G** auf diese gezeichnete Figur um. Flik-Flak und Salto vorwärts hat das
-Modell nicht mitgemacht; sie kommen weiter aus Blender, die Hilfezeile nennt
-die Zahl. Mit `-- --drawn` startet die Demo gleich so.
+**G** auf diese gezeichnete Figur um. Den Flik-Flak hat das Modell nicht
+mitgemacht; er kommt weiter aus Blender. Mit `-- --drawn` startet die Demo gleich so.
 
 ![Demo mit gezeichneter Figur](docs/screenshot_drawn.jpg)
 

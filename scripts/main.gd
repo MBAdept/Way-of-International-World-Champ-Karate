@@ -317,6 +317,7 @@ func _run_shots(dir: String) -> void:
 		# every drawn animation that has a shot
 		shots.append(["front_kick", 6, "a", "forward+fire"])
 		shots.append(["low_kick", 5, "a", "down_forward"])
+		shots.append(["somersault_forward", 7, "a", "up_forward+fire"])
 		shots = shots.filter(func(sh: Array) -> bool: return fighter.has_drawn(sh[0]))
 	show_points = false
 	for shot in shots:

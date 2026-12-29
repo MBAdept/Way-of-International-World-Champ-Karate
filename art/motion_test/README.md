@@ -5,16 +5,18 @@ gezeichnete Spielerfigur aus den Charakterblättern übertragen. So entsteht ein
 2D-Sprite im Zeichenstil mit denselben Animationen, Bildzahlen und
 Fußpunkten wie das Blender-Sprite.
 
-Ergebnis: 18 der 20 Animationen sind übertragen. Die Posen stimmen Bild für
-Bild mit der Vorlage überein, auch bei Drehungen, Sprüngen und dem Salto
-rückwärts. Die Figur behält den Zeichenstil des Charakterblatts mit
-Tuschekontur, Haaren und Stofffalten. Vor Grün lässt sie sich sauber
-freistellen. Es fehlen der Flik-Flak und der Salto vorwärts; im Spiel kommen
-sie weiter aus Blender.
+Ergebnis: 19 der 20 Animationen sind gezeichnet. 18 stammen aus dem
+Motion-Transfer, der Salto vorwärts ist aus gezeichneten Posen anderer
+Techniken zusammengesetzt. Die Posen stimmen Bild für Bild mit der Vorlage
+überein, auch bei Drehungen, Sprüngen und Saltos. Die Figur behält den
+Zeichenstil des Charakterblatts mit Tuschekontur, Haaren und Stofffalten. Vor
+Grün lässt sie sich sauber freistellen. Es fehlt der Flik-Flak; im Spiel kommt
+er weiter aus Blender.
 
 ## Clips
 
-Die 20 Animationen sind auf vier Clips verteilt. Jeder Clip ist ein eigener
+Die 20 Animationen sind auf vier Clips verteilt, dazu kommen zwei Nachversuche
+(e, f). Jeder Clip ist ein eigener
 Auftrag bei Kling 3.0 Motion Control über Higgsfield (720p, Hintergrund aus
 dem Figurenbild).
 
@@ -24,8 +26,10 @@ dem Figurenbild).
 | b | Gehen vor und zurück, Fauststoß kniend, Kopfstoß, Fußfeger, Drehtritt seitwärts, Fauststoß zum Kopf und zum Körper mit Drehung, hoher Fußstoß mit Drehung | 21,8 s | 35 | `f861c296-469f-41b5-855c-044bdc66b397` |
 | c | Flik-Flak, Salto vorwärts und rückwärts, Sprung, Sprungtritt, Spagatsprung | 17,4 s | 29, davon 11 erstattet | `608b7cb7-73b6-4f0f-a18b-796aa3c3dd64` |
 | d | Flik-Flak, Salto vorwärts und rückwärts (zweiter Versuch) | 9,4 s | 17, davon 8 erstattet | `0a881c7d-a92a-42c5-9948-a746ca5adfca` |
+| e | Flik-Flak allein, Figur größer | 3,6 s | 8, ganz erstattet | `3458fe4b-3552-4dfc-8b68-45ef55f4e9d6` |
+| f | Salto vorwärts allein, Figur größer | 3,8 s | 8, ganz erstattet | `e6947116-dd5e-4335-99ce-fe8b3a5c8a0f` |
 
-Zusammen 100 Credits, davon 19 erstattet.
+Bezahlt sind nach Abzug der Erstattungen 81 Credits.
 
 Die Überschläge macht das Modell nicht zuverlässig mit:
 
@@ -39,6 +43,10 @@ Die Überschläge macht das Modell nicht zuverlässig mit:
   setzt mitten im Salto vorwärts ein und folgt der Vorlage danach nicht mehr:
   Die Figur hockt zu lange, winkt und geht aus dem Bild. `cut.py` verwirft
   das Ergebnis (Korrelation der Umrisse 0,57).
+- Die Clips e und f hat Higgsfield abgelehnt („Die Eingabe wurde abgelehnt“),
+  ohne Grund zu nennen. Vermutlich nutzt das Modell nur den Teil einer
+  Vorlage, in dem es die Figur durchgehend erkennt, und bei Überschlägen
+  bleibt davon in einem kurzen Clip zu wenig übrig.
 - Clip a kam ohne die ersten 0,38 s zurück, das traf nur die Grundstellung.
   Clip b kam vollständig zurück.
 
@@ -82,6 +90,22 @@ Je Blender-Bild nimmt es das Videobild in der Mitte seines Zeitfensters,
 schneidet es im Maßstab und am Fußpunkt des Blender-Sprites aus und spiegelt
 Bilder mit Blick nach links zurück.
 
+## Posen wiederverwenden
+
+In der Luft ist eine Pose dieselbe Zeichnung, egal wie sie gedreht ist, und
+ein Salto vorwärts durchläuft die Posen eines Saltos rückwärts in umgekehrter
+Reihenfolge. `reuse_poses.py` sucht zu jedem Blender-Bild einer fehlenden
+Animation ein Blender-Bild, das schon gezeichnet ist und nach Drehen und
+Verschieben dieselbe Pose zeigt, und wendet Drehung und Verschiebung auf die
+gezeichnete Fassung an.
+
+Beim Salto vorwärts decken sich 17 der 18 Umrisse zu 79 bis 100 %. Nur im
+Absprung (Bild 2, 71 %) sind die Beine stärker gebeugt als in Blender. Beim
+Flik-Flak findet das Skript für 10 der 16 Bilder nichts, darunter Handstand
+und Brücke, und schreibt deshalb nichts.
+
+![Salto vorwärts: oben Blender, unten zusammengesetzt](keyframes_somersault_forward.jpg)
+
 ## Beobachtungen
 
 - Bei einzelnen Bildern ist ein Fuß rötlich eingefärbt, etwa
@@ -120,10 +144,11 @@ Grundstellung):
 
 ```bash
 python3 tools/motion_test/cut.py RESULT.mp4 CLIP [--idle]
+python3 tools/motion_test/reuse_poses.py somersault_forward
 python3 tools/motion_test/pack_drawn.py
 ```
 
 `pack_drawn.py` baut aus allen vollständigen Animationen Atlas und
 SpriteFrames für Godot. Fehlende Bilder nimmt es aus einer anderen Animation,
-wenn die Blender-Bilder dieselbe Pose zeigen. Godot importiert die neuen Atlasseiten beim nächsten
-Öffnen des Projekts.
+wenn die Blender-Bilder dieselbe Pose zeigen. Godot importiert die neuen
+Atlasseiten beim nächsten Öffnen des Projekts.
