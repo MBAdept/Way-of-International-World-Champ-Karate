@@ -58,6 +58,10 @@ CLIPS = {
     "d": dict(scale=1.1, ground=(640, 682), seq=[
         ("idle", 8), "flik_flak", ("idle", 4), "somersault_forward", ("idle", 4),
         "somersault_backward", ("idle", 5)]),
+    # clip d came back as 4.4 s that no longer followed the reference: each of
+    # the two remaining flips alone, with the figure larger
+    "e": dict(scale=1.4, ground=(836, 690), seq=[("idle", 6), "flik_flak", ("idle", 4)]),
+    "f": dict(scale=1.25, ground=(503, 700), seq=[("idle", 6), "somersault_forward", ("idle", 4)]),
 }
 
 
