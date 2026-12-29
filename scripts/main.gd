@@ -196,7 +196,8 @@ func _execute(key: String) -> void:
 ## There is no opponent yet: the number keys and the demo stand in for his hits.
 func _hit(reaction: Dictionary) -> void:
 	if fighter.take_hit(StringName(reaction["anim"])):
-		_current = reaction.duplicate()
+		# in the air a stagger turns into a fall: show what is really played
+		_current = _reaction(String(fighter.current)).duplicate()
 
 
 func current_move() -> Dictionary:

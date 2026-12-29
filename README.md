@@ -15,7 +15,7 @@ werden nicht verwendet.
 ![Demo-Szene in Godot](docs/screenshot.png)
 
 Alle Techniken in Bewegung: [docs/demo.mp4](docs/demo.mp4) (Demo-Modus mit
-beiden Movesets).
+beiden Movesets). Nur die Treffer und Stürze: [docs/hits.mp4](docs/hits.mp4).
 
 ## Ausprobieren
 
