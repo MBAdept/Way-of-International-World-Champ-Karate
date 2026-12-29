@@ -303,12 +303,8 @@ func _demo_step(delta: float) -> void:
 			for r: Dictionary in moves["reactions"]:
 				_demo_list.append("hit:" + r["anim"])
 	var key: String = _demo_list[0]
-	if key.begins_with("hit:"):
-		_demo_list.pop_front()
-		_hit(_reaction(key.trim_prefix("hit:")))
-		_demo_wait = 0.45
-		return
-	var anim: String = table[key]["anim"]
+	var hit := key.begins_with("hit:")
+	var anim: String = key.trim_prefix("hit:") if hit else table[key]["anim"]
 	# a move that would carry the fighter too far from the middle is preceded
 	# by a turn, so the demo stays on stage
 	var dx := 0.0
@@ -323,6 +319,10 @@ func _demo_step(delta: float) -> void:
 		_demo_wait = 0.3
 		return
 	_demo_list.pop_front()
+	if hit:
+		_hit(_reaction(anim))
+		_demo_wait = 0.45
+		return
 	_demo_hold = DEMO_HOLD
 	_execute(key)
 	_demo_wait = 1.0 if anim.begins_with("walk") else 0.45

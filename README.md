@@ -2,7 +2,7 @@
 
 Ein vorgerendertes Spielersprite für ein Karate-Kampfspiel mit klassischer
 Joystick-Steuerung (8 Richtungen + Feuer): Karateka im weißen Keikogi mit
-weißem Gürtel, 29 Animationen, 358 Einzelbilder.
+weißem Gürtel, 29 Animationen, 364 Einzelbilder.
 
 Figur, Animationen und Kulisse sind Eigenentwicklungen. Übernommen ist die
 Spielmechanik – die Belegung „Richtung (+ Feuer) → Technik“ samt Punkten aus
@@ -129,14 +129,14 @@ Die Bewegungen sind bewusst steif und posenbetont gehalten:
 |---|---|---|
 | 1 | Treffer am Kopf | Kopf fliegt zurück, der hintere Fuß fängt das Gewicht ab, 0,20 m Raumverlust, nach 0,45 s wieder in Grundstellung |
 | 2 | Treffer am Bauch | klappt über beiden Unterarmen zusammen, 0,20 m Raumverlust, nach 0,50 s wieder in Grundstellung |
-| 3 | Sturz rückwärts | vom vorderen Fuß über den hinteren auf den Rücken, liegt nach 0,35 s |
-| 4 | Beine weggefegt | beide Füße fliegen nach vorn hoch, der Körper fällt waagerecht, liegt nach 0,35 s |
-| 5 | Sturz nach vorn | klappt zusammen, geht auf beide Knie und fällt aufs Gesicht, liegt nach 0,55 s |
+| 3 | Sturz rückwärts | hebt mit beiden Füßen ab, fliegt flach nach hinten auf den Rücken, federt einmal nach und rutscht aus, 1,10 m Raumverlust, Aufprall nach 0,35 s |
+| 4 | Beine weggefegt | beide Füße fliegen nach vorn hoch, der Körper wird waagerecht hochgeworfen, kracht auf den Rücken und federt nach, 0,45 m Raumverlust, Aufprall nach 0,35 s |
+| 5 | Sturz nach vorn | klappt zusammen, geht auf beide Knie und fällt aufs Gesicht, Aufprall nach 0,55 s |
 
 - Nach einem Sturz bleibt die Figur 1,1 s liegen (`down_time`) und steht dann
   in 0,6 s von selbst auf, vom Rücken über den Sitz und die Hocke, vom Bauch
   über den Liegestütz und den Kniestand. Vom Treffer bis zum Stand vergehen
-  damit rund 2 s.
+  damit rund 2,3 s.
 - Ein Treffer unterbricht jede Technik an der Stelle, an der sie gerade ist.
 - Wer in der Luft getroffen wird, taumelt nicht, sondern stürzt immer. Die Figur
   fällt dabei aus ihrer aktuellen Höhe zu Boden.
@@ -206,8 +206,8 @@ Figur schaut danach in die andere Richtung.
 | `somersault_forward`, `somersault_backward` | je 18 | Salto vor / zurück |
 | `flik_flak` | 16 | Flick-Flack rückwärts |
 | `hit_head`, `hit_body` | 8, 9 | Treffer am Kopf, am Bauch |
-| `fall_back` | 10 | Sturz rückwärts, endet 0,55 m weiter hinten |
-| `fall_sweep` | 10 | Beine weggefegt, endet 0,22 m weiter hinten |
+| `fall_back` | 13 | Sturz rückwärts, endet 1,10 m weiter hinten |
+| `fall_sweep` | 13 | Beine weggefegt, endet 0,45 m weiter hinten |
 | `fall_front` | 12 | Sturz nach vorn, endet 0,30 m weiter vorn |
 | `lie_back`, `lie_front` | je 8 | Liegen auf dem Rücken, auf dem Bauch (Schleife) |
 | `get_up_back`, `get_up_front` | je 11 | Aufstehen vom Rücken, vom Bauch |

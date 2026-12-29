@@ -722,60 +722,81 @@ def _lie_back(breath=0.0):
 
 LIE_BACK = _lie_back()
 
-# hit to the head from the front: off the front foot, over the rear one, flat on the back
-FB_X = -0.55
+# hit to the head from the front: knocked off both feet, flat through the air,
+# down on the back; the body bounces once and slides on a little
+FB_X = -1.10
 FB_SNAP = P(HH_SNAP)
-FB_TIP = _body(-0.24, 0.74, 34.0, chest=44.0, head=50.0,
-               foot_L=dict(x=0.46, y=0.10, z=0.24, pitch=-28.0, toe=0.0, pole=(1.0, 0.1, 0.4)),
-               foot_R=dict(x=-0.42, pole=(1.0, -0.5, 0.2)))
-arm_to(FB_TIP, "L", elev=52.0, azim=8.0, over=0.94, pole=(-0.2, 0.6, -1.0))
-arm_to(FB_TIP, "R", elev=-18.0, azim=-128.0, over=0.93, pole=(-0.6, -0.4, -1.0))
-FB_DROP = _body(-0.42, 0.42, 62.0, chest=70.0, head=58.0, yaw=-26.0,
-                foot_L=dict(x=0.34, y=0.12, z=0.52, pitch=-46.0, toe=0.0, pole=(0.5, 0.1, 1.0)),
-                foot_R=dict(x=0.10, y=-0.13, z=0.26, pitch=-20.0, yaw=-20.0, toe=0.0, pole=(0.6, -0.3, 1.0)))
-arm_to(FB_DROP, "L", elev=70.0, azim=20.0, over=0.92, pole=(-0.2, 0.8, -0.6))
-arm_to(FB_DROP, "R", elev=-34.0, azim=-104.0, over=0.90, pole=(-0.8, -0.4, 0.6))
+FB_TIP = _body(-0.30, 0.86, 32.0, chest=44.0, head=54.0,
+               foot_L=dict(x=0.42, y=0.10, z=0.34, pitch=-26.0, toe=0.0, pole=(1.0, 0.1, 0.4)),
+               foot_R=dict(x=-0.30, z=0.21, pitch=26.0, toe=-14.0, pole=(1.0, -0.5, 0.2)))
+arm_to(FB_TIP, "L", elev=40.0, azim=8.0, over=0.96, pole=(-0.2, 0.6, -1.0))
+arm_to(FB_TIP, "R", elev=8.0, azim=-120.0, over=0.94, pole=(-0.6, -0.4, -1.0))
+FB_FLY = _body(-0.62, 0.74, 66.0, chest=74.0, head=70.0, yaw=-24.0)
+leg_to(FB_FLY, "L", elev=10.0, azim=3.0, over=0.96, flex=14.0, yaw=0.0, toe=0.0, pole=(-0.3, 0.1, 1.0))
+leg_to(FB_FLY, "R", elev=-16.0, azim=-6.0, over=0.88, flex=22.0, yaw=-14.0, toe=0.0, pole=(0.4, -0.2, 1.0))
+arm_to(FB_FLY, "L", elev=44.0, azim=12.0, over=0.95, pole=(-0.2, 0.8, -0.6))
+arm_to(FB_FLY, "R", elev=30.0, azim=-70.0, over=0.92, pole=(-0.6, -0.6, 0.6))
+FB_DROP = _body(-0.84, 0.46, 82.0, chest=88.0, head=70.0, yaw=-18.0)
+leg_to(FB_DROP, "L", elev=30.0, azim=4.0, over=0.95, flex=10.0, yaw=4.0, toe=0.0, pole=(-0.3, 0.1, 1.0))
+leg_to(FB_DROP, "R", elev=12.0, azim=-6.0, over=0.93, flex=14.0, yaw=-14.0, toe=0.0, pole=(-0.1, -0.2, 1.0))
+arm_to(FB_DROP, "L", elev=62.0, azim=30.0, over=0.93, pole=(-0.4, 0.8, 0.3))
+arm_to(FB_DROP, "R", elev=10.0, azim=-74.0, over=0.90, pole=(-0.8, -0.4, 0.4))
 
 
-def _slam(x, leg_l, leg_r, head=74.0):
-    """On the back, legs still in the air, the camera side arm slaps the ground."""
-    p = _body(x, 0.155, 86.0, chest=90.0, head=head, yaw=-14.0, chest_yaw=-18.0, head_yaw=-30.0)
+def _slam(x, leg_l, leg_r, head=74.0, lift=0.0, tip=0.0, arm=34.0):
+    """On the back, legs still in the air, the camera side arm slaps the ground.
+    lift, tip: the seat bounces up by `lift`, the shoulders stay lower."""
+    p = _body(x, 0.155 + lift, 86.0 + tip, chest=90.0 + tip, head=head + tip, yaw=-14.0, chest_yaw=-18.0, head_yaw=-30.0)
     leg_to(p, "L", elev=leg_l, azim=4.0, over=0.93, flex=8.0, yaw=4.0, toe=0.0, pole=(-0.3, 0.1, 1.0))
     leg_to(p, "R", elev=leg_r, azim=-6.0, over=0.95, flex=10.0, yaw=-14.0, toe=0.0, pole=(-0.3, -0.2, 1.0))
-    arm_to(p, "L", elev=34.0, azim=66.0, over=0.90, pole=(-0.4, 0.6, 0.6), twist=0.0)
+    arm_to(p, "L", elev=arm, azim=66.0, over=0.90, pole=(-0.4, 0.6, 0.6), twist=0.0)
     s = _joint(p, "shoulder", "R")
-    _set(p["hand_R"], dict(x=s.x + 0.24, y=s.y - 0.40, z=0.065, pole=(-1.0, -0.4, 0.5), twist=0.0))
+    _set(p["hand_R"], dict(x=s.x + 0.24, y=s.y - 0.40, z=0.065 + lift * 1.3, pole=(-1.0, -0.4, 0.5), twist=0.0))
     return p
 
 
+def _bounce(t, x, dx, leg_l, leg_r, lift):
+    """Keys from the impact at time `t` and place `x` to lying `dx` further back."""
+    def at(q, u):
+        return _rooted(q, x + dx * u)
+    return [K(t, at(_slam(x, leg_l, leg_r), 0.0)),
+            K(t + 0.08, at(_slam(x + dx * 0.55, leg_l + 8.0, leg_r + 10.0, 66.0, lift, 6.0, 56.0), 0.55)),
+            K(t + 0.17, at(_slam(x + dx * 0.88, leg_l - 14.0, leg_r - 16.0, 80.0, 0.0, 0.0, 26.0), 0.88)),
+            K(t + 0.35, P(LIE_BACK, root=dict(x=x + dx)))]
+
+
 move("fall_back",
-     [K(0.0, S), K(0.05, _rooted(FB_SNAP, -0.04)), K(0.15, _rooted(FB_TIP, -0.24)), K(0.25, _rooted(FB_DROP, -0.42)),
-      K(0.33, _rooted(_slam(FB_X, 46.0, 32.0), FB_X)), K(0.42, _rooted(_slam(FB_X, 34.0, 14.0, 82.0), FB_X)),
-      K(0.55, P(LIE_BACK, root=dict(x=FB_X)))],
+     [K(0.0, S), K(0.05, _rooted(FB_SNAP, -0.04)), K(0.13, _rooted(FB_TIP, -0.30)), K(0.22, _rooted(FB_FLY, -0.62)),
+      K(0.30, _rooted(FB_DROP, -0.84))] + _bounce(0.36, -0.95, FB_X + 0.95, 46.0, 30.0, 0.10),
      impact=0.35, belt="floor", next="lie_back", label="Sturz rückwärts")
 
-# legs swept away: both feet fly up in front, the body hangs level in the air and drops
-FS_X = -0.22
-FS_TRIP = _body(-0.02, 0.88, 8.0, chest=4.0, head=-8.0,
-                foot_L=dict(x=0.62, z=0.22, pitch=-16.0, toe=0.0, pole=(1.0, 0.1, 0.4)), foot_R=dict(x=-0.36, pitch=12.0))
+# legs swept away: both feet fly up in front, the body is flung up level and
+# crashes down from there
+FS_X = -0.45
+FS_TRIP = _body(-0.02, 0.90, 8.0, chest=2.0, head=-10.0,
+                foot_L=dict(x=0.66, z=0.30, pitch=-16.0, toe=0.0, pole=(1.0, 0.1, 0.4)),
+                foot_R=dict(x=-0.26, z=0.17, pitch=30.0, toe=-16.0))
 arm_to(FS_TRIP, "L", elev=14.0, azim=30.0, over=0.90, pole=(-0.2, 0.6, -1.0))
 arm_to(FS_TRIP, "R", elev=-6.0, azim=-60.0, over=0.88, pole=(-0.4, -0.6, -1.0))
-FS_FLY = _body(-0.10, 0.82, 44.0, chest=40.0, head=16.0, yaw=-26.0)
-leg_to(FS_FLY, "L", elev=8.0, azim=3.0, over=0.96, flex=6.0, yaw=0.0, toe=0.0, pole=(-0.3, 0.1, 1.0))
-leg_to(FS_FLY, "R", elev=-34.0, azim=-6.0, over=0.90, flex=16.0, yaw=-12.0, toe=0.0, pole=(0.6, -0.2, 1.0))
-arm_to(FS_FLY, "L", elev=46.0, azim=24.0, over=0.94, pole=(-0.2, 0.8, -0.6))
-arm_to(FS_FLY, "R", elev=24.0, azim=-56.0, over=0.92, pole=(-0.4, -0.6, -0.6))
-FS_LEVEL = _body(-0.18, 0.56, 80.0, chest=78.0, head=52.0, yaw=-18.0)
-leg_to(FS_LEVEL, "L", elev=36.0, azim=4.0, over=0.96, flex=8.0, yaw=4.0, toe=0.0, pole=(-0.3, 0.1, 1.0))
-leg_to(FS_LEVEL, "R", elev=16.0, azim=-6.0, over=0.96, flex=10.0, yaw=-14.0, toe=0.0, pole=(-0.3, -0.2, 1.0))
-arm_to(FS_LEVEL, "L", elev=72.0, azim=40.0, over=0.92, pole=(-0.4, 0.8, 0.3))
-arm_to(FS_LEVEL, "R", elev=8.0, azim=-60.0, over=0.90, pole=(-0.8, -0.4, 0.4))
+FS_FLY = _body(-0.14, 0.98, 50.0, chest=44.0, head=14.0, yaw=-26.0)
+leg_to(FS_FLY, "L", elev=24.0, azim=3.0, over=0.97, flex=6.0, yaw=0.0, toe=0.0, pole=(-0.3, 0.1, 1.0))
+leg_to(FS_FLY, "R", elev=-14.0, azim=-6.0, over=0.92, flex=16.0, yaw=-12.0, toe=0.0, pole=(0.6, -0.2, 1.0))
+arm_to(FS_FLY, "L", elev=50.0, azim=24.0, over=0.95, pole=(-0.2, 0.8, -0.6))
+arm_to(FS_FLY, "R", elev=30.0, azim=-76.0, over=0.92, pole=(-0.4, -0.6, -0.6))
+FS_LEVEL = _body(-0.26, 0.86, 88.0, chest=88.0, head=58.0, yaw=-18.0)
+leg_to(FS_LEVEL, "L", elev=48.0, azim=4.0, over=0.96, flex=8.0, yaw=4.0, toe=0.0, pole=(-0.3, 0.1, 1.0))
+leg_to(FS_LEVEL, "R", elev=26.0, azim=-6.0, over=0.96, flex=10.0, yaw=-14.0, toe=0.0, pole=(-0.3, -0.2, 1.0))
+arm_to(FS_LEVEL, "L", elev=74.0, azim=40.0, over=0.93, pole=(-0.4, 0.8, 0.3))
+arm_to(FS_LEVEL, "R", elev=26.0, azim=-76.0, over=0.90, pole=(-0.8, -0.4, 0.4))
+FS_DROP = _body(-0.33, 0.52, 90.0, chest=94.0, head=66.0, yaw=-16.0)
+leg_to(FS_DROP, "L", elev=62.0, azim=4.0, over=0.95, flex=8.0, yaw=4.0, toe=0.0, pole=(-0.3, 0.1, 1.0))
+leg_to(FS_DROP, "R", elev=42.0, azim=-6.0, over=0.95, flex=10.0, yaw=-14.0, toe=0.0, pole=(-0.3, -0.2, 1.0))
+arm_to(FS_DROP, "L", elev=70.0, azim=50.0, over=0.92, pole=(-0.4, 0.8, 0.3))
+arm_to(FS_DROP, "R", elev=14.0, azim=-74.0, over=0.90, pole=(-0.8, -0.4, 0.4))
 move("fall_sweep",
-     [K(0.0, S), K(0.05, FS_TRIP), K(0.13, _rooted(FS_FLY, -0.10)), K(0.22, _rooted(FS_LEVEL, -0.18)),
-      K(0.32, _rooted(_slam(FS_X, 58.0, 42.0), FS_X)), K(0.42, _rooted(_slam(FS_X, 36.0, 14.0, 82.0), FS_X)),
-      K(0.55, P(LIE_BACK, root=dict(x=FS_X)))],
+     [K(0.0, S), K(0.05, FS_TRIP), K(0.13, _rooted(FS_FLY, -0.14)), K(0.22, _rooted(FS_LEVEL, -0.26)),
+      K(0.30, _rooted(FS_DROP, -0.33))] + _bounce(0.36, -0.37, FS_X + 0.37, 60.0, 42.0, 0.14),
      impact=0.35, belt="floor", next="lie_back", label="Beine weggefegt")
-
 
 # lying on the stomach: cheek on the ground, face to the camera, one arm
 # bent beside the head, the other stretched out
