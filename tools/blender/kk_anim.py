@@ -5,7 +5,8 @@ import copy
 import numpy as np
 from mathutils import Vector
 
-from kk_pose import flatten, planted_z, resolve, root_matrix, solve, unflatten
+from kk_model import BELT_END_LEN, SIDES, jv
+from kk_pose import T, flatten, planted_z, resolve, root_matrix, solve, unflatten
 from kk_util import Pchip
 
 FPS = 20
@@ -26,11 +27,15 @@ class Move:
            contact phase lasts the contact points do not slide; root.x is
            blended in between (used by the handspring)
     strike {"limb": point name, "t": (from, to)} - the active hit window
+    impact  time at which a falling body reaches the ground
+    belt    "floor": the belt ends lie down on the ground instead of hanging through it
+    next    name of the move that follows by itself (fall -> lying -> getting up)
     """
 
     def __init__(self, name, keys, fps=FPS, loop=False, feet="world", air=None, turn=False,
-                 floor=False, strike=None, label=None, anchors=None):
+                 floor=False, strike=None, label=None, anchors=None, impact=None, belt=None, next=None):
         self.anchors = anchors
+        self.impact, self.belt, self.next = impact, belt, next
         self.name, self.keys, self.fps, self.loop = name, keys, fps, loop
         self.feet, self.air, self.turn, self.floor = feet, air, turn, floor
         self.strike, self.label = strike, label or name
@@ -124,7 +129,8 @@ class Move:
                 if warn:
                     msg += "  !! " + "; ".join(warn)
                 print(msg)
-            frames.append({"t": t, "pose": p, "D": D, "info": info,
+            laid = self.belt == "floor" and lay_belt(D, -p["root"]["z"])
+            frames.append({"t": t, "pose": p, "D": D, "info": info, "belt": laid,
                            "travel": (p["root"]["x"], p["root"]["z"])})
         return frames
 
@@ -144,6 +150,29 @@ def lowest(info):
         elif k == "head":
             lo = min(lo, v.z - 0.12)
     return lo
+
+
+def lay_belt(D, floor=0.0, clear=0.012):
+    """Turn belt ends that would reach below the ground so that they lie on it,
+    pointing towards the feet.  Returns True if anything was changed."""
+    changed = False
+    for sname, side in SIDES:
+        key = "belt_end." + sname
+        head = jv("knot") + Vector((0.0, 0.012 * side, -0.01))
+        rest = Vector((0.10, 0.36 * side, -1.0)).normalized()
+        h = D[key] @ head
+        d = D[key].to_3x3() @ rest
+        dz = (floor + clear - h.z) / BELT_END_LEN
+        if d.z >= dz:
+            continue
+        flat = D["hips"].to_3x3() @ rest
+        flat.z = 0.0
+        want = flat.normalized() * max(0.0, 1.0 - dz * dz) ** 0.5
+        want.z = dz
+        q = d.rotation_difference(want.normalized()).to_matrix().to_4x4()
+        D[key] = T(h) @ q @ T(-h) @ D[key]
+        changed = True
+    return changed
 
 
 def K(t, pose):

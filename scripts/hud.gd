@@ -124,7 +124,7 @@ func _draw() -> void:
 		_text(Vector2(0, size.y - 50), main.score_text(cur), 28, COL_HOT, HORIZONTAL_ALIGNMENT_CENTER, size.x)
 
 	# ---- help ---------------------------------------------------------------------
-	var help := "Pfeile/WASD: Richtung   Leertaste/Strg: Feuer   gedrückt halten: Technik bleibt stehen   G: Aussehen   T: Zeitlupe   H: Trefferpunkte   P: Demo   F11: Vollbild"
+	var help := "Pfeile/WASD: Richtung   Leertaste/Strg: Feuer   gedrückt halten: Technik bleibt stehen   G: Aussehen   T: Zeitlupe   H: Trefferpunkte   1–5: Treffer einstecken   P: Demo   F11: Vollbild"
 	if main.demo:
 		help = "DEMO läuft – P beendet"
 	_text(Vector2(0, size.y - 14), help, 19, COL_DIM, HORIZONTAL_ALIGNMENT_RIGHT, size.x - 30)

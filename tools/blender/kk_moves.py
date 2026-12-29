@@ -649,4 +649,222 @@ move("flik_flak",
      anchors=[(0.0, 0.15, "feet", 0.0, 0.0), (0.37, 0.44, "hands", 0.41, -0.80), (0.58, 0.86, "feet", 0.86, -1.40)],
      label="Flick-Flack rückwärts")
 
+# ---------------------------------------------------------------------------
+# being hit: two reactions that stay on the feet, three knockdowns, lying and
+# getting up.  All poses are written in stage space; `_rooted` hands the
+# travelled distance over to the root.  `next` chains a fall -> lying (loop,
+# the game decides how long) -> getting up; `impact` is the moment the body
+# reaches the ground.
+# ---------------------------------------------------------------------------
+def _rooted(pose, x):
+    """The same pose in stage space, carried by a root that has moved to `x`."""
+    p = P(pose)
+    dx = x - p["root"]["x"]
+    p["root"]["x"] = x
+    for part in ("hips", "hand_L", "hand_R", "foot_L", "foot_R"):
+        p[part]["x"] -= dx
+    return p
+
+
+def _body(x, z, lean, chest=None, head=None, yaw=-35.0, chest_yaw=None, head_yaw=-12.0, base=S, **parts):
+    """Trunk tipped in the picture plane (lean > 0 backward, 90 = flat on the back)."""
+    chest = lean if chest is None else chest
+    p = P(base, hips=dict(x=x, y=0.0, z=z, **tilt(yaw, lean)),
+          chest=tilt(yaw - 5.0 if chest_yaw is None else chest_yaw, chest),
+          head=tilt(head_yaw, chest if head is None else head))
+    for part, vals in parts.items():
+        _set(p[part], vals)
+    return p
+
+
+# hit to the head: the head snaps back, the rear foot catches the weight
+HIT_BACK = -0.20        # both reactions give this much ground
+HH_SNAP = _body(-0.06, 0.875, 6.0, chest=16.0, head=40.0, foot_L=dict(pitch=-8.0))
+arm_to(HH_SNAP, "L", elev=8.0, azim=10.0, over=0.90, pole=(-0.2, 0.6, -1.0))
+arm_to(HH_SNAP, "R", elev=-34.0, azim=-112.0, over=0.90, pole=(-0.6, -0.4, -1.0))
+HH_CATCH = _body(-0.22, 0.845, 10.0, chest=24.0, head=32.0, foot_L=dict(pitch=-14.0), foot_R=dict(x=-0.64))
+arm_to(HH_CATCH, "L", elev=22.0, azim=14.0, over=0.88, pole=(-0.2, 0.6, -1.0))
+arm_to(HH_CATCH, "R", elev=-24.0, azim=-130.0, over=0.92, pole=(-0.6, -0.4, -1.0))
+HH_BACK = guard(_body(-0.22, 0.865, -2.0, chest=-6.0, head=-10.0, foot_L=dict(x=0.24), foot_R=dict(x=-0.63)))
+move("hit_head",
+     [K(0.0, S), K(0.05, HH_SNAP), K(0.15, _rooted(HH_CATCH, -0.12)), K(0.32, _rooted(HH_BACK, HIT_BACK)),
+      K(0.45, P(S, root=dict(x=HIT_BACK)))],
+     label="Treffer am Kopf")
+
+
+def _bent(x, z, lean, chest, head, lx, rx, knees=0.0):
+    """Doubled over, both forearms pressed to the stomach."""
+    p = _body(x, z, lean, chest=chest, head=head, foot_L=dict(x=lx), foot_R=dict(x=rx, pitch=knees))
+    h = p["hips"]
+    _set(p["hand_L"], dict(x=h["x"] + 0.27, y=-0.10, z=h["z"] + 0.16, pole=(0.2, 1.0, -0.3), twist=0.0))
+    _set(p["hand_R"], dict(x=h["x"] + 0.24, y=0.02, z=h["z"] + 0.09, pole=(-0.6, -1.0, 0.2), twist=0.0))
+    return p
+
+
+HB_FOLD = _bent(-0.12, 0.84, -18.0, -42.0, -34.0, 0.40, -0.44)
+HB_DEEP = _bent(-0.28, 0.77, -36.0, -78.0, -66.0, 0.24, -0.62)
+HB_DEEP2 = _bent(-0.29, 0.76, -37.0, -80.0, -70.0, 0.23, -0.62)
+HB_RISE = guard(_body(-0.21, 0.86, -8.0, chest=-18.0, head=-8.0, foot_L=dict(x=0.22), foot_R=dict(x=-0.62)))
+move("hit_body",
+     [K(0.0, S), K(0.05, HB_FOLD), K(0.13, _rooted(HB_DEEP, -0.12)), K(0.28, _rooted(HB_DEEP2, -0.18)),
+      K(0.40, _rooted(HB_RISE, HIT_BACK)), K(0.50, P(S, root=dict(x=HIT_BACK)))],
+     label="Treffer am Bauch")
+
+# lying on the back: camera side arm beside the body, the other hand on the
+# stomach, far knee up
+def _lie_back(breath=0.0):
+    return _body(0.0, 0.150, 90.0, chest=90.0 - breath, head=84.0, yaw=-14.0, chest_yaw=-18.0, head_yaw=-34.0,
+                 foot_L=dict(x=0.56, y=0.16, yaw=6.0, pitch=0.0, pole=(0.1, 0.25, 1.0)),
+                 foot_R=dict(x=0.86, y=-0.16, z=0.085, yaw=-22.0, pitch=-74.0, roll=0.0, toe=0.0, pole=(0.0, -0.4, 1.0)),
+                 hand_L=dict(x=-0.20, y=-0.02, z=0.30 + breath * 0.004, pole=(0.2, 1.0, 0.4), twist=0.0),
+                 hand_R=dict(x=-0.06, y=-0.40, z=0.065, pole=(-0.2, -1.0, 0.15), twist=0.0))
+
+
+LIE_BACK = _lie_back()
+
+# hit to the head from the front: off the front foot, over the rear one, flat on the back
+FB_X = -0.55
+FB_SNAP = P(HH_SNAP)
+FB_TIP = _body(-0.24, 0.74, 34.0, chest=44.0, head=50.0,
+               foot_L=dict(x=0.46, y=0.10, z=0.24, pitch=-28.0, toe=0.0, pole=(1.0, 0.1, 0.4)),
+               foot_R=dict(x=-0.42, pole=(1.0, -0.5, 0.2)))
+arm_to(FB_TIP, "L", elev=52.0, azim=8.0, over=0.94, pole=(-0.2, 0.6, -1.0))
+arm_to(FB_TIP, "R", elev=-18.0, azim=-128.0, over=0.93, pole=(-0.6, -0.4, -1.0))
+FB_DROP = _body(-0.42, 0.42, 62.0, chest=70.0, head=58.0, yaw=-26.0,
+                foot_L=dict(x=0.34, y=0.12, z=0.52, pitch=-46.0, toe=0.0, pole=(0.5, 0.1, 1.0)),
+                foot_R=dict(x=0.10, y=-0.13, z=0.26, pitch=-20.0, yaw=-20.0, toe=0.0, pole=(0.6, -0.3, 1.0)))
+arm_to(FB_DROP, "L", elev=70.0, azim=20.0, over=0.92, pole=(-0.2, 0.8, -0.6))
+arm_to(FB_DROP, "R", elev=-34.0, azim=-104.0, over=0.90, pole=(-0.8, -0.4, 0.6))
+
+
+def _slam(x, leg_l, leg_r, head=74.0):
+    """On the back, legs still in the air, the camera side arm slaps the ground."""
+    p = _body(x, 0.155, 86.0, chest=90.0, head=head, yaw=-14.0, chest_yaw=-18.0, head_yaw=-30.0)
+    leg_to(p, "L", elev=leg_l, azim=4.0, over=0.93, flex=8.0, yaw=4.0, toe=0.0, pole=(-0.3, 0.1, 1.0))
+    leg_to(p, "R", elev=leg_r, azim=-6.0, over=0.95, flex=10.0, yaw=-14.0, toe=0.0, pole=(-0.3, -0.2, 1.0))
+    arm_to(p, "L", elev=34.0, azim=66.0, over=0.90, pole=(-0.4, 0.6, 0.6), twist=0.0)
+    s = _joint(p, "shoulder", "R")
+    _set(p["hand_R"], dict(x=s.x + 0.24, y=s.y - 0.40, z=0.065, pole=(-1.0, -0.4, 0.5), twist=0.0))
+    return p
+
+
+move("fall_back",
+     [K(0.0, S), K(0.05, _rooted(FB_SNAP, -0.04)), K(0.15, _rooted(FB_TIP, -0.24)), K(0.25, _rooted(FB_DROP, -0.42)),
+      K(0.33, _rooted(_slam(FB_X, 46.0, 32.0), FB_X)), K(0.42, _rooted(_slam(FB_X, 34.0, 14.0, 82.0), FB_X)),
+      K(0.55, P(LIE_BACK, root=dict(x=FB_X)))],
+     impact=0.35, belt="floor", next="lie_back", label="Sturz rückwärts")
+
+# legs swept away: both feet fly up in front, the body hangs level in the air and drops
+FS_X = -0.22
+FS_TRIP = _body(-0.02, 0.88, 8.0, chest=4.0, head=-8.0,
+                foot_L=dict(x=0.62, z=0.22, pitch=-16.0, toe=0.0, pole=(1.0, 0.1, 0.4)), foot_R=dict(x=-0.36, pitch=12.0))
+arm_to(FS_TRIP, "L", elev=14.0, azim=30.0, over=0.90, pole=(-0.2, 0.6, -1.0))
+arm_to(FS_TRIP, "R", elev=-6.0, azim=-60.0, over=0.88, pole=(-0.4, -0.6, -1.0))
+FS_FLY = _body(-0.10, 0.82, 44.0, chest=40.0, head=16.0, yaw=-26.0)
+leg_to(FS_FLY, "L", elev=8.0, azim=3.0, over=0.96, flex=6.0, yaw=0.0, toe=0.0, pole=(-0.3, 0.1, 1.0))
+leg_to(FS_FLY, "R", elev=-34.0, azim=-6.0, over=0.90, flex=16.0, yaw=-12.0, toe=0.0, pole=(0.6, -0.2, 1.0))
+arm_to(FS_FLY, "L", elev=46.0, azim=24.0, over=0.94, pole=(-0.2, 0.8, -0.6))
+arm_to(FS_FLY, "R", elev=24.0, azim=-56.0, over=0.92, pole=(-0.4, -0.6, -0.6))
+FS_LEVEL = _body(-0.18, 0.56, 80.0, chest=78.0, head=52.0, yaw=-18.0)
+leg_to(FS_LEVEL, "L", elev=36.0, azim=4.0, over=0.96, flex=8.0, yaw=4.0, toe=0.0, pole=(-0.3, 0.1, 1.0))
+leg_to(FS_LEVEL, "R", elev=16.0, azim=-6.0, over=0.96, flex=10.0, yaw=-14.0, toe=0.0, pole=(-0.3, -0.2, 1.0))
+arm_to(FS_LEVEL, "L", elev=72.0, azim=40.0, over=0.92, pole=(-0.4, 0.8, 0.3))
+arm_to(FS_LEVEL, "R", elev=8.0, azim=-60.0, over=0.90, pole=(-0.8, -0.4, 0.4))
+move("fall_sweep",
+     [K(0.0, S), K(0.05, FS_TRIP), K(0.13, _rooted(FS_FLY, -0.10)), K(0.22, _rooted(FS_LEVEL, -0.18)),
+      K(0.32, _rooted(_slam(FS_X, 58.0, 42.0), FS_X)), K(0.42, _rooted(_slam(FS_X, 36.0, 14.0, 82.0), FS_X)),
+      K(0.55, P(LIE_BACK, root=dict(x=FS_X)))],
+     impact=0.35, belt="floor", next="lie_back", label="Beine weggefegt")
+
+
+# lying on the stomach: cheek on the ground, face to the camera, one arm
+# bent beside the head, the other stretched out
+def _lie_front(breath=0.0):
+    return _body(0.0, 0.205, -90.0, chest=-90.0 + breath, head=-90.0, yaw=-10.0, chest_yaw=-12.0, head_yaw=-78.0,
+                 foot_L=dict(x=-0.86, y=0.24, z=0.12, yaw=-14.0, pitch=150.0, roll=0.0, toe=0.0, pole=(0.0, 0.7, -0.5)),
+                 foot_R=dict(x=-0.88, y=-0.12, z=0.10, yaw=8.0, pitch=150.0, roll=0.0, toe=0.0, pole=(0.0, -0.1, -1.0)),
+                 hand_L=dict(x=0.86, y=0.36, z=0.065, pole=(0.2, 1.0, 0.1), twist=0.0),
+                 hand_R=dict(x=0.62, y=-0.44, z=0.065, pole=(-0.8, -1.0, 0.1), twist=0.0))
+
+
+LIE_FRONT = _lie_front()
+
+# hit to the stomach (or from behind): doubles over, drops on both knees, falls on the face
+FF_X = 0.30
+_ON_TOES = dict(pitch=62.0, roll=0.0)
+FR_KNEES = _bent(-0.16, 0.575, -10.0, -44.0, -58.0, -0.54, -0.59)
+_set(FR_KNEES["foot_L"], dict(_ON_TOES, y=0.13, yaw=0.0, pole=(0.55, 0.1, -1.0)))
+_set(FR_KNEES["foot_R"], dict(_ON_TOES, y=-0.14, yaw=-6.0, pole=(0.55, -0.1, -1.0)))
+FR_TIP = _body(0.18, 0.460, -52.0, chest=-72.0, head=-56.0, yaw=-20.0, head_yaw=-36.0,
+               foot_L=dict(_ON_TOES, x=-0.57, y=0.15, yaw=0.0, pole=(0.55, 0.1, -1.0)),
+               foot_R=dict(_ON_TOES, x=-0.62, y=-0.14, yaw=0.0, pole=(0.55, -0.1, -1.0)))
+_set(FR_TIP["hand_L"], dict(x=0.74, y=0.26, z=0.30, pole=(-0.4, 1.0, 0.0), twist=0.0))
+_set(FR_TIP["hand_R"], dict(x=0.68, y=-0.34, z=0.24, pole=(-0.6, -1.0, 0.0), twist=0.0))
+FR_SLAM = P(LIE_FRONT, hips=dict(z=0.210), head=tilt(-60.0, -84.0),
+            foot_L=dict(x=-0.80, z=0.36, pitch=112.0, pole=(0.0, 0.1, -1.0)),
+            foot_R=dict(x=-0.84, z=0.29, pitch=122.0), hand_L=dict(x=0.78))
+move("fall_front",
+     [K(0.0, S), K(0.05, HB_FOLD), K(0.13, _rooted(HB_DEEP, -0.12)), K(0.22, _rooted(HB_DEEP2, -0.14)),
+      K(0.35, _rooted(FR_KNEES, -0.12)), K(0.45, _rooted(FR_TIP, 0.12)), K(0.54, P(FR_SLAM, root=dict(x=FF_X))),
+      K(0.65, P(LIE_FRONT, root=dict(x=FF_X)))],
+     impact=0.55, belt="floor", next="lie_front", label="Sturz nach vorn")
+
+for _name, _lie, _up, _lab in (("lie_back", _lie_back, "get_up_back", "Liegen auf dem Rücken"),
+                               ("lie_front", _lie_front, "get_up_front", "Liegen auf dem Bauch")):
+    move(_name, [K(0.0, _lie()), K(0.8, _lie(2.5)), K(1.6, _lie())], fps=5, loop=True, belt="floor", next=_up, label=_lab)
+
+# up from the back: curl, sit, squat, stand
+UB_X = 0.04
+UB_CURL = _body(0.0, 0.155, 72.0, chest=46.0, head=22.0, yaw=-16.0, chest_yaw=-24.0, head_yaw=-16.0,
+                foot_L=dict(x=0.46, y=0.13, yaw=4.0, pole=(0.3, 0.2, 1.0)), foot_R=dict(x=0.52, y=-0.14, yaw=-12.0, pole=(0.3, -0.2, 1.0)),
+                hand_L=dict(x=0.16, y=0.10, z=0.62, pole=(-0.2, 1.0, -0.4), twist=0.0),
+                hand_R=dict(x=-0.42, y=-0.42, z=0.10, pole=(-1.0, -0.4, 0.3), twist=0.0))
+UB_SIT = _body(0.05, 0.235, 28.0, chest=4.0, head=-4.0, yaw=-22.0, chest_yaw=-30.0,
+               foot_L=dict(x=0.44, y=0.11, yaw=0.0, pole=(0.5, 0.1, 1.0)), foot_R=dict(x=0.26, y=-0.14, yaw=-20.0, pole=(0.5, -0.4, 1.0)),
+               hand_L=dict(x=0.46, y=0.08, z=0.66, pole=(-0.3, 0.8, -0.8), twist=0.0),
+               hand_R=dict(x=-0.20, y=-0.40, z=0.105, pole=(-1.0, -0.3, 0.2), twist=0.0))
+UB_SQUAT = _body(0.10, 0.44, -14.0, chest=-34.0, head=-10.0, yaw=-28.0, chest_yaw=-36.0,
+                 foot_L=dict(x=0.45, y=0.09, yaw=-4.0, pole=(1.0, 0.1, 0.4)),
+                 foot_R=dict(x=-0.08, y=-0.13, z=0.15, pitch=24.0, yaw=-30.0, pole=(0.9, -0.4, 0.3)),
+                 hand_L=dict(x=0.52, y=0.06, z=0.72, pole=(-0.3, 0.8, -0.8), twist=0.0),
+                 hand_R=dict(x=0.06, y=-0.34, z=0.36, pole=(-1.0, -0.4, 0.2), twist=0.0))
+UB_RISE = guard(_body(0.06, 0.70, -8.0, chest=-18.0, head=-4.0, yaw=-32.0, chest_yaw=-40.0,
+                      foot_L=dict(x=0.46), foot_R=dict(x=-0.38, pole=(0.7, -0.7, 0.1))))
+move("get_up_back",
+     [K(0.0, LIE_BACK), K(0.12, UB_CURL), K(0.22, UB_SIT), K(0.35, UB_SQUAT), K(0.47, _rooted(UB_RISE, UB_X)),
+      K(0.60, P(S, root=dict(x=UB_X)))],
+     belt="floor", label="Aufstehen vom Rücken")
+
+# up from the stomach: push up, one foot forward, kneel, stand
+UF_X = -0.15
+UF_HANDS = P(LIE_FRONT, hips=dict(z=0.215), chest=tilt(-13.0, -80.0), head=tilt(-56.0, -66.0),
+             foot_L=dict(z=0.19, pitch=104.0), foot_R=dict(z=0.19, pitch=104.0),
+             hand_L=dict(x=0.62, y=0.32, z=0.095), hand_R=dict(x=0.52, y=-0.38, z=0.095))
+UF_PUSH = _body(-0.04, 0.300, -76.0, chest=-58.0, head=-30.0, yaw=-10.0, chest_yaw=-14.0, head_yaw=-30.0,
+                foot_L=dict(_ON_TOES, x=-0.87, y=0.14, yaw=0.0, pole=(0.3, 0.1, -1.0)),
+                foot_R=dict(_ON_TOES, x=-0.89, y=-0.13, yaw=0.0, pole=(0.3, -0.1, -1.0)),
+                hand_L=dict(x=0.46, y=0.26, z=0.105, pole=(-1.0, 0.8, 0.4), twist=0.0),
+                hand_R=dict(x=0.42, y=-0.28, z=0.105, pole=(-1.0, -0.8, 0.4), twist=0.0))
+UF_DRAW = _body(-0.10, 0.39, -66.0, chest=-56.0, head=-22.0, yaw=-14.0, chest_yaw=-18.0, head_yaw=-24.0,
+                foot_L=dict(x=-0.44, y=0.24, z=0.20, pitch=40.0, yaw=0.0, toe=0.0, pole=(0.7, 0.9, 0.0)),
+                foot_R=dict(_ON_TOES, x=-0.86, y=-0.13, yaw=0.0, pole=(0.4, -0.1, -1.0)),
+                hand_L=dict(x=0.42, y=0.25, z=0.12, pole=(-1.0, 0.8, 0.3), twist=0.0),
+                hand_R=dict(x=0.38, y=-0.28, z=0.11, pole=(-1.0, -0.8, 0.3), twist=0.0))
+UF_FOUR = _body(-0.15, 0.49, -56.0, chest=-54.0, head=-16.0, yaw=-18.0, chest_yaw=-22.0, head_yaw=-20.0,
+                foot_L=dict(x=0.00, y=0.14, z=0.14, pitch=10.0, yaw=0.0, pole=(1.0, 0.5, 0.6)),
+                foot_R=dict(_ON_TOES, x=-0.80, y=-0.14, yaw=0.0, pole=(0.5, -0.1, -1.0)),
+                hand_L=dict(x=0.36, y=0.24, z=0.20, pole=(-1.0, 0.8, 0.2), twist=0.0),
+                hand_R=dict(x=0.32, y=-0.28, z=0.13, pole=(-1.0, -0.8, 0.2), twist=0.0))
+UF_KNEEL = _body(-0.14, 0.585, -14.0, chest=-28.0, head=-8.0, yaw=-22.0, chest_yaw=-30.0,
+                 foot_L=dict(x=0.26, y=0.10, yaw=0.0, pole=(1.0, 0.1, 0.3)),
+                 foot_R=dict(_ON_TOES, x=-0.60, y=-0.14, yaw=-10.0, pole=(0.55, -0.1, -1.0)),
+                 hand_L=dict(x=0.26, y=0.06, z=0.74, pole=(-0.3, 0.8, -0.8), twist=0.0),
+                 hand_R=dict(x=0.02, y=-0.28, z=0.62, pole=(-1.0, -0.4, 0.0), twist=0.0))
+UF_RISE = guard(_body(-0.13, 0.76, -5.0, chest=-14.0, head=-4.0, yaw=-32.0, chest_yaw=-40.0,
+                      foot_L=dict(x=0.27), foot_R=dict(x=-0.57, pitch=14.0, pole=(0.7, -0.7, 0.0))))
+move("get_up_front",
+     [K(0.0, LIE_FRONT), K(0.05, UF_HANDS), K(0.10, UF_PUSH), K(0.17, UF_DRAW), K(0.24, UF_FOUR), K(0.36, UF_KNEEL), K(0.48, _rooted(UF_RISE, UF_X)),
+      K(0.60, P(S, root=dict(x=UF_X)))],
+     belt="floor", label="Aufstehen vom Bauch")
+
 BY_NAME = {m.name: m for m in MOVES}

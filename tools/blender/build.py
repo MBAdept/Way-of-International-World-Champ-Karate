@@ -53,6 +53,8 @@ def _source_hash():
 def _frame_hash(src, fr):
     h = hashlib.sha1(src.encode())
     h.update(np.round(np.array(kk_pose.flatten(fr["pose"])), 5).tobytes())
+    if fr["belt"]:          # belt ends laid on the ground, not part of the pose
+        h.update(np.round(np.array([fr["D"]["belt_end." + s] for s in "LR"]), 4).tobytes())
     return h.hexdigest()
 
 
@@ -243,8 +245,12 @@ def cmd_pack(args):
              "points": {p: [fr[1]["points"][p] for fr in frames] for p in POINTS}}
         if mv.loop:
             a["speed"] = round(end_x * kk_render.PX_PER_M / mv.duration, 2)
+        ts = [fr[1]["t"] for fr in frames]
+        if mv.impact is not None:
+            a["impact"] = min(range(len(ts)), key=lambda i: abs(ts[i] - mv.impact))
+        if mv.next:
+            a["next"] = mv.next
         if mv.strike:
-            ts = [fr[1]["t"] for fr in frames]
             idx = [i for i, t in enumerate(ts) if mv.strike["t"][0] - 1e-6 <= t <= mv.strike["t"][1] + 1e-6]
             a["strike"] = {"points": mv.strike["limb"].split("+"), "from": idx[0], "to": idx[-1]}
             if not mv.air:

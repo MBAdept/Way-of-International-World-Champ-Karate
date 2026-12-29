@@ -10,6 +10,7 @@ extends Node2D
 ## and hit windows.
 
 signal move_started(anim: StringName)
+## after a knockdown: emitted with the name of the fall once the fighter stands again
 signal move_finished(anim: StringName)
 
 const META_PATH := "res://assets/karateka/karateka.json"
@@ -17,6 +18,8 @@ const DRAWN_PATH := "res://assets/karateka_drawn/drawn_frames.tres"
 const SHADOW_SQUASH := 0.17
 ## the shadow is tucked a little under the soles so it does not look detached
 const SHADOW_LIFT := 7.0
+## a fighter hit in the air cannot stagger, he goes down
+const AIR_FALL := {&"hit_head": &"fall_back", &"hit_body": &"fall_front"}
 
 ## 1 = looking right, -1 = looking left
 @export var facing: int = 1:
@@ -35,6 +38,9 @@ const SHADOW_LIFT := 7.0
 		if is_node_ready():
 			_swap_frames()
 
+## seconds a knocked down fighter lies on the ground before he gets up
+@export var down_time: float = 1.1
+
 @onready var visual: Node2D = $Visual
 @onready var sprite: AnimatedSprite2D = $Visual/Sprite
 @onready var shadow: AnimatedSprite2D = $Visual/Shadow
@@ -51,8 +57,16 @@ var walking := 0
 ## Set by the controller while the input of the running technique is still
 ## pressed: a standing punch or kick then stays in its hit pose.
 var hold := false
+## A knocked down fighter stays on the ground as long as this is set (end of a
+## round, lost match).
+var stay_down := false
 var _stopping := false
 var _holding := false
+## the hit reaction or fall that is being played out ("" = none)
+var _reaction: StringName = &""
+## height in px from which a fighter hit in the air still has to come down
+var _drop := 0.0
+var _down_left := 0.0
 
 
 func _ready() -> void:
@@ -132,6 +146,44 @@ func play_move(anim: StringName) -> bool:
 	return true
 
 
+## The fighter is hit: plays a hit reaction (hit_*) or a knockdown (fall_*).
+## Unlike play_move this breaks off whatever he is doing. After a fall he lies
+## for `down_time` seconds and gets up by himself. Returns false while he is
+## already going down, lying or getting up.
+func take_hit(anim: StringName) -> bool:
+	if not has_move(anim) or is_down():
+		return false
+	var height := _break_off()
+	if height > 8.0:
+		anim = AIR_FALL.get(anim, anim)
+	busy = true
+	hold = false
+	_reaction = anim
+	_drop = height
+	_play(anim)
+	move_started.emit(anim)
+	return true
+
+
+## Knocked down: falling, lying or getting up. Cannot be hit again until he stands.
+func is_down() -> bool:
+	return _reaction != &"" and (anims[String(_reaction)] as Dictionary).has("next")
+
+
+## Stop the running technique where it is. Returns the height above the ground.
+func _break_off() -> float:
+	walking = 0
+	_stopping = false
+	if not busy:
+		return 0.0
+	var a: Dictionary = anims[String(current)]
+	var height := -sprite.position.y
+	position.x += facing * sprite.position.x
+	if a["turn"] and sprite.frame * 2 >= int(a["frames"]):
+		facing = -facing
+	return maxf(height, 0.0)
+
+
 ## dir: 1 forward, -1 backward, 0 stop. Walking is relative to the facing.
 func walk(dir: int) -> void:
 	if busy:
@@ -178,13 +230,37 @@ func _process(delta: float) -> void:
 		position.x = clampf(position.x, min_x, max_x)
 	elif busy:
 		var a: Dictionary = anims[String(current)]
+		if a["loop"]:
+			_lie(a, delta)
+			a = anims[String(current)]
 		var travel: Array = a["travel"]
 		var t: Array = travel[mini(sprite.frame, travel.size() - 1)]
-		sprite.position = Vector2(t[0], -t[1])
+		# the edge of the stage stops the body, not only the final position
+		var x := facing * (clampf(position.x + facing * float(t[0]), min_x, max_x) - position.x)
+		var y := float(t[1]) + _drop_height(a)
+		sprite.position = Vector2(x, -y)
 		# the shadow stays on the ground and drifts a little with the height
-		shadow.position = Vector2(t[0], t[1] * SHADOW_SQUASH - SHADOW_LIFT)
-		shadow.modulate.a = 0.30 * clampf(1.0 - float(t[1]) / 500.0, 0.35, 1.0)
+		shadow.position = Vector2(x, y * SHADOW_SQUASH - SHADOW_LIFT)
+		shadow.modulate.a = 0.30 * clampf(1.0 - y / 500.0, 0.35, 1.0)
 	_sync_shadow()
+
+
+## Lying on the ground: wait, then get up.
+func _lie(a: Dictionary, delta: float) -> void:
+	_down_left -= delta * time_scale
+	if _down_left <= 0.0 and not stay_down:
+		_play(StringName(a["next"]))
+
+
+## Rest of the height of a fighter who was hit in the air: he drops faster and
+## faster and reaches the ground with the impact frame of the fall.
+func _drop_height(a: Dictionary) -> float:
+	if _drop <= 0.0:
+		return 0.0
+	var s := (sprite.frame + sprite.frame_progress) / maxf(float(a.get("impact", 0)), 1.0)
+	if s >= 1.0:
+		_drop = 0.0
+	return _drop * (1.0 - s * s)
 
 
 func _sync_shadow() -> void:
@@ -207,7 +283,13 @@ func _on_animation_finished() -> void:
 	position.x = clampf(position.x + facing * float(a["end_travel"][0]), min_x, max_x)
 	if a["turn"]:
 		facing = -facing
-	var done := current
+	if a.has("next"):          # fall -> lying (loop) -> getting up
+		_down_left = down_time
+		_play(StringName(a["next"]))
+		return
+	var done := current if _reaction == &"" else _reaction
+	_reaction = &""
+	_drop = 0.0
 	busy = false
 	hold = false
 	shadow.modulate.a = 0.30

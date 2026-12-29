@@ -5,7 +5,7 @@ extends Node2D
 ## Keys:  arrows / WASD = direction, Space / Ctrl / J = fire
 ##        (a punch or kick stays in its hit pose while the input is held)
 ##        Tab = switch moveset, G = drawn / Blender look, T = slow motion,
-##        H = hit points, P = demo, F11 = fullscreen
+##        H = hit points, 1-5 = the fighter is hit, P = demo, F11 = fullscreen
 ## Command line (after "--"):  --demo   --drawn   --shots=<directory>
 
 const MOVES_PATH := "res://data/moves.json"
@@ -113,6 +113,11 @@ func input_key() -> String:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	var key := event as InputEventKey
+	if key != null and key.pressed and not key.echo:
+		var n := int(key.physical_keycode) - KEY_1
+		if n >= 0 and n < (moves["reactions"] as Array).size():
+			_hit(moves["reactions"][n])
 	if event.is_action_pressed("kk_set"):
 		_select_set("b" if set_id == "a" else "a")
 	elif event.is_action_pressed("kk_look"):
@@ -188,6 +193,12 @@ func _execute(key: String) -> void:
 		fighter.walk(0)
 
 
+## There is no opponent yet: the number keys and the demo stand in for his hits.
+func _hit(reaction: Dictionary) -> void:
+	if fighter.take_hit(StringName(reaction["anim"])):
+		_current = reaction.duplicate()
+
+
 func current_move() -> Dictionary:
 	return _current if fighter.busy else {}
 
@@ -211,6 +222,8 @@ func _on_move_finished(_anim: StringName) -> void:
 
 
 static func score_text(mv: Dictionary) -> String:
+	if mv.has("info"):
+		return mv["info"]
 	var parts: PackedStringArray = []
 	if mv.has("half"):
 		parts.append("Halber Punkt %d" % int(mv["half"]))
@@ -285,7 +298,15 @@ func _demo_step(delta: float) -> void:
 		for k: String in moves["order"]:
 			if table.get(k, {}).get("anim", "") != "":
 				_demo_list.append(k)
+		if set_id == "a":
+			for r: Dictionary in moves["reactions"]:
+				_demo_list.append("hit:" + r["anim"])
 	var key: String = _demo_list[0]
+	if key.begins_with("hit:"):
+		_demo_list.pop_front()
+		_hit(_reaction(key.trim_prefix("hit:")))
+		_demo_wait = 0.45
+		return
 	var anim: String = table[key]["anim"]
 	# a move that would carry the fighter too far from the middle is preceded
 	# by a turn, so the demo stays on stage
@@ -306,13 +327,25 @@ func _demo_step(delta: float) -> void:
 	_demo_wait = 1.0 if anim.begins_with("walk") else 0.45
 
 
+func _reaction(anim: String) -> Dictionary:
+	for r: Dictionary in moves["reactions"]:
+		if r["anim"] == anim:
+			return r
+	return {}
+
+
 func _run_shots(dir: String) -> void:
 	DirAccess.make_dir_recursive_absolute(dir)
 	await get_tree().create_timer(0.6).timeout
 	var shots := [["idle", 0, "a", ""], ["punch_head", 4, "a", "up_forward"], ["high_kick", 5, "a", "down_forward+fire"],
 			["spin_side_kick", 9, "a", "back+fire"], ["leg_sweep", 6, "a", "down"], ["jump_kick", 8, "a", "up+fire"],
 			["split_kick", 7, "b", "up_back+fire"], ["flik_flak", 7, "b", "back+fire"],
-			["turn_high_kick", 7, "b", "down_back+fire"]]
+			["turn_high_kick", 7, "b", "down_back+fire"],
+			["hit_head", 2, "a", "hit:hit_head"], ["hit_body", 3, "a", "hit:hit_body"],
+			["fall_back", 3, "a", "hit:fall_back"], ["fall_sweep", 3, "a", "hit:fall_sweep"],
+			["lie_back", 1, "a", "hit:fall_back"], ["get_up_back", 4, "a", "hit:fall_back"],
+			["fall_front", 8, "a", "hit:fall_front"], ["lie_front", 1, "a", "hit:fall_front"],
+			["get_up_front", 5, "a", "hit:fall_front"]]
 	if fighter.drawn:
 		# every drawn animation that has a shot
 		shots.append(["front_kick", 6, "a", "forward+fire"])
@@ -323,8 +356,11 @@ func _run_shots(dir: String) -> void:
 	for shot in shots:
 		_select_set(shot[2])
 		if shot[3] != "":
-			_execute(shot[3])
-			while fighter.busy and fighter.sprite.frame < int(shot[1]):
+			if shot[3].begins_with("hit:"):
+				_hit(_reaction(shot[3].trim_prefix("hit:")))
+			else:
+				_execute(shot[3])
+			while fighter.busy and (fighter.current != StringName(shot[0]) or fighter.sprite.frame < int(shot[1])):
 				await get_tree().process_frame
 			fighter.time_scale = 0.0
 		await get_tree().process_frame
