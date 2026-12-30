@@ -199,6 +199,9 @@ func _draw_level() -> void:
 	var mode := camp.mode
 	if mode == null:
 		return
+	if camp.state == Campaign.State.SCORES:
+		_draw_scores(camp.final_score)
+		return
 	if mode.veil > 0.0:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(0.03, 0.03, 0.05, mode.veil))
 	for who in mode.names.size():
@@ -219,11 +222,29 @@ func _draw_level() -> void:
 	_text(clock.position + Vector2(0, 32), "Level %d / %d" % [camp.index + 1, camp.levels.size()], 22, COL_DIM, HORIZONTAL_ALIGNMENT_CENTER, clock.size.x)
 	_text(clock.position + Vector2(0, 90), str(left), 58, COL_FIRE if left <= 5 else COL_TEXT, HORIZONTAL_ALIGNMENT_CENTER, clock.size.x)
 	if camp.state == Campaign.State.LOST:
-		_announce({"title": "Level %d verloren" % (camp.index + 1), "text": "Punkte %d" % camp.score(), "note": "Feuer: zurück zu Level 1" if camp.back_to_start() else "Feuer: noch einmal", "who": 1 if mode.names.size() == 2 else -1})
+		_announce({"title": "Level %d verloren" % (camp.index + 1), "text": "Punkte %d" % camp.score(), "note": "Feuer: Highscores" if camp.back_to_start() else "Feuer: noch einmal", "who": 1 if mode.names.size() == 2 else -1})
 	elif camp.state == Campaign.State.DONE:
-		_announce({"title": "Alle %d Level geschafft" % camp.levels.size(), "text": "Punkte %d" % camp.score(), "note": "Feuer: von vorn", "who": 0})
+		_announce({"title": "Alle %d Level geschafft" % camp.levels.size(), "text": "Punkte %d" % camp.score(), "note": "Feuer: Highscores", "who": 0})
 	elif not mode.banner.is_empty():
 		_announce(mode.banner)
+
+
+## Placeholder for the high scores: ten empty places and the score just reached.
+func _draw_scores(score: int) -> void:
+	draw_rect(Rect2(Vector2.ZERO, get_size()), Color(0.03, 0.03, 0.05, 0.6))
+	var w := 860.0
+	var box := Rect2(get_size().x * 0.5 - w * 0.5, 120.0, w, 800.0)
+	draw_rect(Rect2(box.position + Vector2(6, 8), box.size), Color(0, 0, 0, 0.35))
+	draw_rect(box, COL_PAPER)
+	draw_rect(box.grow(-7.0), Color(COL_INK, 0.35), false, 2.0)
+	_ink(box, 78.0, "Highscores", 58, COL_INK)
+	_ink(box, 116.0, "Platzhalter – die Liste folgt später", 24, Color(COL_INK, 0.72))
+	for i in 10:
+		var y := box.position.y + 184.0 + i * 50.0
+		for part: Array in [["%d." % (i + 1), HORIZONTAL_ALIGNMENT_LEFT], ["– – –", HORIZONTAL_ALIGNMENT_CENTER], ["0", HORIZONTAL_ALIGNMENT_RIGHT]]:
+			draw_string(font, Vector2(box.position.x + 150.0, y), part[0], part[1], w - 300.0, 34, Color(COL_INK, 0.55))
+	_ink(box, 710.0, "Dein Score: %d" % score, 42, COL_INK)
+	_ink(box, 764.0, "Feuer: neues Spiel ab Level 1", 25, Color(COL_INK, 0.72))
 
 
 ## A point as a disc: empty, half or full.

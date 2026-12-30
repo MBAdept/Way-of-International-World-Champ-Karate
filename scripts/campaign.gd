@@ -7,7 +7,8 @@ const LEVELS_PATH := "res://data/levels.json"
 ## seconds until the computer goes on by itself (demo)
 const AUTO_GO := 3.0
 
-enum State { OFF, PLAY, LOST, DONE }
+## SCORES: the run is over, the high scores are on the screen
+enum State { OFF, PLAY, LOST, DONE, SCORES }
 
 @export var fight: Fight
 @export var referee: Referee
@@ -18,6 +19,8 @@ var state := State.OFF
 var index := 0
 ## score of the levels already won
 var total := 0
+## score of the run that has just ended
+var final_score := 0
 var mode: GameMode = null
 var levels: Array = []
 
@@ -90,12 +93,22 @@ func fire() -> void:
 		State.LOST:
 			if _t > 0.5:
 				if back_to_start():
-					begin(0)
+					_show_scores()
 				else:
 					retry()
 		State.DONE:
 			if _t > 0.5:
+				_show_scores()
+		State.SCORES:
+			if _t > 0.5:
 				begin(0)
+
+
+## Placeholder: the HUD draws an empty list, nothing is entered or saved yet.
+func _show_scores() -> void:
+	final_score = score()
+	state = State.SCORES
+	_t = 0.0
 
 
 func _on_finished(won: bool) -> void:
@@ -112,5 +125,5 @@ func _on_finished(won: bool) -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
-	if fight.auto_player and state in [State.LOST, State.DONE] and _t > AUTO_GO:
+	if fight.auto_player and state in [State.LOST, State.DONE, State.SCORES] and _t > AUTO_GO:
 		fire()

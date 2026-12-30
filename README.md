@@ -184,7 +184,8 @@ Ergänzt sind drei Fälle:
   höhere Score. Ist auch der gleich, wird der Level wiederholt.
 - **Beide treffen gleichzeitig:** Beide Treffer zählen und werden nacheinander
   angesagt.
-- **Verloren:** Es geht wieder bei Level 1 los, mit Score 0.
+- **Verloren:** Feuer führt zur [Highscoreliste](#highscoreliste), danach geht es
+  bei Level 1 mit Score 0 wieder los.
 
 ### Level 16 bis 30: Dreikampf
 
@@ -200,7 +201,8 @@ keine Technik bis zum Nächsten.
 4. Alle stehen auf, erst dann spricht der Schiedsrichter.
 5. Der Spieler scheidet aus, wenn er die wenigsten Punkte hat, bei gleichen
    Punkten den niedrigsten Score. Ist beides gleich, bleibt er drin.
-6. Wer ausscheidet, fängt wieder bei Level 1 an, mit Score 0.
+6. Wer ausscheidet, kommt mit Feuer zur [Highscoreliste](#highscoreliste) und
+   fängt danach bei Level 1 mit Score 0 wieder an.
 
 | Der Spieler ist | Ansage (Beispiel) |
 |---|---|
@@ -215,6 +217,14 @@ keine Technik bis zum Nächsten.
 Eine Technik trifft immer nur einen Gegner. Die Ausnahme ist der
 Grätsch-Sprungtritt: Steht auf jeder Seite einer, trifft er beide und bringt
 zweimal 1000. Einen Zeitbonus gibt es im Dreikampf nicht.
+
+### Highscoreliste
+
+Bisher nur ein Platzhalter: Sie erscheint nach einer Niederlage und nach dem
+letzten Level, zeigt zehn leere Plätze und den gerade erreichten Score. Es wird
+noch nichts eingetragen oder gespeichert. Der Ablauf steht in
+[`campaign.gd`](scripts/campaign.gd) (`_show_scores`), das Aussehen in
+[`hud.gd`](scripts/hud.gd) (`_draw_scores`).
 
 ### Level ändern
 
@@ -244,7 +254,7 @@ Ein Level übernimmt alle Werte seines Modus und kann jeden davon überschreiben
 | `half`, `full` | was ein halber und ein voller Treffer dafür zählt |
 | `bonus_per_second` | Bonus je Restsekunde (nur Zweikampf) |
 | `start_x` | Plätze der Kämpfer |
-| `after_loss` | `restart` = zurück zu Level 1 mit Score 0, `retry` = derselbe Level noch einmal mit dem Score von dessen Beginn |
+| `after_loss` | `restart` = Highscoreliste, dann zurück zu Level 1 mit Score 0, `retry` = derselbe Level noch einmal mit dem Score von dessen Beginn |
 | `pace` | Dauer der Ansagen in Sekunden |
 | `texts` | Wortlaut der Ansagen; im Dreikampf setzt das Spiel für `{player}`, `{a}`, `{b}`, `{better}` und `{worse}` die Gi-Farben ein |
 
@@ -525,6 +535,7 @@ Aufstehen, die erst danach entstanden sind. Mit `-- --drawn` startet die Demo gl
 
 ## Stand und offene Punkte
 
+- Die Highscoreliste ist nur ein Platzhalter.
 - Alle Schauplätze sind bisher derselbe Dojo zu vier Tageszeiten.
 - Alle Gegner und der Schiedsrichter sind umgefärbte Kopien der Spielerfigur.
 - Es fehlen noch: Block, Sieg- und Niederlage-Posen, Ton.
