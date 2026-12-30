@@ -27,6 +27,7 @@ class Move:
            contact phase lasts the contact points do not slide; root.x is
            blended in between (used by the handspring)
     strike {"limb": point name, "t": (from, to)} - the active hit window
+           "whole": True - may only be shown with its whole wind-up (spin)
     impact  time at which a falling body reaches the ground
     belt    "floor": the belt ends lie down on the ground instead of hanging through it
     next    name of the move that follows by itself (fall -> lying -> getting up)

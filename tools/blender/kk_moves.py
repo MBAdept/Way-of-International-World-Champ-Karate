@@ -488,7 +488,7 @@ move("spin_side_kick",
      [K(0.0, S), K(0.10, _sk_a), K(0.20, _spun(CHAMBER, -180.0)), K(0.30, _spun(SK_OUT, -180.0)),
       K(0.38, _spun(SK_ROUND, -270.0)), K(0.45, _spun(SK_KICK, -360.0)), K(0.60, _spun(SK_KICK2, -360.0)),
       K(0.70, _spun(SK_HALF, -360.0)), K(0.75, _spun(CHAMBER, -360.0)), K(0.90, _spun(S, -360.0))],
-     strike=dict(limb="ball_L", t=(0.45, 0.60)), label="Gedrehter Seitstoß zum Kopf")
+     strike=dict(limb="ball_L", t=(0.45, 0.60), whole=True), label="Gedrehter Seitstoß zum Kopf")
 
 # ---------------------------------------------------------------------------
 # headbutt: a close-range technique.  Body and feet stay in the stance, the

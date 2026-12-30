@@ -19,6 +19,8 @@ const TINT := preload("res://assets/gi_tint.gdshader")
 const SHADOW_SQUASH := 0.17
 ## the shadow is tucked a little under the soles so it does not look detached
 const SHADOW_LIFT := 7.0
+## So many frames after the end pose the next technique can still take over.
+const CHANGE_FRAMES := 2
 ## a fighter hit in the air cannot stagger, he goes down
 const AIR_FALL := {&"hit_head": &"fall_back", &"hit_body": &"fall_front"}
 
@@ -80,6 +82,11 @@ var stay_down := false
 var keep_last := false
 var _stopping := false
 var _holding := false
+## change into another technique: which one ("" = none), the frames of the
+## running one that still come before, and the frame at which it is entered
+var _change: StringName = &""
+var _change_out: Array = []
+var _change_into := 0
 ## the hit reaction or fall that is being played out ("" = none)
 var _reaction: StringName = &""
 ## height in px from which a fighter hit in the air still has to come down
@@ -102,7 +109,7 @@ func _ready() -> void:
 	shadow.modulate = Color(0.02, 0.03, 0.08, 0.30)
 	visual.scale.x = facing
 	_dye()
-	sprite.frame_changed.connect(_place)
+	sprite.frame_changed.connect(_on_frame_changed)
 	sprite.animation_finished.connect(_on_animation_finished)
 	sprite.animation_looped.connect(_on_animation_looped)
 	_play(rest)
@@ -186,6 +193,63 @@ func play_move(anim: StringName) -> bool:
 	_play(anim)
 	move_started.emit(anim)
 	return true
+
+
+## A punch, kick or headbutt is in its end pose, or only just leaving it, and
+## can go straight into another one.
+func can_change() -> bool:
+	if not busy or _change != &"":
+		return false
+	var a: Dictionary = anims[String(current)]
+	if not MoveLinks.holds(a):
+		return false
+	var end := int(a["strike"]["to"])
+	return sprite.frame >= end and sprite.frame <= end + CHANGE_FRAMES
+
+
+## Go from the end pose of the running technique straight into another one,
+## without the stance in between. Not possible with jumps and somersaults.
+func change_to(anim: StringName) -> bool:
+	if anim == current or not can_change() or not has_move(anim) or not MoveLinks.holds(anims[String(anim)]):
+		return false
+	var way := MoveLinks.find(anims[String(current)], sprite.frame, anims[String(anim)])
+	_change = anim
+	_change_out = way["out"]
+	_change_into = way["into"]
+	hold = false
+	_holding = false
+	sprite.speed_scale = time_scale
+	_next_change_frame()
+	return true
+
+
+func _next_change_frame() -> void:
+	if _change_out.is_empty():
+		_enter_change()
+		return
+	var anim := _change
+	_change = &""      # setting the frame reports a changed frame as well
+	sprite.set_frame_and_progress(_change_out.pop_front(), 0.0)
+	_change = anim
+	_place()
+
+
+func _enter_change() -> void:
+	var anim := _change
+	var frame := _change_into
+	_break_off()      # he stays where the old technique has carried him
+	position.x = clampf(position.x, min_x, max_x)
+	_play(anim)
+	sprite.set_frame_and_progress(frame, 0.0)
+	_place()
+	move_started.emit(anim)
+
+
+func _on_frame_changed() -> void:
+	if _change != &"":
+		_next_change_frame()
+	else:
+		_place()
 
 
 ## The fighter is hit: plays a hit reaction (hit_*) or a knockdown (fall_*).
@@ -293,6 +357,7 @@ func stop_now() -> void:
 
 
 func _play(anim: StringName) -> void:
+	_change = &""
 	current = anim
 	sprite.position = Vector2.ZERO
 	shadow.position = Vector2(0.0, -SHADOW_LIFT)
@@ -376,6 +441,9 @@ func _on_animation_looped() -> void:
 
 
 func _on_animation_finished() -> void:
+	if _change != &"":      # the last frame was the stepping stone
+		_next_change_frame()
+		return
 	if not busy or keep_last:
 		return
 	var a: Dictionary = anims[String(current)]
@@ -425,21 +493,27 @@ func pose_of(anim: StringName, frame: int, at: Vector2, face: int) -> Dictionary
 	return all
 
 
+## Last frame in which a technique can hit. One that can be held hits only when
+## it gets to its end pose, after that fist or foot is just standing there.
+static func strike_end(a: Dictionary) -> int:
+	return int(a["strike"].get("until", a["strike"]["to"]))
+
+
 ## True while the current frame lies inside the move's hit window.
 func is_striking() -> bool:
 	var a: Dictionary = anims[String(current)]
 	if not busy or not a.has("strike"):
 		return false
-	return sprite.frame >= int(a["strike"]["from"]) and sprite.frame <= int(a["strike"]["to"])
+	return sprite.frame >= int(a["strike"]["from"]) and sprite.frame <= strike_end(a)
 
 
 ## Poses of the rest of the hit window, as if he went on from where he is now.
 func strikes_to_come() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	if not is_striking() or _holding:
+	if not is_striking():
 		return out
 	var at: Vector2 = point("hips") - pose_of(current, sprite.frame, Vector2.ZERO, facing)["hips"]
-	for frame in range(sprite.frame + 1, int(anims[String(current)]["strike"]["to"]) + 1):
+	for frame in range(sprite.frame + 1, strike_end(anims[String(current)]) + 1):
 		out.append(pose_of(current, frame, at, facing))
 	return out
 

@@ -57,9 +57,17 @@ Startparameter hinter `--`: `--level=7`, `--free` (freier Kampf), `--solo`
 (Training), `--watch` (Computer gegen Computer), `--demo`, `--drawn`
 (gezeichnetes Aussehen).
 
-Schläge und Tritte am Boden bleiben in der Trefferpose stehen, solange die
-Eingabe gedrückt bleibt. Erst beim Loslassen geht die Figur zurück in die
-Grundstellung.
+Schläge, Tritte am Boden und der Kopfstoß bleiben in der Endstellung stehen,
+solange die Eingabe gedrückt bleibt. Erst beim Loslassen geht die Figur zurück
+in die Grundstellung. Wechselt man stattdessen die Eingabe, geht sie direkt in
+die andere Technik über, zum Beispiel vom tiefen in den hohen Fußstoß und
+zurück ([Video](docs/wechsel.mp4)). Das klappt zwischen allen elf Techniken,
+auch noch einen Moment nach dem Loslassen. Sprünge, Sprungtritte, Salti und
+Flick-Flack bleiben nicht stehen und beginnen immer aus der Grundstellung.
+
+Getroffen wird nur beim Erreichen der Endstellung. Wer danach in ein
+stehengelassenes Bein läuft, wird nicht getroffen. Nach einem Wechsel zählt die
+neue Technik wieder.
 
 Anders als in modernen Prüglern muss man erst an den Gegner herankommen, und
 das geht meist gefahrlos. Schläge und Tritte gewinnen deshalb keinen Raum: Die
@@ -286,7 +294,8 @@ für zwei Kämpfer beschrieben ist, gilt im Dreikampf für jedes Paar.
 
 [`scripts/hit_test.gd`](scripts/hit_test.gd) vergleicht im Trefferfenster den
 schlagenden Körperpunkt mit Kopf, Rumpf und Beinen des Gegners. Jede Technik
-trifft höchstens einmal.
+trifft höchstens einmal. Bei Techniken am Boden ist das Fenster nur 0,1 s lang
+(Fußfeger 0,15 s): vom Erreichen der Endstellung bis ein Bild danach.
 
 Es zählt nur, was Faust oder Fuß selbst sichtbar berührt:
 
@@ -324,16 +333,16 @@ Drehungen steht der Gegner hinter dem Angreifer:
 | Sprungtritt | 1,20–1,62 | 1,64 |
 | Fauststoß zum Kopf | 0,62–0,88 | 0,90 |
 | Fußstoß vorwärts | 0,88–1,14 | 1,16–1,18 |
-| Tiefer Fußstoß | 0,78–1,06, 1,10–1,30 | 1,08, 1,32–1,34 |
-| Hoher Fußstoß | 0,72–0,86 | 0,88–0,92 |
+| Tiefer Fußstoß | 0,80–1,06, 1,10–1,30 | 1,08, 1,32 |
+| Hoher Fußstoß | 0,72–0,84 | 0,86–0,90 |
 | Fußfeger vorwärts | 0,38–1,56 | – |
 | Kniestand + Fauststoß zum Bauch | 0,64–0,90 | 0,92–0,94 |
 | Drehung + Fauststoß zum Bauch | 0,64–0,90 | 0,92–0,94 |
 | Gedrehter Seitstoß zum Kopf | 1,00–1,10 | 1,12–1,16 |
 | Drehung + Fauststoß zum Kopf | 0,62–0,88 | 0,90 |
 | Kopfstoß | 0,38 | 0,40–0,42 |
-| Drehung + hoher Fußstoß | 1,14–1,28 | 1,30–1,34 |
-| Grätsch-Sprungtritt | 0,92–1,20 | – |
+| Drehung + hoher Fußstoß | 1,14–1,26 | 1,28–1,32 |
+| Grätsch-Sprungtritt | 0,94–1,20 | – |
 
 Näher als hier angegeben geht der Schlag oder Tritt vorbei. Auf Tuchfühlung
 helfen nur Kopfstoß und Fußfeger, sonst ein Schritt zurück.
@@ -388,8 +397,9 @@ Dateien in `assets/karateka/`:
   "travel": [[x, y], …],          // Versatz der Figur je Bild in px (x vorwärts, y hoch)
   "end_travel": [0.0, 0.0],       // bleibender Versatz nach der Technik
   "points": {"fist_R": [[x, y], …], "ball_L": …, "head": …},   // Körperpunkte relativ zum Anker
-  "strike": {"points": ["ball_L"], "from": 4, "to": 7,         // Trefferfenster (Bildnummern)
-             "hold": true}        // bleibt auf Bild "to" stehen, solange die Eingabe gehalten wird
+  "strike": {"points": ["ball_L"], "from": 4, "to": 7,         // in der Endstellung (Bildnummern)
+             "hold": true,        // bleibt auf Bild "to" stehen, solange die Eingabe gehalten wird
+             "until": 5}          // letztes Bild, das trifft; fehlt es, gilt "to" (Sprungtritte)
 }
 ```
 
@@ -444,6 +454,8 @@ fighter.facing = -1                  # 1 = schaut nach rechts, -1 = nach links
 fighter.walk(1)                      # 1 vor, -1 zurück, 0 stehen bleiben
 fighter.play_move(&"high_kick")      # false, solange noch eine Technik läuft
 fighter.hold = true                  # Trefferpose halten (je Bild setzen, solange die Eingabe anliegt)
+fighter.can_change()                 # steht in der Endstellung (oder verlässt sie gerade)
+fighter.change_to(&"low_kick")       # von dort direkt in eine andere Technik, die man halten kann
 fighter.is_striking()                # aktuelles Bild liegt im Trefferfenster
 fighter.point("ball_L")              # Weltposition eines Körperpunkts, pose() liefert alle
 fighter.gi = Color(0.10, 0.42, 0.46) # Farbe des Anzugs; Alpha 0 = weiß wie im Sprite
@@ -457,6 +469,12 @@ fighter.move_finished.connect(...)   # Signale: move_started, move_finished (nac
 
 Die Figur wendet die Bewegung aus den Metadaten selbst an (Schrittweite,
 Sprunghöhe, Versatz nach Salto und Flick-Flack, Seitenwechsel bei Drehungen).
+
+Für die direkten Wechsel gibt es keine eigenen Bilder.
+[`scripts/move_links.gd`](scripts/move_links.gd) sucht anhand der Körperpunkte
+die Bilder aus, die am besten zusammenpassen: ein paar vom Rückweg der alten
+Technik, dann das Ende des Hinwegs der neuen. Drehungen und der gedrehte
+Seitstoß (`"whole": true`) werden immer ganz gezeigt.
 
 ## Sprite neu erzeugen (Blender)
 
@@ -538,6 +556,8 @@ Aufstehen, die erst danach entstanden sind. Mit `-- --drawn` startet die Demo gl
 - Die Highscoreliste ist nur ein Platzhalter.
 - Alle Schauplätze sind bisher derselbe Dojo zu vier Tageszeiten.
 - Alle Gegner und der Schiedsrichter sind umgefärbte Kopien der Spielerfigur.
+- Der Computer hält keine Technik und wechselt nicht direkt in eine andere. Ein
+  stehengelassenes Bein hält niemanden auf, der Gegner läuft durch es hindurch.
 - Es fehlen noch: Block, Sieg- und Niederlage-Posen, Ton.
 - Treffer, Stürze und Verbeugung gibt es nur als Blender-Bilder. Im
   gezeichneten Aussehen wechselt die Figur dafür kurz zum Blender-Sprite.

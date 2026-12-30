@@ -100,7 +100,7 @@ static func reach_table(f: Karateka, techniques: Dictionary) -> Dictionary:
 		for side: String in targets:
 			var row := PackedInt32Array()
 			row.resize(STEPS)
-			for frame in range(int(st["from"]), int(st["to"]) + 1):
+			for frame in range(int(st["from"]), Karateka.strike_end(info) + 1):
 				var me := f.pose_of(anim, frame, Vector2.ZERO, 1)
 				for i in STEPS:
 					if row[i] < FULL:

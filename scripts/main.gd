@@ -5,7 +5,8 @@ extends Node2D
 ## alone.
 ##
 ## Keys:  arrows / WASD = direction, Space / Ctrl / J = fire
-##        (a punch or kick stays in its hit pose while the input is held)
+##        (a punch, kick or headbutt stays in its end pose while the input is
+##        held; another input changes straight into the other technique)
 ##        Tab = switch moveset, G = drawn / Blender look, T = slow motion,
 ##        H = hit points, 1-5 = the fighter is hit, F11 = fullscreen
 ##        K = levels / free fight / training, R = start again, L = move list,
@@ -47,7 +48,9 @@ var demo := false
 ## last judgement: {who, text, points, left (seconds)}
 var call_out: Dictionary = {}
 
-var _last_key := ""
+## stick and fire: last frame, and those that started the running technique
+var _last_input: Array = []
+var _held_input: Array = []
 var _stable := 0.0
 var _demo_list: Array = []
 var _demo_wait := 0.0
@@ -159,10 +162,10 @@ func fire_pressed() -> bool:
 	return Input.is_action_pressed("kk_fire")
 
 
-## Stick + fire -> key of data/moves.json, relative to the fighter's facing.
-func input_key() -> String:
+## Stick + fire -> key of data/moves.json, relative to where the fighter looks.
+func input_key(looks: int) -> String:
 	var s := stick()
-	var fwd := s.x * fighter.facing
+	var fwd := s.x * looks
 	var dir := ""
 	if s.y < 0:
 		dir = "up"
@@ -255,22 +258,39 @@ func _process(delta: float) -> void:
 	if demo:
 		_demo_step(delta)
 		return
-	var key := input_key()
-	# a punch or kick stays out as long as its input is held
-	fighter.hold = fighter.busy and key != "" and key == _current.get("key", "")
-	if key != _last_key:
-		_last_key = key
+	var input := [stick(), fire_pressed()]
+	if input != _last_input:
+		_last_input = input
 		_stable = 0.0
 	else:
 		_stable += delta
 	if fighter.busy:
+		# a punch, kick or headbutt stays out as long as its input is held
+		fighter.hold = input == _held_input and input != [Vector2i.ZERO, false]
+		if not fighter.hold and _stable >= INPUT_SETTLE:
+			_change_technique()
 		return
+	var key := input_key(fighter.facing)
 	if key == "" or key == "fire":
 		fighter.walk(0)
 		return
 	if not key.ends_with("fire") and _stable < INPUT_SETTLE:
 		return
 	_execute(key)
+
+
+## The input has changed: from the end pose straight into the technique that
+## belongs to the new one. Without a technique, or if it is a jump, the fighter
+## goes back to the stance first.
+func _change_technique() -> void:
+	if not fighter.can_change():
+		return
+	var key := input_key(fighter.looks())
+	var mv: Dictionary = table.get(key, {})
+	if fighter.change_to(StringName(mv.get("anim", ""))):
+		_current = mv.duplicate()
+		_current["key"] = key
+		_held_input = _last_input
 
 
 func _execute(key: String) -> void:
@@ -283,6 +303,7 @@ func _execute(key: String) -> void:
 	elif anim != "":
 		_current = mv.duplicate()
 		_current["key"] = key
+		_held_input = _last_input
 		fighter.play_move(anim)
 	else:
 		fighter.walk(0)

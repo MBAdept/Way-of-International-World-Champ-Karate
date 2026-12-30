@@ -271,12 +271,25 @@ def cmd_pack(args):
             idx = [i for i, t in enumerate(ts) if mv.strike["t"][0] - 1e-6 <= t <= mv.strike["t"][1] + 1e-6]
             a["strike"] = {"points": mv.strike["limb"].split("+"), "from": idx[0], "to": idx[-1]}
             if not mv.air:
-                # a standing technique stays in its hit pose while the input is held
+                # a standing technique stays in its end pose while the input is held,
+                # but it only hits when it gets there, not while it is left out
                 a["strike"]["hold"] = True
+                a["strike"]["until"] = _strike_end(a)
+            if mv.strike.get("whole"):
+                # only makes sense with its whole wind-up, also when changed into
+                a["strike"]["whole"] = True
         meta["animations"][mv.name] = a
     with open(os.path.join(OUT, "karateka.json"), "w") as f:
         json.dump(meta, f, separators=(",", ":"))
     print("packed %d frames on %d pages" % (len(items), len(pages)))
+
+
+def _strike_end(a):
+    """Last frame that can hit: one after fist or foot has reached the end pose."""
+    st = a["strike"]
+    tip = [np.add(p, t) for p, t in zip(a["points"][st["points"][0]], a["travel"])]
+    there = next(i for i in range(st["from"], st["to"] + 1) if np.linalg.norm(tip[i] - tip[st["to"]]) <= 6.0)
+    return min(there + 1, st["to"])
 
 
 def cmd_sheet(args):
