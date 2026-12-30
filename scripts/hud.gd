@@ -108,6 +108,7 @@ func _draw_list(fighter: Karateka) -> void:
 				HORIZONTAL_ALIGNMENT_RIGHT, 200)
 		y += row_h
 	_text(Vector2(panel.position.x + 18, panel.end.y + 28), "Punkte: halber / voller Punkt", 18, COL_DIM)
+	_text(Vector2(panel.position.x + 18, panel.end.y + 84), "Hoher Fußstoß: Feuer halten, unten zur anderen Seite = halbe Drehung", 18, COL_DIM)
 	if fighter.drawn:
 		var dc := fighter.drawn_count()
 		var what := "alle Animationen" if dc.x == dc.y else "%d von %d Animationen, der Rest aus Blender" % [dc.x, dc.y]

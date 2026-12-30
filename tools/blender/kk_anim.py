@@ -28,6 +28,8 @@ class Move:
            blended in between (used by the handspring)
     strike {"limb": point name, "t": (from, to)} - the active hit window
            "whole": True - may only be shown with its whole wind-up (spin)
+           "joins": True - starts in the end pose of the technique before
+           "clear": time on the way back from which another technique can follow
     impact  time at which a falling body reaches the ground
     belt    "floor": the belt ends lie down on the ground instead of hanging through it
     next    name of the move that follows by itself (fall -> lying -> getting up)

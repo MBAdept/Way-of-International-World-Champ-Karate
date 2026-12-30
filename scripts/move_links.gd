@@ -26,6 +26,10 @@ static func holds(a: Dictionary) -> bool:
 ## into = first frame of `b`}. After the way back one later frame of it may be
 ## picked out as a stepping stone (half upright, when he comes out of a squat).
 static func find(a: Dictionary, now: int, b: Dictionary) -> Dictionary:
+	if b["strike"].get("joins", false):      # made to follow on this end pose
+		return {"out": [], "into": 0}
+	# kicked with his back to the camera: he turns round before anything else
+	var clear := maxi(now, int(a["strike"].get("clear", 0)))
 	var hit := int(b["strike"]["from"])
 	# a turn or spin has to be seen from its beginning
 	var latest := 1 if b["turn"] or b["strike"].get("whole", false) else hit - 1
@@ -38,9 +42,11 @@ static func find(a: Dictionary, now: int, b: Dictionary) -> Dictionary:
 	var found := {}
 	var last := int(a["frames"]) - 1
 	var back := 0.0
-	for leave in range(now, mini(int(a["strike"]["to"]) + BACK, last - 1) + 1):
+	for leave in range(now, mini(maxi(int(a["strike"]["to"]) + BACK, clear), last - 1) + 1):
 		if leave > now:
 			back += _cost(_step(_points(a, leave - 1), _points(a, leave)))
+		if leave < clear:
+			continue
 		for stone in range(leave, last + 1):
 			var from := _points(a, stone, _turned(a, stone))
 			var cost := back + (0.0 if stone == leave else _cost(_step(_points(a, leave), _points(a, stone))))

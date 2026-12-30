@@ -278,6 +278,10 @@ def cmd_pack(args):
             if mv.strike.get("whole"):
                 # only makes sense with its whole wind-up, also when changed into
                 a["strike"]["whole"] = True
+            if mv.strike.get("joins"):
+                a["strike"]["joins"] = True
+            if mv.strike.get("clear"):
+                a["strike"]["clear"] = min(range(len(ts)), key=lambda i: abs(ts[i] - mv.strike["clear"]))
         meta["animations"][mv.name] = a
     with open(os.path.join(OUT, "karateka.json"), "w") as f:
         json.dump(meta, f, separators=(",", ":"))

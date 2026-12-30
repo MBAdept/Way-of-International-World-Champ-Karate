@@ -6,7 +6,9 @@ extends Node2D
 ##
 ## Keys:  arrows / WASD = direction, Space / Ctrl / J = fire
 ##        (a punch, kick or headbutt stays in its end pose while the input is
-##        held; another input changes straight into the other technique)
+##        held; another input changes straight into the other technique.
+##        High kick: keep fire pressed and go to the other lower corner for a
+##        half turn on the standing foot and a high kick that way, and so on)
 ##        Tab = switch moveset, G = drawn / Blender look, T = slow motion,
 ##        H = hit points, 1-5 = the fighter is hit, F11 = fullscreen
 ##        K = levels / free fight / training, R = start again, L = move list,
@@ -19,6 +21,9 @@ const MOVES_PATH := "res://data/moves.json"
 ## a direction has to be held this long before a move *without* fire starts,
 ## so that diagonals and direction + fire can be entered cleanly
 const INPUT_SETTLE := 0.07
+## On the way from one lower corner to the other the stick comes through the
+## middle. Only if it stays there for so long, the middle is meant.
+const STICK_PASSING := 0.15
 ## how long the demo keeps a punch or kick in its hit pose
 const DEMO_HOLD := 0.4
 const HOME_X := 1280.0
@@ -56,6 +61,7 @@ var _demo_list: Array = []
 var _demo_wait := 0.0
 var _demo_round := 0
 var _demo_hold := 0.0
+var _demo_turns := 0
 var _popup_done := false
 var _current: Dictionary = {}
 var _bursts: Array[Dictionary] = []
@@ -266,8 +272,12 @@ func _process(delta: float) -> void:
 		_stable += delta
 	if fighter.busy:
 		# a punch, kick or headbutt stays out as long as its input is held
-		fighter.hold = input == _held_input and input != [Vector2i.ZERO, false]
-		if not fighter.hold and _stable >= INPUT_SETTLE:
+		if input == _held_input:
+			fighter.hold = input != [Vector2i.ZERO, false]
+			return
+		var turning: bool = input[1] and _held_input[1] and _can_link()
+		fighter.hold = turning and _stable < STICK_PASSING
+		if _stable >= (STICK_PASSING if turning and input[0].x == 0 else INPUT_SETTLE):
 			_change_technique()
 		return
 	var key := input_key(fighter.facing)
@@ -286,11 +296,27 @@ func _change_technique() -> void:
 	if not fighter.can_change():
 		return
 	var key := input_key(fighter.looks())
-	var mv: Dictionary = table.get(key, {})
+	var mv := _linked(key)
+	if not mv.is_empty():
+		key = _current.get("key", "")      # stays the same technique in the list
+	else:
+		mv = table.get(key, {})
 	if fighter.change_to(StringName(mv.get("anim", ""))):
 		_current = mv.duplicate()
 		_current["key"] = key
 		_held_input = _last_input
+
+
+## Technique that this input leads to only from the one that is being held.
+func _linked(key: String) -> Dictionary:
+	for mv: Dictionary in moves["linked"]:
+		if mv["key"] == key and String(fighter.current) in mv["from"]:
+			return mv
+	return {}
+
+
+func _can_link() -> bool:
+	return moves["linked"].any(func(mv: Dictionary) -> bool: return String(fighter.current) in mv["from"])
 
 
 func _execute(key: String) -> void:
@@ -439,6 +465,12 @@ func _demo_step(delta: float) -> void:
 	if fighter.busy:
 		if fighter.is_holding():
 			_demo_hold -= delta
+			if _demo_hold <= 0.0 and _demo_turns > 0:
+				_demo_turns -= 1
+				_demo_hold = DEMO_HOLD
+				_current = _linked("down_back+fire").duplicate()
+				_current["key"] = "down_forward+fire"
+				fighter.change_to(StringName(_current["anim"]))
 		fighter.hold = _demo_hold > 0.0
 		return
 	_demo_wait -= delta
@@ -483,6 +515,7 @@ func _demo_step(delta: float) -> void:
 		_demo_wait = 0.45
 		return
 	_demo_hold = DEMO_HOLD
+	_demo_turns = 2 if anim == "high_kick" else 0
 	_execute(key)
 	_demo_wait = 1.0 if anim.begins_with("walk") else 0.45
 

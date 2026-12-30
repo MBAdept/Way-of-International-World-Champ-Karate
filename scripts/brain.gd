@@ -152,7 +152,7 @@ func _pick(side: String, dist: float) -> StringName:
 	var total := 0.0
 	for anim: String in reach:
 		var q: int = reach[anim][side][i]
-		if q == HitTest.MISS:
+		if q == HitTest.MISS or techniques[anim].has("from"):      # from = only out of another technique
 			continue
 		var weight := (4.0 if q == HitTest.FULL else 0.5) * (0.3 if StringName(anim) == _last else 1.0)
 		total += weight

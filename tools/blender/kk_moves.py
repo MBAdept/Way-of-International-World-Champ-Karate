@@ -491,6 +491,43 @@ move("spin_side_kick",
      strike=dict(limb="ball_L", t=(0.45, 0.60), whole=True), label="Gedrehter Seitstoß zum Kopf")
 
 # ---------------------------------------------------------------------------
+# half turns out of the high kick, while the kick is held: the leg is drawn in,
+# the fighter spins half round on the standing foot and kicks high the other
+# way.  It is always the same leg and the same sense of rotation, so the first
+# half turn ends with his back to the camera and the second one shows his chest
+# again.  Both start in the end pose of the kick before.
+# ---------------------------------------------------------------------------
+def _flipped(pose, root_yaw):
+    """Mirrored pose (see kk_pose.mirror) with the given heading."""
+    return P(mirror(pose), root=dict(yaw=root_yaw))
+
+
+# knee pulled up high and close, fists in, body upright: a narrow spinning top
+TUCK = _cross_guard(leg_to(_side_on(6.0, stand_yaw=-60.0), "L", elev=-30.0, over=0.52,
+                           pitch=40.0, yaw=-20.0, toe=-10.0, pole=(1.0, -0.2, 0.9)))
+_PV_T = (0.0, 0.10, 0.20, 0.25, 0.35, 0.45, 0.50, 0.55)
+_PV_YAW = (0.0, -40.0, -140.0, -170.0, -180.0, -180.0, -180.0, -180.0)
+# Seen from behind the sole is on the far side and stands higher in the picture
+# (the camera looks down a little): the leg goes up 2 degrees less, so that the
+# kick meets the same spot as from the front.
+BK_HALF = _push_half(8.0, 62.0, 24.0, over=0.875, turn=35.0, **_HK_BODY)
+BK_KICK = _push_kick(39.0, 94.0, 30.0, turn=75.0, **_HK_BODY)
+BK_KICK2 = _push_kick(38.0, 95.0, 30.0, turn=75.0, **_HK_BODY)
+_PV_1 = (HK_KICK2, TUCK, TUCK, BK_HALF, BK_KICK, BK_KICK2, BK_HALF, CHAMBER)
+_PV_2 = (BK_KICK2, TUCK, TUCK, HK_HALF, HK_KICK, HK_KICK2, HK_HALF, CHAMBER)
+# from the kick with his back to the camera the leg goes down behind him
+_PV_STEP = _spun(guard(world_feet(
+    P(S, hips=dict(x=0.02, y=0.0, z=0.93, yaw=10.0), chest=dict(yaw=5.0, pitch=0.0), head=dict(yaw=4.0)),
+    L=dict(x=-0.12, y=0.16, yaw=20.0, pitch=20.0, z=0.24, pole=(1.0, 0.5, 0.0)),
+    R=dict(x=0.12, y=-0.02, yaw=0.0, pole=(1.0, -0.1, 0.0)))), -180.0)
+move("pivot_kick",
+     [K(t, _spun(q, y)) for t, q, y in zip(_PV_T, _PV_1, _PV_YAW)] + [K(0.62, _PV_STEP), K(0.75, mirror(S))],
+     turn=True, strike=dict(limb="ball_L", t=(0.35, 0.45), joins=True, clear=0.60), label="Halbe Drehung + hoher Fußstoß")
+move("pivot_kick_2",
+     [K(t, _flipped(q, -y)) for t, q, y in zip(_PV_T, _PV_2, _PV_YAW)] + [K(0.70, _flipped(S, 180.0))],
+     turn=True, strike=dict(limb="ball_R", t=(0.35, 0.45), joins=True), label="Zweite halbe Drehung + hoher Fußstoß")
+
+# ---------------------------------------------------------------------------
 # headbutt: a close-range technique.  Body and feet stay in the stance, the
 # head draws back (chin up) and snaps forward from the neck; both fists are
 # pulled in so the raised lead hand does not stand in front of the face.

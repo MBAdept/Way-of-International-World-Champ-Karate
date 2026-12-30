@@ -2,7 +2,7 @@
 
 Ein vorgerendertes Spielersprite für ein Karate-Kampfspiel mit klassischer
 Joystick-Steuerung (8 Richtungen + Feuer): Karateka im weißen Keikogi mit
-weißem Gürtel, 36 Animationen, 401 Einzelbilder. Dazu ein erster Spielablauf mit
+weißem Gürtel, 38 Animationen, 428 Einzelbilder. Dazu ein erster Spielablauf mit
 30 Leveln: 15 Zweikämpfe und 15 Dreikämpfe.
 
 Figur, Animationen und Kulisse sind Eigenentwicklungen. Übernommen ist die
@@ -64,6 +64,17 @@ die andere Technik über, zum Beispiel vom tiefen in den hohen Fußstoß und
 zurück ([Video](docs/wechsel.mp4)). Das klappt zwischen allen elf Techniken,
 auch noch einen Moment nach dem Loslassen. Sprünge, Sprungtritte, Salti und
 Flick-Flack bleiben nicht stehen und beginnen immer aus der Grundstellung.
+
+**Halbe Drehung aus dem hohen Fußstoß:** Bleibt Feuer gedrückt und geht der
+Knüppel von vorwärts-unten nach rückwärts-unten, zieht die Figur das Bein an,
+dreht sich auf dem Standbein halb um die eigene Achse und tritt hoch in die
+Gegenrichtung ([Video](docs/drehkick.mp4)). Das geht beliebig oft
+hintereinander und auf der Stelle, jede Drehung zählt als eigener Tritt (Punkte
+wie der hohe Fußstoß). Auf dem Weg zur anderen Seite darf der Knüppel durch die
+Mitte gehen: „unten + Feuer“ gilt dabei erst, wenn er dort 0,15 s stehen bleibt.
+Ohne Feuer, aus der Grundstellung und aus allen anderen Techniken bedeutet
+rückwärts-unten dasselbe wie immer. Set B kann die Drehung auch an seine
+„Drehung + hoher Fußstoß“ anhängen.
 
 Getroffen wird nur beim Erreichen der Endstellung. Wer danach in ein
 stehengelassenes Bein läuft, wird nicht getroffen. Nach einem Wechsel zählt die
@@ -335,6 +346,7 @@ Drehungen steht der Gegner hinter dem Angreifer:
 | Fußstoß vorwärts | 0,88–1,14 | 1,16–1,18 |
 | Tiefer Fußstoß | 0,80–1,06, 1,10–1,30 | 1,08, 1,32 |
 | Hoher Fußstoß | 0,72–0,84 | 0,86–0,90 |
+| Halbe Drehung + hoher Fußstoß | 0,74–0,84 | 0,86–0,92 |
 | Fußfeger vorwärts | 0,38–1,56 | – |
 | Kniestand + Fauststoß zum Bauch | 0,64–0,90 | 0,92–0,94 |
 | Drehung + Fauststoß zum Bauch | 0,64–0,90 | 0,92–0,94 |
@@ -426,6 +438,7 @@ Figur schaut danach in die andere Richtung.
 | `turn_punch_body` | 13 | Drehung + Fauststoß zum Bauch |
 | `turn_high_kick` | 16 | Drehung + hoher Fußstoß, endet 0,84 m weiter |
 | `spin_side_kick` | 17 | Gedrehter Seitstoß zum Kopf |
+| `pivot_kick`, `pivot_kick_2` | 14, 13 | Halbe Drehung + hoher Fußstoß, nur aus dem gehaltenen hohen Fußstoß: erst von vorn in die Rückansicht, dann wieder zurück |
 | `headbutt` | 10 | Kopfstoß |
 | `jump` | 16 | Sprung |
 | `jump_kick` | 17 | Sprungtritt |
@@ -474,7 +487,12 @@ Für die direkten Wechsel gibt es keine eigenen Bilder.
 [`scripts/move_links.gd`](scripts/move_links.gd) sucht anhand der Körperpunkte
 die Bilder aus, die am besten zusammenpassen: ein paar vom Rückweg der alten
 Technik, dann das Ende des Hinwegs der neuen. Drehungen und der gedrehte
-Seitstoß (`"whole": true`) werden immer ganz gezeigt.
+Seitstoß (`"whole": true`) werden immer ganz gezeigt. Die halbe Drehung aus dem
+hohen Fußstoß hat eigene Bilder, die genau in dessen Endstellung beginnen
+(`"joins": true`). Steht die Figur danach mit dem Rücken zum Betrachter, dreht
+sie sich erst zurück (`"clear"` = ab diesem Bild), bevor etwas anderes folgt.
+Welche Technik nur aus welcher anderen möglich ist, steht in
+[`data/moves.json`](data/moves.json) unter `linked`.
 
 ## Sprite neu erzeugen (Blender)
 
@@ -542,7 +560,7 @@ Besetzungsliste und Neuerzeugung stehen in
 
 ![Figurenentwürfe, Seite 1](art/characters/overview_1.jpg)
 
-19 der 36 Animationen des Blender-Sprites gibt es auch gezeichnet, per
+19 der 38 Animationen des Blender-Sprites gibt es auch gezeichnet, per
 Motion-Transfer auf die Spielerfigur übertragen:
 [art/motion_test/README.md](art/motion_test/README.md). In der Demo schaltet
 **G** auf diese gezeichnete Figur um. Den Flik-Flak hat das Modell nicht
@@ -556,10 +574,12 @@ Aufstehen, die erst danach entstanden sind. Mit `-- --drawn` startet die Demo gl
 - Die Highscoreliste ist nur ein Platzhalter.
 - Alle Schauplätze sind bisher derselbe Dojo zu vier Tageszeiten.
 - Alle Gegner und der Schiedsrichter sind umgefärbte Kopien der Spielerfigur.
-- Der Computer hält keine Technik und wechselt nicht direkt in eine andere. Ein
+- Der Computer hält keine Technik, wechselt nicht direkt in eine andere und
+  benutzt die halbe Drehung aus dem hohen Fußstoß nicht. Ein
   stehengelassenes Bein hält niemanden auf, der Gegner läuft durch es hindurch.
 - Es fehlen noch: Block, Sieg- und Niederlage-Posen, Ton.
-- Treffer, Stürze und Verbeugung gibt es nur als Blender-Bilder. Im
+- Treffer, Stürze, Verbeugung und die halbe Drehung aus dem hohen Fußstoß gibt
+  es nur als Blender-Bilder. Im
   gezeichneten Aussehen wechselt die Figur dafür kurz zum Blender-Sprite.
 - Der Shader ([`assets/gi_tint.gdshader`](assets/gi_tint.gdshader)) färbt Gi und
   Gürtel gemeinsam. Eine eigene Gürtelfarbe braucht einen neuen Render oder

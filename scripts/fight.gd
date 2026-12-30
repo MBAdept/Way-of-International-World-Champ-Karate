@@ -57,6 +57,8 @@ func setup(moves: Dictionary) -> void:
 			var mv: Dictionary = moves["sets"][id]["moves"][key]
 			if mv.has("full"):
 				techniques[mv["anim"]] = mv
+	for mv: Dictionary in moves["linked"]:
+		techniques[mv["anim"]] = mv
 	_book = JSON.parse_string(FileAccess.get_file_as_string(OPPONENTS_PATH))["opponents"]
 	_all = [player, opponent, opponent_2]
 	reach = HitTest.reach_table(player, techniques)

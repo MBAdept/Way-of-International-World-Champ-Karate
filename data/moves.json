@@ -1,5 +1,5 @@
 {
-  "_comment": "Eingaben relativ zur Blickrichtung (forward = Blickrichtung). Punkte: half = halber Punkt, full = voller Punkt, double = Doppeltreffer. reactions = Reaktionen auf Treffer, zum Ausprobieren auf den Tasten 1 bis 5. hits = Reaktion je getroffener Körperzone (halber Treffer taumelt, voller stürzt), behind = Treffer in den Rücken; eine Technik kann mit fall einen eigenen Sturz festlegen, sweep = jede Berührung zählt voll. Quelle: IK_Moves.ods (aus dem Gedächtnis, unrecherchiert).",
+  "_comment": "Eingaben relativ zur Blickrichtung (forward = Blickrichtung). Punkte: half = halber Punkt, full = voller Punkt, double = Doppeltreffer. reactions = Reaktionen auf Treffer, zum Ausprobieren auf den Tasten 1 bis 5. hits = Reaktion je getroffener Körperzone (halber Treffer taumelt, voller stürzt), behind = Treffer in den Rücken; eine Technik kann mit fall einen eigenen Sturz festlegen, sweep = jede Berührung zählt voll. linked = Techniken, die es nur aus einer gehaltenen anderen gibt (from), solange Feuer gedrückt bleibt; key ist auch hier relativ zur Blickrichtung. Quelle: IK_Moves.ods (aus dem Gedächtnis, unrecherchiert).",
   "order": ["up", "up+fire", "up_forward", "up_forward+fire", "forward", "forward+fire", "down_forward", "down_forward+fire",
             "down", "down_back", "down_back+fire", "back", "back+fire", "up_back", "up_back+fire", "fire"],
   "hits": {
@@ -14,6 +14,12 @@
     {"anim": "fall_back",  "name": "Sturz rückwärts",   "info": "Taste 3 · geht zu Boden"},
     {"anim": "fall_sweep", "name": "Beine weggefegt",   "info": "Taste 4 · geht zu Boden"},
     {"anim": "fall_front", "name": "Sturz nach vorn",   "info": "Taste 5 · geht zu Boden"}
+  ],
+  "linked": [
+    {"anim": "pivot_kick",   "key": "down_back+fire", "from": ["high_kick", "turn_high_kick", "pivot_kick_2"],
+     "name": "Halbe Drehung + hoher Fußstoß", "half": 400, "full": 800},
+    {"anim": "pivot_kick_2", "key": "down_back+fire", "from": ["pivot_kick"],
+     "name": "Halbe Drehung + hoher Fußstoß", "half": 400, "full": 800}
   ],
   "sets": {
     "a": {
