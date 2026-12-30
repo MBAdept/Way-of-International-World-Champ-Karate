@@ -13,9 +13,6 @@ const MAX_X := 1740.0
 ## two standing fighters do not get closer than this (body to body: headbutt range)
 const GAP := 76.0
 const PUSH := 900.0
-## A first contact can be a graze although the technique is still coming in:
-## wait this long for a clean hit before a half point is given.
-const HALF_WAIT := 0.06
 
 @export var player: Karateka
 @export var opponent: Karateka
@@ -37,10 +34,8 @@ var brains: Array[Brain] = []
 
 var fighters: Array[Karateka] = []
 var _profiles: Dictionary = {}
-## per attacker: the running technique has already hit; a half hit that is waiting
+## per attacker: the running technique has already hit
 var _spent: Array[bool] = [false, false]
-var _pending: Array[Dictionary] = [{}, {}]
-var _wait: Array[float] = [0.0, 0.0]
 var _were_apart := false
 var _side := 1.0
 var _last_x: Array[float] = [0.0, 0.0]
@@ -137,13 +132,11 @@ func place(start_x: Array, pose_name: StringName = &"idle") -> void:
 		fighters[i].max_x = MAX_X
 		fighters[i].reset_to(start_x[i], 1 if i == 0 else -1, pose_name)
 		_spent[i] = false
-		_pending[i] = {}
 		brains[i].reset()
 
 
 func _on_move_started(_anim: StringName, i: int) -> void:
 	_spent[i] = false
-	_pending[i] = {}
 
 
 func _process(delta: float) -> void:
@@ -151,7 +144,7 @@ func _process(delta: float) -> void:
 		return
 	if live:
 		# both are judged before anyone reacts, so two techniques can hit each other
-		var hits: Array[Dictionary] = [_judge(0, delta), _judge(1, delta)]
+		var hits: Array[Dictionary] = [_judge(0), _judge(1)]
 		for i in 2:
 			if not hits[i].is_empty():
 				_apply(i, hits[i])
@@ -164,29 +157,33 @@ func _process(delta: float) -> void:
 
 
 ## The hit that attacker `i` lands in this frame, {} for none.
-func _judge(i: int, delta: float) -> Dictionary:
+func _judge(i: int) -> Dictionary:
 	var a := fighters[i]
 	var d := fighters[1 - i]
-	if _spent[i] or not a.busy or d.is_down() or not techniques.has(String(a.current)):
+	if _spent[i] or not a.is_striking() or d.is_down() or not techniques.has(String(a.current)):
 		return {}
-	var hit := {}
-	if a.is_striking():
-		var mv: Dictionary = techniques[String(a.current)]
-		hit = HitTest.check(a.pose(), a.strike_points(), d.pose(), mv.get("sweep", false))
-		if not hit.is_empty():
-			hit["technique"] = mv
-	if hit.get("quality", HitTest.MISS) == HitTest.FULL:
-		return hit
-	if _pending[i].is_empty():
-		if not hit.is_empty():
-			_pending[i] = hit
-			_wait[i] = HALF_WAIT
+	var mv: Dictionary = techniques[String(a.current)]
+	var sweep: bool = mv.get("sweep", false)
+	var hit := HitTest.check(a.pose(), a.strike_points(), d.pose(), sweep)
+	if hit.is_empty():
 		return {}
-	_wait[i] -= delta * a.time_scale
-	if hit.is_empty() or _wait[i] <= 0.0:
-		return _pending[i]
-	_pending[i] = hit
-	return {}
+	if hit["quality"] == HitTest.HALF:
+		# the first touch can be a graze although the technique is still coming in
+		for next in a.strikes_to_come():
+			if HitTest.check(next, a.strike_points(), d.pose(), sweep).get("quality", HitTest.MISS) == HitTest.FULL:
+				return {}
+		if _behind_him(a, d, hit["at"]):
+			return {}
+	hit["technique"] = mv
+	return hit
+
+
+## Has fist or foot gone past the place where he stands? Someone who leans back
+## can be touched there, but he staggers upright, in front of it.
+func _behind_him(a: Karateka, d: Karateka, tip: Vector2) -> bool:
+	var stance := d.pose_of(&"idle", 0, Vector2(d.ground_x(), d.position.y), d.facing)
+	var ahead := signf(d.ground_x() - a.ground_x())
+	return (tip.x - stance["chest"].x) * ahead > HitTest.THROUGH * HitTest.RADIUS["body"]
 
 
 func _apply(i: int, hit: Dictionary) -> void:
@@ -194,7 +191,6 @@ func _apply(i: int, hit: Dictionary) -> void:
 	var d := fighters[1 - i]
 	var mv: Dictionary = hit["technique"]      # his animation may already be a fall, if both hit at once
 	_spent[i] = true
-	_pending[i] = {}
 	# a technique without a half score (split kick) always counts in full
 	var full: bool = hit["quality"] == HitTest.FULL or not mv.has("half")
 	if not d.take_hit(_reaction(hit["zone"], full, mv, _from_behind(a, d))):

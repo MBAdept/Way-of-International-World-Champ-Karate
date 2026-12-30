@@ -238,11 +238,15 @@ Techniken wie die Spielerfigur, nur der Stoff wird im Shader umgefärbt.
 schlagenden Körperpunkt mit Kopf, Rumpf und Beinen des Gegners. Jede Technik
 trifft höchstens einmal.
 
-- **Voller Punkt:** Faust oder Sohle landet selbst im Ziel. Der Gegner stürzt.
-- **Halber Punkt:** Der Treffer streift nur, oder der Angreifer steht zu nah und
-  trifft mit Arm oder Schienbein statt mit Faust oder Fuß. Der Gegner taumelt.
-- Der Grätsch-Sprungtritt kennt keinen halben Punkt, der Fußfeger zählt bei
-  jeder Berührung der Beine voll.
+Es zählt nur, was Faust oder Fuß selbst sichtbar berührt:
+
+- **Voller Punkt:** Faust oder Fuß trifft sauber. Der Gegner stürzt.
+- **Halber Punkt:** Faust oder Fuß erwischt den Gegner nur vorn am Rand. Der
+  Gegner taumelt.
+- **Kein Treffer:** Der Angreifer steht zu weit weg, oder so nah, dass Faust oder
+  Fuß am Gegner vorbeigehen. Arm und Schienbein zählen nicht.
+- Der Grätsch-Sprungtritt kennt keinen halben Punkt. Beim Fußfeger zählt auch
+  der Unterschenkel, und jede Berührung der Beine ist ein voller Punkt.
 - Treffen beide im selben Moment, punkten auch beide.
 
 | Getroffen | halb | voll |
@@ -252,30 +256,37 @@ trifft höchstens einmal.
 | Beine | taumelt (Bauch) | Sturz nach vorn |
 | von hinten | taumelt (Bauch) | Sturz nach vorn |
 
+Wie streng gewertet wird, steht oben in `hit_test.gd`: `RADIUS` ist die Größe
+der Trefferzonen, `CLEAN` der Anteil davon, der voll zählt (kleiner = mehr halbe
+Punkte). `THROUGH` legt fest, ab wann ein halber Treffer als vorbei gilt.
+
 Zwei Techniken haben einen eigenen Sturz: Der Fußfeger fegt die Beine weg, der
 Fauststoß zum Bauch (auch mit Drehung) lässt den Gegner nach vorn fallen. Beides
 steht in [`data/moves.json`](data/moves.json) unter `hits` und an der jeweiligen
 Technik (`fall`, `sweep`) und lässt sich dort ändern.
 
 Abstand der beiden Fußpunkte in Metern, bei dem eine Technik einen stehenden
-Gegner trifft, im laufenden Kampf in Schritten von 0,10 m gemessen. Bei den
+Gegner trifft, im laufenden Kampf in Schritten von 0,02 m gemessen. Bei den
 Drehungen steht der Gegner hinter dem Angreifer:
 
-| Technik | voll | auch halb |
+| Technik | voll | halb |
 |---|---|---|
-| Sprungtritt | 1,20–1,50 | 0,70–1,10, 1,60–1,70 |
-| Fauststoß zum Kopf | 0,60–0,90 | 0,40–0,50 |
-| Fußstoß vorwärts | 0,90–1,10 | 0,40–0,80, 1,20 |
-| Tiefer Fußstoß | 0,80–1,30 | 0,40–0,70, 1,40 |
-| Hoher Fußstoß | 0,70–0,90 | 0,40–0,60, 1,00 |
-| Fußfeger vorwärts | 0,40–1,50 | – |
-| Kniestand + Fauststoß zum Bauch | 0,60–0,90 | 0,40–0,50, 1,00 |
-| Drehung + Fauststoß zum Bauch | 0,60–0,90 | 0,40–0,50, 1,00 |
-| Gedrehter Seitstoß zum Kopf | 1,00–1,10 | 0,40–0,90, 1,20 |
-| Drehung + Fauststoß zum Kopf | 0,60–0,90 | 0,40–0,50 |
-| Kopfstoß | 0,40 | 0,50 |
-| Drehung + hoher Fußstoß | 1,10–1,30 | 0,40–1,00, 1,40 |
-| Grätsch-Sprungtritt | 0,40–1,20 | – |
+| Sprungtritt | 1,20–1,62 | 1,64 |
+| Fauststoß zum Kopf | 0,62–0,88 | 0,90 |
+| Fußstoß vorwärts | 0,88–1,14 | 1,16–1,18 |
+| Tiefer Fußstoß | 0,78–1,06, 1,10–1,30 | 1,08, 1,32–1,34 |
+| Hoher Fußstoß | 0,72–0,86 | 0,88–0,92 |
+| Fußfeger vorwärts | 0,38–1,56 | – |
+| Kniestand + Fauststoß zum Bauch | 0,64–0,90 | 0,92–0,94 |
+| Drehung + Fauststoß zum Bauch | 0,64–0,90 | 0,92–0,94 |
+| Gedrehter Seitstoß zum Kopf | 1,00–1,10 | 1,12–1,16 |
+| Drehung + Fauststoß zum Kopf | 0,62–0,88 | 0,90 |
+| Kopfstoß | 0,38 | 0,40–0,42 |
+| Drehung + hoher Fußstoß | 1,14–1,28 | 1,30–1,34 |
+| Grätsch-Sprungtritt | 0,92–1,20 | – |
+
+Näher als hier angegeben geht der Schlag oder Tritt vorbei. Auf Tuchfühlung
+helfen nur Kopfstoß und Fußfeger, sonst ein Schritt zurück.
 
 ### Abstand
 
@@ -287,7 +298,8 @@ schiebt ihn nicht weg. Mit Sprung, Salto oder Flick-Flack kommt man vorbei.
 
 [`scripts/brain.gd`](scripts/brain.gd) entscheidet alle 0,3 bis 0,75 s neu:
 angreifen, herangehen, warten oder zurückweichen. Er kennt nur die Reichweiten
-aus der Tabelle oben, nicht die Eingaben des Spielers. Steht jemand hinter ihm,
+aus der Tabelle oben, nicht die Eingaben des Spielers. Beim Herangehen bleibt er
+in passender Entfernung stehen, und aus dem Nahkampf löst er sich meist. Steht jemand hinter ihm,
 dreht er sich mit einer Technik um; liegt der andere, lässt er ihm Platz zum
 Aufstehen. Von Level 1 bis 15 entscheidet er schneller, greift öfter an und
 weicht öfter aus. Name, Gi-Farbe und Verhalten (`pause`, `nerve` = Angriffslust,

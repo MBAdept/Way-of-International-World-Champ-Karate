@@ -5,6 +5,11 @@ extends RefCounted
 ## It knows the reach of its techniques (HitTest.reach_table) but not what the
 ## other fighter is about to do.
 
+## Most techniques land cleanly between these distances (px). He stops there
+## when he closes in, and gets out of a clinch, where fist and foot go past.
+const NEAR := 130.0
+const FAR := 200.0
+
 var me: Karateka
 var foe: Karateka
 var reach: Dictionary
@@ -23,6 +28,8 @@ var _dir := 0
 ## the jump kick and the sweep reach, there he rather closes in.
 var _options := 1.0
 var _last: StringName = &""
+## he is walking backwards to get out of a clinch
+var _clinch := false
 var _dodged: StringName = &""
 
 
@@ -42,6 +49,7 @@ func setup(values: Dictionary) -> void:
 func reset() -> void:
 	_next = 0.6
 	_dir = 0
+	_clinch = false
 	_dodged = &""
 
 
@@ -56,6 +64,9 @@ func think(delta: float) -> void:
 		_decide()
 	elif _in_danger():
 		_dir = -1
+	elif not foe.is_down() and _at_range():
+		_dir = 0
+		_next = minf(_next, pause.x)
 	if not me.busy:
 		me.walk(_dir)
 
@@ -65,6 +76,7 @@ func _decide() -> void:
 	var dist := absf(gap)
 	var ahead := gap * me.facing >= 0.0
 	_dir = 0
+	_clinch = dist < NEAR
 	if foe.is_down():
 		# give him room to get up, but stay close enough to go on
 		if ahead and dist < 280.0:
@@ -79,35 +91,42 @@ func _decide() -> void:
 		return
 	if choice != &"" and rng.randf() < nerve * _options:
 		me.play_move(choice)
-	elif dist > 200.0:
+	elif dist > FAR:
 		_dir = 1
+	elif dist < NEAR:
+		_dir = -1 if rng.randf() < 0.75 else 0
 	elif rng.randf() < 0.4:
-		_dir = -1 if dist < 150.0 or rng.randf() < 0.5 else 1
+		_dir = -1 if rng.randf() < 0.5 else 1
 
 
-## A technique that reaches at this distance. Clean hits are preferred, a
-## different one than last time as well.
+## Walking has brought him to a good distance: closing in or backing out of a clinch.
+func _at_range() -> bool:
+	var dist := absf(foe.ground_x() - me.ground_x())
+	return (_dir > 0 and dist < (NEAR + FAR) * 0.5) or (_dir < 0 and _clinch and dist > NEAR)
+
+
+## A technique that reaches at this distance. Clean hits are preferred, also a
+## different one than last time and those that only fit at few distances.
 func _pick(side: String, dist: float) -> StringName:
 	var i := roundi(dist / HitTest.STEP)
 	if i >= HitTest.STEPS:
 		return &""
 	var names := []
 	var weights := PackedFloat32Array()
+	var total := 0.0
 	for anim: String in reach:
 		var q: int = reach[anim][side][i]
 		if q == HitTest.MISS:
 			continue
+		var weight := (4.0 if q == HitTest.FULL else 0.5) * (0.3 if StringName(anim) == _last else 1.0)
+		total += weight
 		names.append(anim)
-		weights.append((4.0 if q == HitTest.FULL else 0.5) * (0.3 if StringName(anim) == _last else 1.0))
+		weights.append(weight / maxf(Array(reach[anim][side]).count(HitTest.FULL), 2.0))
 	if names.is_empty():
 		return &""
-	var total := 0.0
-	for w in weights:
-		total += w
 	_options = clampf(total / 14.0, 0.0, 1.0)
 	_last = names[rng.rand_weighted(weights)]
 	return _last
-
 
 
 ## The other one has started a technique that will reach. Decided once per technique.

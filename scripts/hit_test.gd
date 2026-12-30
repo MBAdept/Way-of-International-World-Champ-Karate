@@ -5,16 +5,21 @@ class_name HitTest
 ## the same test serves the running fight and the reach table of the computer
 ## opponent.
 ##
-## Quality: a *full* hit lands with the fist or the sole itself. It is a *half*
-## hit if the limb only grazes the target, or if the attacker stands too close
-## and the target meets the arm or shin instead.
+## Only the fist or the foot itself counts, and it has to touch the body: a
+## *full* hit lands cleanly, a *half* hit just catches the near edge. Whoever
+## stands too far away, or so close that fist or foot go past the target, does
+## not score, even if arm or shin touch it. Only a sweep takes the legs away
+## with the shin as well.
 
 enum { MISS, HALF, FULL }
 
-## radii in px (200 px = 1 m), a little larger than the body to be forgiving
+## Radii in px (200 px = 1 m): up to here fist or foot visibly touch the body.
 const RADIUS := {"head": 34.0, "body": 36.0, "legs": 22.0}
-## how far beside the target a fist or foot still grazes it
-const GRAZE := 16.0
+## up to this share of the radius the hit is clean (full), beyond it a half one
+const CLEAN := 0.8
+## A half hit catches the near edge. Fist or foot further past the middle than
+## this share have gone through him: no hit.
+const THROUGH := 0.35
 ## a headbutt lands with the whole skull, not with a point
 const SKULL := 20.0
 
@@ -24,7 +29,8 @@ const STEPS := 22
 
 
 ## attacker, defender: poses; strike: names of the striking points.
-## sweep: only the legs count, a graze does nothing, contact is a full hit.
+## sweep: only the legs count, any contact with the sweeping lower leg is a
+## full hit.
 ## Returns {} or {zone, quality, at}.
 static func check(attacker: Dictionary, strike: Array, defender: Dictionary, sweep := false) -> Dictionary:
 	var best := {}
@@ -33,54 +39,45 @@ static func check(attacker: Dictionary, strike: Array, defender: Dictionary, swe
 	for p: String in strike:
 		var tip: Vector2 = attacker[p]
 		var extra := SKULL if p == "head" else 0.0
-		var root := _limb_root(attacker, p)
+		var ahead := signf(tip.x - attacker["hips"].x)
 		for zone: String in zones:
 			if sweep and zone != "legs":
 				continue
 			var r: float = RADIUS[zone]
 			for seg: Array in zones[zone]:
-				var d := tip.distance_to(Geometry2D.get_closest_point_to_segment(tip, seg[0], seg[1]))
-				var quality := MISS
 				var at := tip
-				var miss := d / r
-				if d <= r + extra:
-					quality = FULL
-				elif d <= r + extra + GRAZE and not sweep:
-					quality = HALF
-				else:
-					var near := Geometry2D.get_closest_points_between_segments(root, tip, seg[0], seg[1])
-					miss = near[0].distance_to(near[1]) / r
-					if root != tip and miss <= 1.0:
-						quality = HALF
-						at = near[0]
-				if quality == MISS:
-					continue
+				var middle := Geometry2D.get_closest_point_to_segment(tip, seg[0], seg[1])
+				var d := tip.distance_to(middle)
 				if sweep:
-					quality = FULL
+					var near := Geometry2D.get_closest_points_between_segments(attacker["knee_" + p.right(1)], tip, seg[0], seg[1])
+					at = near[0]
+					d = near[0].distance_to(near[1])
+				var miss := maxf(d - extra, 0.0) / r
+				if miss > 1.0:
+					continue
+				var quality := FULL if sweep or miss <= CLEAN else HALF
+				if quality == HALF and (tip.x - middle.x) * ahead > THROUGH * r:
+					continue
 				var rank := quality * 10.0 - miss
 				if rank > best_rank:
 					best_rank = rank
-					best = {"zone": zone, "quality": quality, "at": at}
+					# neck and collar: he reacts as if hit on the head
+					var high: bool = zone == "body" and at.y < defender["chest"].y
+					best = {"zone": "head" if high else zone, "quality": quality, "at": at}
 	return best
 
 
-## Head, trunk and both legs as line segments (each with its RADIUS around it).
+## Head, trunk and legs as line segments (each with its RADIUS around it).
 static func shapes(d: Dictionary) -> Dictionary:
 	var legs := []
 	for s: String in ["L", "R"]:
 		var knee: Vector2 = d["knee_" + s]
 		legs.append([(d["hips"] + knee) * 0.5, knee])
 		legs.append([knee, d["heel_" + s]])
+	var feet: Vector2 = d["heel_L"] - d["heel_R"]
+	if absf(feet.y) < 30.0:      # standing: a kick does not slip through between the legs
+		legs.append([d["hips"], d["heel_R"] + feet * 0.5])
 	return {"head": [[d["head"], d["head"]]], "body": [[d["chest"], d["hips"]]], "legs": legs}
-
-
-## Inner end of the limb that carries a striking point.
-static func _limb_root(a: Dictionary, p: String) -> Vector2:
-	if p.begins_with("fist"):
-		return a["chest"]
-	if p.begins_with("ball") or p.begins_with("heel"):
-		return a["knee_" + p.right(1)]
-	return a[p]
 
 
 ## From which distances does each technique hit a standing fighter who faces

@@ -433,6 +433,17 @@ func is_striking() -> bool:
 	return sprite.frame >= int(a["strike"]["from"]) and sprite.frame <= int(a["strike"]["to"])
 
 
+## Poses of the rest of the hit window, as if he went on from where he is now.
+func strikes_to_come() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if not is_striking() or _holding:
+		return out
+	var at: Vector2 = point("hips") - pose_of(current, sprite.frame, Vector2.ZERO, facing)["hips"]
+	for frame in range(sprite.frame + 1, int(anims[String(current)]["strike"]["to"]) + 1):
+		out.append(pose_of(current, frame, at, facing))
+	return out
+
+
 ## True while a technique is frozen in its hit pose (see `hold`).
 func is_holding() -> bool:
 	return _holding
