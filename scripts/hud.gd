@@ -219,7 +219,7 @@ func _draw_level() -> void:
 	_text(clock.position + Vector2(0, 32), "Level %d / %d" % [camp.index + 1, camp.levels.size()], 22, COL_DIM, HORIZONTAL_ALIGNMENT_CENTER, clock.size.x)
 	_text(clock.position + Vector2(0, 90), str(left), 58, COL_FIRE if left <= 5 else COL_TEXT, HORIZONTAL_ALIGNMENT_CENTER, clock.size.x)
 	if camp.state == Campaign.State.LOST:
-		_announce({"title": "Level %d verloren" % (camp.index + 1), "text": "Punkte %d" % camp.score(), "note": "Feuer: noch einmal", "who": 1 if mode.names.size() == 2 else -1})
+		_announce({"title": "Level %d verloren" % (camp.index + 1), "text": "Punkte %d" % camp.score(), "note": "Feuer: zurück zu Level 1" if camp.back_to_start() else "Feuer: noch einmal", "who": 1 if mode.names.size() == 2 else -1})
 	elif camp.state == Campaign.State.DONE:
 		_announce({"title": "Alle %d Level geschafft" % camp.levels.size(), "text": "Punkte %d" % camp.score(), "note": "Feuer: von vorn", "who": 0})
 	elif not mode.banner.is_empty():

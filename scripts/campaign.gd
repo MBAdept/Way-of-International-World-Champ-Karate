@@ -62,6 +62,11 @@ func retry() -> void:
 	begin(index, total)
 
 
+## A lost level means starting again with level 1 (after_loss in levels.json).
+func back_to_start() -> bool:
+	return level(index)["after_loss"] == "restart"
+
+
 func stop() -> void:
 	state = State.OFF
 	referee.leave(true)
@@ -84,7 +89,7 @@ func fire() -> void:
 			mode.skip()
 		State.LOST:
 			if _t > 0.5:
-				if level(index)["after_loss"] == "restart":
+				if back_to_start():
 					begin(0)
 				else:
 					retry()

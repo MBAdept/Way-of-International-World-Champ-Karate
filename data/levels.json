@@ -32,7 +32,7 @@
       "half": 0.5,
       "full": 1.0,
       "start_x": [420, 980, 1500],
-      "after_loss": "retry",
+      "after_loss": "restart",
       "player": "Weiß",
       "pace": {"intro": 1.8, "hit": 0.9, "result": 5.0},
       "texts": {

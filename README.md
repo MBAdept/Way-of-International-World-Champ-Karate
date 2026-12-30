@@ -201,6 +201,7 @@ keine Technik bis zum Nächsten.
 4. Alle stehen auf, erst dann spricht der Schiedsrichter.
 5. Der Spieler scheidet aus, wenn er die wenigsten Punkte hat, bei gleichen
    Punkten den niedrigsten Score. Ist beides gleich, bleibt er drin.
+6. Wer ausscheidet, fängt wieder bei Level 1 an, mit Score 0.
 
 | Der Spieler ist | Ansage (Beispiel) |
 |---|---|
