@@ -1,0 +1,111 @@
+class_name Campaign
+extends Node
+## Runs the levels of data/levels.json one after the other: picks stage and
+## opponent, starts the mode of the level and adds up the player's score.
+
+const LEVELS_PATH := "res://data/levels.json"
+## seconds until the computer goes on by itself (demo)
+const AUTO_GO := 3.0
+
+enum State { OFF, PLAY, LOST, DONE }
+
+@export var fight: Fight
+@export var referee: Referee
+@export var stage: Stage
+
+var state := State.OFF
+## 0 = first level
+var index := 0
+## score of the levels already won
+var total := 0
+var mode: GameMode = null
+var levels: Array = []
+
+var _data: Dictionary = {}
+var _t := 0.0
+
+
+func _ready() -> void:
+	_data = JSON.parse_string(FileAccess.get_file_as_string(LEVELS_PATH))
+	levels = _data["levels"]
+
+
+## All values of a level: those of its mode, overridden by its own.
+func level(i: int) -> Dictionary:
+	var own: Dictionary = levels[i]
+	var cfg: Dictionary = (_data["modes"][own.get("mode", _data["default_mode"])] as Dictionary).duplicate(true)
+	cfg.merge(own, true)
+	return cfg
+
+
+func begin(i: int, score := 0) -> void:
+	stop()
+	index = clampi(i, 0, levels.size() - 1)
+	total = score
+	var cfg := level(index)
+	stage.show_stage(cfg.get("stage", ""))
+	cfg["title"] = "Level %d" % (index + 1)
+	cfg["place"] = stage.title()
+	fight.set_opponent(cfg["opponent"])
+	mode = (load(cfg["script"]) as GDScript).new()
+	mode.cfg = cfg
+	mode.fight = fight
+	mode.referee = referee
+	add_child(mode)
+	mode.finished.connect(_on_finished)
+	state = State.PLAY
+	mode.start()
+
+
+## The same level again, with the score it began with.
+func retry() -> void:
+	begin(index, total)
+
+
+func stop() -> void:
+	state = State.OFF
+	referee.leave(true)
+	if mode != null:
+		mode.set_process(false)
+		remove_child(mode)
+		mode.queue_free()
+		mode = null
+
+
+## The player's score including the running level.
+func score() -> int:
+	return total + (fight.points[0] if state in [State.PLAY, State.LOST] else 0)
+
+
+## Fire was pressed outside the fight.
+func fire() -> void:
+	match state:
+		State.PLAY:
+			mode.skip()
+		State.LOST:
+			if _t > 0.5:
+				if level(index)["after_loss"] == "restart":
+					begin(0)
+				else:
+					retry()
+		State.DONE:
+			if _t > 0.5:
+				begin(0)
+
+
+func _on_finished(won: bool) -> void:
+	_t = 0.0
+	if not won:
+		state = State.LOST
+	else:
+		total += fight.points[0]
+		if index + 1 < levels.size():
+			begin(index + 1, total)
+		else:
+			state = State.DONE
+
+
+func _process(delta: float) -> void:
+	_t += delta
+	if fight.auto_player and state in [State.LOST, State.DONE] and _t > AUTO_GO:
+		fire()

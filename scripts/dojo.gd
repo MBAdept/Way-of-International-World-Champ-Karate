@@ -1,7 +1,7 @@
 extends Node2D
-## Simple original backdrop drawn in code: a dojo hall with paper windows, a
-## dark wooden wainscot and a polished plank floor. It only exists so the
-## white gi can be judged against real colours.
+## Stage "dojo": simple original backdrop drawn in code, a hall with paper
+## windows, a dark wooden wainscot and a polished plank floor.
+## data/stages.json gives it different times of day (apply).
 
 const FLOOR_Y := 716.0
 const RAIL_Y := 470.0
@@ -14,7 +14,26 @@ const ORIGIN := 960.0
 
 const WOOD_DARK := Color(0.19, 0.12, 0.09)
 const WOOD_RAIL := Color(0.36, 0.24, 0.16)
-const PAPER := Color(0.90, 0.80, 0.58)
+
+var paper := Color(0.90, 0.80, 0.58)
+var light := Color(1.0, 0.88, 0.62, 0.20)
+var wall := Color(0.33, 0.37, 0.35)
+
+
+## Values of "look" in data/stages.json; missing ones keep the midday colours.
+func apply(look: Dictionary) -> void:
+	paper = _color(look, "paper", paper)
+	light = _color(look, "light", light)
+	wall = _color(look, "wall", wall)
+	modulate = _color(look, "dim", Color.WHITE)
+	queue_redraw()
+
+
+func _color(look: Dictionary, key: String, fallback: Color) -> Color:
+	if not look.has(key):
+		return fallback
+	var c: Array = look[key]
+	return Color(c[0], c[1], c[2], c[3] if c.size() > 3 else 1.0)
 
 
 func _quad(x0: float, y0: float, x1: float, y1: float, top: Color, bottom: Color) -> void:
@@ -24,7 +43,7 @@ func _quad(x0: float, y0: float, x1: float, y1: float, top: Color, bottom: Color
 
 func _draw() -> void:
 	# plaster wall
-	_quad(X0, -600, X1, RAIL_Y, Color(0.20, 0.24, 0.24), Color(0.33, 0.37, 0.35))
+	_quad(X0, -600, X1, RAIL_Y, wall.darkened(0.36), wall)
 	# wainscot (the fighter's torso stands in front of this dark band)
 	_quad(X0, RAIL_Y, X1, FLOOR_Y, Color(0.29, 0.19, 0.13), Color(0.21, 0.14, 0.10))
 	var x := X0
@@ -59,8 +78,8 @@ func _draw() -> void:
 		if i == 0:
 			continue
 		var bx := ORIGIN + i * BAY
-		var a := Color(1.0, 0.88, 0.62, 0.20)
-		var z := Color(1.0, 0.88, 0.62, 0.0)
+		var a := light
+		var z := Color(light, 0.0)
 		draw_polygon(PackedVector2Array([Vector2(bx + 60, FLOOR_Y), Vector2(bx + BAY - 60, FLOOR_Y),
 				Vector2(bx + BAY - 20, FLOOR_Y + 210), Vector2(bx + 20, FLOOR_Y + 210)]), PackedColorArray([a, a, z, z]))
 	# plank seams running towards the vanishing point, a few cross joints
@@ -86,11 +105,11 @@ func _window(x0: float, x1: float) -> void:
 	var y0 := BEAM_Y + 26.0
 	var y1 := RAIL_Y - 30.0
 	draw_rect(Rect2(x0 - 10, y0 - 10, x1 - x0 + 20, y1 - y0 + 20), WOOD_DARK)
-	_quad(x0, y0, x1, y1, PAPER.darkened(0.10), PAPER.lightened(0.10))
+	_quad(x0, y0, x1, y1, paper.darkened(0.10), paper.lightened(0.10))
 	# soft glow in the middle of the paper
 	var cx := (x0 + x1) * 0.5
-	var g := Color(1.0, 0.95, 0.80, 0.22)
-	var z := Color(1.0, 0.95, 0.80, 0.0)
+	var g := Color(paper.lightened(0.5), 0.22)
+	var z := Color(g, 0.0)
 	draw_polygon(PackedVector2Array([Vector2(x0, y0), Vector2(cx, y0), Vector2(cx, y1), Vector2(x0, y1)]),
 			PackedColorArray([z, g, g, z]))
 	draw_polygon(PackedVector2Array([Vector2(cx, y0), Vector2(x1, y0), Vector2(x1, y1), Vector2(cx, y1)]),

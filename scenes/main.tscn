@@ -1,16 +1,25 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
-[ext_resource type="Script" path="res://scripts/backdrop.gd" id="2_backdrop"]
+[ext_resource type="Script" path="res://scripts/stage.gd" id="2_stage"]
 [ext_resource type="PackedScene" path="res://scenes/karateka.tscn" id="3_karateka"]
 [ext_resource type="Script" path="res://scripts/hud.gd" id="4_hud"]
 [ext_resource type="Script" path="res://scripts/fight.gd" id="5_fight"]
+[ext_resource type="Script" path="res://scripts/campaign.gd" id="6_campaign"]
+[ext_resource type="Script" path="res://scripts/referee.gd" id="7_referee"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1_main")
 
-[node name="Backdrop" type="Node2D" parent="."]
-script = ExtResource("2_backdrop")
+[node name="Stage" type="Node2D" parent="."]
+script = ExtResource("2_stage")
+
+[node name="Referee" parent="." instance=ExtResource("3_karateka")]
+visible = false
+position = Vector2(960, 800)
+scale = Vector2(0.86, 0.86)
+script = ExtResource("7_referee")
+gi = Color(0.5, 0.52, 0.57, 1)
 
 [node name="Opponent" parent="." instance=ExtResource("3_karateka")]
 visible = false
@@ -28,6 +37,12 @@ max_x = 1780.0
 script = ExtResource("5_fight")
 player = NodePath("../Karateka")
 opponent = NodePath("../Opponent")
+
+[node name="Campaign" type="Node" parent="." node_paths=PackedStringArray("fight", "referee", "stage")]
+script = ExtResource("6_campaign")
+fight = NodePath("../Fight")
+referee = NodePath("../Referee")
+stage = NodePath("../Stage")
 
 [node name="HudLayer" type="CanvasLayer" parent="."]
 

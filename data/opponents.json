@@ -1,6 +1,21 @@
 {
-  "_comment": "Gegner. gi = Farbe des Anzugs (r, g, b von 0 bis 1). brain: pause = kürzeste und längste Zeit zwischen zwei Entscheidungen in Sekunden, nerve = Angriffslust (0 bis 1), caution = Neigung, vor einer Technik zurückzuweichen (0 bis 1).",
-  "opponents": [
-    {"name": "Sparringspartner", "gi": [0.10, 0.42, 0.46], "brain": {"pause": [0.30, 0.75], "nerve": 0.55, "caution": 0.35}}
-  ]
+  "_comment": "Gegner. name = Farbe, die der Schiedsrichter ausruft. gi = Farbe des Anzugs (r, g, b von 0 bis 1). brain: pause = kürzeste und längste Zeit zwischen zwei Entscheidungen in Sekunden, nerve = Angriffslust (0 bis 1), caution = Neigung, vor einer Technik zurückzuweichen (0 bis 1). Die Stärke steigt von oben nach unten.",
+  "opponents": {
+    "sparring":  {"name": "Sparringspartner", "gi": [0.10, 0.42, 0.46], "brain": {"pause": [0.30, 0.75], "nerve": 0.55, "caution": 0.35}},
+    "gruen":     {"name": "Grün", "gi": [0.20, 0.50, 0.26], "brain": {"pause": [0.60, 1.40], "nerve": 0.30, "caution": 0.10}},
+    "ocker":     {"name": "Ocker", "gi": [0.80, 0.56, 0.18], "brain": {"pause": [0.57, 1.32], "nerve": 0.34, "caution": 0.13}},
+    "violett":   {"name": "Violett", "gi": [0.42, 0.26, 0.56], "brain": {"pause": [0.53, 1.25], "nerve": 0.38, "caution": 0.16}},
+    "braun":     {"name": "Braun", "gi": [0.46, 0.28, 0.16], "brain": {"pause": [0.50, 1.17], "nerve": 0.42, "caution": 0.20}},
+    "petrol":    {"name": "Petrol", "gi": [0.10, 0.42, 0.46], "brain": {"pause": [0.47, 1.10], "nerve": 0.46, "caution": 0.23}},
+    "kupfer":    {"name": "Kupfer", "gi": [0.74, 0.36, 0.18], "brain": {"pause": [0.44, 1.02], "nerve": 0.50, "caution": 0.26}},
+    "oliv":      {"name": "Oliv", "gi": [0.42, 0.44, 0.18], "brain": {"pause": [0.40, 0.95], "nerve": 0.54, "caution": 0.29}},
+    "flieder":   {"name": "Flieder", "gi": [0.66, 0.54, 0.80], "brain": {"pause": [0.37, 0.87], "nerve": 0.57, "caution": 0.33}},
+    "weinrot":   {"name": "Weinrot", "gi": [0.48, 0.12, 0.20], "brain": {"pause": [0.34, 0.79], "nerve": 0.61, "caution": 0.36}},
+    "tuerkis":   {"name": "Türkis", "gi": [0.24, 0.70, 0.66], "brain": {"pause": [0.30, 0.72], "nerve": 0.65, "caution": 0.39}},
+    "rosa":      {"name": "Rosa", "gi": [0.90, 0.54, 0.62], "brain": {"pause": [0.27, 0.64], "nerve": 0.69, "caution": 0.42}},
+    "sand":      {"name": "Sand", "gi": [0.82, 0.72, 0.50], "brain": {"pause": [0.24, 0.57], "nerve": 0.73, "caution": 0.45}},
+    "nachtblau": {"name": "Nachtblau", "gi": [0.14, 0.19, 0.42], "brain": {"pause": [0.21, 0.49], "nerve": 0.77, "caution": 0.49}},
+    "gold":      {"name": "Gold", "gi": [0.92, 0.70, 0.12], "brain": {"pause": [0.17, 0.42], "nerve": 0.81, "caution": 0.52}},
+    "schwarz":   {"name": "Schwarz", "gi": [0.13, 0.13, 0.16], "brain": {"pause": [0.14, 0.34], "nerve": 0.85, "caution": 0.55}}
+  }
 }

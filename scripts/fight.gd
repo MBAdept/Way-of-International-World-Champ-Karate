@@ -20,7 +20,11 @@ const HALF_WAIT := 0.06
 @export var player: Karateka
 @export var opponent: Karateka
 
+## both fighters are on the stage
 var active := false
+## The fight is running: hits count, player and computer may act. A mode stops
+## it for bows and announcements.
+var live := false
 ## the computer controls the player as well (demo)
 var auto_player := false
 var points: Array[int] = [0, 0]
@@ -31,7 +35,8 @@ var rules: Dictionary = {}
 var reach: Dictionary = {}
 var brains: Array[Brain] = []
 
-var _fighters: Array[Karateka] = []
+var fighters: Array[Karateka] = []
+var _profiles: Dictionary = {}
 ## per attacker: the running technique has already hit; a half hit that is waiting
 var _spent: Array[bool] = [false, false]
 var _pending: Array[Dictionary] = [{}, {}]
@@ -49,35 +54,88 @@ func setup(moves: Dictionary) -> void:
 			var mv: Dictionary = moves["sets"][id]["moves"][key]
 			if mv.has("full"):
 				techniques[mv["anim"]] = mv
-	profile = JSON.parse_string(FileAccess.get_file_as_string(OPPONENTS_PATH))["opponents"][0]
-	_fighters = [player, opponent]
+	_profiles = JSON.parse_string(FileAccess.get_file_as_string(OPPONENTS_PATH))["opponents"]
+	fighters = [player, opponent]
 	reach = HitTest.reach_table(player, techniques)
 	for i in 2:
-		_fighters[i].move_started.connect(_on_move_started.bind(i))
-		brains.append(Brain.new(_fighters[i], _fighters[1 - i], reach, techniques))
+		fighters[i].move_started.connect(_on_move_started.bind(i))
+		brains.append(Brain.new(fighters[i], fighters[1 - i], reach, techniques))
+	set_opponent(_profiles.keys()[0])
+	set_active(false)
+
+
+## Colour and behaviour of an entry in data/opponents.json.
+func set_opponent(id: String) -> void:
+	profile = _profiles[id]
 	brains[1].setup(profile["brain"])
 	var c: Array = profile["gi"]
 	opponent.gi = Color(c[0], c[1], c[2])
-	set_active(false)
 
 
 func set_active(on: bool) -> void:
 	active = on
+	live = false
 	auto_player = false
 	opponent.visible = on
 	opponent.process_mode = Node.PROCESS_MODE_INHERIT if on else Node.PROCESS_MODE_DISABLED
-	if on:
-		restart()
 
 
-## Back to the starting positions, score cleared.
-func restart() -> void:
+func reset_points() -> void:
 	points = [0, 0]
+
+
+## Free fight from the starting positions, score cleared.
+func restart() -> void:
+	reset_points()
+	place(START_X)
+	go()
+
+
+func go() -> void:
+	live = true
+
+
+## No more hits. Techniques and falls are played to their end, but whoever is
+## on the ground stays there.
+func stop() -> void:
+	live = false
+	for f in fighters:
+		f.hold = false
+		f.walk(0)
+		f.stay_down = true
+
+
+## Both have done what they were told and stand.
+func both_ready() -> bool:
+	return not player.busy and not opponent.busy
+
+
+## Nobody is moving any more, standing or lying.
+func both_settled() -> bool:
+	return player.settled() and opponent.settled()
+
+
+## On which side of the other one is he? 1 = right.
+func side_of(who: int) -> int:
+	return 1 if fighters[who].ground_x() > fighters[1 - who].ground_x() else -1
+
+
+## Left and right end of his body in the picture.
+func extent(who: int) -> Vector2:
+	var pose := fighters[who].pose()
+	var x := Vector2(INF, -INF)
+	for p: String in pose:
+		x = Vector2(minf(x.x, pose[p].x), maxf(x.y, pose[p].x))
+	return x
+
+
+## Put both on their marks, facing each other.
+func place(start_x: Array, pose_name: StringName = &"idle") -> void:
 	_were_apart = false
 	for i in 2:
-		_fighters[i].min_x = MIN_X
-		_fighters[i].max_x = MAX_X
-		_fighters[i].reset_to(START_X[i], 1 if i == 0 else -1)
+		fighters[i].min_x = MIN_X
+		fighters[i].max_x = MAX_X
+		fighters[i].reset_to(start_x[i], 1 if i == 0 else -1, pose_name)
 		_spent[i] = false
 		_pending[i] = {}
 		brains[i].reset()
@@ -91,12 +149,15 @@ func _on_move_started(_anim: StringName, i: int) -> void:
 func _process(delta: float) -> void:
 	if not active:
 		return
-	# both are judged before anyone reacts, so two techniques can hit each other
-	var hits: Array[Dictionary] = [_judge(0, delta), _judge(1, delta)]
-	for i in 2:
-		if not hits[i].is_empty():
-			_apply(i, hits[i])
+	if live:
+		# both are judged before anyone reacts, so two techniques can hit each other
+		var hits: Array[Dictionary] = [_judge(0, delta), _judge(1, delta)]
+		for i in 2:
+			if not hits[i].is_empty():
+				_apply(i, hits[i])
 	_keep_apart(delta)
+	if not live:      # may have been stopped by a hit just now
+		return
 	if auto_player:
 		brains[0].think(delta * player.time_scale)
 	brains[1].think(delta * opponent.time_scale)
@@ -104,8 +165,8 @@ func _process(delta: float) -> void:
 
 ## The hit that attacker `i` lands in this frame, {} for none.
 func _judge(i: int, delta: float) -> Dictionary:
-	var a := _fighters[i]
-	var d := _fighters[1 - i]
+	var a := fighters[i]
+	var d := fighters[1 - i]
 	if _spent[i] or not a.busy or d.is_down() or not techniques.has(String(a.current)):
 		return {}
 	var hit := {}
@@ -129,8 +190,8 @@ func _judge(i: int, delta: float) -> Dictionary:
 
 
 func _apply(i: int, hit: Dictionary) -> void:
-	var a := _fighters[i]
-	var d := _fighters[1 - i]
+	var a := fighters[i]
+	var d := fighters[1 - i]
 	var mv: Dictionary = hit["technique"]      # his animation may already be a fall, if both hit at once
 	_spent[i] = true
 	_pending[i] = {}
@@ -183,6 +244,6 @@ func _keep_apart(delta: float) -> void:
 
 ## Who gives way: a walking fighter before a standing one, a technique last.
 func _yields(i: int) -> int:
-	if _fighters[i].busy:
+	if fighters[i].busy:
 		return 2
-	return 0 if absf(_fighters[i].ground_x() - _last_x[i]) > 0.01 else 1
+	return 0 if absf(fighters[i].ground_x() - _last_x[i]) > 0.01 else 1

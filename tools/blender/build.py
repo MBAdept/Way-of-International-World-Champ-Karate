@@ -17,6 +17,7 @@ import hashlib
 import json
 import math
 import os
+import shutil
 import sys
 import time
 
@@ -79,6 +80,12 @@ def cmd_render(args):
     open(os.path.join(REPO, "build", ".gdignore"), "a").close()     # keep Godot out of the cache
     char, stage = _setup(args.threads)
     src = _source_hash()
+    known = {}          # the same pose in another move (e.g. played backwards) is not rendered again
+    for root, _dirs, files in os.walk(CACHE):
+        for fn in files:
+            if fn.endswith(".json"):
+                with open(os.path.join(root, fn)) as f:
+                    known[json.load(f).get("hash")] = os.path.join(root, fn[:-5])
     ax, ay = stage.anchor()
     t0 = time.time()
     done = 0
@@ -95,6 +102,15 @@ def cmd_render(args):
                 with open(meta_path) as f:
                     if json.load(f).get("hash") == fh:
                         continue
+            twin = known.get(fh)
+            if not args.force and twin and twin != base and os.path.exists(twin + ".png"):
+                shutil.copy(twin + ".png", base + ".png")
+                with open(twin + ".json") as f:
+                    meta = dict(json.load(f), t=fr["t"])
+                meta["travel"] = [round(fr["travel"][0] * stage.px, 2), meta["travel"][1]]
+                with open(meta_path, "w") as f:
+                    json.dump(meta, f)
+                continue
             kk_pose.apply(char["arm"], fr["D"])
             bpy.context.view_layer.update()
             stage.render(base, floor_z=-fr["travel"][1])
@@ -111,6 +127,7 @@ def cmd_render(args):
                     "travel": [round(fr["travel"][0] * stage.px, 2), round(fr["travel"][1] * stage.px * c, 2)]}
             with open(meta_path, "w") as f:
                 json.dump(meta, f)
+            known[fh] = base
             done += 1
             print("[%s] %s %d/%d  (%.0fs, %d rendered)" % (args.shard or "-", name, i + 1, len(frames), time.time() - t0, done), flush=True)
         # drop stale frames of a move that got shorter

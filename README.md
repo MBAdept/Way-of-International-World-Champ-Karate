@@ -2,7 +2,8 @@
 
 Ein vorgerendertes Spielersprite für ein Karate-Kampfspiel mit klassischer
 Joystick-Steuerung (8 Richtungen + Feuer): Karateka im weißen Keikogi mit
-weißem Gürtel, 29 Animationen, 364 Einzelbilder.
+weißem Gürtel, 36 Animationen, 401 Einzelbilder. Dazu ein erster Spielablauf mit
+15 Leveln.
 
 Figur, Animationen und Kulisse sind Eigenentwicklungen. Übernommen ist die
 Spielmechanik – die Belegung „Richtung (+ Feuer) → Technik“ samt Punkten aus
@@ -12,9 +13,11 @@ werden nicht verwendet.
 
 ![Alle Animationen](docs/karateka_moves.jpg)
 
-![Kampf gegen den Computer](docs/screenshot_fight.jpg)
+![Ein Level mit Schiedsrichter](docs/screenshot_level.jpg)
 
-Kampf (beide Figuren vom Computer gesteuert): [docs/fight.mp4](docs/fight.mp4).
+Level 1 mit Übergang zu Level 2 (beide Figuren vom Computer gesteuert):
+[docs/level.mp4](docs/level.mp4). Freier Kampf: [docs/fight.mp4](docs/fight.mp4),
+[Bild](docs/screenshot_fight.jpg).
 Training ohne Gegner: [Bild](docs/screenshot.png).
 Alle Techniken in Bewegung: [docs/demo.mp4](docs/demo.mp4) (Demo-Modus mit
 beiden Movesets). Nur die Treffer und Stürze: [docs/hits.mp4](docs/hits.mp4).
@@ -23,21 +26,22 @@ beiden Movesets). Nur die Treffer und Stürze: [docs/hits.mp4](docs/hits.mp4).
 
 Projekt in **Godot 4** öffnen (`project.godot`) und mit F5 starten. Getestet
 mit Godot 4.7.2 und dem Renderer „Compatibility“; die Skripte nutzen nichts,
-was neuer als 4.3 ist. Das Spiel startet mit dem [Kampf gegen den
-Computer](#kampf); K wechselt ins Training ohne Gegner.
+was neuer als 4.3 ist. Das Spiel startet mit [Level 1](#level); K wechselt
+zum [freien Kampf](#kampf) und weiter zum Training ohne Gegner.
 
 | Taste | Funktion |
 |---|---|
 | Pfeiltasten / WASD, Steuerkreuz, linker Stick | Richtung |
-| Leertaste, Strg, J, X, Pad-Taste A | Feuer |
+| Leertaste, Strg, J, X, Pad-Taste A | Feuer, bei Ansagen: weiter |
 | Tab, Pad-Taste Y | Moveset A ↔ B |
 | G, Pad-Taste X | Aussehen: Blender ↔ gezeichnet (siehe [Figurenentwürfe](#figurenentwürfe)) |
 | T | Zeitlupe (25 %) |
 | H | Körper- und Trefferpunkte einblenden, im Kampf auch die Trefferzonen |
-| K | Kampf ↔ Training |
-| R | Neuer Kampf: Ausgangsstellung, Punkte auf 0 |
+| K | Level → freier Kampf → Training |
+| R | Level oder Kampf von vorn |
+| Bild ↑ / Bild ↓ | nächster / voriger Level (zum Testen) |
 | L | Tafel mit allen Techniken ein / aus (verdeckt den linken Teil der Matte) |
-| 1 – 5 | Treffer einstecken: Kopf, Bauch, Sturz rückwärts, Beine weggefegt, Sturz nach vorn |
+| 1 – 5 | Treffer einstecken (nicht in den Leveln): Kopf, Bauch, Sturz rückwärts, Beine weggefegt, Sturz nach vorn |
 | P | Kampf: der Computer spielt auch die eigene Figur. Training: Demo aller Techniken beider Movesets und der Treffer |
 | F11 | Vollbild |
 
@@ -46,8 +50,9 @@ Figur schaut. Nach einer Drehung sind links und rechts also vertauscht.
 Techniken ohne Feuer starten erst, wenn die Richtung 70 ms stabil anliegt,
 damit sich Diagonalen und Richtung + Feuer sauber eingeben lassen.
 
-Startparameter hinter `--`: `--solo` (Training), `--watch` (Computer gegen
-Computer), `--demo`, `--drawn` (gezeichnetes Aussehen).
+Startparameter hinter `--`: `--level=7`, `--free` (freier Kampf), `--solo`
+(Training), `--watch` (Computer gegen Computer), `--demo`, `--drawn`
+(gezeichnetes Aussehen).
 
 Schläge und Tritte am Boden bleiben in der Trefferpose stehen, solange die
 Eingabe gedrückt bleibt. Erst beim Loslassen geht die Figur zurück in die
@@ -154,11 +159,78 @@ Die Bewegungen sind bewusst steif und posenbetont gehalten:
 Die Tasten 1 bis 5 lösen die Reaktionen von Hand aus. Welcher Treffer im Kampf
 welche Reaktion auslöst, steht im nächsten Abschnitt.
 
+## Level
+
+Level 1 bis 15 sind Zweikämpfe über 30 Sekunden:
+
+1. Beide verbeugen sich und gehen in die Grundstellung. Erst dann läuft die Uhr.
+2. Jeder Treffer hält Kampf und Uhr an. Der Schiedsrichter tritt neben den
+   Punktenden, zeigt auf ihn (Arm waagerecht = halber, Arm nach oben = voller
+   Punkt) und nennt Farbe, Wertung und Score.
+3. Beide kehren auf ihre Plätze zurück und verbeugen sich wieder. Die Uhr läuft
+   dort weiter, wo sie stehen geblieben ist.
+4. Wer zwei volle Punkte oder mehr hat, gewinnt. Der Schiedsrichter nennt den
+   Sieger und den Bonus: Restsekunden × 100.
+5. Der Sieger verbeugt sich, der nächste Level beginnt.
+
+Ergänzt sind drei Fälle:
+
+- **Zeit abgelaufen:** Es gewinnt, wer mehr Punkte hat, bei Gleichstand der
+  höhere Score. Ist auch der gleich, wird der Level wiederholt.
+- **Beide treffen gleichzeitig:** Beide Treffer zählen und werden nacheinander
+  angesagt.
+- **Verloren:** Feuer startet denselben Level noch einmal, mit dem Score von
+  dessen Beginn.
+
+### Level ändern
+
+Alles Veränderliche steht in drei Dateien:
+
+| Datei | Inhalt |
+|---|---|
+| [`data/levels.json`](data/levels.json) | Spielmodi mit ihren Regeln, darunter die Liste der Level |
+| [`data/opponents.json`](data/opponents.json) | Gegner: Farbname, Gi-Farbe, Verhalten |
+| [`data/stages.json`](data/stages.json) | Schauplätze: Szene, Farben |
+
+Ein Level übernimmt alle Werte seines Modus und kann jeden davon überschreiben:
+
+```json
+{"opponent": "braun", "stage": "dojo_abend"}
+{"opponent": "gold",  "stage": "dojo_nacht", "time": 45, "win_at": 3.0}
+```
+
+| Wert | Bedeutung |
+|---|---|
+| `time` | Sekunden auf der Uhr |
+| `win_at` | Punkte zum Sieg |
+| `half`, `full` | was ein halber und ein voller Treffer dafür zählt |
+| `bonus_per_second` | Bonus je Restsekunde |
+| `start_x` | Plätze der beiden Kämpfer |
+| `after_loss` | `retry` = derselbe Level noch einmal, `restart` = zurück zu Level 1 |
+| `pace` | Dauer der Ansagen in Sekunden |
+| `texts` | Wortlaut der Ansagen |
+
+Reihenfolge und Anzahl der Level ergeben sich aus der Liste. Ein neuer
+Schauplatz ist eine eigene Szene, die in `stages.json` eingetragen wird.
+
+### Neuer Spielmodus
+
+Ein Modus ist ein Skript in `scripts/modes`, das
+[`GameMode`](scripts/modes/game_mode.gd) erweitert, und ein Eintrag unter `modes`
+in `levels.json`. Er bestimmt den Ablauf eines Levels und meldet am Ende
+`finished(won)`. Um den Rest kümmern sich andere:
+
+- [`campaign.gd`](scripts/campaign.gd): Reihenfolge der Level, Gesamtscore
+- [`fight.gd`](scripts/fight.gd): Treffer, Abstand, Computergegner
+- [`referee.gd`](scripts/referee.gd): Schiedsrichter
+- [`stage.gd`](scripts/stage.gd): Schauplatz
+- [`hud.gd`](scripts/hud.gd): Anzeige von Uhr, Punkten und Ansagen
+
 ## Kampf
 
-Der erste Gegner ist ein Sparringspartner im petrolfarbenen Gi. Er benutzt
-dieselben Bilder und dieselben Techniken wie die Spielerfigur, nur der Stoff
-wird im Shader umgefärbt.
+Im freien Kampf steht ein Sparringspartner im petrolfarbenen Gi gegenüber, ohne
+Zeit und ohne Ende. Alle Gegner benutzen dieselben Bilder und dieselben
+Techniken wie die Spielerfigur, nur der Stoff wird im Shader umgefärbt.
 
 ### Trefferprüfung
 
@@ -217,7 +289,8 @@ schiebt ihn nicht weg. Mit Sprung, Salto oder Flick-Flack kommt man vorbei.
 angreifen, herangehen, warten oder zurückweichen. Er kennt nur die Reichweiten
 aus der Tabelle oben, nicht die Eingaben des Spielers. Steht jemand hinter ihm,
 dreht er sich mit einer Technik um; liegt der andere, lässt er ihm Platz zum
-Aufstehen. Name, Gi-Farbe und Verhalten (`pause`, `nerve` = Angriffslust,
+Aufstehen. Von Level 1 bis 15 entscheidet er schneller, greift öfter an und
+weicht öfter aus. Name, Gi-Farbe und Verhalten (`pause`, `nerve` = Angriffslust,
 `caution` = Vorsicht) stehen in [`data/opponents.json`](data/opponents.json).
 
 ## Das Sprite
@@ -285,6 +358,11 @@ Figur schaut danach in die andere Richtung.
 | `fall_front` | 12 | Sturz nach vorn, endet 0,30 m weiter vorn |
 | `lie_back`, `lie_front` | je 8 | Liegen auf dem Rücken, auf dem Bauch (Schleife) |
 | `get_up_back`, `get_up_front` | je 11 | Aufstehen vom Rücken, vom Bauch |
+| `stand` | 1 | Aufrecht stehen vor und nach dem Kampf |
+| `bow` | 15 | Verbeugung |
+| `ready`, `stand_up` | je 5 | In die Grundstellung, aus der Grundstellung |
+| `ref_stand` | 1 | Schiedsrichter von vorn |
+| `ref_half`, `ref_full` | je 5 | Schiedsrichter zeigt halben, vollen Punkt oder Sieger |
 
 ### In eigenen Szenen verwenden
 
@@ -300,6 +378,7 @@ fighter.is_striking()                # aktuelles Bild liegt im Trefferfenster
 fighter.point("ball_L")              # Weltposition eines Körperpunkts, pose() liefert alle
 fighter.gi = Color(0.10, 0.42, 0.46) # Farbe des Anzugs; Alpha 0 = weiß wie im Sprite
 fighter.reset_to(680.0, 1)           # alles abbrechen und dort stehen
+fighter.rest = &"stand"              # Haltung zwischen den Techniken: "idle" oder "stand"
 fighter.take_hit(&"fall_back")       # Treffer: hit_* taumelt, fall_* stürzt; false, solange die Figur am Boden ist
 fighter.is_down()                    # fällt, liegt oder steht gerade auf
 fighter.stay_down = true             # bleibt liegen, bis der Wert wieder false ist (Rundenende)
@@ -375,7 +454,7 @@ Besetzungsliste und Neuerzeugung stehen in
 
 ![Figurenentwürfe, Seite 1](art/characters/overview_1.jpg)
 
-19 der 29 Animationen des Blender-Sprites gibt es auch gezeichnet, per
+19 der 36 Animationen des Blender-Sprites gibt es auch gezeichnet, per
 Motion-Transfer auf die Spielerfigur übertragen:
 [art/motion_test/README.md](art/motion_test/README.md). In der Demo schaltet
 **G** auf diese gezeichnete Figur um. Den Flik-Flak hat das Modell nicht
@@ -386,11 +465,12 @@ Aufstehen, die erst danach entstanden sind. Mit `-- --drawn` startet die Demo gl
 
 ## Stand und offene Punkte
 
-- Es gibt einen Gegner und einen Punktestand, aber noch keine Runden, keine Zeit
-  und keinen Sieger.
-- Es fehlen noch: Block, Verbeugung, Sieg- und Niederlage-Posen.
-- Treffer und Stürze gibt es nur als Blender-Bilder. Im gezeichneten Aussehen
-  wechselt die Figur dafür kurz zum Blender-Sprite.
+- Level 16 bis 30 mit einem zweiten Spielmodus fehlen noch.
+- Alle Schauplätze sind bisher derselbe Dojo zu vier Tageszeiten.
+- Alle Gegner und der Schiedsrichter sind umgefärbte Kopien der Spielerfigur.
+- Es fehlen noch: Block, Sieg- und Niederlage-Posen, Ton.
+- Treffer, Stürze und Verbeugung gibt es nur als Blender-Bilder. Im
+  gezeichneten Aussehen wechselt die Figur dafür kurz zum Blender-Sprite.
 - Der Shader ([`assets/gi_tint.gdshader`](assets/gi_tint.gdshader)) färbt Gi und
   Gürtel gemeinsam. Eine eigene Gürtelfarbe braucht einen neuen Render oder
   einen Maskenkanal im Atlas. Andere Körpermaße und Kleidung aus den

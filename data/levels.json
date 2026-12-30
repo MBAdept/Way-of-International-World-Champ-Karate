@@ -1,0 +1,46 @@
+{
+  "_comment": "Spielmodi und Level. Ein Level übernimmt alle Werte seines Modus und kann jeden davon überschreiben, zum Beispiel {\"opponent\": \"braun\", \"stage\": \"dojo_abend\", \"time\": 45}. Reihenfolge der Liste = Reihenfolge im Spiel. opponent steht in opponents.json, stage in stages.json, script ist das Ablaufskript des Modus (scripts/modes).",
+  "modes": {
+    "duel": {
+      "name": "Zweikampf",
+      "script": "res://scripts/modes/duel.gd",
+      "time": 30,
+      "win_at": 2.0,
+      "half": 0.5,
+      "full": 1.0,
+      "bonus_per_second": 100,
+      "start_x": [680, 1240],
+      "after_loss": "retry",
+      "player": "Weiß",
+      "pace": {"intro": 1.8, "hit": 0.9, "call": 2.4, "result": 2.2, "bonus": 2.4, "leave": 0.5},
+      "texts": {
+        "versus": "%s gegen %s",
+        "half": "Halber Punkt",
+        "full": "Voller Punkt",
+        "winner": "%s gewinnt",
+        "bonus": "Restzeit %d s × %d",
+        "time_up": "Die Zeit ist um",
+        "draw": "Unentschieden",
+        "again": "Der Level wird wiederholt"
+      }
+    }
+  },
+  "default_mode": "duel",
+  "levels": [
+    {"opponent": "gruen",     "stage": "dojo_morgen"},
+    {"opponent": "ocker",     "stage": "dojo_mittag"},
+    {"opponent": "violett",   "stage": "dojo_abend"},
+    {"opponent": "braun",     "stage": "dojo_nacht"},
+    {"opponent": "petrol",    "stage": "dojo_mittag"},
+    {"opponent": "kupfer",    "stage": "dojo_morgen"},
+    {"opponent": "oliv",      "stage": "dojo_mittag"},
+    {"opponent": "flieder",   "stage": "dojo_abend"},
+    {"opponent": "weinrot",   "stage": "dojo_nacht"},
+    {"opponent": "tuerkis",   "stage": "dojo_abend"},
+    {"opponent": "rosa",      "stage": "dojo_morgen"},
+    {"opponent": "sand",      "stage": "dojo_mittag"},
+    {"opponent": "nachtblau", "stage": "dojo_abend"},
+    {"opponent": "gold",      "stage": "dojo_abend"},
+    {"opponent": "schwarz",   "stage": "dojo_nacht"}
+  ]
+}

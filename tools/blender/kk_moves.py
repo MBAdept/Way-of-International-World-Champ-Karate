@@ -888,4 +888,65 @@ move("get_up_front",
       K(0.60, P(S, root=dict(x=UF_X)))],
      belt="floor", label="Aufstehen vom Bauch")
 
+# ---------------------------------------------------------------------------
+# before and after a fight: standing upright, the bow, stepping into the
+# stance and out of it.  `stand` is the resting pose between them.
+# ---------------------------------------------------------------------------
+STAND = P(hips=dict(x=0.0, z=0.925, yaw=-16.0), chest=dict(yaw=-22.0, pitch=0.0), head=dict(yaw=-10.0, pitch=2.0),
+          hand_L=dict(x=0.06, y=0.27, z=0.915, pole=(-1.0, 0.4, 0.0)),
+          hand_R=dict(x=0.02, y=-0.27, z=0.915, pole=(-1.0, -0.4, 0.0)),
+          foot_L=dict(x=0.02, y=0.085, yaw=-4.0), foot_R=dict(x=-0.02, y=-0.085, yaw=-22.0))
+stand_on(STAND, "L")
+move("stand", [K(0.0, STAND), K(0.2, STAND)], fps=5, loop=True, label="Aufrecht stehen")
+
+
+def _bow(lean, back):
+    """Straight back, bent at the hips, the hands slide down the thighs."""
+    k = lean / 38.0
+    p = P(STAND, hips=dict(x=-back, yaw=-10.0 - 6.0 * (1.0 - k), pitch=lean * 0.72),
+          chest=dict(yaw=-14.0 - 8.0 * (1.0 - k), pitch=lean), head=dict(yaw=-8.0, pitch=lean + 6.0 * k))
+    stand_on(p, "L")
+    arm_at(p, "L", 0.02 + 0.03 * k, 0.03, -0.535, pole=(-1.0, 0.4, 0.0))
+    arm_at(p, "R", 0.02 + 0.03 * k, -0.03, -0.535, pole=(-1.0, -0.4, 0.0))
+    return p
+
+
+move("bow",
+     [K(0.0, STAND), K(0.30, _bow(36.0, 0.085)), K(0.40, _bow(38.0, 0.09)), K(0.50, _bow(36.0, 0.085)), K(0.80, STAND)],
+     label="Verbeugung")
+
+_READY1 = P(STAND, hips=dict(x=0.05, z=0.955, yaw=-24.0), chest=dict(yaw=-32.0),
+            foot_L=dict(x=0.24, z=0.135, pitch=-8.0, yaw=-5.0), foot_R=dict(yaw=-32.0))
+arm_at(_READY1, "L", 0.20, 0.02, -0.30, pole=(-0.6, 0.6, -0.8))
+arm_at(_READY1, "R", 0.16, -0.02, -0.42, pole=(-1.0, -0.4, -0.2))
+_READY2 = P(S, hips=dict(x=0.06, z=0.915, yaw=-30.0), chest=dict(yaw=-40.0),
+            foot_R=dict(x=-0.20, z=0.12, pitch=12.0, yaw=-42.0))
+guard(_READY2, lift=-0.05)
+move("ready", [K(0.0, STAND), K(0.10, _READY1), K(0.20, _READY2), K(0.30, S)], label="In die Grundstellung")
+move("stand_up", [K(0.0, S), K(0.10, _READY2), K(0.20, _READY1), K(0.30, STAND)], label="Aus der Grundstellung")
+
+# ---------------------------------------------------------------------------
+# referee: faces the camera, signals to the right of the picture (the game
+# mirrors him for the other side).  The last frame is held.
+# ---------------------------------------------------------------------------
+REF = P(root=dict(yaw=-90.0), hips=dict(z=0.915), chest=dict(pitch=0.0), head=dict(pitch=2.0),
+        hand_L=dict(x=0.03, y=0.30, z=0.92, pole=(-0.6, 1.0, 0.0)),
+        hand_R=dict(x=0.03, y=-0.30, z=0.92, pole=(-0.6, -1.0, 0.0)),
+        foot_L=dict(y=0.17, yaw=16.0, pole=(1.0, 0.3, 0.0)), foot_R=dict(y=-0.17, yaw=-16.0, pole=(1.0, -0.3, 0.0)))
+REF["hips"]["z"] = 0.966
+move("ref_stand", [K(0.0, REF), K(0.2, REF)], fps=5, loop=True, label="Schiedsrichter")
+
+
+def _signal(elev, over=1.4, azim=88.0):
+    p = P(REF, chest=dict(roll=-3.0), head=dict(yaw=24.0))
+    arm_to(p, "L", elev=elev, azim=azim, over=over, pole=(-0.4, 0.3, -1.0))
+    arm_at(p, "R", 0.05, -0.05, -0.52, pole=(-0.6, -1.0, 0.0))
+    return p
+
+
+move("ref_half", [K(0.0, REF), K(0.10, _signal(-35.0, 0.80, 70.0)), K(0.22, _signal(2.0)), K(0.25, _signal(0.0)), K(0.30, _signal(0.0))],
+     label="Schiedsrichter: halber Punkt")
+move("ref_full", [K(0.0, REF), K(0.10, _signal(-10.0, 0.74, 66.0)), K(0.22, _signal(57.0)), K(0.25, _signal(54.0)), K(0.30, _signal(54.0))],
+     label="Schiedsrichter: voller Punkt")
+
 BY_NAME = {m.name: m for m in MOVES}

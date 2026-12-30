@@ -1,0 +1,41 @@
+class_name Stage
+extends Node2D
+## Holds the backdrop of the current level. Which scene draws it, and in which
+## colours, is listed in data/stages.json.
+
+const STAGES_PATH := "res://data/stages.json"
+
+var current := ""
+var _data: Dictionary = {}
+var _backdrop: Node = null
+
+
+func _ready() -> void:
+	_data = JSON.parse_string(FileAccess.get_file_as_string(STAGES_PATH))
+	show_stage(_data["default"])
+
+
+func has_stage(id: String) -> bool:
+	return (_data["stages"] as Dictionary).has(id)
+
+
+## "" = the default stage.
+func show_stage(id: String) -> void:
+	if not has_stage(id):
+		if id != "":
+			push_warning("unknown stage: " + id)
+		id = _data["default"]
+	if id == current:
+		return
+	current = id
+	var entry: Dictionary = _data["stages"][id]
+	if _backdrop != null:
+		_backdrop.queue_free()
+	_backdrop = (load(entry["scene"]) as PackedScene).instantiate()
+	add_child(_backdrop)
+	if _backdrop.has_method("apply"):
+		_backdrop.apply(entry.get("look", {}))
+
+
+func title() -> String:
+	return _data["stages"][current]["name"]

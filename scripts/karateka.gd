@@ -46,6 +46,13 @@ const AIR_FALL := {&"hit_head": &"fall_back", &"hit_body": &"fall_front"}
 		if is_node_ready():
 			_dye()
 
+## the pose between two moves: "idle" (stance) or "stand" (upright, for the bow)
+var rest: StringName = &"idle":
+	set(value):
+		rest = value
+		if is_node_ready() and not busy and walking == 0:
+			_play(rest)
+
 ## seconds a knocked down fighter lies on the ground before he gets up
 @export var down_time: float = 1.1
 
@@ -68,6 +75,9 @@ var hold := false
 ## A knocked down fighter stays on the ground as long as this is set (end of a
 ## round, lost match).
 var stay_down := false
+## Stay on the last frame of a move instead of going back to the resting pose
+## (signals of the referee).
+var keep_last := false
 var _stopping := false
 var _holding := false
 ## the hit reaction or fall that is being played out ("" = none)
@@ -95,7 +105,7 @@ func _ready() -> void:
 	sprite.frame_changed.connect(_place)
 	sprite.animation_finished.connect(_on_animation_finished)
 	sprite.animation_looped.connect(_on_animation_looped)
-	_play(&"idle")
+	_play(rest)
 
 
 func has_move(anim: StringName) -> bool:
@@ -241,7 +251,7 @@ func shove(dx: float) -> float:
 
 
 ## Drop everything and stand at `x`.
-func reset_to(x: float, face: int) -> void:
+func reset_to(x: float, face: int, pose_name: StringName = &"idle") -> void:
 	busy = false
 	hold = false
 	stay_down = false
@@ -252,7 +262,12 @@ func reset_to(x: float, face: int) -> void:
 	position.x = x
 	facing = face
 	shadow.modulate.a = 0.30
-	_play(&"idle")
+	rest = pose_name      # plays it
+
+
+## Nothing is moving any more: he stands, or lies on the ground.
+func settled() -> bool:
+	return not busy or anims[String(current)]["loop"]
 
 
 ## dir: 1 forward, -1 backward, 0 stop. Walking is relative to the facing.
@@ -274,7 +289,7 @@ func stop_now() -> void:
 		return
 	walking = 0
 	_stopping = false
-	_play(&"idle")
+	_play(rest)
 
 
 func _play(anim: StringName) -> void:
@@ -361,7 +376,7 @@ func _on_animation_looped() -> void:
 
 
 func _on_animation_finished() -> void:
-	if not busy:
+	if not busy or keep_last:
 		return
 	var a: Dictionary = anims[String(current)]
 	position.x = clampf(position.x + facing * float(a["end_travel"][0]), min_x, max_x)
@@ -377,7 +392,7 @@ func _on_animation_finished() -> void:
 	busy = false
 	hold = false
 	shadow.modulate.a = 0.30
-	_play(&"idle")
+	_play(rest)
 	move_finished.emit(done)
 
 

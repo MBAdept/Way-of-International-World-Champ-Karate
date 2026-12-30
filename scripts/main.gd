@@ -1,15 +1,18 @@
 extends Node2D
 ## Proof of concept stage: joystick style input (8 directions + fire) mapped
-## through data/moves.json, two switchable movesets. Two modes: a fight against
-## the computer (scripts/fight.gd) and training alone.
+## through data/moves.json, two switchable movesets. Three ways to play: the
+## levels (scripts/campaign.gd), a free fight against the computer and training
+## alone.
 ##
 ## Keys:  arrows / WASD = direction, Space / Ctrl / J = fire
 ##        (a punch or kick stays in its hit pose while the input is held)
 ##        Tab = switch moveset, G = drawn / Blender look, T = slow motion,
 ##        H = hit points, 1-5 = the fighter is hit, F11 = fullscreen
-##        K = fight / training, R = new fight, L = move list, P = demo (in a
-##        fight the computer takes over the player)
-## Command line (after "--"):  --solo   --watch   --demo   --drawn   --shots=<directory>
+##        K = levels / free fight / training, R = start again, L = move list,
+##        PageUp / PageDown = other level, P = demo (in a fight the computer
+##        takes over the player)
+## Command line (after "--"):  --level=<n>   --free   --solo   --watch   --demo
+##        --drawn   --shots=<directory>
 
 const MOVES_PATH := "res://data/moves.json"
 ## a direction has to be held this long before a move *without* fire starts,
@@ -27,9 +30,13 @@ const SOLO_MAX_X := 1780.0
 @onready var fighter: Karateka = $Karateka
 @onready var opponent: Karateka = $Opponent
 @onready var fight: Fight = $Fight
+@onready var campaign: Campaign = $Campaign
+@onready var stage: Stage = $Stage
 @onready var hud: Control = $HudLayer/Hud
 @onready var markers: Node2D = $Markers
 
+## "levels", "free" or "solo"
+var play := "levels"
 var moves: Dictionary = {}
 var set_id := "a"
 var table: Dictionary = {}
@@ -61,28 +68,45 @@ func _ready() -> void:
 	fight.scored.connect(_on_scored)
 	var args := OS.get_cmdline_user_args()
 	_set_look(args.has("--drawn"))
-	var solo := args.has("--solo") or args.has("--demo")
+	hud.setup(self)
+	var first := 0
 	for arg in args:
-		if arg.begins_with("--shots="):
-			solo = true
+		if arg.begins_with("--level="):
+			first = int(arg.trim_prefix("--level=")) - 1
+		elif arg.begins_with("--shots="):
+			play = "solo"
 			_run_shots(arg.trim_prefix("--shots="))
-	set_fight(not solo)
+	if args.has("--solo") or args.has("--demo"):
+		play = "solo"
+	elif args.has("--free"):
+		play = "free"
+	set_play(play, first)
 	demo = args.has("--demo")
 	fight.auto_player = args.has("--watch")
-	hud.setup(self)
 
 
-## Fight against the computer (true) or training alone (false).
-func set_fight(on: bool) -> void:
+## "levels": the levels one after the other, "free": endless fight against the
+## computer, "solo": training alone.
+func set_play(id: String, level := 0) -> void:
+	play = id
 	demo = false
-	show_list = not on
+	show_list = id == "solo"
 	call_out = {}
 	_current = {}
-	fight.set_active(on)
-	if not on:
-		fighter.min_x = SOLO_MIN_X
-		fighter.max_x = SOLO_MAX_X
-		fighter.reset_to(HOME_X, 1)
+	campaign.stop()
+	fight.set_active(id != "solo")
+	match id:
+		"levels":
+			campaign.begin(level)
+		"free":
+			stage.show_stage("")
+			fight.set_opponent("sparring")
+			fight.restart()
+		"solo":
+			stage.show_stage("")
+			fighter.min_x = SOLO_MIN_X
+			fighter.max_x = SOLO_MAX_X
+			fighter.reset_to(HOME_X, 1)
 
 
 func _set_look(drawn: bool) -> void:
@@ -98,6 +122,7 @@ func _register_inputs() -> void:
 		"kk_fire": [KEY_SPACE, KEY_CTRL, KEY_J, KEY_X],
 		"kk_set": [KEY_TAB], "kk_look": [KEY_G], "kk_slow": [KEY_T], "kk_points": [KEY_H], "kk_demo": [KEY_P],
 		"kk_fullscreen": [KEY_F11], "kk_fight": [KEY_K], "kk_restart": [KEY_R], "kk_list": [KEY_L],
+		"kk_level_up": [KEY_PAGEUP], "kk_level_down": [KEY_PAGEDOWN],
 	}
 	for action: String in keys:
 		if not InputMap.has_action(action):
@@ -150,8 +175,10 @@ func input_key() -> String:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("kk_fire") and play == "levels":
+		campaign.fire()
 	var key := event as InputEventKey
-	if key != null and key.pressed and not key.echo:
+	if key != null and key.pressed and not key.echo and play != "levels":
 		var n := int(key.physical_keycode) - KEY_1
 		if n >= 0 and n < (moves["reactions"] as Array).size():
 			_hit(moves["reactions"][n])
@@ -163,11 +190,17 @@ func _unhandled_input(event: InputEvent) -> void:
 		fighter.time_scale = 0.25 if fighter.time_scale > 0.5 else 1.0
 		opponent.time_scale = fighter.time_scale
 	elif event.is_action_pressed("kk_fight"):
-		set_fight(not fight.active)
+		set_play({"levels": "free", "free": "solo", "solo": "levels"}[play])
 	elif event.is_action_pressed("kk_restart"):
-		if fight.active:
-			call_out = {}
+		call_out = {}
+		if play == "levels":
+			campaign.retry()
+		elif play == "free":
 			fight.restart()
+	elif event.is_action_pressed("kk_level_up") and play == "levels":
+		campaign.begin(campaign.index + 1, campaign.total)
+	elif event.is_action_pressed("kk_level_down") and play == "levels":
+		campaign.begin(campaign.index - 1, campaign.total)
 	elif event.is_action_pressed("kk_list"):
 		show_list = not show_list
 	elif event.is_action_pressed("kk_points"):
@@ -179,6 +212,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("kk_demo") and fight.active:
 		fight.auto_player = not fight.auto_player
 		_current = {}
+		fighter.hold = false
 		fighter.walk(0)
 	elif event.is_action_pressed("kk_demo"):
 		demo = not demo
@@ -214,7 +248,7 @@ func _process(delta: float) -> void:
 	if not fight.active and fighter.busy and not _popup_done and fighter.is_striking():
 		_popup_done = true
 		_score_popup()
-	if fight.auto_player:
+	if fight.auto_player or (fight.active and not fight.live):
 		return
 	if demo:
 		_demo_step(delta)
