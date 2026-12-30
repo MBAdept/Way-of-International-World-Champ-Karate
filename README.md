@@ -17,6 +17,8 @@ werden nicht verwendet.
 
 ![Dreikampf](docs/screenshot_dreikampf.jpg)
 
+![Alle Gegner](docs/gegner.jpg)
+
 Level 1 mit Übergang zu Level 2 (beide Figuren vom Computer gesteuert):
 [docs/level.mp4](docs/level.mp4). Drei Runden Dreikampf (Level 16 und 24, alle
 vom Computer gesteuert): [docs/dreikampf.mp4](docs/dreikampf.mp4). Freier Kampf: [docs/fight.mp4](docs/fight.mp4),
@@ -24,6 +26,8 @@ vom Computer gesteuert): [docs/dreikampf.mp4](docs/dreikampf.mp4). Freier Kampf:
 Training ohne Gegner: [Bild](docs/screenshot.png).
 Alle Techniken in Bewegung: [docs/demo.mp4](docs/demo.mp4) (Demo-Modus mit
 beiden Movesets). Nur die Treffer und Stürze: [docs/hits.mp4](docs/hits.mp4).
+Alle Gegner im Einsatz: [docs/gegner.mp4](docs/gegner.mp4). Die übrigen Videos
+sind älter und zeigen noch alle Gegner mit demselben Kopf.
 
 ## Ausprobieren
 
@@ -252,7 +256,7 @@ Alles Veränderliche steht in drei Dateien:
 | Datei | Inhalt |
 |---|---|
 | [`data/levels.json`](data/levels.json) | Spielmodi mit ihren Regeln, darunter die Liste der Level |
-| [`data/opponents.json`](data/opponents.json) | Gegner: Farbname, Gi-Farbe, Verhalten |
+| [`data/opponents.json`](data/opponents.json) | Gegner: Farbname, Gi-Farbe, [Aussehen](#aussehen-der-gegner), Verhalten |
 | [`data/stages.json`](data/stages.json) | Schauplätze: Szene, Farben |
 
 Ein Level übernimmt alle Werte seines Modus und kann jeden davon überschreiben:
@@ -280,6 +284,25 @@ Ein Level übernimmt alle Werte seines Modus und kann jeden davon überschreiben
 Reihenfolge und Anzahl der Level ergeben sich aus der Liste. Ein neuer
 Schauplatz ist eine eigene Szene, die in `stages.json` eingetragen wird.
 
+### Aussehen der Gegner
+
+Jeder Eintrag in [`data/opponents.json`](data/opponents.json) hat ein `look`:
+
+```json
+"look": {"hair": "tail", "beard": "goatee", "hair_color": [0.86, 0.68, 0.36], "skin": [0.90, 0.73, 0.64]}
+```
+
+| Wert | Bedeutung |
+|---|---|
+| `hair` | `bald` Glatze, `wreath` Haarkranz, `short` kurz, `swept` seitlich mit Fransen, `spiky` Stacheln, `curls` Locken, `mohawk` Irokese, `bun` Dutt, `tail` Pferdeschwanz, `long` schulterlang, `dreads` Rastas |
+| `beard` | `none` keiner, `moustache` Schnurrbart, `goatee` Kinnbart, `full` Vollbart, `long` langer Bart |
+| `hair_color` | Farbe von Haar, Bart und Brauen |
+| `skin` | Hautton |
+
+Alles lässt sich frei kombinieren, neue Bilder sind dafür nicht nötig. Ohne
+`look` hat ein Gegner den Kopf der Spielerfigur. Im Video:
+[docs/gegner.mp4](docs/gegner.mp4).
+
 ### Neuer Spielmodus
 
 Ein Modus ist ein Skript in `scripts/modes`, das
@@ -298,7 +321,8 @@ in `levels.json`. Er bestimmt den Ablauf eines Levels und meldet am Ende
 
 Im freien Kampf steht ein Sparringspartner im petrolfarbenen Gi gegenüber, ohne
 Zeit und ohne Ende. Alle Gegner benutzen dieselben Bilder und dieselben
-Techniken wie die Spielerfigur, nur der Stoff wird im Shader umgefärbt. Was hier
+Techniken wie die Spielerfigur. Den Stoff färbt ein Shader um, Haare, Bart und
+Hautton kommen [dazu](#aussehen-der-gegner). Was hier
 für zwei Kämpfer beschrieben ist, gilt im Dreikampf für jedes Paar.
 
 ### Trefferprüfung
@@ -457,6 +481,24 @@ Figur schaut danach in die andere Richtung.
 | `ref_stand` | 1 | Schiedsrichter von vorn |
 | `ref_half`, `ref_full` | je 5 | Schiedsrichter zeigt halben, vollen Punkt oder Sieger |
 
+### Köpfe der Gegner
+
+`assets/heads/` enthält zu jedem Bild kleine Ausschnitte rund um den Kopf:
+
+| Ebene | Inhalt |
+|---|---|
+| `bald` | der Kopf ohne Haare und Brauen; ersetzt im Shader den Kopf des Sprites |
+| `beard.*` | Brauen und Bart |
+| `hair.*` | eine Frisur |
+
+Bart und Haare liegen über dem Sprite und sind farblos gespeichert (Rot =
+Helligkeit, Grün = Haar oder Tuschelinie). [`assets/hair_tint.gdshader`](assets/hair_tint.gdshader)
+gibt ihnen die Farbe, [`scripts/head_look.gd`](scripts/head_look.gd) sucht zu
+jedem Bild die passenden Ausschnitte. Was vor den Haaren liegt, etwa ein Arm, ist
+schon ausgespart. Pferdeschwanz, lange Haare, Rastas und langer Bart schwingen
+mit: Ihre Strähnen werden für jede Bewegung mit Schwerkraft und Schwung
+durchgerechnet. Zeichen des Schiedsrichters haben keine eigenen Köpfe.
+
 ### In eigenen Szenen verwenden
 
 `scenes/karateka.tscn` instanziieren (Skript `scripts/karateka.gd`,
@@ -527,8 +569,22 @@ blender -b -P tools/blender/build.py -- all
 | `blend` | `tools/blender/karateka.blend` mit Modell, Rig und allen Animationen auf der Zeitleiste (ein Marker je Technik) |
 | `all` | alles nacheinander |
 
+Frisuren und Bärte der Gegner macht ein zweites Skript:
+
+```bash
+python tools/blender/heads.py render
+```
+
+```bash
+python tools/blender/heads.py pack
+```
+
+Es kennt dieselben Schalter und dazu `--layers bald,hair.tail`. Zwischenbilder
+liegen in `build/heads/`, das Ergebnis in `assets/heads/`.
+
 Ein kompletter Render dauert auf 4 CPU-Kernen etwa eine Stunde (Cycles auf der
-CPU, eine GPU wird nicht benötigt).
+CPU, eine GPU wird nicht benötigt), die Köpfe mit `--shard 0/4 --threads 1` bis
+`--shard 3/4 --threads 1` gleichzeitig etwa 25 Minuten.
 
 | Datei | Inhalt |
 |---|---|
@@ -538,12 +594,17 @@ CPU, eine GPU wird nicht benötigt).
 | `kk_moves.py` | Alle Techniken als Schlüsselposen mit Trefferfenster; Hilfen für durchgestreckte Arme und Beine |
 | `kk_render.py` | Kamera, Licht, Render und Nachbearbeitung (Konturen, Kantenglättung) |
 | `build.py` | Kommandozeile, Cache, Atlas-Packer, Export für Godot |
+| `kk_heads.py` | Frisuren und Bärte, Schwung der langen Haare |
+| `heads.py` | Kommandozeile für die Köpfe: Render der Ebenen, Atlas |
 
 Anpassungen:
 
 - **Neue oder geänderte Technik:** in `kk_moves.py` Schlüsselposen eintragen,
   dann `render` und `pack`. Es werden nur die geänderten Bilder neu gerendert.
 - **Farben von Gi und Gürtel:** `make_materials()` in `kk_model.py`.
+- **Frisuren und Bärte:** `kk_heads.py`, je Stil eine kurze Funktion und ein
+  Eintrag in `HAIR` oder `BEARD`. Danach `heads.py render` und `heads.py pack`.
+  Nach neuen oder geänderten Bewegungen ebenso.
 - **Auflösung:** `PX_PER_M` in `kk_render.py`.
 
 Änderungen an Modell, Pose-Löser oder Render-Einstellungen machen den Cache
@@ -573,7 +634,10 @@ Aufstehen, die erst danach entstanden sind. Mit `-- --drawn` startet die Demo gl
 
 - Die Highscoreliste ist nur ein Platzhalter.
 - Alle Schauplätze sind bisher derselbe Dojo zu vier Tageszeiten.
-- Alle Gegner und der Schiedsrichter sind umgefärbte Kopien der Spielerfigur.
+- Gegner unterscheiden sich in Gi-Farbe, Frisur, Bart und Hautton. Körperbau
+  und Kleidung sind bei allen gleich; der Schiedsrichter ist eine umgefärbte
+  Kopie der Spielerfigur.
+- Eigene Köpfe haben die Gegner nur im Blender-Aussehen, nicht im gezeichneten.
 - Der Computer hält keine Technik, wechselt nicht direkt in eine andere und
   benutzt die halbe Drehung aus dem hohen Fußstoß nicht. Ein
   stehengelassenes Bein hält niemanden auf, der Gegner läuft durch es hindurch.

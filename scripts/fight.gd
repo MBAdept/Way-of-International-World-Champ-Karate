@@ -71,7 +71,7 @@ func setup(moves: Dictionary) -> void:
 	set_active(false)
 
 
-## Who fights: entries of data/opponents.json (colour and behaviour), from left
+## Who fights: entries of data/opponents.json (colour, look and behaviour), from left
 ## to right. brain: behaviour that replaces the one of the entries.
 func set_opponents(ids: Array, brain := {}) -> void:
 	assert(ids.size() < _all.size())
@@ -82,6 +82,7 @@ func set_opponents(ids: Array, brain := {}) -> void:
 		var profile: Dictionary = _book[ids[i]]
 		profiles.append(profile)
 		var c: Array = profile["gi"]
+		fighters[i + 1].look = profile.get("look", {})
 		fighters[i + 1].gi = Color(c[0], c[1], c[2])
 		brains[i + 1].setup((profile["brain"] as Dictionary).merged(brain, true))
 	for i in fighters.size():

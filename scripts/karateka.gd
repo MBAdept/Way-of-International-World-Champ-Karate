@@ -48,6 +48,15 @@ const AIR_FALL := {&"hit_head": &"fall_back", &"hit_body": &"fall_front"}
 		if is_node_ready():
 			_dye()
 
+## Hair, beard and skin (entry "look" of data/opponents.json); empty = the head
+## of the sprite. Only for dyed fighters, and not in the drawn look, which has
+## no such heads.
+var look: Dictionary = {}:
+	set(value):
+		look = value
+		if is_node_ready():
+			_dye()
+
 ## the pose between two moves: "idle" (stance) or "stand" (upright, for the bow)
 var rest: StringName = &"idle":
 	set(value):
@@ -66,6 +75,7 @@ var meta: Dictionary = {}
 var anims: Dictionary = {}
 var _frames_blender: SpriteFrames
 var _frames_drawn: SpriteFrames
+var _head: HeadLook
 var current: StringName = &"idle"
 ## a one-shot move is playing and cannot be interrupted
 var busy := false
@@ -156,12 +166,14 @@ func _swap_frames() -> void:
 	sprite.sprite_frames = frames
 	sprite.play(current)
 	sprite.set_frame_and_progress(f, p)
-	_fit_dye()
 	_sync_shadow()
 
 
 ## Dye the gi with the shader (see assets/gi_tint.gdshader).
 func _dye() -> void:
+	if _head != null:
+		_head.queue_free()
+		_head = null
 	if gi.a <= 0.0:
 		sprite.material = null
 		return
@@ -169,6 +181,10 @@ func _dye() -> void:
 	m.shader = TINT
 	m.set_shader_parameter("gi", Vector3(gi.r, gi.g, gi.b))
 	sprite.material = m
+	if not look.is_empty():
+		_head = HeadLook.new()
+		_head.wear(look, m)
+		visual.add_child(_head)
 	_fit_dye()
 
 
@@ -179,6 +195,10 @@ func _fit_dye() -> void:
 		return
 	m.set_shader_parameter("skin_from", 0.16 if showing_drawn() else 0.09)
 	m.set_shader_parameter("skin_to", 0.28 if showing_drawn() else 0.17)
+	if _head != null:
+		_head.visible = false
+		m.set_shader_parameter("own_head", not drawn
+				and _head.show_frame(String(sprite.animation), sprite.frame, sprite.position, m))
 
 
 ## Start a one-shot move. Returns false while another move is still running.
@@ -366,7 +386,6 @@ func _play(anim: StringName) -> void:
 	sprite.sprite_frames = frames
 	shadow.sprite_frames = frames
 	sprite.play(anim)
-	_fit_dye()
 	_sync_shadow()
 
 
@@ -433,6 +452,7 @@ func _sync_shadow() -> void:
 	if shadow.animation != sprite.animation:
 		shadow.animation = sprite.animation
 	shadow.frame = sprite.frame
+	_fit_dye()      # after the frame is set, so that head and body belong together
 
 
 func _on_animation_looped() -> void:
