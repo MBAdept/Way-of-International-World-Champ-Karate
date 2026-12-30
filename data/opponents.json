@@ -1,0 +1,6 @@
+{
+  "_comment": "Gegner. gi = Farbe des Anzugs (r, g, b von 0 bis 1). brain: pause = kürzeste und längste Zeit zwischen zwei Entscheidungen in Sekunden, nerve = Angriffslust (0 bis 1), caution = Neigung, vor einer Technik zurückzuweichen (0 bis 1).",
+  "opponents": [
+    {"name": "Sparringspartner", "gi": [0.10, 0.42, 0.46], "brain": {"pause": [0.30, 0.75], "nerve": 0.55, "caution": 0.35}}
+  ]
+}

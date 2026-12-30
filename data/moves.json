@@ -1,7 +1,13 @@
 {
-  "_comment": "Eingaben relativ zur Blickrichtung (forward = Blickrichtung). Punkte: half = halber Punkt, full = voller Punkt, double = Doppeltreffer. reactions = Reaktionen auf Treffer, zum Ausprobieren auf den Tasten 1 bis 5. Quelle: IK_Moves.ods (aus dem Gedächtnis, unrecherchiert).",
+  "_comment": "Eingaben relativ zur Blickrichtung (forward = Blickrichtung). Punkte: half = halber Punkt, full = voller Punkt, double = Doppeltreffer. reactions = Reaktionen auf Treffer, zum Ausprobieren auf den Tasten 1 bis 5. hits = Reaktion je getroffener Körperzone (halber Treffer taumelt, voller stürzt), behind = Treffer in den Rücken; eine Technik kann mit fall einen eigenen Sturz festlegen, sweep = jede Berührung zählt voll. Quelle: IK_Moves.ods (aus dem Gedächtnis, unrecherchiert).",
   "order": ["up", "up+fire", "up_forward", "up_forward+fire", "forward", "forward+fire", "down_forward", "down_forward+fire",
             "down", "down_back", "down_back+fire", "back", "back+fire", "up_back", "up_back+fire", "fire"],
+  "hits": {
+    "head":   {"half": "hit_head", "full": "fall_back"},
+    "body":   {"half": "hit_body", "full": "fall_back"},
+    "legs":   {"half": "hit_body", "full": "fall_front"},
+    "behind": {"half": "hit_body", "full": "fall_front"}
+  },
   "reactions": [
     {"anim": "hit_head",   "name": "Treffer am Kopf",   "info": "Taste 1 · bleibt stehen"},
     {"anim": "hit_body",   "name": "Treffer am Bauch",  "info": "Taste 2 · bleibt stehen"},
@@ -21,9 +27,9 @@
         "forward+fire":      {"anim": "front_kick",          "name": "Fußstoß vorwärts",                         "half": 200, "full": 400},
         "down_forward":      {"anim": "low_kick",            "name": "Tiefer Fußstoß",                           "half": 100, "full": 200},
         "down_forward+fire": {"anim": "high_kick",           "name": "Hoher Fußstoß",                            "half": 400, "full": 800},
-        "down":              {"anim": "leg_sweep",           "name": "Fußfeger vorwärts",                        "half": 100, "full": 200},
-        "down_back":         {"anim": "kneel_punch",         "name": "Kniestand + Fauststoß zum Bauch",          "half": 200, "full": 400},
-        "down_back+fire":    {"anim": "turn_punch_body",     "name": "Drehung + Fauststoß zum Bauch",            "half": 200, "full": 400},
+        "down":              {"anim": "leg_sweep",           "name": "Fußfeger vorwärts",                        "half": 100, "full": 200, "fall": "fall_sweep", "sweep": true},
+        "down_back":         {"anim": "kneel_punch",         "name": "Kniestand + Fauststoß zum Bauch",          "half": 200, "full": 400, "fall": "fall_front"},
+        "down_back+fire":    {"anim": "turn_punch_body",     "name": "Drehung + Fauststoß zum Bauch",            "half": 200, "full": 400, "fall": "fall_front"},
         "back":              {"anim": "walk_backward",       "name": "Rückwärts gehen"},
         "back+fire":         {"anim": "spin_side_kick",      "name": "Gedrehter Seitstoß zum Kopf",              "half": 500, "full": 1000},
         "up_back":           {"anim": "turn_punch_head",     "name": "Drehung + Fauststoß zum Kopf",             "half": 400, "full": 800},

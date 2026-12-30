@@ -1,9 +1,10 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
 [ext_resource type="Script" path="res://scripts/backdrop.gd" id="2_backdrop"]
 [ext_resource type="PackedScene" path="res://scenes/karateka.tscn" id="3_karateka"]
 [ext_resource type="Script" path="res://scripts/hud.gd" id="4_hud"]
+[ext_resource type="Script" path="res://scripts/fight.gd" id="5_fight"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1_main")
@@ -11,12 +12,22 @@ script = ExtResource("1_main")
 [node name="Backdrop" type="Node2D" parent="."]
 script = ExtResource("2_backdrop")
 
+[node name="Opponent" parent="." instance=ExtResource("3_karateka")]
+visible = false
+position = Vector2(1240, 900)
+facing = -1
+
 [node name="Karateka" parent="." instance=ExtResource("3_karateka")]
 position = Vector2(1280, 900)
 min_x = 800.0
 max_x = 1780.0
 
 [node name="Markers" type="Node2D" parent="."]
+
+[node name="Fight" type="Node" parent="." node_paths=PackedStringArray("player", "opponent")]
+script = ExtResource("5_fight")
+player = NodePath("../Karateka")
+opponent = NodePath("../Opponent")
 
 [node name="HudLayer" type="CanvasLayer" parent="."]
 

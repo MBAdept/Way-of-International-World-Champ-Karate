@@ -12,8 +12,10 @@ werden nicht verwendet.
 
 ![Alle Animationen](docs/karateka_moves.jpg)
 
-![Demo-Szene in Godot](docs/screenshot.png)
+![Kampf gegen den Computer](docs/screenshot_fight.jpg)
 
+Kampf (beide Figuren vom Computer gesteuert): [docs/fight.mp4](docs/fight.mp4).
+Training ohne Gegner: [Bild](docs/screenshot.png).
 Alle Techniken in Bewegung: [docs/demo.mp4](docs/demo.mp4) (Demo-Modus mit
 beiden Movesets). Nur die Treffer und Stürze: [docs/hits.mp4](docs/hits.mp4).
 
@@ -21,7 +23,8 @@ beiden Movesets). Nur die Treffer und Stürze: [docs/hits.mp4](docs/hits.mp4).
 
 Projekt in **Godot 4** öffnen (`project.godot`) und mit F5 starten. Getestet
 mit Godot 4.7.2 und dem Renderer „Compatibility“; die Skripte nutzen nichts,
-was neuer als 4.3 ist.
+was neuer als 4.3 ist. Das Spiel startet mit dem [Kampf gegen den
+Computer](#kampf); K wechselt ins Training ohne Gegner.
 
 | Taste | Funktion |
 |---|---|
@@ -30,15 +33,21 @@ was neuer als 4.3 ist.
 | Tab, Pad-Taste Y | Moveset A ↔ B |
 | G, Pad-Taste X | Aussehen: Blender ↔ gezeichnet (siehe [Figurenentwürfe](#figurenentwürfe)) |
 | T | Zeitlupe (25 %) |
-| H | Körper- und Trefferpunkte einblenden |
+| H | Körper- und Trefferpunkte einblenden, im Kampf auch die Trefferzonen |
+| K | Kampf ↔ Training |
+| R | Neuer Kampf: Ausgangsstellung, Punkte auf 0 |
+| L | Tafel mit allen Techniken ein / aus (verdeckt den linken Teil der Matte) |
 | 1 – 5 | Treffer einstecken: Kopf, Bauch, Sturz rückwärts, Beine weggefegt, Sturz nach vorn |
-| P | Demo: spielt alle Techniken beider Movesets und die Treffer nacheinander ab |
+| P | Kampf: der Computer spielt auch die eigene Figur. Training: Demo aller Techniken beider Movesets und der Treffer |
 | F11 | Vollbild |
 
 Die Eingaben gelten relativ zur Blickrichtung: „vorwärts“ ist dort, wohin die
 Figur schaut. Nach einer Drehung sind links und rechts also vertauscht.
 Techniken ohne Feuer starten erst, wenn die Richtung 70 ms stabil anliegt,
 damit sich Diagonalen und Richtung + Feuer sauber eingeben lassen.
+
+Startparameter hinter `--`: `--solo` (Training), `--watch` (Computer gegen
+Computer), `--demo`, `--drawn` (gezeichnetes Aussehen).
 
 Schläge und Tritte am Boden bleiben in der Trefferpose stehen, solange die
 Eingabe gedrückt bleibt. Erst beim Loslassen geht die Figur zurück in die
@@ -142,8 +151,74 @@ Die Bewegungen sind bewusst steif und posenbetont gehalten:
   fällt dabei aus ihrer aktuellen Höhe zu Boden.
 - Wer fällt, liegt oder aufsteht, kann nicht noch einmal getroffen werden.
 
-Einen Gegner gibt es noch nicht. Die Tasten 1 bis 5 stehen für seine Treffer.
-Welcher Treffer welche Reaktion auslöst, wird erst mit ihm festgelegt.
+Die Tasten 1 bis 5 lösen die Reaktionen von Hand aus. Welcher Treffer im Kampf
+welche Reaktion auslöst, steht im nächsten Abschnitt.
+
+## Kampf
+
+Der erste Gegner ist ein Sparringspartner im petrolfarbenen Gi. Er benutzt
+dieselben Bilder und dieselben Techniken wie die Spielerfigur, nur der Stoff
+wird im Shader umgefärbt.
+
+### Trefferprüfung
+
+[`scripts/hit_test.gd`](scripts/hit_test.gd) vergleicht im Trefferfenster den
+schlagenden Körperpunkt mit Kopf, Rumpf und Beinen des Gegners. Jede Technik
+trifft höchstens einmal.
+
+- **Voller Punkt:** Faust oder Sohle landet selbst im Ziel. Der Gegner stürzt.
+- **Halber Punkt:** Der Treffer streift nur, oder der Angreifer steht zu nah und
+  trifft mit Arm oder Schienbein statt mit Faust oder Fuß. Der Gegner taumelt.
+- Der Grätsch-Sprungtritt kennt keinen halben Punkt, der Fußfeger zählt bei
+  jeder Berührung der Beine voll.
+- Treffen beide im selben Moment, punkten auch beide.
+
+| Getroffen | halb | voll |
+|---|---|---|
+| Kopf | taumelt (Kopf) | Sturz rückwärts |
+| Rumpf | taumelt (Bauch) | Sturz rückwärts |
+| Beine | taumelt (Bauch) | Sturz nach vorn |
+| von hinten | taumelt (Bauch) | Sturz nach vorn |
+
+Zwei Techniken haben einen eigenen Sturz: Der Fußfeger fegt die Beine weg, der
+Fauststoß zum Bauch (auch mit Drehung) lässt den Gegner nach vorn fallen. Beides
+steht in [`data/moves.json`](data/moves.json) unter `hits` und an der jeweiligen
+Technik (`fall`, `sweep`) und lässt sich dort ändern.
+
+Abstand der beiden Fußpunkte in Metern, bei dem eine Technik einen stehenden
+Gegner trifft, im laufenden Kampf in Schritten von 0,10 m gemessen. Bei den
+Drehungen steht der Gegner hinter dem Angreifer:
+
+| Technik | voll | auch halb |
+|---|---|---|
+| Sprungtritt | 1,20–1,50 | 0,70–1,10, 1,60–1,70 |
+| Fauststoß zum Kopf | 0,60–0,90 | 0,40–0,50 |
+| Fußstoß vorwärts | 0,90–1,10 | 0,40–0,80, 1,20 |
+| Tiefer Fußstoß | 0,80–1,30 | 0,40–0,70, 1,40 |
+| Hoher Fußstoß | 0,70–0,90 | 0,40–0,60, 1,00 |
+| Fußfeger vorwärts | 0,40–1,50 | – |
+| Kniestand + Fauststoß zum Bauch | 0,60–0,90 | 0,40–0,50, 1,00 |
+| Drehung + Fauststoß zum Bauch | 0,60–0,90 | 0,40–0,50, 1,00 |
+| Gedrehter Seitstoß zum Kopf | 1,00–1,10 | 0,40–0,90, 1,20 |
+| Drehung + Fauststoß zum Kopf | 0,60–0,90 | 0,40–0,50 |
+| Kopfstoß | 0,40 | 0,50 |
+| Drehung + hoher Fußstoß | 1,10–1,30 | 0,40–1,00, 1,40 |
+| Grätsch-Sprungtritt | 0,40–1,20 | – |
+
+### Abstand
+
+Stehende Figuren laufen nicht durcheinander hindurch: Bei 0,38 m ist Schluss, das
+ist die Entfernung für den Kopfstoß. Wer geht, bleibt am anderen stehen und
+schiebt ihn nicht weg. Mit Sprung, Salto oder Flick-Flack kommt man vorbei.
+
+### Computergegner
+
+[`scripts/brain.gd`](scripts/brain.gd) entscheidet alle 0,3 bis 0,75 s neu:
+angreifen, herangehen, warten oder zurückweichen. Er kennt nur die Reichweiten
+aus der Tabelle oben, nicht die Eingaben des Spielers. Steht jemand hinter ihm,
+dreht er sich mit einer Technik um; liegt der andere, lässt er ihm Platz zum
+Aufstehen. Name, Gi-Farbe und Verhalten (`pause`, `nerve` = Angriffslust,
+`caution` = Vorsicht) stehen in [`data/opponents.json`](data/opponents.json).
 
 ## Das Sprite
 
@@ -176,8 +251,7 @@ Dateien in `assets/karateka/`:
 ```
 
 Körperpunkte: `fist_L/R`, `ball_L/R`, `heel_L/R`, `knee_L/R`, `head`, `chest`,
-`hips`. Damit lassen sich später Trefferprüfung (schlagender Punkt gegen
-Körperpunkte des Gegners) und halbe / volle Punkte nach Trefferqualität bauen.
+`hips`. Darauf baut die [Trefferprüfung](#trefferprüfung) auf.
 Stürze haben zusätzlich `impact` (Bild, in dem der Körper am Boden ankommt) und
 `next` (Animation, die von selbst folgt: Sturz → Liegen → Aufstehen).
 `turn: true` heißt: Die Animation endet in der gespiegelten Grundstellung, die
@@ -223,7 +297,9 @@ fighter.walk(1)                      # 1 vor, -1 zurück, 0 stehen bleiben
 fighter.play_move(&"high_kick")      # false, solange noch eine Technik läuft
 fighter.hold = true                  # Trefferpose halten (je Bild setzen, solange die Eingabe anliegt)
 fighter.is_striking()                # aktuelles Bild liegt im Trefferfenster
-fighter.point("ball_L")              # Weltposition eines Körperpunkts
+fighter.point("ball_L")              # Weltposition eines Körperpunkts, pose() liefert alle
+fighter.gi = Color(0.10, 0.42, 0.46) # Farbe des Anzugs; Alpha 0 = weiß wie im Sprite
+fighter.reset_to(680.0, 1)           # alles abbrechen und dort stehen
 fighter.take_hit(&"fall_back")       # Treffer: hit_* taumelt, fall_* stürzt; false, solange die Figur am Boden ist
 fighter.is_down()                    # fällt, liegt oder steht gerade auf
 fighter.stay_down = true             # bleibt liegen, bis der Wert wieder false ist (Rundenende)
@@ -310,12 +386,14 @@ Aufstehen, die erst danach entstanden sind. Mit `-- --drawn` startet die Demo gl
 
 ## Stand und offene Punkte
 
-- Die Demo zeigt eine Figur ohne Gegner. Punkte erscheinen nur zur Anschauung
-  am schlagenden Körperteil, wenn das Trefferfenster beginnt.
+- Es gibt einen Gegner und einen Punktestand, aber noch keine Runden, keine Zeit
+  und keinen Sieger.
 - Es fehlen noch: Block, Verbeugung, Sieg- und Niederlage-Posen.
 - Treffer und Stürze gibt es nur als Blender-Bilder. Im gezeichneten Aussehen
   wechselt die Figur dafür kurz zum Blender-Sprite.
-- Weitere Gürtel- und Gi-Farben brauchen bisher einen neuen Render. Ein
-  Maskenkanal im Atlas würde das Umfärben im Shader erlauben.
+- Der Shader ([`assets/gi_tint.gdshader`](assets/gi_tint.gdshader)) färbt Gi und
+  Gürtel gemeinsam. Eine eigene Gürtelfarbe braucht einen neuen Render oder
+  einen Maskenkanal im Atlas. Andere Körpermaße und Kleidung aus den
+  Figurenentwürfen brauchen eigene Bilder.
 - Timing und Reichweiten der Techniken sind Schätzwerte und gehören beim Bau
   des eigentlichen Spiels abgestimmt.

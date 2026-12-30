@@ -15,6 +15,7 @@ signal move_finished(anim: StringName)
 
 const META_PATH := "res://assets/karateka/karateka.json"
 const DRAWN_PATH := "res://assets/karateka_drawn/drawn_frames.tres"
+const TINT := preload("res://assets/gi_tint.gdshader")
 const SHADOW_SQUASH := 0.17
 ## the shadow is tucked a little under the soles so it does not look detached
 const SHADOW_LIFT := 7.0
@@ -37,6 +38,13 @@ const AIR_FALL := {&"hit_head": &"fall_back", &"hit_body": &"fall_front"}
 		drawn = value
 		if is_node_ready():
 			_swap_frames()
+
+## colour of the gi; transparent = the white one of the sprite
+@export var gi: Color = Color(1, 1, 1, 0):
+	set(value):
+		gi = value
+		if is_node_ready():
+			_dye()
 
 ## seconds a knocked down fighter lies on the ground before he gets up
 @export var down_time: float = 1.1
@@ -83,6 +91,8 @@ func _ready() -> void:
 	shadow.scale = Vector2(1.0, -SHADOW_SQUASH)
 	shadow.modulate = Color(0.02, 0.03, 0.08, 0.30)
 	visual.scale.x = facing
+	_dye()
+	sprite.frame_changed.connect(_place)
 	sprite.animation_finished.connect(_on_animation_finished)
 	sprite.animation_looped.connect(_on_animation_looped)
 	_play(&"idle")
@@ -129,7 +139,29 @@ func _swap_frames() -> void:
 	sprite.sprite_frames = frames
 	sprite.play(current)
 	sprite.set_frame_and_progress(f, p)
+	_fit_dye()
 	_sync_shadow()
+
+
+## Dye the gi with the shader (see assets/gi_tint.gdshader).
+func _dye() -> void:
+	if gi.a <= 0.0:
+		sprite.material = null
+		return
+	var m := ShaderMaterial.new()
+	m.shader = TINT
+	m.set_shader_parameter("gi", Vector3(gi.r, gi.g, gi.b))
+	sprite.material = m
+	_fit_dye()
+
+
+## The drawn figure has warmer cloth shadows than the Blender render.
+func _fit_dye() -> void:
+	var m := sprite.material as ShaderMaterial
+	if m == null:
+		return
+	m.set_shader_parameter("skin_from", 0.16 if showing_drawn() else 0.09)
+	m.set_shader_parameter("skin_to", 0.28 if showing_drawn() else 0.17)
 
 
 ## Start a one-shot move. Returns false while another move is still running.
@@ -178,10 +210,49 @@ func _break_off() -> float:
 		return 0.0
 	var a: Dictionary = anims[String(current)]
 	var height := -sprite.position.y
+	var side := looks()
 	position.x += facing * sprite.position.x
-	if a["turn"] and sprite.frame * 2 >= int(a["frames"]):
-		facing = -facing
+	facing = side
 	return maxf(height, 0.0)
+
+
+## Which way he is looking right now: turning techniques change the facing only
+## at their end, the body has turned half way through.
+func looks() -> int:
+	var a: Dictionary = anims[String(current)]
+	return -facing if busy and a["turn"] and sprite.frame * 2 >= int(a["frames"]) else facing
+
+
+## Where he is on the ground, including the way covered by the running move.
+func ground_x() -> float:
+	return position.x + facing * sprite.position.x
+
+
+## Height above the ground in px (jumps, falls out of the air).
+func height() -> float:
+	return -sprite.position.y
+
+
+## Push him along the ground. Returns how far he could be moved.
+func shove(dx: float) -> float:
+	var before := position.x
+	position.x = clampf(position.x + dx, min_x, max_x)
+	return position.x - before
+
+
+## Drop everything and stand at `x`.
+func reset_to(x: float, face: int) -> void:
+	busy = false
+	hold = false
+	stay_down = false
+	walking = 0
+	_stopping = false
+	_reaction = &""
+	_drop = 0.0
+	position.x = x
+	facing = face
+	shadow.modulate.a = 0.30
+	_play(&"idle")
 
 
 ## dir: 1 forward, -1 backward, 0 stop. Walking is relative to the facing.
@@ -215,6 +286,7 @@ func _play(anim: StringName) -> void:
 	sprite.sprite_frames = frames
 	shadow.sprite_frames = frames
 	sprite.play(anim)
+	_fit_dye()
 	_sync_shadow()
 
 
@@ -232,7 +304,14 @@ func _process(delta: float) -> void:
 		var a: Dictionary = anims[String(current)]
 		if a["loop"]:
 			_lie(a, delta)
-			a = anims[String(current)]
+	_place()
+
+
+## Put the sprite where the running move has carried him. Also called whenever
+## the frame changes, so that picture and position always belong together.
+func _place() -> void:
+	if busy:
+		var a: Dictionary = anims[String(current)]
 		var travel: Array = a["travel"]
 		var t: Array = travel[mini(sprite.frame, travel.size() - 1)]
 		# the edge of the stage stops the body, not only the final position
@@ -243,6 +322,11 @@ func _process(delta: float) -> void:
 		shadow.position = Vector2(x, y * SHADOW_SQUASH - SHADOW_LIFT)
 		shadow.modulate.a = 0.30 * clampf(1.0 - y / 500.0, 0.35, 1.0)
 	_sync_shadow()
+	var m := sprite.material as ShaderMaterial
+	if m != null:
+		var heads: Array = anims[String(current)]["points"]["head"]
+		var h: Array = heads[mini(sprite.frame, heads.size() - 1)]
+		m.set_shader_parameter("head", Vector2(float(h[0]), -float(h[1])))
 
 
 ## Lying on the ground: wait, then get up.
@@ -304,6 +388,26 @@ func point(point_name: String) -> Vector2:
 	var pts: Array = a["points"][point_name]
 	var p: Array = pts[mini(sprite.frame, pts.size() - 1)]
 	return global_position + Vector2(facing * (float(p[0]) + sprite.position.x), -float(p[1]) + sprite.position.y)
+
+
+## All body points at once: name -> world position.
+func pose() -> Dictionary:
+	var a: Dictionary = anims[String(current)]
+	var all := {}
+	for p: String in a["points"]:
+		all[p] = point(p)
+	return all
+
+
+## The same for any frame of any animation, standing at `at` and facing `face`.
+func pose_of(anim: StringName, frame: int, at: Vector2, face: int) -> Dictionary:
+	var a: Dictionary = anims[String(anim)]
+	var t: Array = a["travel"][frame]
+	var all := {}
+	for p: String in a["points"]:
+		var q: Array = a["points"][p][frame]
+		all[p] = at + Vector2(face * (float(q[0]) + float(t[0])), -float(q[1]) - float(t[1]))
+	return all
 
 
 ## True while the current frame lies inside the move's hit window.

@@ -1,12 +1,15 @@
 extends Node2D
-## Proof of concept stage: one karateka, joystick style input (8 directions +
-## fire) mapped through data/moves.json, two switchable movesets.
+## Proof of concept stage: joystick style input (8 directions + fire) mapped
+## through data/moves.json, two switchable movesets. Two modes: a fight against
+## the computer (scripts/fight.gd) and training alone.
 ##
 ## Keys:  arrows / WASD = direction, Space / Ctrl / J = fire
 ##        (a punch or kick stays in its hit pose while the input is held)
 ##        Tab = switch moveset, G = drawn / Blender look, T = slow motion,
-##        H = hit points, 1-5 = the fighter is hit, P = demo, F11 = fullscreen
-## Command line (after "--"):  --demo   --drawn   --shots=<directory>
+##        H = hit points, 1-5 = the fighter is hit, F11 = fullscreen
+##        K = fight / training, R = new fight, L = move list, P = demo (in a
+##        fight the computer takes over the player)
+## Command line (after "--"):  --solo   --watch   --demo   --drawn   --shots=<directory>
 
 const MOVES_PATH := "res://data/moves.json"
 ## a direction has to be held this long before a move *without* fire starts,
@@ -15,8 +18,15 @@ const INPUT_SETTLE := 0.07
 ## how long the demo keeps a punch or kick in its hit pose
 const DEMO_HOLD := 0.4
 const HOME_X := 1280.0
+const BURST_TIME := 0.22
+const CALL_TIME := 1.4
+## training: the move list covers the left part of the stage
+const SOLO_MIN_X := 800.0
+const SOLO_MAX_X := 1780.0
 
 @onready var fighter: Karateka = $Karateka
+@onready var opponent: Karateka = $Opponent
+@onready var fight: Fight = $Fight
 @onready var hud: Control = $HudLayer/Hud
 @onready var markers: Node2D = $Markers
 
@@ -24,7 +34,10 @@ var moves: Dictionary = {}
 var set_id := "a"
 var table: Dictionary = {}
 var show_points := false
+var show_list := true
 var demo := false
+## last judgement: {who, text, points, left (seconds)}
+var call_out: Dictionary = {}
 
 var _last_key := ""
 var _stable := 0.0
@@ -34,6 +47,7 @@ var _demo_round := 0
 var _demo_hold := 0.0
 var _popup_done := false
 var _current: Dictionary = {}
+var _bursts: Array[Dictionary] = []
 
 
 func _ready() -> void:
@@ -43,14 +57,37 @@ func _ready() -> void:
 	fighter.move_started.connect(_on_move_started)
 	fighter.move_finished.connect(_on_move_finished)
 	markers.draw.connect(_draw_markers)
+	fight.setup(moves)
+	fight.scored.connect(_on_scored)
 	var args := OS.get_cmdline_user_args()
-	fighter.drawn = args.has("--drawn")
+	_set_look(args.has("--drawn"))
+	var solo := args.has("--solo") or args.has("--demo")
 	for arg in args:
-		if arg == "--demo":
-			demo = true
-		elif arg.begins_with("--shots="):
+		if arg.begins_with("--shots="):
+			solo = true
 			_run_shots(arg.trim_prefix("--shots="))
+	set_fight(not solo)
+	demo = args.has("--demo")
+	fight.auto_player = args.has("--watch")
 	hud.setup(self)
+
+
+## Fight against the computer (true) or training alone (false).
+func set_fight(on: bool) -> void:
+	demo = false
+	show_list = not on
+	call_out = {}
+	_current = {}
+	fight.set_active(on)
+	if not on:
+		fighter.min_x = SOLO_MIN_X
+		fighter.max_x = SOLO_MAX_X
+		fighter.reset_to(HOME_X, 1)
+
+
+func _set_look(drawn: bool) -> void:
+	fighter.drawn = drawn
+	opponent.drawn = drawn
 
 
 # ---------------------------------------------------------------- input ----
@@ -60,7 +97,7 @@ func _register_inputs() -> void:
 		"kk_up": [KEY_UP, KEY_W], "kk_down": [KEY_DOWN, KEY_S],
 		"kk_fire": [KEY_SPACE, KEY_CTRL, KEY_J, KEY_X],
 		"kk_set": [KEY_TAB], "kk_look": [KEY_G], "kk_slow": [KEY_T], "kk_points": [KEY_H], "kk_demo": [KEY_P],
-		"kk_fullscreen": [KEY_F11],
+		"kk_fullscreen": [KEY_F11], "kk_fight": [KEY_K], "kk_restart": [KEY_R], "kk_list": [KEY_L],
 	}
 	for action: String in keys:
 		if not InputMap.has_action(action):
@@ -121,15 +158,28 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("kk_set"):
 		_select_set("b" if set_id == "a" else "a")
 	elif event.is_action_pressed("kk_look"):
-		fighter.drawn = not fighter.drawn
+		_set_look(not fighter.drawn)
 	elif event.is_action_pressed("kk_slow"):
 		fighter.time_scale = 0.25 if fighter.time_scale > 0.5 else 1.0
+		opponent.time_scale = fighter.time_scale
+	elif event.is_action_pressed("kk_fight"):
+		set_fight(not fight.active)
+	elif event.is_action_pressed("kk_restart"):
+		if fight.active:
+			call_out = {}
+			fight.restart()
+	elif event.is_action_pressed("kk_list"):
+		show_list = not show_list
 	elif event.is_action_pressed("kk_points"):
 		show_points = not show_points
 	elif event.is_action_pressed("kk_fullscreen"):
 		var win := get_window()
 		var full := win.mode == Window.MODE_FULLSCREEN or win.mode == Window.MODE_EXCLUSIVE_FULLSCREEN
 		win.mode = Window.MODE_MAXIMIZED if full else Window.MODE_FULLSCREEN
+	elif event.is_action_pressed("kk_demo") and fight.active:
+		fight.auto_player = not fight.auto_player
+		_current = {}
+		fighter.walk(0)
 	elif event.is_action_pressed("kk_demo"):
 		demo = not demo
 		_demo_list.clear()
@@ -154,15 +204,24 @@ func set_label() -> String:
 
 func _process(delta: float) -> void:
 	markers.queue_redraw()
-	if fighter.busy and not _popup_done and fighter.is_striking():
+	for b in _bursts:
+		b["t"] += delta * fighter.time_scale
+	_bursts = _bursts.filter(func(b: Dictionary) -> bool: return b["t"] < BURST_TIME)
+	if not call_out.is_empty():
+		call_out["left"] -= delta
+		if call_out["left"] <= 0.0:
+			call_out = {}
+	if not fight.active and fighter.busy and not _popup_done and fighter.is_striking():
 		_popup_done = true
 		_score_popup()
+	if fight.auto_player:
+		return
 	if demo:
 		_demo_step(delta)
 		return
 	var key := input_key()
 	# a punch or kick stays out as long as its input is held
-	fighter.hold = fighter.busy and key == _current.get("key", "")
+	fighter.hold = fighter.busy and key != "" and key == _current.get("key", "")
 	if key != _last_key:
 		_last_key = key
 		_stable = 0.0
@@ -193,7 +252,7 @@ func _execute(key: String) -> void:
 		fighter.walk(0)
 
 
-## There is no opponent yet: the number keys and the demo stand in for his hits.
+## Number keys and demo: be hit without an opponent.
 func _hit(reaction: Dictionary) -> void:
 	if fighter.take_hit(StringName(reaction["anim"])):
 		# in the air a stagger turns into a fall: show what is really played
@@ -235,8 +294,16 @@ static func score_text(mv: Dictionary) -> String:
 	return " · ".join(parts) if parts.size() > 0 else "keine Wertung"
 
 
-## Floating score values at the striking limb (there is no opponent yet, so
-## this only visualises where and when the move would score).
+## A technique has hit in the fight.
+func _on_scored(who: int, score: int, full: bool, technique: Dictionary, at: Vector2) -> void:
+	call_out = {"who": who, "text": "%s · %s" % ["Voller Punkt" if full else "Halber Punkt", technique["name"]],
+			"points": score, "left": CALL_TIME}
+	_bursts.append({"at": at, "t": 0.0, "full": full})
+	_popup("+%d" % score, at)
+
+
+## Training: floating score values at the striking limb show where and when the
+## move would score.
 func _score_popup() -> void:
 	var mv := _current
 	if not (mv.has("half") or mv.has("full")):
@@ -249,13 +316,17 @@ func _score_popup() -> void:
 		text = "%d / %d" % [int(mv["half"]), int(mv["full"])]
 	else:
 		text = "%d / 2× %d" % [int(mv["full"]), int(mv.get("double", 0))]
+	_popup(text, fighter.point(pts[0]))
+
+
+func _popup(text: String, at: Vector2) -> void:
 	var label := Label.new()
 	label.text = text
 	label.add_theme_font_size_override("font_size", 34)
 	label.add_theme_color_override("font_color", Color(1.0, 0.92, 0.45))
 	label.add_theme_color_override("font_outline_color", Color(0.08, 0.06, 0.12))
 	label.add_theme_constant_override("outline_size", 8)
-	label.position = fighter.point(pts[0]) + Vector2(-60, -70)
+	label.position = at + Vector2(-60, -70)
 	add_child(label)
 	var tw := create_tween()
 	tw.tween_property(label, "position:y", label.position.y - 70.0, 0.9)
@@ -264,15 +335,45 @@ func _score_popup() -> void:
 
 
 func _draw_markers() -> void:
+	for b in _bursts:
+		_draw_burst(b)
 	if not show_points:
 		return
+	_draw_points(fighter)
+	if fight.active:
+		_draw_points(opponent)
+
+
+## Short star where a technique has landed.
+func _draw_burst(b: Dictionary) -> void:
+	var u: float = b["t"] / BURST_TIME
+	var size: float = (62.0 if b["full"] else 40.0) * (0.45 + 0.55 * u)
+	var col := Color(1.0, 0.95, 0.70, 1.0 - u)
+	for i in 8:
+		var dir := Vector2.from_angle(TAU * i / 8.0 + 0.2)
+		var side := dir.orthogonal() * size * 0.10 * (1.0 - u)
+		var from: Vector2 = b["at"] + dir * size * (0.20 + 0.5 * u)
+		markers.draw_colored_polygon(PackedVector2Array([from + side, b["at"] + dir * size, from - side]), col)
+
+
+## Body points; in a fight also the zones the hit test uses.
+func _draw_points(f: Karateka) -> void:
+	var pose := f.pose()
+	if fight.active and not f.is_down():
+		var shapes := HitTest.shapes(pose)
+		for zone: String in shapes:
+			for seg: Array in shapes[zone]:
+				var r: float = HitTest.RADIUS[zone]
+				markers.draw_circle(seg[0], r, Color(0.3, 0.9, 1.0, 0.16))
+				if seg[0] != seg[1]:
+					markers.draw_circle(seg[1], r, Color(0.3, 0.9, 1.0, 0.16))
+					markers.draw_line(seg[0], seg[1], Color(0.3, 0.9, 1.0, 0.16), r * 2.0)
 	for p: String in ["head", "chest", "hips", "fist_L", "fist_R", "ball_L", "ball_R"]:
-		markers.draw_circle(fighter.point(p), 5.0, Color(0.3, 0.9, 1.0, 0.8))
-	if fighter.is_striking():
-		for p: String in fighter.strike_points():
-			var c := fighter.point(p)
-			markers.draw_circle(c, 16.0, Color(1.0, 0.3, 0.2, 0.55))
-			markers.draw_arc(c, 22.0, 0.0, TAU, 32, Color(1.0, 0.9, 0.3), 3.0)
+		markers.draw_circle(pose[p], 5.0, Color(0.3, 0.9, 1.0, 0.8))
+	if f.is_striking():
+		for p: String in f.strike_points():
+			markers.draw_circle(pose[p], 16.0, Color(1.0, 0.3, 0.2, 0.55))
+			markers.draw_arc(pose[p], 22.0, 0.0, TAU, 32, Color(1.0, 0.9, 0.3), 3.0)
 
 
 # ----------------------------------------------------------------- demo ----

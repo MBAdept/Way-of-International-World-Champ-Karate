@@ -51,18 +51,29 @@ func _draw() -> void:
 	if main == null:
 		return
 	var fighter: Karateka = main.fighter
-	var facing := float(fighter.facing)
-	var size := get_size()
+	if main.fight.active:
+		_draw_fight()
+	else:
+		_draw_title(fighter)
+	if main.show_list:
+		_draw_list(fighter)
+		_draw_stick()
+	if not main.fight.active:
+		_draw_current()
+	_draw_help()
 
-	# ---- title ------------------------------------------------------------
+
+func _draw_title(fighter: Karateka) -> void:
 	_text(Vector2(40, 62), "KARATE · Proof of Concept", 40, COL_TEXT)
 	var look := "gezeichnet per Motion-Transfer" if fighter.drawn else "Blender → Godot"
 	_text(Vector2(42, 96), "Karateka-Sprite · weißer Gi, weißer Gürtel · " + look, 22, COL_DIM)
 
-	# ---- move list -----------------------------------------------------------
+
+func _draw_list(fighter: Karateka) -> void:
+	var facing := float(fighter.facing)
 	var order: Array = main.moves["order"]
 	var row_h := 37.0
-	var panel := Rect2(30, 124, 640, 62 + row_h * order.size())
+	var panel := Rect2(30, 144, 640, 62 + row_h * order.size())
 	draw_rect(panel, COL_PANEL)
 	draw_rect(panel, Color(1, 1, 1, 0.10), false, 2.0)
 	_text(panel.position + Vector2(18, 38), main.set_label(), 28, COL_HOT)
@@ -102,8 +113,10 @@ func _draw() -> void:
 	else:
 		_text(Vector2(panel.position.x + 18, panel.end.y + 56), "G: Aussehen · Blender", 18, COL_DIM)
 
-	# ---- joystick ------------------------------------------------------------
-	var jc := Vector2(size.x - 150, 150)
+
+func _draw_stick() -> void:
+	var size := get_size()
+	var jc := Vector2(size.x - 150, 250 if main.fight.active else 150)
 	draw_circle(jc, 86.0, COL_PANEL)
 	draw_arc(jc, 86.0, 0, TAU, 48, Color(1, 1, 1, 0.14), 2.0, true)
 	var st: Vector2i = main.stick()
@@ -117,14 +130,44 @@ func _draw() -> void:
 	draw_arc(fc, 26.0, 0, TAU, 32, Color(1, 1, 1, 0.3), 2.0, true)
 	_text(fc + Vector2(-60, 60), "Feuer", 20, COL_DIM, HORIZONTAL_ALIGNMENT_CENTER, 120)
 
-	# ---- current move ----------------------------------------------------------
+
+func _draw_current() -> void:
+	var size := get_size()
 	var cur: Dictionary = main.current_move()
 	if not cur.is_empty():
 		_text(Vector2(0, size.y - 92), cur.get("name", ""), 46, COL_TEXT, HORIZONTAL_ALIGNMENT_CENTER, size.x)
 		_text(Vector2(0, size.y - 50), main.score_text(cur), 28, COL_HOT, HORIZONTAL_ALIGNMENT_CENTER, size.x)
 
-	# ---- help ---------------------------------------------------------------------
-	var help := "Pfeile/WASD: Richtung   Leertaste/Strg: Feuer   gedrückt halten: Technik bleibt stehen   G: Aussehen   T: Zeitlupe   H: Trefferpunkte   1–5: Treffer einstecken   P: Demo   F11: Vollbild"
-	if main.demo:
+
+func _draw_help() -> void:
+	var size := get_size()
+	var help := "Pfeile/WASD: Richtung   Leertaste/Strg: Feuer   K: Kampf gegen den Computer   G: Aussehen   T: Zeitlupe   H: Trefferpunkte   1–5: Treffer einstecken   P: Demo   F11: Vollbild"
+	if main.fight.active:
+		help = "Pfeile/WASD: Richtung   Leertaste/Strg: Feuer   Tab: %s   L: Techniktafel   R: neuer Kampf   K: Training   G: Aussehen   T: Zeitlupe   H: Trefferzonen   P: Computer spielt" % main.set_label()
+	if main.demo or main.fight.auto_player:
 		help = "DEMO läuft – P beendet"
 	_text(Vector2(0, size.y - 14), help, 19, COL_DIM, HORIZONTAL_ALIGNMENT_RIGHT, size.x - 30)
+
+
+## Fight: score boards at the top, the last judgement between them.
+func _draw_fight() -> void:
+	var size := get_size()
+	var names := ["Spieler" if not main.fight.auto_player else "Spieler (Computer)", main.fight.profile["name"]]
+	var white := Color(0.93, 0.93, 0.95)
+	var colors := [white, main.opponent.gi]
+	for i in 2:
+		var w := 420.0
+		var box := Rect2(30.0 if i == 0 else size.x - 30.0 - w, 26.0, w, 104.0)
+		draw_rect(box, COL_PANEL)
+		draw_rect(box, Color(1, 1, 1, 0.10), false, 2.0)
+		draw_rect(Rect2(box.position.x if i == 0 else box.end.x - 10.0, box.position.y, 10.0, box.size.y), colors[i])
+		var align := HORIZONTAL_ALIGNMENT_LEFT if i == 0 else HORIZONTAL_ALIGNMENT_RIGHT
+		_text(box.position + Vector2(26, 36), names[i], 24, COL_DIM, align, w - 52)
+		_text(box.position + Vector2(26, 86), str(main.fight.points[i]), 46, COL_TEXT, align, w - 52)
+	var c: Dictionary = main.call_out
+	if not c.is_empty():
+		var fade := clampf(c["left"] / 0.3, 0.0, 1.0)
+		var col := COL_HOT if c["who"] == 0 else Color(0.45, 0.85, 0.88)
+		_text(Vector2(480, 70), "%s: +%d" % [names[c["who"]], c["points"]], 40, Color(col, fade),
+				HORIZONTAL_ALIGNMENT_CENTER, size.x - 960)
+		_text(Vector2(480, 110), c["text"], 26, Color(COL_TEXT, fade), HORIZONTAL_ALIGNMENT_CENTER, size.x - 960)
