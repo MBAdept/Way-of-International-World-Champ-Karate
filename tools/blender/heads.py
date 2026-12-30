@@ -1,4 +1,4 @@
-"""Hair and beards of the opponents as separate sprite layers.
+"""Hair and beards of opponents and referee as separate sprite layers.
 
     python tools/blender/heads.py render [--moves a,b] [--layers bald,hair.tail]
                                          [--shard i/n] [--threads n]
@@ -16,9 +16,11 @@ Whatever lies in front of the hair (arms, shoulders) is already cut out.
 """
 import argparse
 import hashlib
+import inspect
 import json
 import math
 import os
+import re
 import shutil
 import sys
 import time
@@ -44,15 +46,24 @@ SAMPLES = 24            # like the fighter, the head has to match the neck
 SAMPLES_HAIR = 10
 PAGE = 2048
 PAD = 2
-# signals of the referee: no opponent ever shows them
-SKIP = ("ref_half", "ref_full", "ref_stand")
 LAYERS = ["bald"] + ["beard." + b for b in kk_heads.BEARD] + ["hair." + h for h in kk_heads.HAIR]
 IDS = {"hair": [kk_model.PID["hair"]], "beard": [kk_model.PID["beard"], kk_model.PID["brow"]]}
 REACH = {"bald": 0.19, "curls": 0.21, "spiky": 0.20, "mohawk": 0.21, "bun": 0.21}
 
 
+# worn by the referee only, and he only has his signals
+REFEREE = ("beard.sage", "hair.mane")
+
+
 def moves():
-    return [m for m in kk_moves.MOVES if m.name not in SKIP]
+    return kk_moves.MOVES
+
+
+def layers(name):
+    """What is needed for a move."""
+    if name.startswith("ref_"):
+        return ["bald", *REFEREE]
+    return [ly for ly in LAYERS if ly not in REFEREE]
 
 
 class Camera:
@@ -171,13 +182,27 @@ def cut(img, box, rect):
     return img[(rect[1] - box[1]) * SS:(rect[3] - box[1]) * SS, (rect[0] - box[0]) * SS:(rect[2] - box[0]) * SS]
 
 
-def _source_hash():
+def _source_hashes():
+    """layer -> hash of everything it depends on: the common code and its own
+    style function, so that a new or changed style leaves the others alone."""
     h = hashlib.sha1()
     for fn in ("kk_model.py", "kk_render.py", "kk_pose.py", "kk_heads.py", "heads.py"):
-        with open(os.path.join(HERE, fn), "rb") as f:
-            text = f.read()
-        h.update(text.split(b"# --- pack")[0])
-    return h.hexdigest()
+        with open(os.path.join(HERE, fn), encoding="utf-8") as f:
+            text = f.read().split("# --- pack")[0]
+        if fn == "kk_heads.py":
+            text = re.sub(r"(?ms)^def [hb]_\w+\(\):\n.*?(?=^\S)", "", text)       # the styles
+            text = re.sub(r"(?ms)^(HAIR|BEARD|COMB) = \{.*?\}\n", "", text)
+        elif fn == "heads.py":
+            text = re.sub(r"(?m)^(REACH|REFEREE) = .*$", "", text)
+        h.update(text.encode())
+    out = {}
+    for ly in LAYERS:
+        kind, _, style = ly.partition(".")
+        make = {"hair": kk_heads.HAIR, "beard": kk_heads.BEARD}.get(kind, {}).get(style)
+        own = inspect.getsource(make) if make else ""
+        own += "%s %s" % (kk_heads.COMB.get(style), REACH.get(style or ly))
+        out[ly] = hashlib.sha1((h.hexdigest() + own).encode()).hexdigest()
+    return out
 
 
 def cmd_render(args):
@@ -188,7 +213,6 @@ def cmd_render(args):
     if args.shard:
         i, n = (int(v) for v in args.shard.split("/"))
         names = [nm for k, nm in enumerate(names) if k % n == i]
-    want = args.layers.split(",") if args.layers else LAYERS
     char = kk_model.build_character()
     stage = kr.Stage(char, ss=SS, samples=SAMPLES)
     if args.threads:
@@ -199,7 +223,7 @@ def cmd_render(args):
         for pid in ob["kk_ids"]:
             kk_model.aux_material(int(pid)).cycles.emission_sampling = "NONE"
     cam = Camera(stage)
-    src = _source_hash()
+    src = _source_hashes()
     tmp = os.path.join(CACHE, "tmp_%d" % os.getpid())
     os.makedirs(tmp, exist_ok=True)
     seen = {}
@@ -207,17 +231,20 @@ def cmd_render(args):
     for name in names:
         mv = kk_moves.BY_NAME[name]
         frames = mv.sample()
+        want = args.layers.split(",") if args.layers else layers(name)
         drift = kk_pose.resolve(mv.keys[-1][1])["root"]["x"] if mv.loop else 0.0
+        before = kk_moves.BY_NAME["ref_stand"].sample()[0] if name.startswith("ref_") else None
         chains = {}
         for i, fr in enumerate(frames):
             base = os.path.join(CACHE, name, "%03d" % i)
             os.makedirs(os.path.dirname(base), exist_ok=True)
-            ph = hashlib.sha1((src + ",".join("%.4f" % v for v in kk_pose.flatten(fr["pose"]))).encode()).hexdigest()
+            pose = ",".join("%.4f" % v for v in kk_pose.flatten(fr["pose"]))
+            want_hash = {ly: hashlib.sha1((src[ly] + pose).encode()).hexdigest() for ly in want}
             meta = {}
             if os.path.exists(base + ".json"):
                 with open(base + ".json") as f:
                     meta = json.load(f)
-            todo = [ly for ly in want if args.force or meta.get(ly, {}).get("hash") != ph]
+            todo = [ly for ly in want if args.force or meta.get(ly, {}).get("hash") != want_hash[ly]]
             if not todo:
                 continue
             kk_pose.apply(char["arm"], fr["D"])
@@ -229,10 +256,10 @@ def cmd_render(args):
             plan = []           # (layer, key, aux box, reach)
             for ly in todo:
                 kind, _, style = ly.partition(".")
-                key = (kind, style)
+                key, ph = (kind, style), want_hash[ly]
                 if key in heads.ropes:
                     if key not in chains:
-                        chains[key] = kk_heads.simulate(heads.ropes[key], frames, mv.fps, mv.loop, drift)
+                        chains[key] = kk_heads.simulate(heads.ropes[key], frames, mv.fps, mv.loop, drift, before)
                     ch = chains[key][i]
                     heads.pose_ropes(key, ch, head)
                     r1 = cam.rect([middle], 0.17)
@@ -275,6 +302,7 @@ def cmd_render(args):
                     got[ly] = (small, cut(a, rect, small))
                 stage._swap(False)
             for ly, key, _r in plan:
+                ph = want_hash[ly]
                 if got[ly] is None:
                     meta[ly] = {"hash": ph, "rect": None}
                     continue
@@ -314,7 +342,7 @@ def cmd_pack(_args):
             base = os.path.join(CACHE, mv.name, "%03d" % i)
             with open(base + ".json") as f:
                 meta = json.load(f)
-            for ly in LAYERS:
+            for ly in layers(mv.name):
                 rows = table[ly].setdefault(mv.name, [])
                 if not meta[ly]["rect"]:
                     rows.append(None)

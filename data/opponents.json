@@ -1,5 +1,5 @@
 {
-  "_comment": "Gegner. name = Farbe, die der Schiedsrichter ausruft. gi = Farbe des Anzugs (r, g, b von 0 bis 1). look = Aussehen: hair = Frisur (bald, short, swept, spiky, tail, bun, long, dreads, curls, mohawk, wreath), beard = Bart (none, moustache, goatee, full, long), hair_color = Farbe von Haar, Bart und Brauen, skin = Hautton; ohne look hat der Gegner den Kopf der Spielerfigur. brain: pause = kürzeste und längste Zeit zwischen zwei Entscheidungen in Sekunden, nerve = Angriffslust (0 bis 1), caution = Neigung, vor einer Technik zurückzuweichen (0 bis 1). Die Stärke steigt von oben nach unten (Gegner der Level 1 bis 15). Ein Level kann brain mit eigenen Werten überschreiben.",
+  "_comment": "Gegner und Schiedsrichter (referee, ganz unten). name = Farbe, die der Schiedsrichter ausruft. gi = Farbe des Anzugs (r, g, b von 0 bis 1). look = Aussehen: hair = Frisur (bald, short, swept, spiky, tail, bun, long, dreads, curls, mohawk, wreath), beard = Bart (none, moustache, goatee, full, long), hair_color = Farbe von Haar, Bart und Brauen, skin = Hautton; ohne look hat der Gegner den Kopf der Spielerfigur. brain: pause = kürzeste und längste Zeit zwischen zwei Entscheidungen in Sekunden, nerve = Angriffslust (0 bis 1), caution = Neigung, vor einer Technik zurückzuweichen (0 bis 1). Die Stärke steigt von oben nach unten (Gegner der Level 1 bis 15). Ein Level kann brain mit eigenen Werten überschreiben.",
   "opponents": {
     "sparring":  {"name": "Sparringspartner", "gi": [0.10, 0.42, 0.46],
                   "look": {"hair": "swept", "beard": "none", "hair_color": [0.20, 0.13, 0.09], "skin": [0.86, 0.70, 0.60]},
@@ -52,5 +52,8 @@
     "schwarz":   {"name": "Schwarz", "gi": [0.13, 0.13, 0.16],
                   "look": {"hair": "bun", "beard": "long", "hair_color": [0.93, 0.92, 0.90], "skin": [0.86, 0.70, 0.60]},
                   "brain": {"pause": [0.14, 0.34], "nerve": 0.85, "caution": 0.55}}
-  }
+  },
+  "_comment_referee": "Die Frisur mane und der Bart sage sind nur für die Zeichen des Schiedsrichters gerendert, die übrigen nur für die Gegner.",
+  "referee": {"gi": [0.13, 0.13, 0.16],
+              "look": {"hair": "mane", "beard": "sage", "hair_color": [0.93, 0.92, 0.90], "skin": [0.86, 0.70, 0.60]}}
 }

@@ -303,6 +303,13 @@ Alles lässt sich frei kombinieren, neue Bilder sind dafür nicht nötig. Ohne
 `look` hat ein Gegner den Kopf der Spielerfigur. Im Video:
 [docs/gegner.mp4](docs/gegner.mp4).
 
+Der Schiedsrichter steht in derselben Datei unter `referee`: schwarzer Gi wie
+der Gegner Schwarz, aber offene lange Haare (`mane`) und ein noch größerer Bart
+(`sage`). Diese beiden Stile sind nur für seine Zeichen gerendert, die übrigen
+nur für die Gegner; Farben lassen sich frei ändern.
+
+![Schiedsrichter: bereit, halber Punkt, voller Punkt](docs/schiedsrichter.jpg)
+
 ### Neuer Spielmodus
 
 Ein Modus ist ein Skript in `scripts/modes`, das
@@ -497,7 +504,9 @@ gibt ihnen die Farbe, [`scripts/head_look.gd`](scripts/head_look.gd) sucht zu
 jedem Bild die passenden Ausschnitte. Was vor den Haaren liegt, etwa ein Arm, ist
 schon ausgespart. Pferdeschwanz, lange Haare, Rastas und langer Bart schwingen
 mit: Ihre Strähnen werden für jede Bewegung mit Schwerkraft und Schwung
-durchgerechnet. Zeichen des Schiedsrichters haben keine eigenen Köpfe.
+durchgerechnet. Für die Zeichen des Schiedsrichters gibt es nur seine eigenen
+Stile (`REFEREE` in `heads.py`). Ein neuer oder geänderter Stil lässt die
+fertigen Bilder der anderen gültig.
 
 ### In eigenen Szenen verwenden
 
@@ -635,8 +644,7 @@ Aufstehen, die erst danach entstanden sind. Mit `-- --drawn` startet die Demo gl
 - Die Highscoreliste ist nur ein Platzhalter.
 - Alle Schauplätze sind bisher derselbe Dojo zu vier Tageszeiten.
 - Gegner unterscheiden sich in Gi-Farbe, Frisur, Bart und Hautton. Körperbau
-  und Kleidung sind bei allen gleich; der Schiedsrichter ist eine umgefärbte
-  Kopie der Spielerfigur.
+  und Kleidung sind bei allen gleich, auch beim Schiedsrichter.
 - Eigene Köpfe haben die Gegner nur im Blender-Aussehen, nicht im gezeichneten.
 - Der Computer hält keine Technik, wechselt nicht direkt in eine andere und
   benutzt die halbe Drehung aus dem hohen Fußstoß nicht. Ein

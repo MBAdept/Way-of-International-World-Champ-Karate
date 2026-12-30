@@ -19,7 +19,6 @@ visible = false
 position = Vector2(960, 800)
 scale = Vector2(0.86, 0.86)
 script = ExtResource("7_referee")
-gi = Color(0.5, 0.52, 0.57, 1)
 
 [node name="Opponent2" parent="." instance=ExtResource("3_karateka")]
 visible = false

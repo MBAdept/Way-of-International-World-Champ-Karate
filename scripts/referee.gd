@@ -1,6 +1,7 @@
 class_name Referee
 extends Karateka
-## The referee: same sprite sheet in a grey gi, seen from the front. He steps
+## The referee: same sprite sheet, seen from the front, as an old master in a
+## black gi (entry "referee" of data/opponents.json). He steps
 ## in next to the fighter he has to announce and points at him: arm stretched
 ## out sideways = half point, raised = full point or win.
 
@@ -18,6 +19,9 @@ var _leaving := false
 
 func _ready() -> void:
 	super()
+	var profile: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Fight.OPPONENTS_PATH))["referee"]
+	look = profile["look"]
+	gi = HeadLook.color(profile["gi"])
 	rest = &"ref_stand"
 	keep_last = true      # the arm stays up until he leaves
 	visible = false

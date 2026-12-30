@@ -118,14 +118,58 @@ class Rope:
     """root and rest direction in head space, length in metres; width / thick:
     half axes along the rope as (position 0..1, metres) pairs; stiff: how firmly
     the root keeps its rest direction; hold: how firmly neighbouring ropes stick
-    together; face: may hang in front of the face (beard)."""
+    together; face: may hang in front of the face (beard); gi: so long that it
+    lies on the gi, 1 = in front of the shoulders, -1 = on the back."""
 
-    def __init__(self, root, rest, length, width, thick=None, n=7, stiff=0.5, hold=0.0, face=False):
+    def __init__(self, root, rest, length, width, thick=None, n=7, stiff=0.5, hold=0.0, face=False, gi=0):
         self.root, self.rest = Vector(root), Vector(rest).normalized()
         self.length, self.n, self.stiff, self.hold, self.face = length, n, stiff, hold, face
+        self.gi = gi
         self.w = Pchip([p[0] for p in width], np.array([p[1] for p in width]))
         t = thick or width
         self.t = Pchip([p[0] for p in t], np.array([p[1] for p in t]))
+
+
+# front and back of the trunk in its gi (x in chest space), over |y| and z
+GI_Y = np.array((0.0, 0.03, 0.06, 0.08, 0.10, 0.12, 0.14, 0.17))
+GI_Z = np.array((1.28, 1.32, 1.36, 1.40, 1.42, 1.44, 1.46, 1.48, 1.50))
+GI_FRONT = np.array((
+    (0.146, 0.147, 0.139, 0.129, 0.120, 0.113, 0.104, 0.055), (0.144, 0.144, 0.143, 0.140, 0.126, 0.112, 0.103, 0.069),
+    (0.141, 0.140, 0.140, 0.139, 0.133, 0.112, 0.100, 0.075), (0.132, 0.131, 0.128, 0.128, 0.125, 0.116, 0.092, 0.070),
+    (0.124, 0.123, 0.119, 0.117, 0.117, 0.110, 0.088, 0.068), (0.115, 0.114, 0.110, 0.107, 0.107, 0.102, 0.088, 0.068),
+    (0.104, 0.103, 0.099, 0.094, 0.090, 0.090, 0.070, 0.066), (0.092, 0.090, 0.084, 0.078, 0.078, 0.068, 0.045, 0.055),
+    (0.078, 0.076, 0.066, 0.063, 0.054, 0.040, 0.025, 0.035)))
+GI_BACK = -np.array((
+    (0.115, 0.117, 0.118, 0.116, 0.111, 0.103, 0.090, 0.050), (0.118, 0.121, 0.121, 0.118, 0.113, 0.103, 0.089, 0.048),
+    (0.121, 0.124, 0.123, 0.119, 0.111, 0.100, 0.085, 0.055), (0.121, 0.121, 0.118, 0.112, 0.104, 0.094, 0.081, 0.064),
+    (0.117, 0.117, 0.112, 0.107, 0.100, 0.091, 0.080, 0.064), (0.112, 0.110, 0.106, 0.101, 0.095, 0.087, 0.076, 0.064),
+    (0.105, 0.103, 0.098, 0.093, 0.086, 0.077, 0.064, 0.063), (0.095, 0.092, 0.086, 0.079, 0.069, 0.054, 0.032, 0.058),
+    (0.078, 0.075, 0.066, 0.054, 0.029, 0.029, 0.025, 0.042)))
+
+
+def _table(tab, y, z):
+    j = np.clip(np.searchsorted(GI_Y, y) - 1, 0, len(GI_Y) - 2)
+    i = np.clip(np.searchsorted(GI_Z, z) - 1, 0, len(GI_Z) - 2)
+    u = np.clip((y - GI_Y[j]) / (GI_Y[j + 1] - GI_Y[j]), 0.0, 1.0)
+    v = np.clip((z - GI_Z[i]) / (GI_Z[i + 1] - GI_Z[i]), 0.0, 1.0)
+    return ((tab[i, j] * (1 - u) + tab[i, j + 1] * u) * (1 - v) + (tab[i + 1, j] * (1 - u) + tab[i + 1, j + 1] * u) * v)
+
+
+def _off_gi(P, r, M, inv, side):
+    """Long hair lies on the gi: side 1 = strands in front of the shoulders,
+    -1 = down the back, 0 = other ropes."""
+    I, B = inv["chest"], M["chest"]
+    q = P @ I[:3, :3].T + I[:3, 3]
+    y, z = np.abs(q[:, 1]), q[:, 2]
+    near = (side != 0) & (y < 0.185) & (z > 1.24) & (z < 1.515)
+    front, back = _table(GI_FRONT, y, z) + r + 0.004, _table(GI_BACK, y, z) - r - 0.004
+    fwd = near & (side > 0) & (q[:, 0] < front)
+    rear = near & (side < 0) & (q[:, 0] > back)
+    if fwd.any() or rear.any():         # a little at a time, not with a jerk
+        q[fwd, 0] += np.minimum(front[fwd] - q[fwd, 0], 0.012)
+        q[rear, 0] -= np.minimum(q[rear, 0] - back[rear], 0.012)
+        hit = fwd | rear
+        P[hit] = q[hit] @ B[:3, :3].T + B[:3, 3]
 
 
 def _push_out(P, r, M, inv):
@@ -158,14 +202,15 @@ def _mat(m):
     return np.array([list(row) for row in m])
 
 
-def simulate(ropes, frames, fps, loop, drift):
+def simulate(ropes, frames, fps, loop, drift, before=None):
     """Point positions of all ropes for every frame, in the space the fighter is
-    rendered in (without the travel of the move): [frame][rope] -> (n, 3)."""
+    rendered in (without the travel of the move): [frame][rope] -> (n, 3).
+    before: frame the fighter stands in before the move, else the first one."""
     bones = ("head", "neck", "chest", "hips")
     n_f = len(frames)
 
     def state(i, lap=0):
-        fr = frames[i]
+        fr = frames[i] if i >= 0 else before
         off = np.array((fr["travel"][0] + lap * drift, 0.0, fr["travel"][1]))
         out = {}
         for b in bones:
@@ -183,6 +228,8 @@ def simulate(ropes, frames, fps, loop, drift):
     first = np.zeros(N, dtype=bool)
     hold = np.zeros(N)
     off_face = np.zeros(N, dtype=bool)
+    on_gi = np.zeros(N)
+    flank = np.zeros(N)         # side of the head the root is on
     same = all(r.n == ropes[0].n for r in ropes) and len(ropes) > 1
     for r, k in zip(ropes, starts):
         for i in range(r.n):
@@ -193,6 +240,8 @@ def simulate(ropes, frames, fps, loop, drift):
             rad[k + i] = float(r.t(s)[0]) * 0.55
             hold[k + i] = r.hold * smooth(s * 1.6)
             off_face[k + i] = not r.face
+            on_gi[k + i] = r.gi
+            flank[k + i] = 1.0 if r.root.y > 0.0 else -1.0
         first[k] = True
     rest_i = ~first
     dt = 1.0 / fps / SUBSTEPS
@@ -219,10 +268,17 @@ def simulate(ropes, frames, fps, loop, drift):
             mean[0], mean[-1] = g[1], g[-2]
             P += (mean.reshape(-1, 3) - P) * hold[:, None]
         q = P @ inv["head"][:3, :3].T + inv["head"][:3, 3]
-        wrong = off_face & (q[:, 0] > 0.045) & (q[:, 2] < 1.80)      # not across the face
+        # not across the face; what lies on the gi is free below the chin
+        wrong = off_face & (q[:, 0] > 0.045) & (q[:, 2] < 1.80) & ((on_gi == 0) | (q[:, 2] > 1.60))
         if wrong.any():
             q[wrong, 0] += (0.045 - q[wrong, 0]) * 0.30
             P[wrong] = q[wrong] @ H[:3, :3].T + H[:3, 3]
+        if on_gi.any():         # beside the beard, each strand on its side
+            y = q[:, 1] * flank
+            wrong = (on_gi > 0) & (q[:, 2] < 1.70) & (q[:, 0] > -0.02) & (y < 0.080)
+            if wrong.any():
+                q[wrong, 1] += (0.080 - y[wrong]) * flank[wrong] * 0.30
+                P[wrong] = q[wrong] @ H[:3, :3].T + H[:3, 3]
         P[first] = goal[first]
         for _ in range(6):
             d = P[1:] - P[:-1]
@@ -241,13 +297,16 @@ def simulate(ropes, frames, fps, loop, drift):
                 P[sel] += c * a
                 P[sel + 1] -= c * (1.0 - a)
             _push_out(P, rad, mats, inv)
+            if on_gi.any():
+                _off_gi(P, rad, mats, inv, on_gi)
             P[first] = goal[first]
         low = floor + rad
         under = P[:, 2] < low
         P[under, 2] = low[under]
         Q[under] += (P[under] - Q[under]) * 0.4      # friction on the ground
 
-    M0, off0 = state(0)
+    begin = 0 if before is None else -1
+    M0, off0 = state(begin)
     H = _mat(M0["head"])
     P = local @ H[:3, :3].T + H[:3, 3]
     Q = P.copy()
@@ -259,7 +318,7 @@ def simulate(ropes, frames, fps, loop, drift):
     prev = M0
     for lap in range(laps):
         for i in range(n_f):
-            if lap == 0 and i == 0:
+            if lap == 0 and i == begin:
                 continue
             M1, off = state(i, lap)
             for k in range(1, SUBSTEPS + 1):
@@ -399,6 +458,23 @@ def h_long():
     return shell(lambda a, phi, s: 0.011 + 0.003 * _tous((math.cos(phi) * 0.2, math.sin(phi) * 0.2, s * 0.05)), cap=0.013), ropes
 
 
+def h_mane():
+    """Long hair with a parting in the middle, over the shoulders to the chest."""
+    ropes = []
+    half = [58, 68, 78, 90, 103, 117, 132, 148, 164]
+    for a in half + [180] + [360 - v for v in reversed(half)]:
+        phi, side = math.radians(a), _deg(math.radians(a))
+        p = head_point(phi, 1.788, 0.002)
+        fwd = 0.55 * smooth((108.0 - side) / 40.0)          # the front strands fall in front of the shoulders
+        ln = 0.50 - 0.05 * abs(math.sin(a * 1.7))
+        ropes.append(Rope(p, (math.cos(phi) * 0.8 + fwd, math.sin(phi), -0.9), ln,
+                          [(0, 0.006), (0.12, 0.022), (0.35, 0.027), (0.7, 0.026), (0.9, 0.017), (1, 0.004)],
+                          [(0, 0.003), (0.12, 0.012), (0.35, 0.017), (0.7, 0.016), (0.9, 0.011), (1, 0.003)],
+                          n=11, stiff=0.32, hold=0.015, gi=1 if side < 100 else -1))
+    b = shell(lambda a, phi, s: 0.012 + 0.003 * _tous((math.cos(phi) * 0.2, math.sin(phi) * 0.2, s * 0.05)), cap=0.005)
+    return b, ropes
+
+
 def h_dreads():
     ropes = []
     rng = np.random.default_rng(9)
@@ -491,9 +567,24 @@ def b_long():
     return merge(_beard(0.013, 0.012), _moustache(28.0, 0.018, 0.010)), ropes
 
 
-HAIR = {"short": h_short, "swept": h_swept, "spiky": h_spiky, "tail": h_tail, "bun": h_bun, "long": h_long,
+def b_sage():
+    """Even more beard: broad and bushy down to the chest, moustache with long ends."""
+    ropes = []
+    tip = [(0, 0.010), (0.4, 0.010), (0.8, 0.007), (1, 0.002)]
+    ropes.append(Rope(head_point(math.radians(-24), 1.650, 0.006), (0.35, -0.55, -1.0), 0.19, tip, n=8, stiff=0.6, face=True))
+    for a, ln in ((-62, 0.18), (-46, 0.27), (-31, 0.35), (-16, 0.40), (0, 0.42), (16, 0.40), (31, 0.35), (46, 0.27), (62, 0.18)):
+        r = math.radians(a)
+        p = head_point(r, 1.600 + 0.022 * (abs(a) / 62.0) ** 2, 0.003)
+        ropes.append(Rope(p, (0.50 * math.cos(r) + 0.10, math.sin(r) * 0.75, -1.0), ln,
+                          [(0, 0.019), (0.35, 0.025), (0.75, 0.019), (1, 0.004)], [(0, 0.014), (0.35, 0.019), (0.75, 0.014), (1, 0.003)],
+                          n=8, stiff=0.75, hold=0.02, face=True))
+    ropes.append(Rope(head_point(math.radians(24), 1.650, 0.006), (0.35, 0.55, -1.0), 0.19, tip, n=8, stiff=0.6, face=True))
+    return merge(_beard(0.021, 0.018), _moustache(30.0, 0.016, 0.014)), ropes
+
+
+HAIR = {"short": h_short, "swept": h_swept, "spiky": h_spiky, "tail": h_tail, "bun": h_bun, "long": h_long, "mane": h_mane,
         "dreads": h_dreads, "curls": h_curls, "mohawk": h_mohawk, "wreath": h_wreath}
-BEARD = {"none": None, "moustache": b_moustache, "goatee": b_goatee, "full": b_full, "long": b_long}
+BEARD = {"none": None, "moustache": b_moustache, "goatee": b_goatee, "full": b_full, "long": b_long, "sage": b_sage}
 
 
 def hair_material(name, comb):
