@@ -10,7 +10,7 @@
       "full": 1.0,
       "bonus_per_second": 100,
       "start_x": [680, 1240],
-      "after_loss": "retry",
+      "after_loss": "restart",
       "player": "Weiß",
       "pace": {"intro": 1.8, "hit": 0.9, "call": 2.4, "result": 2.2, "bonus": 2.4, "leave": 0.5},
       "texts": {

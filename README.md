@@ -184,8 +184,7 @@ Ergänzt sind drei Fälle:
   höhere Score. Ist auch der gleich, wird der Level wiederholt.
 - **Beide treffen gleichzeitig:** Beide Treffer zählen und werden nacheinander
   angesagt.
-- **Verloren:** Feuer startet denselben Level noch einmal, mit dem Score von
-  dessen Beginn.
+- **Verloren:** Es geht wieder bei Level 1 los, mit Score 0.
 
 ### Level 16 bis 30: Dreikampf
 
@@ -245,7 +244,7 @@ Ein Level übernimmt alle Werte seines Modus und kann jeden davon überschreiben
 | `half`, `full` | was ein halber und ein voller Treffer dafür zählt |
 | `bonus_per_second` | Bonus je Restsekunde (nur Zweikampf) |
 | `start_x` | Plätze der Kämpfer |
-| `after_loss` | `retry` = derselbe Level noch einmal, `restart` = zurück zu Level 1 |
+| `after_loss` | `restart` = zurück zu Level 1 mit Score 0, `retry` = derselbe Level noch einmal mit dem Score von dessen Beginn |
 | `pace` | Dauer der Ansagen in Sekunden |
 | `texts` | Wortlaut der Ansagen; im Dreikampf setzt das Spiel für `{player}`, `{a}`, `{b}`, `{better}` und `{worse}` die Gi-Farben ein |
 
