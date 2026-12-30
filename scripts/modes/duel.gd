@@ -11,34 +11,26 @@ enum Phase { INTRO, BOW, READY, FIGHT, HIT, CALL, BACK, RESULT, BONUS, LEAVE, OV
 
 ## seconds to black and back while the fighters return to their places
 const VEIL := 0.16
-## a key press this soon after a new announcement belongs to the fight before
-const SKIP_AFTER := 0.35
 
 var phase := Phase.OVER
 ## 0 / 1 = winner, -1 = still open, 2 = draw
 var winner := -1
 
-var _t := 0.0
 var _calls: Array[Dictionary] = []
-var _skip := false
 var _moved := false
 var _bowed := false
 
 
 func start() -> void:
 	process_priority = 20      # after the fight
-	names = [cfg["player"], fight.profile["name"]]
 	fight.scored.connect(_on_scored)
 	_restart()
 
 
 func _restart() -> void:
-	fight.reset_points()
-	tally = [0.0, 0.0]
-	time_left = cfg["time"]
+	_reset_round()
 	winner = -1
 	_calls.clear()
-	fight.place(cfg["start_x"], &"stand")
 	_enter(Phase.INTRO)
 
 
@@ -62,10 +54,10 @@ func _process(delta: float) -> void:
 			if _done("intro"):
 				_enter(Phase.BOW)
 		Phase.BOW:
-			if fight.both_ready():
+			if fight.all_ready():
 				_enter(Phase.READY)
 		Phase.READY:
-			if fight.both_ready():
+			if fight.all_ready():
 				_enter(Phase.FIGHT)
 		Phase.FIGHT:
 			if not _calls.is_empty():
@@ -77,7 +69,7 @@ func _process(delta: float) -> void:
 				winner = _better()
 				_enter(Phase.HIT)
 		Phase.HIT:      # let the techniques and falls come to their end
-			if _t >= float(cfg["pace"]["hit"]) and fight.both_settled():
+			if _t >= float(cfg["pace"]["hit"]) and fight.all_settled():
 				_enter(Phase.CALL if not _calls.is_empty() else Phase.RESULT)
 		Phase.CALL:
 			if _done("call"):
@@ -114,11 +106,6 @@ func _process(delta: float) -> void:
 			_leave()
 
 
-## The current announcement has been up long enough, or fire was pressed.
-func _done(pace: String) -> bool:
-	return _skip or _t >= float(cfg["pace"][pace])
-
-
 func _enter(next: Phase) -> void:
 	phase = next
 	_t = 0.0
@@ -131,13 +118,9 @@ func _enter(next: Phase) -> void:
 		Phase.INTRO:
 			banner = {"title": cfg["title"], "text": texts["versus"] % names, "note": cfg["place"], "who": -1}
 		Phase.BOW:
-			referee.leave()
-			for f in fight.fighters:
-				f.play_move(&"bow")
+			_all_bow()
 		Phase.READY:
-			for f in fight.fighters:
-				f.play_move(&"ready")
-				f.rest = &"idle"
+			_all_take_stance()
 		Phase.FIGHT:
 			fight.go()
 		Phase.CALL:
@@ -163,15 +146,12 @@ func _enter(next: Phase) -> void:
 
 
 func _point(who: int, full: bool) -> void:
-	referee.call_point(full, fight.extent(who), fight.extent(1 - who))
+	referee.call_point(full, fight.extent(who), fight.others(who))
 
 
 ## Better tally, then higher score, else draw.
 func _better() -> int:
-	for v: Array in [tally, fight.points]:
-		if absf(float(v[0]) - float(v[1])) > 0.001:
-			return 0 if v[0] > v[1] else 1
-	return 2
+	return [1, 2, 0][_compare(0, 1) + 1]
 
 
 ## If the loser is still on his feet, the two may stand body to body: back to the
@@ -197,10 +177,3 @@ func _leave() -> void:
 	elif _t >= float(cfg["pace"]["leave"]):
 		_enter(Phase.OVER)
 		finished.emit(winner == 0)
-
-
-## 1.5 -> "1½"
-static func count(v: float) -> String:
-	var whole := int(v)
-	var half := "½" if v - whole > 0.25 else ""
-	return half if whole == 0 and half != "" else str(whole) + half

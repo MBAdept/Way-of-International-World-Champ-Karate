@@ -21,6 +21,11 @@ scale = Vector2(0.86, 0.86)
 script = ExtResource("7_referee")
 gi = Color(0.5, 0.52, 0.57, 1)
 
+[node name="Opponent2" parent="." instance=ExtResource("3_karateka")]
+visible = false
+position = Vector2(1500, 900)
+facing = -1
+
 [node name="Opponent" parent="." instance=ExtResource("3_karateka")]
 visible = false
 position = Vector2(1240, 900)
@@ -33,10 +38,11 @@ max_x = 1780.0
 
 [node name="Markers" type="Node2D" parent="."]
 
-[node name="Fight" type="Node" parent="." node_paths=PackedStringArray("player", "opponent")]
+[node name="Fight" type="Node" parent="." node_paths=PackedStringArray("player", "opponent", "opponent_2")]
 script = ExtResource("5_fight")
 player = NodePath("../Karateka")
 opponent = NodePath("../Opponent")
+opponent_2 = NodePath("../Opponent2")
 
 [node name="Campaign" type="Node" parent="." node_paths=PackedStringArray("fight", "referee", "stage")]
 script = ExtResource("6_campaign")

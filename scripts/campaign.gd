@@ -1,7 +1,7 @@
 class_name Campaign
 extends Node
 ## Runs the levels of data/levels.json one after the other: picks stage and
-## opponent, starts the mode of the level and adds up the player's score.
+## opponents, starts the mode of the level and adds up the player's score.
 
 const LEVELS_PATH := "res://data/levels.json"
 ## seconds until the computer goes on by itself (demo)
@@ -46,7 +46,7 @@ func begin(i: int, score := 0) -> void:
 	stage.show_stage(cfg.get("stage", ""))
 	cfg["title"] = "Level %d" % (index + 1)
 	cfg["place"] = stage.title()
-	fight.set_opponent(cfg["opponent"])
+	fight.set_opponents(cfg.get("opponents", [cfg.get("opponent")]), cfg.get("brain", {}))
 	mode = (load(cfg["script"]) as GDScript).new()
 	mode.cfg = cfg
 	mode.fight = fight

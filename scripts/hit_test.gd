@@ -31,7 +31,7 @@ const STEPS := 22
 ## attacker, defender: poses; strike: names of the striking points.
 ## sweep: only the legs count, any contact with the sweeping lower leg is a
 ## full hit.
-## Returns {} or {zone, quality, at}.
+## Returns {} or {zone, quality, at, rank (higher = better hit)}.
 static func check(attacker: Dictionary, strike: Array, defender: Dictionary, sweep := false) -> Dictionary:
 	var best := {}
 	var best_rank := -INF
@@ -63,7 +63,7 @@ static func check(attacker: Dictionary, strike: Array, defender: Dictionary, swe
 					best_rank = rank
 					# neck and collar: he reacts as if hit on the head
 					var high: bool = zone == "body" and at.y < defender["chest"].y
-					best = {"zone": "head" if high else zone, "quality": quality, "at": at}
+					best = {"zone": "head" if high else zone, "quality": quality, "at": at, "rank": rank}
 	return best
 
 

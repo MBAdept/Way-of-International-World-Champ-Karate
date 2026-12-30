@@ -29,6 +29,7 @@ const SOLO_MAX_X := 1780.0
 
 @onready var fighter: Karateka = $Karateka
 @onready var opponent: Karateka = $Opponent
+@onready var opponent_2: Karateka = $Opponent2
 @onready var fight: Fight = $Fight
 @onready var campaign: Campaign = $Campaign
 @onready var stage: Stage = $Stage
@@ -100,7 +101,7 @@ func set_play(id: String, level := 0) -> void:
 			campaign.begin(level)
 		"free":
 			stage.show_stage("")
-			fight.set_opponent("sparring")
+			fight.set_opponents(["sparring"])
 			fight.restart()
 		"solo":
 			stage.show_stage("")
@@ -110,8 +111,8 @@ func set_play(id: String, level := 0) -> void:
 
 
 func _set_look(drawn: bool) -> void:
-	fighter.drawn = drawn
-	opponent.drawn = drawn
+	for f: Karateka in [fighter, opponent, opponent_2]:
+		f.drawn = drawn
 
 
 # ---------------------------------------------------------------- input ----
@@ -187,8 +188,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("kk_look"):
 		_set_look(not fighter.drawn)
 	elif event.is_action_pressed("kk_slow"):
-		fighter.time_scale = 0.25 if fighter.time_scale > 0.5 else 1.0
-		opponent.time_scale = fighter.time_scale
+		var speed := 0.25 if fighter.time_scale > 0.5 else 1.0
+		for f: Karateka in [fighter, opponent, opponent_2]:
+			f.time_scale = speed
 	elif event.is_action_pressed("kk_fight"):
 		set_play({"levels": "free", "free": "solo", "solo": "levels"}[play])
 	elif event.is_action_pressed("kk_restart"):
@@ -373,9 +375,10 @@ func _draw_markers() -> void:
 		_draw_burst(b)
 	if not show_points:
 		return
-	_draw_points(fighter)
 	if fight.active:
-		_draw_points(opponent)
+		fight.fighters.map(_draw_points)
+	else:
+		_draw_points(fighter)
 
 
 ## Short star where a technique has landed.

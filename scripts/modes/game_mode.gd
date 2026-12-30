@@ -8,7 +8,11 @@ extends Node
 ## A new mode = a script that extends this class + an entry under "modes" in
 ## data/levels.json.
 
+## won: the player goes on to the next level
 signal finished(won: bool)
+
+## a key press this soon after a new announcement belongs to the fight before
+const SKIP_AFTER := 0.35
 
 var fight: Fight
 var referee: Referee
@@ -16,15 +20,20 @@ var referee: Referee
 var cfg: Dictionary = {}
 
 ## ---- what the HUD shows ----
-## names of the fighters as the referee calls them
-var names: Array[String] = ["", ""]
+## names of the fighters as the referee calls them, 0 = player
+var names: Array[String] = []
 var time_left := 0.0
 ## points of each fighter that count for winning
-var tally: Array[float] = [0.0, 0.0]
-## announcement: {title, text, note, who (0 / 1, -1 = nobody)}, {} = none
+var tally: Array[float] = []
+## announcement: {title, text, note, who (index, -1 = nobody), and (optional, a
+## second one named with him)}, {} = none
 var banner: Dictionary = {}
 ## 0 = picture visible, 1 = black (while the fighters change places)
 var veil := 0.0
+
+## seconds since the current phase began
+var _t := 0.0
+var _skip := false
 
 
 func start() -> void:
@@ -34,6 +43,50 @@ func start() -> void:
 ## Fire was pressed: go on with whatever is being shown.
 func skip() -> void:
 	pass
+
+
+## ---- for the modes ----
+
+## Everything to zero, all on their marks.
+func _reset_round() -> void:
+	names.assign([cfg["player"]] + fight.profiles.map(func(p: Dictionary) -> String: return p["name"]))
+	tally.clear()
+	for n in names:
+		tally.append(0.0)
+	fight.reset_points()
+	time_left = cfg["time"]
+	fight.place(cfg["start_x"], &"stand")
+
+
+## The current announcement has been up long enough, or fire was pressed.
+func _done(pace: String) -> bool:
+	return _skip or _t >= float(cfg["pace"][pace])
+
+
+func _all_bow() -> void:
+	referee.leave()
+	for f in fight.fighters:
+		f.play_move(&"bow")
+
+
+func _all_take_stance() -> void:
+	for f in fight.fighters:
+		f.play_move(&"ready")
+		f.rest = &"idle"
+
+
+## Better tally, then higher score: 1 = a is ahead of b, -1 = behind, 0 = equal.
+func _compare(a: int, b: int) -> int:
+	if absf(tally[a] - tally[b]) > 0.001:
+		return 1 if tally[a] > tally[b] else -1
+	return signi(fight.points[a] - fight.points[b])
+
+
+## 1.5 -> "1½"
+static func count(v: float) -> String:
+	var whole := int(v)
+	var half := "½" if v - whole > 0.25 else ""
+	return half if whole == 0 and half != "" else str(whole) + half
 
 
 ## Seconds as they are displayed and counted for the bonus.

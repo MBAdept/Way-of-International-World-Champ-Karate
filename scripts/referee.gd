@@ -36,16 +36,40 @@ func step_in(x := WIDTH * 0.5) -> void:
 	_fade(1.0)
 
 
-## Announce a point or the winner. scorer / other: left and right end of the
-## two fighters in the picture. He stands on the free side of the scorer.
-func call_point(full: bool, scorer: Vector2, other: Vector2) -> void:
-	var left := scorer.x + scorer.y < other.x + other.y
-	var x := scorer.x - BESIDE if left else scorer.y + BESIDE
-	if x < EDGE or x > WIDTH - EDGE:      # no room there: behind the other one
-		x = maxf(scorer.y, other.y) + BESIDE if left else minf(scorer.x, other.x) - BESIDE
-	step_in(x)
-	facing = 1 if scorer.x + scorer.y > 2.0 * x else -1
+## Announce a point or the winner. scorer / others: left and right end of the
+## fighters in the picture. He stands next to the scorer where there is room,
+## if possible not between him and the others.
+func call_point(full: bool, scorer: Vector2, others: Array[Vector2]) -> void:
+	step_in(_place_beside(scorer, others))
+	facing = 1 if scorer.x + scorer.y > 2.0 * position.x else -1
 	play_move(&"ref_full" if full else &"ref_half")
+
+
+## Announce something that concerns nobody in particular: as far in the middle
+## as there is room.
+func call_all(everyone: Array[Vector2]) -> void:
+	step_in(_place_beside(Vector2.ONE * WIDTH * 0.5, everyone, 0.0))
+
+
+func _place_beside(target: Vector2, others: Array[Vector2], beside := BESIDE) -> float:
+	var best := INF
+	var place := WIDTH * 0.5
+	for x in range(int(EDGE), int(WIDTH - EDGE) + 1, 5):
+		var side := 1 if 2.0 * x > target.x + target.y else -1
+		var cost := absf(_gap(x, target) - beside)
+		for o in others:
+			cost += maxf(BESIDE - _gap(x, o), 0.0) * 4.0
+			if beside > 0.0 and side * (o.x + o.y - target.x - target.y) > 0.0:
+				cost += 40.0
+		if cost < best:
+			best = cost
+			place = x
+	return place
+
+
+## Distance from `x` to a body, negative inside.
+static func _gap(x: float, body: Vector2) -> float:
+	return maxf(body.x - x, x - body.y)
 
 
 func leave(at_once := false) -> void:

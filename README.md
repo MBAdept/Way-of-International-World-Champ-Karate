@@ -3,7 +3,7 @@
 Ein vorgerendertes Spielersprite für ein Karate-Kampfspiel mit klassischer
 Joystick-Steuerung (8 Richtungen + Feuer): Karateka im weißen Keikogi mit
 weißem Gürtel, 36 Animationen, 401 Einzelbilder. Dazu ein erster Spielablauf mit
-15 Leveln.
+30 Leveln: 15 Zweikämpfe und 15 Dreikämpfe.
 
 Figur, Animationen und Kulisse sind Eigenentwicklungen. Übernommen ist die
 Spielmechanik – die Belegung „Richtung (+ Feuer) → Technik“ samt Punkten aus
@@ -15,8 +15,11 @@ werden nicht verwendet.
 
 ![Ein Level mit Schiedsrichter](docs/screenshot_level.jpg)
 
+![Dreikampf](docs/screenshot_dreikampf.jpg)
+
 Level 1 mit Übergang zu Level 2 (beide Figuren vom Computer gesteuert):
-[docs/level.mp4](docs/level.mp4). Freier Kampf: [docs/fight.mp4](docs/fight.mp4),
+[docs/level.mp4](docs/level.mp4). Drei Runden Dreikampf (Level 16 und 24, alle
+vom Computer gesteuert): [docs/dreikampf.mp4](docs/dreikampf.mp4). Freier Kampf: [docs/fight.mp4](docs/fight.mp4),
 [Bild](docs/screenshot_fight.jpg).
 Training ohne Gegner: [Bild](docs/screenshot.png).
 Alle Techniken in Bewegung: [docs/demo.mp4](docs/demo.mp4) (Demo-Modus mit
@@ -161,7 +164,9 @@ welche Reaktion auslöst, steht im nächsten Abschnitt.
 
 ## Level
 
-Level 1 bis 15 sind Zweikämpfe über 30 Sekunden:
+### Level 1 bis 15: Zweikampf
+
+Einer gegen einen über 30 Sekunden:
 
 1. Beide verbeugen sich und gehen in die Grundstellung. Erst dann läuft die Uhr.
 2. Jeder Treffer hält Kampf und Uhr an. Der Schiedsrichter tritt neben den
@@ -182,6 +187,35 @@ Ergänzt sind drei Fälle:
 - **Verloren:** Feuer startet denselben Level noch einmal, mit dem Score von
   dessen Beginn.
 
+### Level 16 bis 30: Dreikampf
+
+Der Spieler steht links, zwei Gegner hintereinander rechts. Jeder kämpft gegen
+jeden, auch die beiden Gegner gegeneinander. Von den Startplätzen aus reicht
+keine Technik bis zum Nächsten.
+
+1. Alle verbeugen sich und gehen in die Grundstellung, dann läuft die Uhr.
+2. Treffer unterbrechen das Spiel nicht. Wer am Boden liegt, kann erst wieder
+   getroffen werden, wenn er ganz aufgestanden ist.
+3. Die Runde endet nach 30 Sekunden oder sobald jemand 6 Punkte hat. Halbe
+   Treffer zählen auch hier einen halben Punkt.
+4. Alle stehen auf, erst dann spricht der Schiedsrichter.
+5. Der Spieler scheidet aus, wenn er die wenigsten Punkte hat, bei gleichen
+   Punkten den niedrigsten Score. Ist beides gleich, bleibt er drin.
+
+| Der Spieler ist | Ansage (Beispiel) |
+|---|---|
+| Erster | „Weiß gewinnt, Blau und Grün müssen sich steigern!“ |
+| Zweiter | „Grün gewinnt. Weiß bleibt drin. Komm schon, Blau!“ |
+| Letzter | „Blau gewinnt. Grün ist Zweiter. Weiß ist raus.“ |
+| Letzter, beide Gegner gleich | „Blau und Grün sind beide Erste. Weiß ist raus.“ |
+| gleichauf mit dem Ersten | „Weiß und Blau sind beide Erste. Komm schon, Grün!“ |
+| gleichauf mit dem Letzten | „Blau gewinnt. Weiß und Grün sind gleichauf. Weiß bleibt drin.“ |
+| gleichauf mit beiden | „Alle drei sind gleichauf. Weiß bleibt drin.“ |
+
+Eine Technik trifft immer nur einen Gegner. Die Ausnahme ist der
+Grätsch-Sprungtritt: Steht auf jeder Seite einer, trifft er beide und bringt
+zweimal 1000. Einen Zeitbonus gibt es im Dreikampf nicht.
+
 ### Level ändern
 
 Alles Veränderliche steht in drei Dateien:
@@ -197,18 +231,22 @@ Ein Level übernimmt alle Werte seines Modus und kann jeden davon überschreiben
 ```json
 {"opponent": "braun", "stage": "dojo_abend"}
 {"opponent": "gold",  "stage": "dojo_nacht", "time": 45, "win_at": 3.0}
+{"mode": "melee", "opponents": ["blau", "gruen"], "stage": "dojo_morgen", "win_at": 4.0}
 ```
 
 | Wert | Bedeutung |
 |---|---|
+| `mode` | `duel` = Zweikampf (wenn nichts angegeben ist), `melee` = Dreikampf |
+| `opponent`, `opponents` | der Gegner, im Dreikampf die beiden von links nach rechts |
+| `brain` | Verhalten der Gegner in diesem Level, statt der Werte aus `opponents.json` |
 | `time` | Sekunden auf der Uhr |
-| `win_at` | Punkte zum Sieg |
+| `win_at` | Punkte, mit denen die Runde zu Ende ist |
 | `half`, `full` | was ein halber und ein voller Treffer dafür zählt |
-| `bonus_per_second` | Bonus je Restsekunde |
-| `start_x` | Plätze der beiden Kämpfer |
+| `bonus_per_second` | Bonus je Restsekunde (nur Zweikampf) |
+| `start_x` | Plätze der Kämpfer |
 | `after_loss` | `retry` = derselbe Level noch einmal, `restart` = zurück zu Level 1 |
 | `pace` | Dauer der Ansagen in Sekunden |
-| `texts` | Wortlaut der Ansagen |
+| `texts` | Wortlaut der Ansagen; im Dreikampf setzt das Spiel für `{player}`, `{a}`, `{b}`, `{better}` und `{worse}` die Gi-Farben ein |
 
 Reihenfolge und Anzahl der Level ergeben sich aus der Liste. Ein neuer
 Schauplatz ist eine eigene Szene, die in `stages.json` eingetragen wird.
@@ -221,7 +259,8 @@ in `levels.json`. Er bestimmt den Ablauf eines Levels und meldet am Ende
 `finished(won)`. Um den Rest kümmern sich andere:
 
 - [`campaign.gd`](scripts/campaign.gd): Reihenfolge der Level, Gesamtscore
-- [`fight.gd`](scripts/fight.gd): Treffer, Abstand, Computergegner
+- [`fight.gd`](scripts/fight.gd): Treffer, Abstand, Computergegner für zwei
+  oder drei Kämpfer
 - [`referee.gd`](scripts/referee.gd): Schiedsrichter
 - [`stage.gd`](scripts/stage.gd): Schauplatz
 - [`hud.gd`](scripts/hud.gd): Anzeige von Uhr, Punkten und Ansagen
@@ -230,7 +269,8 @@ in `levels.json`. Er bestimmt den Ablauf eines Levels und meldet am Ende
 
 Im freien Kampf steht ein Sparringspartner im petrolfarbenen Gi gegenüber, ohne
 Zeit und ohne Ende. Alle Gegner benutzen dieselben Bilder und dieselben
-Techniken wie die Spielerfigur, nur der Stoff wird im Shader umgefärbt.
+Techniken wie die Spielerfigur, nur der Stoff wird im Shader umgefärbt. Was hier
+für zwei Kämpfer beschrieben ist, gilt im Dreikampf für jedes Paar.
 
 ### Trefferprüfung
 
@@ -304,6 +344,14 @@ dreht er sich mit einer Technik um; liegt der andere, lässt er ihm Platz zum
 Aufstehen. Von Level 1 bis 15 entscheidet er schneller, greift öfter an und
 weicht öfter aus. Name, Gi-Farbe und Verhalten (`pause`, `nerve` = Angriffslust,
 `caution` = Vorsicht) stehen in [`data/opponents.json`](data/opponents.json).
+Von Level 16 bis 30 steigt die Stärke noch einmal von vorn an, dort steht das
+Verhalten beim Level.
+
+Im Dreikampf nimmt er sich bei jeder Entscheidung den vor, an den er am
+leichtesten herankommt. Wer weiter weg ist, hinter ihm steht oder am Boden liegt,
+kommt seltener dran; ein Zufallsanteil sorgt für Abwechslung. In 30 Runden
+Computer gegen Computer verteilten sich die Treffer fast gleichmäßig: Jeder
+traf jeden 47- bis 63-mal.
 
 ## Das Sprite
 
@@ -477,7 +525,6 @@ Aufstehen, die erst danach entstanden sind. Mit `-- --drawn` startet die Demo gl
 
 ## Stand und offene Punkte
 
-- Level 16 bis 30 mit einem zweiten Spielmodus fehlen noch.
 - Alle Schauplätze sind bisher derselbe Dojo zu vier Tageszeiten.
 - Alle Gegner und der Schiedsrichter sind umgefärbte Kopien der Spielerfigur.
 - Es fehlen noch: Block, Sieg- und Niederlage-Posen, Ton.

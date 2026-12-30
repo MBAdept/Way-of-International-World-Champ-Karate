@@ -161,7 +161,7 @@ const COL_INK := Color(0.13, 0.10, 0.10)
 ## Free fight: score boards at the top, the last judgement between them.
 func _draw_fight() -> void:
 	var size := get_size()
-	var names := ["Spieler" if not main.fight.auto_player else "Spieler (Computer)", main.fight.profile["name"]]
+	var names := ["Spieler" if not main.fight.auto_player else "Spieler (Computer)", main.fight.profiles[0]["name"]]
 	for i in 2:
 		_board(i, names[i], main.fight.points[i])
 	var c: Dictionary = main.call_out
@@ -174,13 +174,15 @@ func _draw_fight() -> void:
 
 
 func _gi(who: int) -> Color:
-	return COL_WHITE if who == 0 else main.opponent.gi
+	return COL_WHITE if who == 0 else main.fight.fighters[who].gi
 
 
-## Name and score of a fighter, player on the left. Returns the panel.
+## Name and score of a fighter, player on the left, the opponents on the right
+## in the order in which they start. Returns the panel.
 func _board(who: int, title: String, score: int) -> Rect2:
-	var w := 420.0
-	var box := Rect2(30.0 if who == 0 else get_size().x - 30.0 - w, 26.0, w, 104.0)
+	var w := 420.0 if main.fight.fighters.size() < 3 else 400.0
+	var from_right: int = main.fight.fighters.size() - 1 - who
+	var box := Rect2(30.0 if who == 0 else get_size().x - 30.0 - w - from_right * (w + 20.0), 26.0, w, 104.0)
 	draw_rect(box, COL_PANEL)
 	draw_rect(box, Color(1, 1, 1, 0.10), false, 2.0)
 	draw_rect(Rect2(box.position.x if who == 0 else box.end.x - 10.0, box.position.y, 10.0, box.size.y), _gi(who))
@@ -199,15 +201,17 @@ func _draw_level() -> void:
 		return
 	if mode.veil > 0.0:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(0.03, 0.03, 0.05, mode.veil))
-	for who in 2:
+	for who in mode.names.size():
 		var title := mode.names[who]
 		if who == 0 and main.fight.auto_player:
 			title += " (Computer)"
-		var box := _board(who, title, camp.score() if who == 0 else main.fight.points[1])
+		var box := _board(who, title, camp.score() if who == 0 else main.fight.points[who])
 		var need := ceili(maxf(float(mode.cfg.get("win_at", 0.0)), mode.tally[who]))
+		var r := 17.0 if need < 4 else 11.0
 		for k in need:
-			var c := Vector2(box.end.x - 34.0 - 44.0 * (need - 1 - k) if who == 0 else box.position.x + 34.0 + 44.0 * (need - 1 - k), box.position.y + 68.0)
-			_pip(c, clampf(mode.tally[who] - k, 0.0, 1.0))
+			var dx := r * 2.0 + r * 2.6 * (need - 1 - k)
+			var c := Vector2(box.end.x - dx if who == 0 else box.position.x + dx, box.position.y + 68.0)
+			_pip(c, clampf(mode.tally[who] - k, 0.0, 1.0), r)
 	var clock := Rect2(size.x * 0.5 - 90.0, 26.0, 180.0, 104.0)
 	draw_rect(clock, COL_PANEL)
 	draw_rect(clock, Color(1, 1, 1, 0.10), false, 2.0)
@@ -215,7 +219,7 @@ func _draw_level() -> void:
 	_text(clock.position + Vector2(0, 32), "Level %d / %d" % [camp.index + 1, camp.levels.size()], 22, COL_DIM, HORIZONTAL_ALIGNMENT_CENTER, clock.size.x)
 	_text(clock.position + Vector2(0, 90), str(left), 58, COL_FIRE if left <= 5 else COL_TEXT, HORIZONTAL_ALIGNMENT_CENTER, clock.size.x)
 	if camp.state == Campaign.State.LOST:
-		_announce({"title": "Level %d verloren" % (camp.index + 1), "text": "Punkte %d" % camp.score(), "note": "Feuer: noch einmal", "who": 1})
+		_announce({"title": "Level %d verloren" % (camp.index + 1), "text": "Punkte %d" % camp.score(), "note": "Feuer: noch einmal", "who": 1 if mode.names.size() == 2 else -1})
 	elif camp.state == Campaign.State.DONE:
 		_announce({"title": "Alle %d Level geschafft" % camp.levels.size(), "text": "Punkte %d" % camp.score(), "note": "Feuer: von vorn", "who": 0})
 	elif not mode.banner.is_empty():
@@ -223,19 +227,20 @@ func _draw_level() -> void:
 
 
 ## A point as a disc: empty, half or full.
-func _pip(c: Vector2, value: float) -> void:
-	draw_circle(c, 17.0, Color(0, 0, 0, 0.45))
+func _pip(c: Vector2, value: float, r: float) -> void:
+	draw_circle(c, r, Color(0, 0, 0, 0.45))
 	if value > 0.75:
-		draw_circle(c, 14.0, COL_HOT)
+		draw_circle(c, r - 3.0, COL_HOT)
 	elif value > 0.25:
 		var pts := PackedVector2Array()
 		for i in 17:
-			pts.append(c + Vector2.from_angle(PI * 0.5 + PI * i / 16.0) * 14.0)
+			pts.append(c + Vector2.from_angle(PI * 0.5 + PI * i / 16.0) * (r - 3.0))
 		draw_colored_polygon(pts, COL_HOT)
-	draw_arc(c, 17.0, 0, TAU, 32, Color(1, 1, 1, 0.45), 2.0, true)
+	draw_arc(c, r, 0, TAU, 32, Color(1, 1, 1, 0.45), 2.0, true)
 
 
-## Paper strip with what the referee calls out, edged in the colour of the fighter.
+## Paper strip with what the referee calls out, edged in the colour of the
+## fighter, or of the two he has named.
 func _announce(b: Dictionary) -> void:
 	var w := 860.0
 	var box := Rect2(get_size().x * 0.5 - w * 0.5, 158.0, w, 178.0)
@@ -243,13 +248,18 @@ func _announce(b: Dictionary) -> void:
 	draw_rect(box, COL_PAPER)
 	draw_rect(box.grow(-7.0), Color(COL_INK, 0.35), false, 2.0)
 	if b["who"] >= 0:
-		for x: float in [box.position.x, box.end.x - 26.0]:
-			draw_rect(Rect2(x, box.position.y, 26.0, box.size.y), _gi(b["who"]))
-			draw_rect(Rect2(x, box.position.y, 26.0, box.size.y), Color(COL_INK, 0.6), false, 2.0)
+		var second: int = b["and"] if b.get("and", -1) >= 0 else b["who"]
+		for side: Array in [[box.position.x, b["who"]], [box.end.x - 26.0, second]]:
+			var edge := Rect2(side[0], box.position.y, 26.0, box.size.y)
+			draw_rect(edge, _gi(side[1]))
+			draw_rect(edge, Color(COL_INK, 0.6), false, 2.0)
 	_ink(box, 66.0, b["title"], 54, COL_INK)
 	_ink(box, 116.0, b["text"], 36, COL_INK)
 	_ink(box, 156.0, b["note"], 25, Color(COL_INK, 0.72))
 
 
 func _ink(box: Rect2, y: float, text: String, font_size: int, color: Color) -> void:
-	draw_string(font, box.position + Vector2(36, y), text, HORIZONTAL_ALIGNMENT_CENTER, box.size.x - 72, font_size, color)
+	var w := box.size.x - 72.0
+	while font_size > 12 and font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > w:
+		font_size -= 1
+	draw_string(font, box.position + Vector2(36, y), text, HORIZONTAL_ALIGNMENT_CENTER, w, font_size, color)

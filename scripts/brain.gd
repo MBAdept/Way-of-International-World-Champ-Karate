@@ -3,14 +3,27 @@ extends RefCounted
 ## Simple computer opponent. Every now and then it looks at the distance and
 ## decides: strike with a technique that reaches, close in, wait or step back.
 ## It knows the reach of its techniques (HitTest.reach_table) but not what the
-## other fighter is about to do.
+## other fighter is about to do. With more than one opponent it turns to the
+## one who is easiest to get at.
 
 ## Most techniques land cleanly between these distances (px). He stops there
 ## when he closes in, and gets out of a clinch, where fist and foot go past.
 const NEAR := 130.0
 const FAR := 200.0
+## Choice of the opponent: how much further away (px) one may be than another
+## and still be preferred, because the other one stands behind him, is lying on
+## the ground or is not the one he is fighting right now.
+const TURN_COST := 160.0
+const DOWN_COST := 500.0
+const CHANGE_COST := 60.0
+const WHIM := 120.0
 
 var me: Karateka
+## all the others; foe = the one he is fighting right now
+var foes: Array[Karateka] = []:
+	set(value):
+		foes = value
+		foe = value[0]
 var foe: Karateka
 var reach: Dictionary
 var techniques: Dictionary
@@ -30,12 +43,12 @@ var _options := 1.0
 var _last: StringName = &""
 ## he is walking backwards to get out of a clinch
 var _clinch := false
-var _dodged: StringName = &""
+## fighter -> his running technique, if it has already been thought about
+var _seen: Dictionary = {}
 
 
-func _init(fighter: Karateka, other: Karateka, reach_table: Dictionary, moves: Dictionary) -> void:
+func _init(fighter: Karateka, reach_table: Dictionary, moves: Dictionary) -> void:
 	me = fighter
-	foe = other
 	reach = reach_table
 	techniques = moves
 
@@ -50,7 +63,8 @@ func reset() -> void:
 	_next = 0.6
 	_dir = 0
 	_clinch = false
-	_dodged = &""
+	_seen.clear()
+	foe = foes[0]
 
 
 func think(delta: float) -> void:
@@ -62,16 +76,19 @@ func think(delta: float) -> void:
 	if _next <= 0.0:
 		_next = rng.randf_range(pause.x, pause.y)
 		_decide()
-	elif _in_danger():
-		_dir = -1
-	elif not foe.is_down() and _at_range():
-		_dir = 0
-		_next = minf(_next, pause.x)
+	else:
+		var from := _danger()
+		if from != null:      # away from him
+			_dir = -1 if (from.ground_x() - me.ground_x()) * me.facing >= 0.0 else 1
+		elif not foe.is_down() and _at_range():
+			_dir = 0
+			_next = minf(_next, pause.x)
 	if not me.busy:
 		me.walk(_dir)
 
 
 func _decide() -> void:
+	_choose_foe()
 	var gap := foe.ground_x() - me.ground_x()
 	var dist := absf(gap)
 	var ahead := gap * me.facing >= 0.0
@@ -97,6 +114,25 @@ func _decide() -> void:
 		_dir = -1 if rng.randf() < 0.75 else 0
 	elif rng.randf() < 0.4:
 		_dir = -1 if rng.randf() < 0.5 else 1
+
+
+func _choose_foe() -> void:
+	if foes.size() < 2:
+		return
+	var best := INF
+	var before := foe
+	for f in foes:
+		var gap := f.ground_x() - me.ground_x()
+		var cost := absf(gap) + rng.randf() * WHIM
+		if gap * me.facing < 0.0:
+			cost += TURN_COST
+		if f.is_down():
+			cost += DOWN_COST
+		if f != before:
+			cost += CHANGE_COST
+		if cost < best:
+			best = cost
+			foe = f
 
 
 ## Walking has brought him to a good distance: closing in or backing out of a clinch.
@@ -129,17 +165,21 @@ func _pick(side: String, dist: float) -> StringName:
 	return _last
 
 
-## The other one has started a technique that will reach. Decided once per technique.
-func _in_danger() -> bool:
-	if not foe.busy or foe.is_down():
-		_dodged = &""
-		return false
-	if _dodged == foe.current:
-		return false
-	_dodged = foe.current
-	if not reach.has(String(foe.current)):
-		return false
-	var gap := me.ground_x() - foe.ground_x()
-	var i := roundi(absf(gap) / HitTest.STEP)
-	var side := "front" if gap * foe.facing >= 0.0 else "back"
-	return i < HitTest.STEPS and reach[String(foe.current)][side][i] != HitTest.MISS and rng.randf() < caution
+## Someone has started a technique that will reach him, and he backs off from it
+## (null = no). Decided once per technique.
+func _danger() -> Karateka:
+	for f in foes:
+		if not f.busy or f.is_down():
+			_seen.erase(f)
+			continue
+		if _seen.get(f, &"") == f.current:
+			continue
+		_seen[f] = f.current
+		if not reach.has(String(f.current)):
+			continue
+		var gap := me.ground_x() - f.ground_x()
+		var i := roundi(absf(gap) / HitTest.STEP)
+		var side := "front" if gap * f.facing >= 0.0 else "back"
+		if i < HitTest.STEPS and reach[String(f.current)][side][i] != HitTest.MISS and rng.randf() < caution:
+			return f
+	return null
