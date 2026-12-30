@@ -5,8 +5,10 @@ extends Karateka
 ## out sideways = half point, raised = full point or win.
 
 const FADE := 0.18
-## distance from the body of the fighter he points at, room at the edges
+## distance from the body of the fighter he points at, room he needs at least
+## next to anyone, room at the edges
 const BESIDE := 165.0
+const ROOM := 90.0
 const EDGE := 130.0
 const WIDTH := 1920.0
 
@@ -57,8 +59,10 @@ func _place_beside(target: Vector2, others: Array[Vector2], beside := BESIDE) ->
 	for x in range(int(EDGE), int(WIDTH - EDGE) + 1, 5):
 		var side := 1 if 2.0 * x > target.x + target.y else -1
 		var cost := absf(_gap(x, target) - beside)
+		if beside > 0.0:
+			cost += maxf(ROOM - _gap(x, target), 0.0) * 8.0
 		for o in others:
-			cost += maxf(BESIDE - _gap(x, o), 0.0) * 4.0
+			cost += maxf(BESIDE - _gap(x, o), 0.0) + maxf(ROOM - _gap(x, o), 0.0) * 8.0
 			if beside > 0.0 and side * (o.x + o.y - target.x - target.y) > 0.0:
 				cost += 40.0
 		if cost < best:
