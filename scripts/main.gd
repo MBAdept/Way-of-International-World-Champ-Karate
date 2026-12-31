@@ -12,7 +12,7 @@ extends Node2D
 ##        Tab = switch moveset, G = drawn / Blender look, T = slow motion,
 ##        H = hit points, 1-5 = the fighter is hit, F11 = fullscreen
 ##        K = levels / free fight / training, R = start again, L = move list,
-##        PageUp / PageDown = other level, P = demo (in a fight the computer
+##        PageUp / PageDown = other level, M = music on / off, P = demo (in a fight the computer
 ##        takes over the player)
 ## Command line (after "--"):  --level=<n>   --free   --solo   --watch   --demo
 ##        --drawn   --shots=<directory>
@@ -132,6 +132,7 @@ func _register_inputs() -> void:
 		"kk_fire": [KEY_SPACE, KEY_CTRL, KEY_J, KEY_X],
 		"kk_set": [KEY_TAB], "kk_look": [KEY_G], "kk_slow": [KEY_T], "kk_points": [KEY_H], "kk_demo": [KEY_P],
 		"kk_fullscreen": [KEY_F11], "kk_fight": [KEY_K], "kk_restart": [KEY_R], "kk_list": [KEY_L],
+		"kk_music": [KEY_M],
 		"kk_level_up": [KEY_PAGEUP], "kk_level_down": [KEY_PAGEDOWN],
 	}
 	for action: String in keys:
@@ -212,6 +213,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		campaign.begin(campaign.index + 1, campaign.total)
 	elif event.is_action_pressed("kk_level_down") and play == "levels":
 		campaign.begin(campaign.index - 1, campaign.total)
+	elif event.is_action_pressed("kk_music"):
+		stage.music.toggle()
 	elif event.is_action_pressed("kk_list"):
 		show_list = not show_list
 	elif event.is_action_pressed("kk_points"):

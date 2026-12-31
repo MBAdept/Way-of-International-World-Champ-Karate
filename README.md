@@ -15,11 +15,16 @@ werden nicht verwendet.
 
 ![Ein Level mit Schiedsrichter](docs/screenshot_level.jpg)
 
+![Level 5: Platz vor der Kathedrale von Sevilla](docs/screenshot_sevilla_tag.jpg)
+
+![Level 6: derselbe Platz am Abend](docs/screenshot_sevilla_abend.jpg)
+
 ![Dreikampf](docs/screenshot_dreikampf.jpg)
 
 ![Alle Gegner](docs/gegner.jpg)
 
-Level 1 mit Übergang zu Level 2 (beide Figuren vom Computer gesteuert):
+Level 5 und 6 in Sevilla, mit Musik (vom Computer gespielt):
+[docs/sevilla.mp4](docs/sevilla.mp4). Level 1 mit Übergang zu Level 2 (beide Figuren vom Computer gesteuert):
 [docs/level.mp4](docs/level.mp4). Drei Runden Dreikampf (Level 16 und 24, alle
 vom Computer gesteuert): [docs/dreikampf.mp4](docs/dreikampf.mp4). Freier Kampf: [docs/fight.mp4](docs/fight.mp4),
 [Bild](docs/screenshot_fight.jpg).
@@ -54,6 +59,7 @@ zum [freien Kampf](#kampf) und weiter zum Training ohne Gegner.
 | L | Tafel mit allen Techniken ein / aus (verdeckt den linken Teil der Matte) |
 | 1 – 5 | Treffer einstecken (nicht in den Leveln): Kopf, Bauch, Sturz rückwärts, Beine weggefegt, Sturz nach vorn |
 | P | Kampf: der Computer spielt auch die eigene Figur. Training: Demo aller Techniken beider Movesets und der Treffer |
+| M | Musik aus / ein |
 | F11 | Vollbild |
 
 Die Eingaben gelten relativ zur Blickrichtung: „vorwärts“ ist dort, wohin die
@@ -273,7 +279,7 @@ Alles Veränderliche steht in drei Dateien:
 |---|---|
 | [`data/levels.json`](data/levels.json) | Spielmodi mit ihren Regeln, darunter die Liste der Level |
 | [`data/opponents.json`](data/opponents.json) | Gegner: Farbname, Gi-Farbe, [Aussehen](#aussehen-der-gegner), Verhalten |
-| [`data/stages.json`](data/stages.json) | Schauplätze: Szene, Farben |
+| [`data/stages.json`](data/stages.json) | Schauplätze: Szene, Farben oder Bild, Musik |
 
 Ein Level übernimmt alle Werte seines Modus und kann jeden davon überschreiben:
 
@@ -297,8 +303,62 @@ Ein Level übernimmt alle Werte seines Modus und kann jeden davon überschreiben
 | `pace` | Dauer der Ansagen in Sekunden |
 | `texts` | Wortlaut der Ansagen; im Dreikampf setzt das Spiel für `{player}`, `{a}`, `{b}`, `{better}` und `{worse}` die Gi-Farben ein |
 
-Reihenfolge und Anzahl der Level ergeben sich aus der Liste. Ein neuer
-Schauplatz ist eine eigene Szene, die in `stages.json` eingetragen wird.
+Reihenfolge und Anzahl der Level ergeben sich aus der Liste.
+
+### Schauplätze und Musik
+
+| Level | Schauplatz | Musik |
+|---|---|---|
+| 1 – 4 | Dojo am Morgen, Mittag, Abend und bei Nacht | – |
+| 5 | Sevilla: Platz vor der Kathedrale am Tag | Flamenco |
+| 6 | derselbe Platz am Abend | läuft aus Level 5 weiter |
+| 7 – 30 | bisher wieder das Dojo | – |
+
+Ein Schauplatz ist ein Eintrag in `stages.json`. Es gibt zwei Arten:
+
+- `dojo.tscn`: gezeichneter Raum, unter `look` stehen nur Farben.
+- `picture.tscn`: ein Bild mit ein paar bewegten Einzelheiten. Für einen neuen
+  Ort reichen damit ein Bild und ein Eintrag:
+
+```json
+"sevilla_abend": {"name": "Sevilla am Abend", "scene": "res://scenes/stages/picture.tscn",
+  "music": "res://assets/music/sevilla.ogg",
+  "look": {"picture": "res://assets/stages/sevilla_abend.jpg", "origin": [-320, 0], "lamps": [[585, 504, 46]]}}
+```
+
+| Wert in `look` | Bedeutung |
+|---|---|
+| `picture`, `origin` | das Bild und der Punkt der Spielfläche (1920 × 1080), an dem seine linke obere Ecke liegt; darüber hinaus wird es gespiegelt fortgesetzt |
+| `lamps` | flackernder Lichtschein: x, y, Radius |
+| `water` | Wasserstrahlen des Brunnens: x, y, Größe |
+| `birds` | Anzahl der Vögel am Himmel |
+| `dim` | Färbung des Hintergrunds, nicht der Figuren |
+
+Die Füße der Kämpfer stehen auf y = 900, ein Meter sind dort 200 Pixel.
+
+`music` läuft in Schleife. Hat der nächste Level dasselbe Stück, spielt es ohne
+Unterbrechung weiter, sonst wird es ausgeblendet ([`music.gd`](scripts/music.gd)).
+
+**Bild von Sevilla neu erzeugen.** Der Platz ist ein eigenes 3D-Modell, das
+[`tools/stages/sevilla.py`](tools/stages/sevilla.py) in Blender aufbaut;
+[`paint.py`](tools/stages/paint.py) malt Himmel und Pinselstrich dazu. Es ist
+kein maßstäblicher Nachbau, sondern für die Spielansicht zusammengerückt.
+
+```bash
+python tools/stages/sevilla.py day      # oder night; --scale 0.45 --samples 16 für eine Vorschau
+python tools/stages/paint.py day
+```
+
+**Musik neu abmischen.** [`flamenco_mix.py`](tools/music/flamenco_mix.py) legt
+eigene Trommeln (Cajón, tiefe Trommel, Klatschen, Absätze) genau auf den Takt
+der Aufnahme (148 Schläge pro Minute), zieht den Bass zusammen und schneidet
+eine nahtlose Schleife von 88 Takten. `--hard` ergibt eine noch härtere Fassung.
+
+```bash
+ffmpeg -i Aufnahme.mp3 -ar 44100 -ac 2 aufnahme.wav
+python3 tools/music/flamenco_mix.py aufnahme.wav mix.wav
+ffmpeg -i mix.wav -c:a libvorbis -q:a 5 assets/music/sevilla.ogg
+```
 
 ### Aussehen der Gegner
 
@@ -664,14 +724,16 @@ Aufstehen, die erst danach entstanden sind. Mit `-- --drawn` startet die Demo gl
 ## Stand und offene Punkte
 
 - Die Highscoreliste ist nur ein Platzhalter.
-- Alle Schauplätze sind bisher derselbe Dojo zu vier Tageszeiten.
+- Eigene Orte gibt es bisher für Level 1 – 4 (Dojo) und 5 – 6 (Sevilla). Ab
+  Level 7 wird wieder im Dojo gekämpft, dort läuft noch keine Musik.
 - Gegner unterscheiden sich in Gi-Farbe, Frisur, Bart und Hautton. Körperbau
   und Kleidung sind bei allen gleich, auch beim Schiedsrichter.
 - Eigene Köpfe haben die Gegner nur im Blender-Aussehen, nicht im gezeichneten.
 - Der Computer hält keine Technik, wechselt nicht direkt in eine andere und
   benutzt die halbe Drehung aus dem hohen Fußstoß nicht. Ein
   stehengelassenes Bein hält niemanden auf, der Gegner läuft durch es hindurch.
-- Es fehlen noch: Block, Sieg- und Niederlage-Posen, Ton.
+- Es fehlen noch: Block, Sieg- und Niederlage-Posen, Geräusche für Treffer und
+  Ansagen.
 - Treffer, Stürze, Verbeugung und die halbe Drehung aus dem hohen Fußstoß gibt
   es nur als Blender-Bilder. Im
   gezeichneten Aussehen wechselt die Figur dafür kurz zum Blender-Sprite.

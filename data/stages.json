@@ -1,5 +1,5 @@
 {
-  "_comment": "Schauplätze. scene = Szene, die den Hintergrund zeichnet; alles unter look bekommt sie über apply(look). Farben als r, g, b (und Deckkraft) von 0 bis 1. dim färbt den ganzen Hintergrund, nicht die Figuren.",
+  "_comment": "Schauplätze. scene = Szene, die den Hintergrund zeichnet; alles unter look bekommt sie über apply(look) – was darin stehen kann, steht im Kopf des jeweiligen Skripts. music = Musikstück, läuft in Schleife; ohne Eintrag ist es still. Farben als r, g, b (und Deckkraft) von 0 bis 1. dim färbt den ganzen Hintergrund, nicht die Figuren.",
   "default": "dojo_mittag",
   "stages": {
     "dojo_morgen": {"name": "Dojo am Morgen", "scene": "res://scenes/stages/dojo.tscn",
@@ -8,6 +8,13 @@
     "dojo_abend":  {"name": "Dojo am Abend", "scene": "res://scenes/stages/dojo.tscn",
       "look": {"paper": [0.98, 0.58, 0.32], "light": [1.0, 0.55, 0.25, 0.30], "wall": [0.38, 0.30, 0.30], "dim": [0.95, 0.86, 0.84]}},
     "dojo_nacht":  {"name": "Dojo bei Nacht", "scene": "res://scenes/stages/dojo.tscn",
-      "look": {"paper": [0.42, 0.52, 0.74], "light": [0.60, 0.74, 1.0, 0.18], "wall": [0.24, 0.28, 0.38], "dim": [0.66, 0.72, 0.92]}}
+      "look": {"paper": [0.42, 0.52, 0.74], "light": [0.60, 0.74, 1.0, 0.18], "wall": [0.24, 0.28, 0.38], "dim": [0.66, 0.72, 0.92]}},
+    "sevilla_tag": {"name": "Sevilla · Platz vor der Kathedrale", "scene": "res://scenes/stages/picture.tscn", "music": "res://assets/music/sevilla.ogg",
+      "look": {"picture": "res://assets/stages/sevilla_tag.jpg", "origin": [-320, 0], "birds": 6,
+        "water": [[585, 690, 25.0]]}},
+    "sevilla_abend": {"name": "Sevilla am Abend", "scene": "res://scenes/stages/picture.tscn", "music": "res://assets/music/sevilla.ogg",
+      "look": {"picture": "res://assets/stages/sevilla_abend.jpg", "origin": [-320, 0],
+        "water": [[585, 690, 25.0]],
+        "lamps": [[585, 504, 46], [617, 539, 34], [570, 537, 34], [554, 542, 34], [599, 544, 34], [1420, 608, 21], [1580, 591, 29], [355, 602, 24], [150, 560, 42], [2150, 554, 44]]}}
   }
 }

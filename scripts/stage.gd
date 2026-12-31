@@ -1,16 +1,18 @@
 class_name Stage
 extends Node2D
 ## Holds the backdrop of the current level. Which scene draws it, and in which
-## colours, is listed in data/stages.json.
+## colours, is listed in data/stages.json, and so is its music.
 
 const STAGES_PATH := "res://data/stages.json"
 
 var current := ""
+var music := Music.new()
 var _data: Dictionary = {}
 var _backdrop: Node = null
 
 
 func _ready() -> void:
+	add_child(music)
 	_data = JSON.parse_string(FileAccess.get_file_as_string(STAGES_PATH))
 	show_stage(_data["default"])
 
@@ -35,6 +37,7 @@ func show_stage(id: String) -> void:
 	add_child(_backdrop)
 	if _backdrop.has_method("apply"):
 		_backdrop.apply(entry.get("look", {}))
+	music.change(entry.get("music", ""))
 
 
 func title() -> String:
