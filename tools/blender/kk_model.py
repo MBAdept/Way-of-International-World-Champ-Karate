@@ -55,7 +55,7 @@ PID = {
     "jacket": 1, "sleeve_L": 2, "sleeve_R": 3, "pants_L": 4, "pants_R": 5,
     "belt": 6, "lapel": 7, "skin_head": 8, "skin_chest": 9, "arm_L": 10,
     "arm_R": 11, "leg_L": 12, "leg_R": 13, "hair": 14, "eye": 15, "brow": 16,
-    "lapel_under": 17, "belt_end": 18, "ear": 19,
+    "lapel_under": 17, "belt_end": 18, "ear": 19, "yoke_L": 20, "yoke_R": 21,
 }
 
 
@@ -319,6 +319,7 @@ def aux_material(pid):
     nt.links.new(mr.outputs["Result"], comb.inputs["Y"])
     nt.links.new(comb.outputs["Vector"], em.inputs["Color"])
     nt.links.new(em.outputs["Emission"], out.inputs["Surface"])
+    m.cycles.emission_sampling = "NONE"         # flat colours, not lamps: saves most of the time
     _aux_cache[pid] = m
     return m
 
@@ -334,6 +335,7 @@ BONES = [
     ("chest", "chest", "neck", "spine", False),
     ("neck", "neck", "head", "chest", False),
     ("head", "head", "head_top", "neck", False),
+    ("deltoid", "shoulder", "neck", "chest", True),         # follows the arm half way, see kk_pose
     ("upper_arm", "shoulder", "elbow", "chest", True),
     ("forearm", "elbow", "wrist", "upper_arm", True),
     ("hand", "wrist", "hand_end", "forearm", True),
@@ -689,16 +691,38 @@ def build_legs(cx):
            rigid("hips"), ["gi"], ["pants_L"], subsurf=1)
 
 
+# The sleeve does not end at the shoulder: from the armpit upwards its rings fan
+# out around ARMPIT (|y|, z) and run on over the shoulder until they disappear
+# under the collar.  On the way the cloth changes from the arm to the chest, so
+# a raised arm lifts the shoulder instead of turning in it like a ball joint.
+ARMPIT = (0.113, 1.352)
+# angle of the fan, distance of the outer edge from ARMPIT, half depth, |y| shift
+YOKE = Pchip(np.array([0.0, 25.0, 50.0, 75.0, 90.0, 105.0]),
+             np.array([(0.146, 0.077), (0.152, 0.080), (0.156, 0.080), (0.156, 0.076), (0.160, 0.071), (0.168, 0.062)]))
+YOKE_SEAM = 1.285       # above this the sleeve gets no ink line towards the jacket
+
+
+def shoulder_weights(sname):
+    """Upper sleeve: arm -> deltoid -> chest around the fan, below it the elbow."""
+    elbow = limb_weights("upper_arm." + sname, "forearm." + sname, 1.165, 0.065)
+
+    def fn(co):
+        if co[2] < ARMPIT[1] - 0.06:
+            return elbow(co)
+        u, v = abs(co[1]) - ARMPIT[0], co[2] - ARMPIT[1]
+        a = math.degrees(math.atan2(v, max(u, 1e-4))) if v > 0.0 else v / 0.06 * 12.0
+        a += 50.0 * math.exp(-(math.hypot(u, v) / 0.045) ** 2)      # the armpit stays with the body
+        c = 2.0 * smooth((a + 12.0) / 96.0)
+        return {"upper_arm." + sname: max(1.0 - c, 0.0), "chest": max(c - 1.0, 0.0), "deltoid." + sname: 1.0 - abs(c - 1.0)}
+    return fn
+
+
 def build_arms(cx):
     n = 30
     for sname, side in SIDES:
         y = J["shoulder"][1] * side
         sec = Sections([
-            (1.512, -0.002, y * 0.985, 0.030, 0.028, 2.0),
-            (1.496, -0.002, y * 0.99, 0.056, 0.050, 2.0),
-            (1.470, 0.000, y, 0.073, 0.064, 2.0),
-            (1.425, 0.000, y, 0.081, 0.070, 2.0),
-            (1.340, 0.000, y, 0.076, 0.068, 2.0),
+            (1.352, 0.000, y, 0.077, 0.070, 2.0),
             (1.240, 0.000, y, 0.071, 0.066, 2.0),
             (1.165, 0.000, y, 0.069, 0.066, 2.0),
             (1.090, 0.000, y, 0.072, 0.069, 2.0),
@@ -707,24 +731,37 @@ def build_arms(cx):
         fold = SNoise(31 + (side > 0), 6, 34.0)
 
         def mod(z, phi, x, yy, fold=fold, side=side):
-            on = smooth((1.47 - z) / 0.07)
+            on = smooth((1.40 - z) / 0.07)
             k = 0.0045 * fold((x, yy, z * 1.5))
             k += 0.0060 * math.sin(5.0 * phi - 9.0 * z + 2.0 * side + 1.2 * math.sin(9.0 * z))
             k += 0.0075 * math.exp(-((z - 1.175) / 0.065) ** 2) * math.sin(70.0 * z + 1.8 * math.cos(phi))
             return k * on
 
         b = Builder()
-        zs = zrange(1.015, 1.512, 0.02)
+        zs = zrange(1.015, ARMPIT[1], 0.02)
         rings = [b.ring(sec.ring(z, n, mod)) for z in zs]
+        inner = 0.005
+        for a in zrange(10.0, 105.0, 10.0):
+            out, rx = YOKE(a)
+            c, r = (out + inner) * 0.5, (out - inner) * 0.5
+            ca, sa = math.cos(math.radians(a)), math.sin(math.radians(a))
+            ring = []
+            for j in range(n):      # same order of points as in Sections.ring
+                phi = 2.0 * math.pi * j / n
+                d = c + r * math.sin(phi) * side
+                ring.append((rx * math.cos(phi), (ARMPIT[0] + d * ca) * side, ARMPIT[1] + d * sa))
+            rings.append(b.ring(ring))
         for r0, r1 in zip(rings, rings[1:]):
             b.bridge(r0, r1)
-        b.cap(rings[-1], (-0.002, y * 0.98, 1.520), flip=True)
+        out, _rx = YOKE(105.0)
+        d = (out + inner) * 0.5
+        b.cap(rings[-1], (0.0, (ARMPIT[0] + d * math.cos(math.radians(110.0))) * side, ARMPIT[1] + d * math.sin(math.radians(110.0))), flip=True)
         lip1 = b.ring(sec.ring(1.011, n, None, grow=-0.010))
         lip2 = b.ring(sec.ring(1.085, n, None, grow=-0.022))
         b.bridge(lip1, rings[0])
         b.bridge(lip2, lip1)
-        cx.add("sleeve_" + sname, b, limb_weights("upper_arm." + sname, "forearm." + sname, 1.165, 0.065),
-               ["gi"], ["sleeve_" + sname])
+        cx.add("sleeve_" + sname, b, shoulder_weights(sname), ["gi", "gi"], ["sleeve_" + sname, "yoke_" + sname],
+               face_slot=lambda c: 1 if c.z > YOKE_SEAM else 0)
 
         # forearm
         fsec = Sections([

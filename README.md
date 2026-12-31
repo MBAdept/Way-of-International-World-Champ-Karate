@@ -26,8 +26,10 @@ vom Computer gesteuert): [docs/dreikampf.mp4](docs/dreikampf.mp4). Freier Kampf:
 Training ohne Gegner: [Bild](docs/screenshot.png).
 Alle Techniken in Bewegung: [docs/demo.mp4](docs/demo.mp4) (Demo-Modus mit
 beiden Movesets). Nur die Treffer und Stürze: [docs/hits.mp4](docs/hits.mp4).
-Alle Gegner im Einsatz: [docs/gegner.mp4](docs/gegner.mp4). Die übrigen Videos
-sind älter und zeigen noch alle Gegner mit demselben Kopf.
+Alle Gegner im Einsatz: [docs/gegner.mp4](docs/gegner.mp4). Der Fußstoß vorwärts
+aus der Nähe: [docs/front_kick.mp4](docs/front_kick.mp4). Die übrigen Videos
+sind älter und zeigen noch alle Gegner mit demselben Kopf, die früheren
+Schultern und den früheren Fußstoß vorwärts.
 
 ## Ausprobieren
 
@@ -591,9 +593,9 @@ python tools/blender/heads.py pack
 Es kennt dieselben Schalter und dazu `--layers bald,hair.tail`. Zwischenbilder
 liegen in `build/heads/`, das Ergebnis in `assets/heads/`.
 
-Ein kompletter Render dauert auf 4 CPU-Kernen etwa eine Stunde (Cycles auf der
-CPU, eine GPU wird nicht benötigt), die Köpfe mit `--shard 0/4 --threads 1` bis
-`--shard 3/4 --threads 1` gleichzeitig etwa 25 Minuten.
+Ein kompletter Render der Figur dauert auf 4 CPU-Kernen etwa eine halbe Stunde,
+wenn vier Teile gleichzeitig laufen (`--shard 0/4 --threads 1` bis
+`--shard 3/4 --threads 1`), die Köpfe ebenso. Eine GPU wird nicht benötigt.
 
 | Datei | Inhalt |
 |---|---|
@@ -610,6 +612,12 @@ Anpassungen:
 
 - **Neue oder geänderte Technik:** in `kk_moves.py` Schlüsselposen eintragen,
   dann `render` und `pack`. Es werden nur die geänderten Bilder neu gerendert.
+  Arme und Beine lassen sich als Richtung vorgeben (`arm_to`, `leg_to`), beim
+  Fußstoß vorwärts zum Beispiel wie auf einem Zifferblatt: Trittbein kurz vor 3,
+  vorderer Arm kurz nach 3, hinterer Arm auf 7, Standbein auf halb 6.
+- **Schultern:** Der Ärmel läuft über die Schulter bis unter den Kragen. Den
+  Übergang trägt der Hilfsknochen `deltoid`, der dem Arm zur Hälfte folgt und
+  sich beim Heben mit anhebt (`_deltoid` in `kk_pose.py`).
 - **Farben von Gi und Gürtel:** `make_materials()` in `kk_model.py`.
 - **Frisuren und Bärte:** `kk_heads.py`, je Stil eine kurze Funktion und ein
   Eintrag in `HAIR` oder `BEARD`. Danach `heads.py render` und `heads.py pack`.

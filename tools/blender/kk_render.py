@@ -29,6 +29,12 @@ LINE_GROUP[16] = 8
 LINE_GROUP[17] = 7      # both lapels
 LINE_GROUP[18] = 6      # belt ends == belt
 LINE_GROUP[19] = 8      # ears
+# [a, b]: do two groups get a line where they meet?  Cloth that runs over the
+# shoulder (yoke) goes over into jacket and sleeve without one.
+LINE = ~np.eye(32, dtype=bool)
+for _yoke, _sleeve in ((20, 2), (21, 3)):
+    for _other in (1, _sleeve):
+        LINE[_yoke, _other] = LINE[_other, _yoke] = False
 
 
 class Stage:
@@ -151,14 +157,10 @@ class Stage:
                 for i, nm in enumerate(ob["kk_keep"]):
                     me.materials[i] = bpy.data.materials[nm]
 
-    def render(self, path_prefix, floor_z=0.0, aux=True):
+    def render(self, path_prefix, floor_z=0.0):
+        """<path_prefix>_a.png (part ids, depth) and _b.png (the picture)."""
         sc = self.scene
         self.floor.location.z = floor_z
-        sc.render.filepath = path_prefix + "_b.png"
-        sc.render.image_settings.color_depth = "8"
-        bpy.ops.render.render(write_still=True)
-        if not aux:
-            return
         keep = (sc.cycles.samples, sc.cycles.use_denoising, sc.view_settings.view_transform,
                 sc.cycles.filter_width, sc.cycles.use_adaptive_sampling)
         self._swap(True)
@@ -169,11 +171,22 @@ class Stage:
         sc.view_settings.view_transform = "Raw"
         sc.render.image_settings.color_depth = "16"
         sc.render.filepath = path_prefix + "_a.png"
+        sc.render.use_border = False
         bpy.ops.render.render(write_still=True)
         self._swap(False)
         (sc.cycles.samples, sc.cycles.use_denoising, sc.view_settings.view_transform,
          sc.cycles.filter_width, sc.cycles.use_adaptive_sampling) = keep
+        # the slow pass only where the fighter is
+        ys, xs = np.where(_load(path_prefix + "_a.png", raw=True)[..., 3] > 0.0)
+        w, h, m = self.w * self.ss, self.h * self.ss, 8
+        sc.render.border_min_x, sc.render.border_max_x = max(xs.min() - m, 0) / w, min(xs.max() + 1 + m, w) / w
+        sc.render.border_min_y, sc.render.border_max_y = max(h - ys.max() - 1 - m, 0) / h, min(h - ys.min() + m, h) / h
+        sc.render.use_border = True
+        sc.render.use_crop_to_border = False
         sc.render.image_settings.color_depth = "8"
+        sc.render.filepath = path_prefix + "_b.png"
+        bpy.ops.render.render(write_still=True)
+        sc.render.use_border = False
 
 
 # ---------------------------------------------------------------------------
@@ -234,7 +247,7 @@ def postprocess(prefix, ss, outline=True, lines=True):
                 both = cov & (pn > 0)
                 # ink goes on the pixel that lies behind
                 step = both & (dn < depth - 0.030)
-                idl = both & (pn != pid) & (dn <= depth + 1e-4)
+                idl = both & LINE[pid, pn] & (dn <= depth + 1e-4)
                 edge = np.maximum(edge, step.astype(np.float64))
                 edge = np.maximum(edge, idl.astype(np.float64) * 0.85)
         edge = _dilate(edge, 1.0 * ss / 2.0)

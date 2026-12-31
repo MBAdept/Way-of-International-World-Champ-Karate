@@ -243,15 +243,16 @@ def _tilted(lean, dx, dy, dz):
     return Matrix.Rotation(math.radians(-lean), 3, "Y") @ Vector((dx, dy, dz))
 
 
-def stand_on(p, side, slack=0.003):
-    """Shift the pelvis so that the hip joint is right above the ankle of the
-    standing leg and that leg is straight."""
+def stand_on(p, side, slack=0.003, slope=0.0):
+    """Shift the pelvis so that the standing leg is straight and the hip joint
+    right above its ankle, or behind it by `slope` degrees (foot put forward)."""
     f = resolve(p)["foot_" + side]
     j = _joint(p, "hipj", side)
     h = p["hips"]
-    h["x"] += f["x"] - j.x
+    a = math.radians(slope)
+    h["x"] += f["x"] - math.sin(a) * (LEG - slack) - j.x
     h["y"] += f["y"] - j.y
-    h["z"] += f["z"] + LEG - slack - j.z
+    h["z"] += f["z"] + math.cos(a) * (LEG - slack) - j.z
     return p
 
 
@@ -259,18 +260,19 @@ BODY_YAW = -84.0        # pelvis and chest opened to the camera
 STAND_YAW = -12.0       # standing foot: toes towards the opponent, seen from the side
 
 
-def _side_on(lean, hip_part=0.9, head_part=0.9, head_yaw=-22.0, stand_yaw=None):
+def _side_on(lean, hip_part=0.9, head_part=0.9, head_yaw=-22.0, stand_yaw=None, stand_x=0.0, slope=0.0):
     """Standing on the right leg under the middle of the stance, body opened to
     the camera and tipped back by `lean` degrees (the pelvis takes `hip_part`
     of it, the head `head_part`).  The standing foot points at the opponent
-    unless `stand_yaw` turns it."""
+    unless `stand_yaw` turns it; stand_x, slope: where it stands and how far the
+    leg slants forward."""
     p = P(S, hips=dict(x=0.0, y=0.0, **tilt(BODY_YAW, lean * hip_part)), chest=tilt(BODY_YAW, lean),
           head=tilt(head_yaw, lean * head_part),
-          foot_R=dict(x=0.0, y=0.0, yaw=STAND_YAW, pitch=0.0, pole=(1.0, -0.4, 0.0)))
+          foot_R=dict(x=stand_x, y=0.0, yaw=STAND_YAW, pitch=0.0, pole=(1.0, -0.4, 0.0)))
     if stand_yaw is not None:           # standing foot pivoted, the knee follows the toes
         y = math.radians(stand_yaw)
         p["foot_R"].update(yaw=stand_yaw, pole=(math.cos(y), math.sin(y), 0.0))
-    return stand_on(p, "R")
+    return stand_on(p, "R", slope=slope)
 
 
 def _cross_guard(p, lean=0.0):
@@ -281,15 +283,19 @@ def _cross_guard(p, lean=0.0):
 
 
 # knee up towards the opponent, foot hanging below it, body upright
-CHAMBER = _cross_guard(leg_to(_side_on(0.0), "L", elev=-54.0, over=0.61,
-                              pitch=28.0, yaw=-15.0, toe=0.0, pole=(1.0, -0.1, 0.8)))
+def _chamber(**stand):
+    return _cross_guard(leg_to(_side_on(0.0, **stand), "L", elev=-54.0, over=0.61,
+                               pitch=28.0, yaw=-15.0, toe=0.0, pole=(1.0, -0.1, 0.8)))
+
+
+CHAMBER = _chamber()
 
 
 _KICK_T = (0.10, 0.15, 0.25, 0.40, 0.50, 0.55, 0.70)
 
 
-def _kick_keys(half, kick, kick2, turned=None):
-    poses = (CHAMBER, half, kick, kick2, half, CHAMBER, S)
+def _kick_keys(half, kick, kick2, turned=None, chamber=CHAMBER):
+    poses = (chamber, half, kick, kick2, half, chamber, S)
     if turned is not None:
         poses = [turned(q) for q in poses]
     return [K(t, q) for t, q in zip(_KICK_T, poses)]
@@ -343,10 +349,31 @@ def _push_kick(elev, lean, arm_elev, turn=0.0, **body):
     return _roll_leg(p, "L", elev, turn)
 
 
-FK_HALF = _push_half(-22.0, 48.0, 16.0, turn=40.0)
-FK_KICK = _push_kick(8.0, 80.0, 18.0, turn=90.0)
-FK_KICK2 = _push_kick(7.0, 81.0, 18.0, turn=90.0)
-move("front_kick", [K(0.0, S)] + _kick_keys(FK_HALF, FK_KICK, FK_KICK2),
+# front kick, seen as a clock face around hip and shoulders: kicking leg just
+# before 3, lead arm stretched out over it just after 3, rear arm stretched out
+# to 7, standing leg slanting forward to half past 5 with the toes turned the
+# same way.  The foot is put down further in front, so the hip (and with it the
+# reach) stays over the middle of the stance while the body leans back.
+FK_STAND = 0.238
+
+
+def _front_body(slope, lean, toes, lead, rear, over=1.4):
+    p = _side_on(lean, hip_part=0.7, head_part=0.3, head_yaw=-55.0, stand_yaw=toes, stand_x=FK_STAND, slope=slope)
+    arm_to(p, "L", elev=lead, azim=-6.0, over=over, pole=(0.0, -0.3, -1.0), twist=0.0)
+    return arm_to(p, "R", elev=rear, azim=180.0, over=over, pole=(-0.7, -0.5, 0.0), twist=0.0)
+
+
+def _front_kick(lean, elev):
+    p = leg_to(_front_body(15.0, lean, -70.0, -5.0, -60.0), "L", elev=elev, flex=0.0, **SOLE_FOOT)
+    return _roll_leg(p, "L", elev, 90.0)
+
+
+FK_CHAMBER = _chamber(stand_x=FK_STAND, slope=12.0)
+FK_HALF = _roll_leg(leg_to(_front_body(11.0, 50.0, -42.0, 0.0, -68.0, over=0.93), "L", elev=-22.0, over=0.92, flex=12.0,
+                           yaw=0.0, roll=0.0, toe=0.0, pole=(0.25, -0.1, 1.0)), "L", -22.0, 40.0)
+FK_KICK = _front_kick(84.0, 8.0)
+FK_KICK2 = _front_kick(85.0, 7.0)
+move("front_kick", [K(0.0, S)] + _kick_keys(FK_HALF, FK_KICK, FK_KICK2, chamber=FK_CHAMBER),
      strike=dict(limb="ball_L", t=(0.25, 0.40)), label="Fußstoß vorwärts")
 
 _HK_BODY = dict(hip_part=0.72, fist=(0.04, -0.06, -0.47))     # rear arm hangs almost straight

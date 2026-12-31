@@ -20,7 +20,7 @@ bone matrices of the Blender armature.
 import copy
 import math
 
-from mathutils import Matrix, Vector
+from mathutils import Matrix, Quaternion, Vector
 
 from kk_model import BONES, FOREARM, J, SHIN, SIDES, THIGH, UPPER_ARM, jv
 
@@ -214,6 +214,23 @@ def _limb(S, target, a, b, pole, rest, rest_upper, rest_lower):
     return Du, Dl, E, Tc, over
 
 
+def _deltoid(chest, arm, side):
+    """The shoulder between chest and upper arm: half of the arm's rotation
+    (swing and twist apart), and it rises with the arm."""
+    joint = jv("shoulder", side)
+    R = (chest.inverted() @ arm).to_3x3()
+    down = Vector((0.0, 0.0, -1.0))
+    d = (R @ down).normalized()
+    swing = down.rotation_difference(d)
+    q = swing.inverted() @ R.to_quaternion()
+    twist = 2.0 * math.atan2(q.z, q.w)
+    twist = (twist + math.pi) % (2.0 * math.pi) - math.pi
+    half = Quaternion().slerp(swing, 0.5) @ Quaternion((0.0, 0.0, 1.0), twist * 0.5)
+    up = 1.0 + d.z                                      # 0 hanging, 1 level, 2 straight up
+    lift = Vector((0.0, -0.012 * side * max(up - 1.0, 0.0), 0.024 * up))
+    return chest @ T(joint + lift) @ half.to_matrix().to_4x4() @ T(-joint)
+
+
 def solve(pose, travel=False, warn=None):
     """Return ({bone: 4x4 delta}, info) for a resolved pose."""
     D = {}
@@ -236,6 +253,7 @@ def solve(pose, travel=False, warn=None):
         Du, Dl, E, W, over = _limb(S, Vector((a["x"], a["y"], a["z"])), UPPER_ARM, FOREARM, a["pole"],
                                    _REST_ARM, jv("shoulder", side), jv("elbow", side))
         D["upper_arm." + sname], D["forearm." + sname] = Du, Dl
+        D["deltoid." + sname] = _deltoid(D["chest"], Du, side)
         D["hand." + sname] = Dl @ about(jv("wrist", side), Rz(a["twist"]))
         info["wrist_" + sname], info["elbow_" + sname] = W, E
         info["fist_" + sname] = D["hand." + sname] @ (jv("wrist", side) + Vector((0, 0, -0.06)))

@@ -127,7 +127,7 @@ def lines(a):
             pn, dn = np.roll(pid, sgn, axis=axis), np.roll(depth, sgn, axis=axis)
             both = cov & (pn > 0)
             step = both & (dn < depth - 0.030)
-            idl = both & (pn != pid) & (dn <= depth + 1e-4)
+            idl = both & kr.LINE[pid, pn] & (dn <= depth + 1e-4)
             edge = np.maximum(edge, np.maximum(step * 1.0, idl * 0.85))
     edge = np.clip(kr._blur(kr._dilate(edge, 1.0 * SS / 2.0), 1) * 1.25, 0.0, 1.0)
     grown = kr._blur(kr._dilate(cov.astype(np.float64), 1.4 * SS), 1)
@@ -219,9 +219,6 @@ def cmd_render(args):
         stage.scene.render.threads_mode = "FIXED"
         stage.scene.render.threads = args.threads
     heads = kk_heads.Heads(char)
-    for ob in char["parts"]:            # flat colours, not lamps: saves most of the time
-        for pid in ob["kk_ids"]:
-            kk_model.aux_material(int(pid)).cycles.emission_sampling = "NONE"
     cam = Camera(stage)
     src = _source_hashes()
     tmp = os.path.join(CACHE, "tmp_%d" % os.getpid())
