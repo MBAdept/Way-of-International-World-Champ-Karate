@@ -151,7 +151,7 @@ func _draw_help() -> void:
 	var size := get_size()
 	var help := "Pfeile/WASD: Richtung   Leertaste/Strg: Feuer   K: Level spielen   G: Aussehen   T: Zeitlupe   H: Trefferpunkte   1–5: Treffer einstecken   P: Demo   M: Musik   V: Klänge   F11: Vollbild"
 	if main.fight.active:
-		help = "Pfeile/WASD: Richtung   Leertaste/Strg: Feuer   Tab: %s   L: Techniktafel   R: neuer Kampf   K: Training   U: Übung   B: Bewegung   N: Abstand   G: Aussehen   T: Zeitlupe   P: Computer   M/V: Musik/Klänge" % main.set_label()
+		help = "Pfeile/WASD: Richtung   Leertaste/Strg: Feuer   Tab: %s   L: Techniktafel   R: neuer Kampf   K: Training   U: Übung   B: Bewegung   N: Abstand   G: Aussehen   T: Zeitlupe   P: Computer   M/V: Ton" % main.set_label()
 	if main.play == "levels":
 		help = "Pfeile/WASD: Richtung   Leertaste/Strg: Feuer   Tab: %s   L: Techniktafel   R: Level neu   Bild↑/↓: Level   K: freier Kampf   B: Bewegung   N: Abstand   G: Aussehen   T: Zeitlupe   P: Computer   M/V: Ton" % main.set_label()
 	if main.play == "timing":

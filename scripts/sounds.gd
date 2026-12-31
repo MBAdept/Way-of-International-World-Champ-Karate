@@ -26,6 +26,10 @@ var muted := false:
 		muted = value
 		AudioServer.set_bus_mute(AudioServer.get_bus_index(BUS), value)
 
+## Without a window (tests) nothing is really played. Such runs show thousands of
+## pictures per second, and the engine frees the volume of a playing sound two
+## pictures after a change, even if its mixer is still reading it: a rare crash.
+var _silent := DisplayServer.get_name() == "headless"
 var _fight: Fight
 var _files: Dictionary = {}      # group -> [[stream, lead, name], ...]
 var _last: Dictionary = {}       # group -> index played last
@@ -210,7 +214,8 @@ func _start(p: AudioStreamPlayer2D, pick: Array, volume: float, pitch: float) ->
 	p.stream = pick[0]
 	p.volume_db = volume
 	p.pitch_scale = pitch * (0.6 if _fight.player.time_scale < 0.5 else 1.0)      # slow motion
-	p.play()
+	if not _silent:
+		p.play()
 
 
 ## The first idle one; if all are busy the one that has played longest.

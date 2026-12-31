@@ -122,6 +122,22 @@ des Blatts.
 
 ![Alle Gegner](../../docs/gegner_gezeichnet.jpg)
 
+## Schiedsrichter
+
+`referee/` enthält den Schiedsrichter: der ältere Bruder des Kämpfers in Schwarz,
+mit langen weißen Haaren und großem Bart. `stand.jpg` ist das Ausgangsbild, die
+übrigen sind Bearbeitungen davon mit jeweils anderer Armhaltung (Seedream 5.5,
+zusammen 13,5 Credits). [`tools/characters/referee.py`](../../tools/characters/referee.py)
+stellt sie frei, richtet sie aufeinander aus und schreibt die Spritebilder:
+
+```bash
+python3 tools/characters/referee.py
+```
+
+```bash
+python3 tools/motion_test/pack_drawn.py
+```
+
 ## Neu erzeugen
 
 ```bash
