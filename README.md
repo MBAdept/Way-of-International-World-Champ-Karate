@@ -33,7 +33,8 @@ werden nicht verwendet.
 
 [Dieselben Gegner im Blender-Aussehen](docs/gegner.jpg).
 
-Level 9 und 10 in Machu Picchu, mit Musik und Klängen (vom Computer gespielt):
+Level 1 bis 4 in den Dojos, mit Musik und Klängen (vom Computer gespielt):
+[docs/dojo.mp4](docs/dojo.mp4). Level 9 und 10 in Machu Picchu:
 [docs/machu_picchu.mp4](docs/machu_picchu.mp4). Level 7 und 8 in Krakau:
 [docs/krakau.mp4](docs/krakau.mp4). Bisherige und neue Bewegung übereinander, in
 Echtzeit und Zeitlupe: [docs/bewegung_vergleich.mp4](docs/bewegung_vergleich.mp4).
@@ -351,6 +352,7 @@ Ein Level übernimmt alle Werte seines Modus und kann jeden davon überschreiben
 |---|---|
 | `mode` | `duel` = Zweikampf (wenn nichts angegeben ist), `melee` = Dreikampf |
 | `opponent`, `opponents` | der Gegner, im Dreikampf die beiden von links nach rechts |
+| `music` | Musik in diesem Level, statt der des Schauplatzes; so klingt dasselbe Dojo in Level 1 anders als in Level 3 |
 | `brain` | Verhalten der Gegner in diesem Level, statt der Werte aus `opponents.json` |
 | `time` | Sekunden auf der Uhr |
 | `win_at` | Punkte, mit denen die Runde zu Ende ist |
@@ -367,7 +369,8 @@ Reihenfolge und Anzahl der Level ergeben sich aus der Liste.
 
 | Level | Schauplatz | Musik |
 |---|---|---|
-| 1 – 4 | Dojo am Morgen, Mittag, Abend und bei Nacht | – |
+| 1 – 2 | Dojo am Morgen und am Mittag | „Dojo 2“, mit langem Aufbau |
+| 3 – 4 | Dojo am Abend und bei Nacht | „Dojo 1“ |
 | 5 | Sevilla: Platz vor der Kathedrale am Tag | Flamenco |
 | 6 | derselbe Platz am Abend | läuft aus Level 5 weiter |
 | 7 | Krakau: Platz vor dem Barbakan am Tag | Mazurka |
@@ -458,6 +461,19 @@ vierten Takt mit einem Wirbel und haben zwei Abschnitte, in denen sie im
 Vordergrund stehen. Auch die Drums der Aufnahme klingen in diesen beiden Tönen
 nach. Die Schleife ist 100 Takte lang (150,9 s) und liegt in
 `assets/music/peru.ogg`.
+
+[`dojo_mix.py`](tools/music/dojo_mix.py) bereitet die beiden Dojo-Stücke vor.
+Hier kommt nichts dazu und nichts weg: Sie werden nur so laut wie die anderen
+Stücke, in den Höhen etwas klarer und bekommen eine Schleife. Ihr Anfang läuft
+genau einmal, danach wiederholt sich nur der Hauptteil:
+
+| Datei | Level | Anfang | Schleife |
+|---|---|---|---|
+| `assets/music/dojo_2.ogg` | 1 – 2 | 33,0 s | 120,0 s |
+| `assets/music/dojo_1.ogg` | 3 – 4 | 44,8 s | 89,6 s |
+
+Der Beginn der Schleife steht in den Importeinstellungen der Datei
+(`loop_offset`, im Godot-Editor unter „Import“).
 
 ### Klänge
 
@@ -919,7 +935,7 @@ gezeichnete Köpfe aus ihren Charakterblättern. Den Stand je Animation zeigt di
 - Die Highscoreliste ist nur ein Platzhalter.
 - Eigene Orte gibt es bisher für Level 1 – 4 (Dojo), 5 – 6 (Sevilla), 7 – 8
   (Krakau) und 9 – 10 (Machu Picchu). Ab Level 11 wird wieder im Dojo gekämpft,
-  dort läuft noch keine Musik.
+  dort läuft noch keine Musik, auch im Training nicht.
 - Gegner unterscheiden sich in Gi-Farbe, Frisur, Bart und Hautton. Körperbau
   und Kleidung sind bei allen gleich.
 - Die gezeichneten Köpfe kennen vier Ansichten und einen Gesichtsausdruck. Die

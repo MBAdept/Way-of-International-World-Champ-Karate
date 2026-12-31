@@ -21,23 +21,23 @@ func has_stage(id: String) -> bool:
 	return (_data["stages"] as Dictionary).has(id)
 
 
-## "" = the default stage.
-func show_stage(id: String) -> void:
+## "" = the default stage. piece = music to play instead of that of the stage.
+func show_stage(id: String, piece := "") -> void:
 	if not has_stage(id):
 		if id != "":
 			push_warning("unknown stage: " + id)
 		id = _data["default"]
+	var entry: Dictionary = _data["stages"][id]
+	music.change(piece if piece != "" else entry.get("music", ""))
 	if id == current:
 		return
 	current = id
-	var entry: Dictionary = _data["stages"][id]
 	if _backdrop != null:
 		_backdrop.queue_free()
 	_backdrop = (load(entry["scene"]) as PackedScene).instantiate()
 	add_child(_backdrop)
 	if _backdrop.has_method("apply"):
 		_backdrop.apply(entry.get("look", {}))
-	music.change(entry.get("music", ""))
 
 
 func title() -> String:

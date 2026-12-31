@@ -1,0 +1,44 @@
+"""Prepares the two dojo tracks for the game. Nothing is added and nothing taken
+out: they only become as loud as the other songs, a little clearer in the
+treble, and get a seam that cannot be heard.
+
+    python3 -I tools/music/dojo_mix.py 1|2 IN.wav OUT.wav
+
+IN.wav: 44.1 kHz stereo, 16 bit. Each track begins with its own intro, which
+plays once. After that only the part from FROM to TO repeats. The two places
+sound nearly alike (same bar of the same phrase), and the last moment before TO
+glides into the moment before FROM. OUT.wav ends at TO; the game has to jump
+back to FROM (loop_offset in the .import file of the finished .ogg).
+"""
+import os
+import sys
+
+import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import flamenco_mix as mix  # noqa: E402
+from flamenco_mix import SR  # noqa: E402
+
+# seconds: 150 bpm in 4/4, 56 bars / 120 bpm in 3/4, 80 bars
+SEAMS = {"1": (44.831, 134.419), "2": (33.023, 153.025)}
+GLIDE = 0.120
+LOUD = {"1": -14.0, "2": -13.3}        # dB RMS before the limiter, so that both reach -12 LUFS like the other songs
+
+
+def main():
+    which, src, out = sys.argv[1:4]
+    a, b = (int(round(t * SR)) for t in SEAMS[which])
+    x = mix.load(src)
+    x = mix.curve(x, [(25, -30), (35, 0), (1500, 0), (3000, 1.5), (6000, 3.5), (11000, 5.0), (12500, 0)])
+    k = int(GLIDE * SR)
+    w = np.linspace(0, 1, k)[:, None]
+    y = x[:b].copy()
+    y[-k:] = y[-k:] * np.cos(w * np.pi / 2) + x[a - k:a] * np.sin(w * np.pi / 2)
+    y *= 10 ** (LOUD[which] / 20) / 10 ** (mix.db(y) / 20)
+    y = mix.limit(y)
+    y[:int(0.004 * SR)] *= np.linspace(0, 1, int(0.004 * SR))[:, None]
+    mix.save(out, y)
+    print("dojo %s: %.3f s, loop from %.6f s, %.1f dB RMS, peak %.2f" % (which, len(y) / SR, a / SR, mix.db(y), np.abs(y).max()))
+
+
+main()

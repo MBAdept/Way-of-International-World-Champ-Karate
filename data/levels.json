@@ -1,5 +1,5 @@
 {
-  "_comment": "Spielmodi und Level. start_x = Startplätze in px von 1920 (480 und 1440 = 25 und 75 Prozent der Bildbreite), start_x_near = die früheren, engeren zum Vergleich (Taste N). Ein Level übernimmt alle Werte seines Modus und kann jeden davon überschreiben, zum Beispiel {\"opponent\": \"braun\", \"stage\": \"dojo_abend\", \"time\": 45}. Mit brain bekommen alle Gegner des Levels ein eigenes Verhalten (siehe opponents.json). Reihenfolge der Liste = Reihenfolge im Spiel. opponent und opponents stehen in opponents.json, stage in stages.json, script ist das Ablaufskript des Modus (scripts/modes).",
+  "_comment": "Spielmodi und Level. start_x = Startplätze in px von 1920 (480 und 1440 = 25 und 75 Prozent der Bildbreite), start_x_near = die früheren, engeren zum Vergleich (Taste N). Ein Level übernimmt alle Werte seines Modus und kann jeden davon überschreiben, zum Beispiel {\"opponent\": \"braun\", \"stage\": \"dojo_abend\", \"time\": 45}. Mit brain bekommen alle Gegner des Levels ein eigenes Verhalten (siehe opponents.json). Reihenfolge der Liste = Reihenfolge im Spiel. opponent und opponents stehen in opponents.json, stage in stages.json, music ersetzt die Musik des Schauplatzes, script ist das Ablaufskript des Modus (scripts/modes).",
   "modes": {
     "duel": {
       "name": "Zweikampf",
@@ -53,10 +53,10 @@
   },
   "default_mode": "duel",
   "levels": [
-    {"opponent": "gruen",     "stage": "dojo_morgen"},
-    {"opponent": "ocker",     "stage": "dojo_mittag"},
-    {"opponent": "violett",   "stage": "dojo_abend"},
-    {"opponent": "braun",     "stage": "dojo_nacht"},
+    {"opponent": "gruen",     "stage": "dojo_morgen", "music": "res://assets/music/dojo_2.ogg"},
+    {"opponent": "ocker",     "stage": "dojo_mittag", "music": "res://assets/music/dojo_2.ogg"},
+    {"opponent": "violett",   "stage": "dojo_abend", "music": "res://assets/music/dojo_1.ogg"},
+    {"opponent": "braun",     "stage": "dojo_nacht", "music": "res://assets/music/dojo_1.ogg"},
     {"opponent": "petrol",    "stage": "sevilla_tag"},
     {"opponent": "kupfer",    "stage": "sevilla_abend"},
     {"opponent": "oliv",      "stage": "krakau_tag"},

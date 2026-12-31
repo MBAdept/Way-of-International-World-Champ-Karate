@@ -46,7 +46,7 @@ func begin(i: int, score := 0) -> void:
 	index = clampi(i, 0, levels.size() - 1)
 	total = score
 	var cfg := level(index)
-	stage.show_stage(cfg.get("stage", ""))
+	stage.show_stage(cfg.get("stage", ""), cfg.get("music", ""))
 	cfg["title"] = "Level %d" % (index + 1)
 	cfg["place"] = stage.title()
 	fight.set_opponents(cfg.get("opponents", [cfg.get("opponent")]), cfg.get("brain", {}))

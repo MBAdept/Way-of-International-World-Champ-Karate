@@ -1,7 +1,8 @@
 class_name Music
 extends AudioStreamPlayer
 ## Music of the stages, looped. The same piece simply plays on when the next
-## stage uses it too, otherwise it fades out.
+## stage uses it too, otherwise it fades out. A piece with an intro repeats from
+## its loop_offset on (set in the import settings of the file).
 
 ## leaves room for the sounds of the fight, which also push it back a little
 ## while they last (compressor of the bus, default_bus_layout.tres)

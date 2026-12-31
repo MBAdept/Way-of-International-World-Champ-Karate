@@ -53,9 +53,35 @@ func _initialize() -> void:
 	await wait(100)                             # the last music fades out
 	for i in 4:
 		check(String(main.campaign.level(i)["stage"]).begins_with("dojo"), "level %d not in the dojo" % (i + 1))
+	for i in main.campaign.levels.size():
+		var own: String = main.campaign.level(i).get("music", "")
+		check(own == "" or ResourceLoader.exists(own), "level %d: its music is missing" % (i + 1))
+	# levels 1 to 4: the levels bring their own music into the silent dojo
+	main.set_play("levels", 0)
+	await wait(5)
+	check(st.current == "dojo_morgen" and mu.playing and mu.piece.ends_with("dojo_2.ogg"), "level 1: %s %s" % [st.current, mu.piece])
+	check(mu.get_playback_position() < 1.0, "level 1 does not begin with the intro")
+	var build := mu.stream as AudioStreamOggVorbis
+	check(build.loop and build.loop_offset > 1.0 and build.loop_offset < build.get_length() - 10.0, "level 1: the intro would repeat")
+	await create_timer(0.6, true, false, true).timeout
+	var at := mu.get_playback_position()
+	await tap(KEY_PAGEUP)
+	check(st.current == "dojo_mittag" and mu.stream == build and mu.get_playback_position() >= at, "music restarted between 1 and 2")
+	await tap(KEY_PAGEUP)
+	check(st.current == "dojo_abend" and mu.playing and mu.piece.ends_with("dojo_1.ogg"), "level 3: %s %s" % [st.current, mu.piece])
+	var second := mu.stream as AudioStreamOggVorbis
+	check(second.loop and second.loop_offset > 1.0, "level 3: the intro would repeat")
+	await tap(KEY_PAGEUP)
+	check(st.current == "dojo_nacht" and mu.playing and mu.stream == second, "level 4: %s playing=%s" % [st.current, mu.playing])
+	# the same place without music of its own (level 2 and 12)
+	main.set_play("levels", 1)
+	await wait(5)
+	check(mu.playing, "level 2 is silent")
+	main.set_play("levels", 11)
+	await wait(100)
+	check(st.current == "dojo_mittag" and not mu.playing, "level 12: %s playing=%s" % [st.current, mu.playing])
 	main.set_play("levels", 3)
 	await wait(5)
-	check(st.current == "dojo_nacht" and not mu.playing, "level 4: %s playing=%s" % [st.current, mu.playing])
 	await tap(KEY_PAGEUP)
 	check(st.current == "sevilla_tag" and mu.playing, "level 5: %s playing=%s" % [st.current, mu.playing])
 	check((mu.stream as AudioStreamOggVorbis).loop, "no loop")
