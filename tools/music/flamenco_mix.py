@@ -23,13 +23,27 @@ BARS = 88
 R = np.random.default_rng(12)
 
 
-def tune(eighth, first, bars, sections, own_drums, recolour=None):
+def tune(eighth, first, bars, sections, own_drums, recolour=None, beats=None):
     """Set the script to another song (see mazurka_mix.py). own_drums may return
     a fourth track: a lead drum for which the music makes room. recolour changes
-    the sound of the recorded drums (see huayno_mix.py)."""
-    global E, BAR, FIRST, BARS, SECTIONS, drums, colour
+    the sound of the recorded drums (see huayno_mix.py). beats is for songs that
+    speed up and slow down: the time of every eighth from the first downbeat on
+    (see salegy_mix.py); the own drums then follow the recording."""
+    global E, BAR, FIRST, BARS, SECTIONS, drums, colour, BEATS
     E, BAR, FIRST, BARS, SECTIONS, drums = eighth, 8 * eighth, first, bars, sections, own_drums
     colour = recolour or colour
+    BEATS = None if beats is None else np.asarray(beats)[:8 * bars + 1] - beats[0]
+
+
+BEATS = None
+
+
+def when(t):
+    """Seconds on the even grid -> seconds in the recording, both from the first downbeat."""
+    if BEATS is None:
+        return t
+    turn, rest = np.divmod(t, BARS * BAR)
+    return turn * BEATS[-1] + np.interp(rest / E, np.arange(len(BEATS)), BEATS)
 
 
 def colour(own):
@@ -171,7 +185,7 @@ class Track:
         self.x = np.zeros((n, 2))
 
     def hit(self, y, t, gain=1.0, pan=0.0):
-        i = (int(round(t * SR)) + np.arange(len(y))) % len(self.x)
+        i = (int(round(when(t) * SR)) + np.arange(len(y))) % len(self.x)
         a = (pan + 1) * np.pi / 4
         self.x[i, 0] += y * gain * np.cos(a) * 1.414
         self.x[i, 1] += y * gain * np.sin(a) * 1.414
@@ -221,7 +235,7 @@ def played(hits):
     for lo, hi in ((5000, 11500), (35, 130)):
         e = (band(hits, lo, hi) ** 2).sum(1)
         c = np.r_[0, np.cumsum(e)]
-        at = lambda ms: (((np.arange(n) * E / 2 + ms / 1000) * SR).astype(int)).clip(0, len(e))
+        at = lambda ms: (((when(np.arange(n) * E / 2) + ms / 1000) * SR).astype(int)).clip(0, len(e))
         v = np.sqrt((c[at(45)] - c[at(-3)]).clip(0))
         out.append((v / np.percentile(v, 92)).clip(0, 1))
     return out
@@ -318,7 +332,7 @@ def level(n):
     """Loudness of the recording by section: quiet parts 4 dB down."""
     g = np.concatenate([np.full((b - a) * 8, 0.64 if k == "calm" else 0.80 if k == "build" else 1.0) for a, b, k in SECTIONS])
     g = np.convolve(np.r_[g[-1], g, g[0]], [0.25, 0.5, 0.25], "valid")
-    return np.interp(np.arange(n), (np.arange(len(g)) + 0.5) * E * SR, g)[:, None]
+    return np.interp(np.arange(n), when((np.arange(len(g)) + 0.5) * E) * SR, g)[:, None]
 
 
 def limit(x, ceiling=0.74):
@@ -346,7 +360,7 @@ def main():
     hard = "--hard" in sys.argv
     whole = load(src)
     hits = split(whole)
-    n = int(round(BARS * BAR * SR))
+    n = int(round((BARS * BAR if BEATS is None else BEATS[-1]) * SR))
     s = int(round(FIRST * SR))
     fade = int(0.030 * SR)
     w = np.linspace(0, 1, fade)[:, None]

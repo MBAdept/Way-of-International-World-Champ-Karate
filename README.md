@@ -33,6 +33,10 @@ werden nicht verwendet.
 
 ![Level 10: Machu Picchu am Abend](docs/screenshot_machu_picchu_abend.jpg)
 
+![Level 11: Madagaskar, Allee der Baobabs](docs/screenshot_madagaskar_tag.jpg)
+
+![Level 12: dieselbe Allee nachts unter der Milchstraße](docs/screenshot_madagaskar_nacht.jpg)
+
 ![Dreikampf](docs/screenshot_dreikampf.jpg)
 
 ![Alle Gegner im gezeichneten Aussehen](docs/gegner_gezeichnet.jpg)
@@ -40,7 +44,8 @@ werden nicht verwendet.
 [Dieselben Gegner im Blender-Aussehen](docs/gegner.jpg).
 
 Level 1 bis 4 im Dojo mit Gartenblick, mit Musik und Klängen (vom Computer gespielt):
-[docs/dojo.mp4](docs/dojo.mp4). Level 9 und 10 in Machu Picchu:
+[docs/dojo.mp4](docs/dojo.mp4). Level 11 und 12 in Madagaskar:
+[docs/madagaskar.mp4](docs/madagaskar.mp4). Level 9 und 10 in Machu Picchu:
 [docs/machu_picchu.mp4](docs/machu_picchu.mp4). Level 7 und 8 in Krakau:
 [docs/krakau.mp4](docs/krakau.mp4). Bisherige und neue Bewegung übereinander, in
 Echtzeit und Zeitlupe: [docs/bewegung_vergleich.mp4](docs/bewegung_vergleich.mp4).
@@ -384,7 +389,9 @@ Reihenfolge und Anzahl der Level ergeben sich aus der Liste.
 | 8 | derselbe Platz am Abend | läuft aus Level 7 weiter |
 | 9 | Machu Picchu: Terrasse über den Wolken am Tag | Huayno mit Bongos |
 | 10 | dieselbe Terrasse am Abend | läuft aus Level 9 weiter |
-| 11 – 30 | bisher wieder das Dojo, zu allen vier Zeiten | – |
+| 11 | Madagaskar: Allee der Baobabs am späten Nachmittag | Salegy mit Djemben |
+| 12 | dieselbe Allee nachts unter der Milchstraße | läuft aus Level 11 weiter |
+| 13 – 30 | bisher wieder das Dojo, zu allen vier Zeiten | – |
 
 Ein Schauplatz ist ein Eintrag in `stages.json`. Es gibt zwei Arten:
 
@@ -412,6 +419,10 @@ Ein Eintrag sieht so aus:
 | `petals` | fallende Blüten oder Blätter: Farben, Anzahl, Größe, Wind und die Öffnungen (`holes`: x, y, Breite, Höhe), durch die man sie sieht |
 | `glitter` | Glitzern auf dem Wasser: x, y, Breite, Höhe, Anzahl |
 | `falls` | laufende Fäden im Wasserfall: x, y, Breite, Höhe |
+| `stars` | funkelnde Sterne: x, y, Radius. `paint.py` gibt die hellsten des Bildes aus |
+| `meteors` | Bahnen für Sternschnuppen: x, y am Anfang und am Ende. Alle neun Sekunden fliegt eine |
+| `sparks` | aufsteigende Funken über einem Lagerfeuer: x, y, Höhe, Anzahl |
+| `fireflies` | Glühwürmchen: x, y, Breite, Höhe, Anzahl |
 | `dim` | Färbung des Hintergrunds, nicht der Figuren |
 
 Die Füße der Kämpfer stehen auf y = 900, ein Meter sind dort 200 Pixel.
@@ -429,8 +440,9 @@ godot --headless --path . --fixed-fps 60 -s tools/tests/stages.gd
 **Bilder der Plätze neu erzeugen.** Die Plätze sind eigene 3D-Modelle, die
 [`dojo.py`](tools/stages/dojo.py),
 [`sevilla.py`](tools/stages/sevilla.py),
-[`krakau.py`](tools/stages/krakau.py) und
-[`machu_picchu.py`](tools/stages/machu_picchu.py) in Blender aufbauen;
+[`krakau.py`](tools/stages/krakau.py),
+[`machu_picchu.py`](tools/stages/machu_picchu.py) und
+[`madagaskar.py`](tools/stages/madagaskar.py) in Blender aufbauen;
 [`paint.py`](tools/stages/paint.py) malt Himmel und Pinselstrich dazu. Es sind
 keine maßstäblichen Nachbauten, sie sind für die Spielansicht zusammengerückt.
 Das Dojo ist frei erfunden: eine Holzhalle mit Papiertüren, Waffenständer,
@@ -441,7 +453,12 @@ Krakau zeigt den Barbakan, dahinter Florianstor, Stadtmauer und die Türme der
 Marienkirche. Machu Picchu zeigt links die Feldterrassen mit den strohgedeckten
 Wachhäusern, in der Mitte den Hügel mit dem Sonnenstein und den spitzen Berg über
 den Wolken, rechts die Häuser der Stadt. Am Rand steht eine Band mit Panflöte,
-Charango, Bongos und Trommel.
+Charango, Bongos und Trommel. Madagaskar zeigt eine sandige Allee aus 30 Baobabs,
+dazu Teiche mit Seerosen und Reihern, Zebus, einen Ochsenkarren und einen
+Verkaufsstand. Rechts spielt eine Band mit Djemben, Akkordeon, Kabosy (einer
+kleinen Kastengitarre) und Rassel. Nachts brennen Fackeln und ein Lagerfeuer, und
+`paint.py` malt über das Ende der Allee die Milchstraße mit farbigen Nebeln und
+dunklen Staubbändern.
 
 ```bash
 python tools/stages/krakau.py day      # oder night; --scale 0.45 --samples 12 für eine Vorschau
@@ -481,6 +498,15 @@ vierten Takt mit einem Wirbel und haben zwei Abschnitte, in denen sie im
 Vordergrund stehen. Auch die Drums der Aufnahme klingen in diesen beiden Tönen
 nach. Die Schleife ist 100 Takte lang (150,9 s) und liegt in
 `assets/music/peru.ogg`.
+
+[`salegy_mix.py`](tools/music/salegy_mix.py) holt in der Salegy (rund 167 Schläge
+pro Minute) die afrikanischen Trommeln nach vorn. Es führt eine Djembe mit ihren
+drei Schlägen Bass, Ton und Slap, in den Schlussteilen antwortet eine zweite.
+Dazu spielen tiefe Fasstrommeln, eine eiserne Glocke, eine Rohrrassel und
+Klatschen. In den Soli und Übergängen rollt die Djembe in Sechsergruppen. Das
+Tempo dieser Aufnahme schwankt leicht. Deshalb sucht das Skript zuerst jedes
+Achtel in der Aufnahme und setzt die eigenen Schläge genau darauf, statt die
+Aufnahme zu dehnen. Die Schleife ist 88 Takte lang (126,3 s) und liegt in `assets/music/madagaskar.ogg`.
 
 [`dojo_mix.py`](tools/music/dojo_mix.py) bereitet die beiden Dojo-Stücke vor.
 Hier kommt nichts dazu und nichts weg: Sie werden nur so laut wie die anderen
@@ -954,8 +980,8 @@ gezeichnete Köpfe aus ihren Charakterblättern. Den Stand je Animation zeigt di
 
 - Die Highscoreliste ist nur ein Platzhalter.
 - Eigene Orte gibt es bisher für Level 1 – 4 (Dojo), 5 – 6 (Sevilla), 7 – 8
-  (Krakau) und 9 – 10 (Machu Picchu). Ab Level 11 wird wieder im Dojo gekämpft,
-  dort läuft noch keine Musik, auch im Training nicht.
+  (Krakau), 9 – 10 (Machu Picchu) und 11 – 12 (Madagaskar). Ab Level 13 wird
+  wieder im Dojo gekämpft, dort läuft noch keine Musik, auch im Training nicht.
 - Gegner unterscheiden sich in Gi-Farbe, Frisur, Bart und Hautton. Körperbau
   und Kleidung sind bei allen gleich.
 - Die gezeichneten Köpfe kennen vier Ansichten und einen Gesichtsausdruck. Die

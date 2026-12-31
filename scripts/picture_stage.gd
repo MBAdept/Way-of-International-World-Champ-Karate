@@ -15,12 +15,18 @@ extends Node2D
 ##              blossoms or leaves sailing down, seen only through the holes
 ##   glitter  = [[x, y, width, height, number], ...] sparkle on water
 ##   falls    = [[x, y, width, height], ...] threads running down a waterfall
+##   stars    = [[x, y, radius], ...] twinkling, on the bright stars of the picture
+##   meteors  = [[x, y, x, y], ...] paths of shooting stars, one now and then
+##   sparks   = [[x, y, height, number], ...] rising from a camp fire
+##   fireflies = [[x, y, width, height, number], ...]
 
 ## how far the backdrop reaches beyond the 1920 x 1080 canvas, for other
 ## window shapes; there the picture is continued mirrored
 const REACH := Rect2(-1600, -600, 5120, 2300)
 const GLOW := Color(1.0, 0.72, 0.36)
 const DROPS := 14
+const METEOR_EVERY := 9.0      # seconds
+const METEOR_TIME := 0.7
 
 var _look: Dictionary = {}
 var _picture: Texture2D
@@ -112,6 +118,44 @@ func _draw_garden() -> void:
 		_moving.draw_colored_polygon(turn * PackedVector2Array([Vector2(-1.0, 0.0), Vector2(-0.2, -0.55), Vector2(0.8, -0.35), Vector2(1.0, 0.1), Vector2(0.1, 0.5)]), Color(c[0], c[1], c[2], 0.92))
 
 
+## Night outside: stars, a shooting star now and then, sparks over the fire, fireflies.
+func _draw_night() -> void:
+	for i in (_look.get("stars", []) as Array).size():
+		var s: Array = _look["stars"][i]
+		var a := 0.5 + 0.5 * sin(_t * (1.3 + 0.17 * (i % 9)) + i * 1.9) * sin(_t * (0.53 + 0.07 * (i % 5)) + i)
+		var p := Vector2(s[0], s[1])
+		var r: float = s[2] * (3.0 + 3.5 * a)
+		_moving.draw_texture_rect(_glow, Rect2(p - Vector2(r, r), Vector2(2.0 * r, 2.0 * r)), false, Color(0.80, 0.90, 1.0, 0.10 + 0.75 * a * a))
+		if a > 0.72:      # four fine rays while it flares up
+			var ray := r * 2.2 * (a - 0.72) / 0.28
+			for d: Vector2 in [Vector2(ray, 0.0), Vector2(0.0, ray)]:
+				_moving.draw_line(p - d, p + d, Color(0.86, 0.93, 1.0, 0.5 * (a - 0.72) / 0.28), 1.0)
+	var paths: Array = _look.get("meteors", [])
+	if not paths.is_empty():
+		var u := fposmod(_t + 5.0, METEOR_EVERY) / METEOR_TIME
+		if u < 1.0:
+			var m: Array = paths[int((_t + 5.0) / METEOR_EVERY) % paths.size()]
+			var from := Vector2(m[0], m[1])
+			var to := Vector2(m[2], m[3])
+			var head := from.lerp(to, u)
+			var tail := from.lerp(to, maxf(0.0, u - 0.38))
+			var c := Color(0.90, 0.96, 1.0, sin(PI * u))
+			_moving.draw_polyline_colors(PackedVector2Array([tail, tail.lerp(head, 0.6), head]), PackedColorArray([Color(c, 0.0), Color(c, 0.35 * c.a), c]), 2.2, true)
+			_moving.draw_texture_rect(_glow, Rect2(head - Vector2(7.0, 7.0), Vector2(14.0, 14.0)), false, c)
+	for f: Array in _look.get("sparks", []):
+		for i in int(f[3]):
+			var u := fposmod(_t * (0.24 + 0.03 * (i % 5)) + i * 0.6180, 1.0)
+			var way := 5.0 + 26.0 * u
+			var p := Vector2(f[0] + way * sin(_t * (1.1 + 0.13 * (i % 4)) + i * 2.4) * 0.8 + 9.0 * sin(i * 5.1), f[1] - f[2] * u)
+			_moving.draw_circle(p, 1.7 - 0.9 * u, Color(1.0, 0.72 - 0.34 * u, 0.28 - 0.18 * u, 0.95 * (1.0 - u) * smoothstep(0.0, 0.08, u)))
+	for f: Array in _look.get("fireflies", []):
+		for i in int(f[4]):
+			var p := Vector2(f[0] + f[2] * (0.5 + 0.5 * sin(_t * (0.11 + 0.013 * (i % 7)) + i * 2.1)), f[1] + f[3] * (0.5 + 0.5 * sin(_t * (0.23 + 0.021 * (i % 5)) + i * 3.7)))
+			var a := pow(maxf(0.0, sin(_t * (1.0 + 0.11 * (i % 6)) + i * 1.7)), 3.0)
+			_moving.draw_texture_rect(_glow, Rect2(p - Vector2(9.0, 9.0), Vector2(18.0, 18.0)), false, Color(0.80, 1.0, 0.36, 0.55 * a))
+			_moving.draw_circle(p, 1.5, Color(0.94, 1.0, 0.62, a))
+
+
 ## Clouds drifting past, condors: far away, behind the lamps and birds.
 func _draw_far() -> void:
 	var mist: Dictionary = _look.get("mist", {})
@@ -138,6 +182,7 @@ func _draw_far() -> void:
 func _draw_details() -> void:
 	_draw_far()
 	_draw_garden()
+	_draw_night()
 	for i in (_look.get("lamps", []) as Array).size():
 		var l: Array = _look["lamps"][i]
 		var a := 0.30 + 0.035 * sin(_t * 2.3 + i * 1.7) + 0.02 * sin(_t * 9.1 + i * 2.9)

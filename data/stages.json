@@ -34,6 +34,17 @@
     "machu_picchu_abend": {"name": "Machu Picchu am Abend", "scene": "res://scenes/stages/picture.tscn", "music": "res://assets/music/peru.ogg",
       "look": {"picture": "res://assets/stages/machu_picchu_abend.jpg", "origin": [-320, 0],
         "mist": {"color": [0.62, 0.46, 0.66], "banks": [[560, 900, 90, 0.26, 7], [595, 700, 60, 0.22, -5]]},
-        "lamps": [[150, 628, 52], [690, 628, 52], [1330, 628, 52], [1935, 628, 52], [2380, 628, 52], [-250, 628, 52]]}}
+        "lamps": [[150, 628, 52], [690, 628, 52], [1330, 628, 52], [1935, 628, 52], [2380, 628, 52], [-250, 628, 52]]}},
+    "madagaskar_tag": {"name": "Madagaskar · Allee der Baobabs", "scene": "res://scenes/stages/picture.tscn", "music": "res://assets/music/madagaskar.ogg",
+      "look": {"picture": "res://assets/stages/madagaskar_tag.jpg", "origin": [-320, 0], "birds": 5, "glitter": [[1960, 710, 420, 22, 16], [-170, 714, 200, 20, 8]],
+        "mist": {"color": [1.0, 0.84, 0.62], "banks": [[656, 900, 40, 0.13, 12], [640, 1300, 70, 0.10, -8]]}}},
+    "madagaskar_nacht": {"name": "Madagaskar · Allee der Baobabs bei Nacht", "scene": "res://scenes/stages/picture.tscn", "music": "res://assets/music/madagaskar.ogg",
+      "look": {"picture": "res://assets/stages/madagaskar_nacht.jpg", "origin": [-320, 0],
+        "stars": [[1024, 134, 2.3], [946, 186, 2.0], [990, 316, 2.3], [1051, 302, 2.1], [812, 331, 2.2], [1021, 485, 2.2], [862, 503, 2.0], [841, 439, 1.9], [1177, 322, 1.9], [1443, 352, 2.2],
+          [1292, 405, 1.9], [785, 626, 2.0], [739, 29, 1.6], [719, 187, 1.3], [1145, 225, 1.5], [1172, 96, 1.3], [1342, 24, 1.8], [1884, 56, 1.5], [42, 380, 1.4], [4, 137, 1.8],
+          [2029, 232, 2.3], [2395, 383, 1.4], [-198, 251, 2.0], [-139, 509, 1.5]],
+        "meteors": [[1110, 150, 900, 260], [770, 150, 960, 235], [1890, 150, 1775, 225], [1545, 330, 1450, 420]],
+        "fireflies": [[-300, 650, 560, 90, 9], [1080, 650, 330, 60, 7], [1790, 650, 700, 90, 12]], "sparks": [[677, 684, 170, 14]],
+        "lamps": [[162, 590, 60], [1862, 592, 58], [552, 616, 38], [1316, 624, 32], [727, 634, 22], [1163, 638, 20], [799, 644, 15], [1078, 646, 13], [677, 700, 78]]}}
   }
 }

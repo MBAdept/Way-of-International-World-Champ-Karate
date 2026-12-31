@@ -1,12 +1,13 @@
 """Finish a rendered stage: painted sky, brushwork, colours.
 
-    /opt/bl/bin/python tools/stages/paint.py sevilla|krakau|machu_picchu day|night [small]
+    /opt/bl/bin/python tools/stages/paint.py sevilla|krakau|machu_picchu|madagaskar day|night [small]
     /opt/bl/bin/python tools/stages/paint.py dojo morning|noon|evening|night [small]
 
 Reads build/stages/<place>_<time>.png, writes assets/stages/<place>_<tag|abend>.jpg,
-for the dojo _morgen, _mittag, _abend, _nacht (with "small" only a preview next to
-the input).
+for the dojo _morgen, _mittag, _abend, _nacht, for Madagaskar _tag, _nacht (with
+"small" only a preview next to the input).
 """
+import math
 import os
 import sys
 
@@ -20,6 +21,9 @@ DARK = ("evening", "night")
 # sky of every place: seeds of the clouds, how much of them, colours by height
 # (0 = top, 1 = horizon), moon (column, height, radius of the full size picture).
 # "stars": times with stars and moon, if not every dark one
+# "names": endings of the files, if not NAME
+# "nebula": instead of moon and simple stars a Milky Way: two points of its middle line,
+# its width and the bright cloud on it (column, height, size), all in the full picture
 SKY = {
     "sevilla": {
         "seed": (9, 4), "cover": 0.50, "moon": (950, 270, 34),
@@ -44,6 +48,12 @@ SKY = {
         "night": [(0, (8, 12, 40)), (0.5, (14, 24, 70)), (0.75, (34, 48, 108)), (1.0, (76, 80, 140))],
         "glow": [(0, (80, 40, 90)), (0.5, (190, 84, 110)), (0.7, (255, 140, 96)), (1, (255, 200, 130))],
         "night_glow": [(0, (20, 28, 66)), (0.6, (50, 62, 118)), (1, (92, 96, 156))]},
+    "madagaskar": {
+        "seed": (71, 12), "cover": 0.53, "stars": (), "names": {"day": "_tag", "night": "_nacht"},
+        "nebula": {"line": ((800, 700), (1190, -60)), "width": 200, "heart": (965, 380, 260), "seed": 5},
+        "day": [(0, (52, 104, 172)), (0.35, (104, 156, 204)), (0.65, (188, 204, 206)), (0.85, (248, 214, 164)), (1.0, (255, 200, 132))],
+        "night": [(0, (6, 9, 30)), (0.4, (10, 19, 56)), (0.75, (20, 40, 92)), (0.92, (42, 66, 118)), (1.0, (74, 84, 126))],
+        "glow": [(0, (14, 20, 50)), (0.7, (30, 44, 88)), (1, (70, 72, 112))]},
 }
 
 
@@ -69,6 +79,67 @@ def gradient(y, stops):
 def smooth(a, lo, hi):
     t = np.clip((a - lo) / (hi - lo), 0, 1)
     return t * t * (3 - 2 * t)
+
+
+def nebula(h, w, look):
+    """The Milky Way: glowing clouds along a line, dark lanes of dust in them."""
+    k = w / 2880
+    (ax, ay), (bx, by) = look["line"]
+    Y, X = np.mgrid[:h, :w].astype(np.float32) / k
+    X -= 320                                             # canvas columns, as in the game
+    n = math.hypot(bx - ax, by - ay)
+    along, across = ((X - ax) * (bx - ax) + (Y - ay) * (by - ay)) / n, ((X - ax) * (by - ay) - (Y - ay) * (bx - ax)) / n
+
+    def noise(size, octaves, seed, folded=False):
+        """fbm, pulled out of shape by two others: threads instead of balls. folded: sharp ridges."""
+        m = int(120 * k)
+        a = np.pad(fbm(h, w, size * k, octaves, look["seed"] + seed, 1.0), m, mode="reflect") if m < min(h, w) else None
+        dx, dy = (((fbm(h, w, 190 * k, 4, look["seed"] + seed + q, 1.0) - 0.5) * 2.0 * m).astype(int) for q in (50, 51))
+        yy, xx = np.mgrid[:h, :w]
+        a = a[(yy + m + dy).clip(0, h + 2 * m - 1), (xx + m + dx).clip(0, w + 2 * m - 1)]
+        return 1 - np.abs(2 * a - 1) * 2.4 if folded else a
+
+    big, fine = noise(260, 7, 0), noise(90, 6, 1)
+    hx, hy, size = look["heart"]
+    heart = np.exp(-(((X - hx) / size) ** 2 + ((Y - hy) / size) ** 2))
+    wide = look["width"] * (0.80 + 0.55 * heart)
+    d = (across + 150 * (big - 0.5)) / wide
+    band = np.exp(-d * d)
+    cloud = band * (0.25 + 0.75 * smooth(0.55 * fine + 0.45 * big, 0.34, 0.68))
+    rift = np.exp(-((across + 130 * (noise(300, 5, 2) - 0.5) + 34 * np.sin(along / 120)) / (wide * 0.26)) ** 2)   # the long dark rift
+    dust = np.clip(rift * smooth(noise(130, 6, 3), 0.36, 0.60) * 0.95 + band * smooth(noise(120, 7, 4, True), 0.72, 0.98) * 0.55, 0, 0.88)
+    rose = band * smooth(noise(170, 6, 5), 0.52, 0.74) * (0.5 + 0.5 * fine)
+    warm = heart[..., None]
+    out = (np.exp(-(d / 2.3) ** 2) * 0.60)[..., None] * np.array([24, 44, 96])
+    out = out + (cloud * (1 - dust) * 0.80)[..., None] * (np.array([84, 112, 178]) * (1 - warm) + np.array([206, 166, 150]) * warm)
+    out = out + (rose * (1 - 0.6 * dust))[..., None] * np.array([124, 36, 88])
+    out = out + (np.exp(-(d / 0.45) ** 2) * heart * (1 - dust) * smooth(fine, 0.38, 0.66))[..., None] * np.array([70, 62, 54])
+    return out * smooth(1.18 - Y / 660, 0.10, 0.55)[..., None], band * (1 - 0.8 * dust)
+
+
+def starfield(h, w, look, free):
+    """Points of light where the sky is free, most of them in the Milky Way. Also returns the brightest: column, height (canvas), radius."""
+    k = w / 2880
+    r = np.random.default_rng(look["seed"] + 20)
+    _, band = nebula(h // 4, w // 4, look)
+    st, bright = np.zeros((h, w, 3), np.float32), []
+    tints = np.array([[0.80, 0.88, 1.0], [1.0, 1.0, 1.0], [1.0, 0.90, 0.74], [0.74, 0.84, 1.0]])
+    for x, y, b, keep, c in zip(r.uniform(4, w - 4, 15000), r.uniform(2, 650 * k, 15000), r.random(15000), r.random(15000), r.integers(0, 4, 15000)):
+        i, j = int(y), int(x)
+        if keep > 0.16 + 0.84 * band[min(i // 4, len(band) - 1), min(j // 4, band.shape[1] - 1)] or free[i, j] < 0.97:
+            continue
+        dim = 1 - 0.75 * max(0.0, y / (660 * k) - 0.45) / 0.55
+        size = (0.55 + 0.35 * b + (1.5 * (b - 0.985) / 0.015 if b > 0.985 else 0)) * max(k, 0.55)
+        power = (45 + 150 * b ** 3) * dim
+        q = int(size * 4) + 1
+        i0, i1, j0, j1 = max(i - q, 0), min(i + q + 1, h), max(j - q, 0), min(j + q + 1, w)
+        yy, xx = np.mgrid[i0:i1, j0:j1]
+        dd = (yy + 0.5 - y) ** 2 + (xx + 0.5 - x) ** 2
+        spot = np.exp(-dd / (2 * size * size)) + (0.16 * np.exp(-dd / (12 * size * size)) if b > 0.985 else 0)
+        st[i0:i1, j0:j1] += (spot * power)[..., None] * tints[c]
+        if b > 0.985:
+            bright.append((round(x / k) - 320, round(y / k), round(float(size / k), 1)))
+    return st * free[..., None], bright
 
 
 def sky(h, w, time, look):
@@ -99,6 +170,8 @@ def sky(h, w, time, look):
         lit = smooth(n - np.pad(n, ((dy, 0), (dx, 0)), mode="edge")[:h, :w], -0.05, 0.05)[..., None]
         col = np.array([206, 208, 222]) * (1 - lit) + np.array([255, 244, 224]) * lit
     s = s * (1 - a[..., None]) + col * a[..., None]
+    if night and "nebula" in look:
+        s += nebula(h, w, look["nebula"])[0]
     if stars:                                            # moon
         cx, cy, q = (c * w / 2880 for c in look["moon"])
         Y, X = np.mgrid[:h, :w]
@@ -139,7 +212,7 @@ def brush(img, r):
 def main():
     place, time, small = sys.argv[1], sys.argv[2], "small" in sys.argv
     night = time in DARK
-    tag = (DOJO if place == "dojo" else NAME)[time]
+    tag = (DOJO if place == "dojo" else SKY[place].get("names", NAME))[time]
     src = os.path.join(REPO, "build", "stages", "%s_%s%s.png" % (place, time, "_small" if small else ""))
     im = Image.open(src).convert("RGBA")
     w, h = im.size
@@ -152,6 +225,10 @@ def main():
         out = 255 - (255 - out.clip(0, 255)) * (1 - g / 255 * 0.5)
     r = max(1, round(w / 960))
     out = brush(out, r) * 0.75 + out * 0.25
+    if night and "nebula" in SKY[place]:                 # on top of the brushwork, it would wipe them away
+        stars, bright = starfield(h, w, SKY[place]["nebula"], 1 - al[..., 0])
+        out = out + stars
+        print("brightest stars:", sorted(bright, key=lambda q: -q[2])[:60])
     # a little contrast, more colour, darker towards the lower edge
     x = out / 255
     x = x + (0.10 if night else 0.14) * (x - x * x) * (2 * x - 1) * 4 * 0.5
