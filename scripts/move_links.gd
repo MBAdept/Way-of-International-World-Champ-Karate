@@ -13,7 +13,7 @@ const TIME := 0.7
 ## at most this many frames of the way back in a row
 const BACK := 3
 ## A jump of the whole body is more noticeable than one of an arm or leg.
-const BODY := {"hips": 3.0, "chest": 1.5, "head": 1.2}
+const BODY := {"hips": 3.2, "chest": 1.5, "head": 1.2}
 
 
 ## The technique stays in its end pose while the input is held, so it can be

@@ -26,10 +26,10 @@ vom Computer gesteuert): [docs/dreikampf.mp4](docs/dreikampf.mp4). Freier Kampf:
 Training ohne Gegner: [Bild](docs/screenshot.png).
 Alle Techniken in Bewegung: [docs/demo.mp4](docs/demo.mp4) (Demo-Modus mit
 beiden Movesets). Nur die Treffer und Stürze: [docs/hits.mp4](docs/hits.mp4).
-Alle Gegner im Einsatz: [docs/gegner.mp4](docs/gegner.mp4). Der Fußstoß vorwärts
-aus der Nähe: [docs/front_kick.mp4](docs/front_kick.mp4). Die übrigen Videos
-sind älter und zeigen noch alle Gegner mit demselben Kopf, die früheren
-Schultern und den früheren Fußstoß vorwärts.
+Alle Gegner im Einsatz: [docs/gegner.mp4](docs/gegner.mp4). Alle Tritte
+aus der Nähe: [docs/tritte.mp4](docs/tritte.mp4). Die Videos zu Level, Dreikampf,
+freiem Kampf, Demo und Treffern sind älter und zeigen noch alle Gegner mit
+demselben Kopf, die früheren Schultern und die früheren Tritte.
 
 ## Ausprobieren
 
@@ -73,8 +73,8 @@ Flick-Flack bleiben nicht stehen und beginnen immer aus der Grundstellung.
 
 **Halbe Drehung aus dem hohen Fußstoß:** Bleibt Feuer gedrückt und geht der
 Knüppel von vorwärts-unten nach rückwärts-unten, zieht die Figur das Bein an,
-dreht sich auf dem Standbein halb um die eigene Achse und tritt hoch in die
-Gegenrichtung ([Video](docs/drehkick.mp4)). Das geht beliebig oft
+dreht sich mit einem kleinen Hüpfer auf dem Standbein halb um die eigene Achse
+und tritt hoch in die Gegenrichtung ([Video](docs/drehkick.mp4)). Das geht beliebig oft
 hintereinander und auf der Stelle, jede Drehung zählt als eigener Tritt (Punkte
 wie der hohe Fußstoß). Auf dem Weg zur anderen Seite darf der Knüppel durch die
 Mitte gehen: „unten + Feuer“ gilt dabei erst, wenn er dort 0,15 s stehen bleibt.
@@ -134,24 +134,36 @@ Die Bewegungen sind bewusst steif und posenbetont gehalten:
   Schlüsselposen liegen 0,05 bis 0,10 s auseinander.
 - **Trefferpose:** schlagender Arm oder tretendes Bein sind durchgestreckt, der
   Rumpf bleibt in sich starr und lehnt sich als Ganzes zurück oder vor.
-- **Tritte:** mit dem vorderen (linken) Bein. Der hintere Fuß rückt als
-  Standbein unter den Körper, das Becken öffnet sich zur Kamera, das Knie kommt
+- **Tritte** ([Video](docs/tritte.mp4)): mit dem vorderen (linken) Bein. Der hintere Fuß rückt als
+  Standbein nach vorn, das Becken öffnet sich zur Kamera, das Knie kommt
   hoch, das Bein streckt durch, der Oberkörper geht weit in die Rücklage. Der
   Knick sitzt in der Taille, der Kopf bleibt aufrecht und schaut zum Gegner.
   Der Standfuß dreht während des Tritts auf dem Boden zur Kamera ein, das Knie
   folgt ihm (fester Stand, Fuß, Knie und Becken in einer Linie).
+  - *Haltung wie auf einem Zifferblatt*, der Gegner steht bei 3: Das Standbein
+    steht schräg auf halb 6, die Zehen zeigen in dieselbe Richtung. Der hintere
+    Arm ist als Gegengewicht auf 7 gestreckt, der vordere Arm am Trittbein
+    entlang:
+
+    | Tritt | Trittbein | vorderer Arm |
+    |---|---|---|
+    | tiefer Fußstoß | kurz vor 4 | halb 4 |
+    | Fußstoß vorwärts | kurz vor 3 | kurz nach 3 |
+    | gedrehter Seitstoß | kurz nach 2 | kurz vor 3 |
+    | hoher Fußstoß | halb 2 | halb 3 |
+
+    Der Standfuß steht bei allen Tritten auf derselben Stelle. Er bleibt also
+    stehen, wenn man direkt vom einen in den anderen wechselt.
   - *Fußstoß, hoher Fußstoß und tiefer Fußstoß* sind Stoßtritte mit der vollen
     Fußsohle (Zehen angezogen). In der Endphase dreht das ganze Bein in der
     Hüfte, sodass die Zehen zur Kamera zeigen (rund 90°, beim hohen Fußstoß
-    rund 75°), die Sohle bleibt zum Gegner gerichtet. Die hintere Faust bleibt
-    unten am Gürtel, beim tiefen Fußstoß sind die Unterarme vor dem Körper
-    gekreuzt. Linie Hüfte–Kopf: rund 60° (Fußstoß), 73° (hoher Fußstoß, fast
-    waagerecht), 27° (tiefer Fußstoß).
+    rund 75°), die Sohle bleibt zum Gegner gerichtet. Linie Hüfte–Kopf: rund
+    67° (Fußstoß), 75° (hoher Fußstoß, fast waagerecht), 33° (tiefer Fußstoß).
   - *Gedrehter Seitstoß zum Kopf:* volle Drehung auf dem Standfuß, das
     gestreckte Bein schwingt (von oben gesehen im Uhrzeigersinn) von der
     kamerafernen Seite heran und trifft die rechte Gesichtshälfte des Gegners
     mit dem Fußrücken. Der Fuß ist dazu gestreckt und das Bein so gedreht, dass
-    der Fußrücken in Schwungrichtung zeigt. Linie Hüfte–Kopf rund 67°.
+    der Fußrücken in Schwungrichtung zeigt. Linie Hüfte–Kopf rund 69°.
 - **Sprungtritt:** seitlicher Flugtritt – Oberkörper aufrecht und zur Kamera
   geöffnet, vorderes Bein waagerecht gestreckt, das andere Bein unter dem Körper
   angezogen, vorderer Arm über dem Trittbein, hintere Faust vor der Brust.
@@ -376,10 +388,10 @@ Drehungen steht der Gegner hinter dem Angreifer:
 |---|---|---|
 | Sprungtritt | 1,20–1,62 | 1,64 |
 | Fauststoß zum Kopf | 0,62–0,88 | 0,90 |
-| Fußstoß vorwärts | 0,88–1,14 | 1,16–1,18 |
-| Tiefer Fußstoß | 0,80–1,06, 1,10–1,30 | 1,08, 1,32 |
-| Hoher Fußstoß | 0,72–0,84 | 0,86–0,90 |
-| Halbe Drehung + hoher Fußstoß | 0,74–0,84 | 0,86–0,92 |
+| Fußstoß vorwärts | 0,88–1,16 | 1,18–1,20 |
+| Tiefer Fußstoß | 0,80–1,32 | 1,34 |
+| Hoher Fußstoß | 0,74–0,84 | 0,86–0,90 |
+| Halbe Drehung + hoher Fußstoß | 0,76–0,86 | 0,88–0,92 |
 | Fußfeger vorwärts | 0,38–1,56 | – |
 | Kniestand + Fauststoß zum Bauch | 0,64–0,90 | 0,92–0,94 |
 | Drehung + Fauststoß zum Bauch | 0,64–0,90 | 0,92–0,94 |
@@ -612,9 +624,8 @@ Anpassungen:
 
 - **Neue oder geänderte Technik:** in `kk_moves.py` Schlüsselposen eintragen,
   dann `render` und `pack`. Es werden nur die geänderten Bilder neu gerendert.
-  Arme und Beine lassen sich als Richtung vorgeben (`arm_to`, `leg_to`), beim
-  Fußstoß vorwärts zum Beispiel wie auf einem Zifferblatt: Trittbein kurz vor 3,
-  vorderer Arm kurz nach 3, hinterer Arm auf 7, Standbein auf halb 6.
+  Arme und Beine lassen sich als Richtung vorgeben (`arm_to`, `leg_to`). Die
+  gemeinsame Haltung aller Tritte steht in `_kick_body`.
 - **Schultern:** Der Ärmel läuft über die Schulter bis unter den Kragen. Den
   Übergang trägt der Hilfsknochen `deltoid`, der dem Arm zur Hälfte folgt und
   sich beim Heben mit anhebt (`_deltoid` in `kk_pose.py`).

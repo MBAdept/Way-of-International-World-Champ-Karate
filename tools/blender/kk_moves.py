@@ -288,32 +288,41 @@ def _chamber(**stand):
                                pitch=28.0, yaw=-15.0, toe=0.0, pole=(1.0, -0.1, 0.8)))
 
 
-CHAMBER = _chamber()
+# All standing kicks share one spot for the standing foot: put forward, so that
+# the leg slants (half past 5 on a clock face) while the hip - and with it the
+# reach - stays over the middle of the stance.  Going straight from one held
+# kick into another the foot does not move.
+STAND_X = 0.238
+CHAMBER = _chamber(stand_x=STAND_X, slope=12.0)
 
 
 _KICK_T = (0.10, 0.15, 0.25, 0.40, 0.50, 0.55, 0.70)
 
 
-def _kick_keys(half, kick, kick2, turned=None, chamber=CHAMBER):
-    poses = (chamber, half, kick, kick2, half, chamber, S)
+def _kick_keys(half, kick, kick2, turned=None):
+    poses = (CHAMBER, half, kick, kick2, half, CHAMBER, S)
     if turned is not None:
         poses = [turned(q) for q in poses]
     return [K(t, q) for t, q in zip(_KICK_T, poses)]
 
 
-# front and high kick: push kicks with the full sole.  The bend sits in the
-# waist (the pelvis tilts less than the chest), the head stays upright and
-# watches the opponent, the rear arm hangs down behind the body.  The standing
-# foot pivots on the ground until its toes point at the camera (grip).
+# The kicks as a clock face around hip and shoulders, opponent at 3: the lead arm
+# is stretched out along the kicking leg, the rear arm straight to 7 as a
+# counterweight, the standing leg slants to half past 5 with the toes turned the
+# same way.  The bend sits in the waist (the pelvis tilts less than the chest),
+# the head stays upright and watches the opponent.
+#              kicking leg      lead arm
+#   low kick   just before 4    half past 3
+#   front kick just before 3    just after 3
+#   spin kick  just after 2     just before 3
+#   high kick  half past 1      half past 2
 SOLE_FOOT = dict(yaw=0.0, roll=0.0, toe=0.0, pole=(0.0, -0.45, 1.0))
 
 
-def _push_body(lean, arm_elev, hip_part=0.7, head_part=0.3, head_yaw=-55.0, fist=(0.10, -0.06, -0.40),
-               elbow=(-0.7, -0.5, 0.0), stand_yaw=-85.0):
-    p = _side_on(lean, hip_part=hip_part, head_part=head_part, head_yaw=head_yaw, stand_yaw=stand_yaw)
-    arm_to(p, "L", elev=arm_elev, azim=-4.0, pole=(0.0, -0.3, -1.0), twist=0.0)
-    arm_at(p, "R", *fist, pole=elbow, twist=0.0)          # rear fist down at the belt
-    return p
+def _kick_body(lean, lead, rear=-60.0, slope=15.0, toes=-70.0, over=1.4, hip_part=0.7, stand_x=STAND_X):
+    p = _side_on(lean, hip_part=hip_part, head_part=0.3, head_yaw=-55.0, stand_yaw=toes, stand_x=stand_x, slope=slope)
+    arm_to(p, "L", elev=lead, azim=-6.0, over=over, pole=(0.0, -0.3, -1.0), twist=0.0)
+    return arm_to(p, "R", elev=rear, azim=180.0, over=over, pole=(-0.7, -0.5, 0.0), twist=0.0)
 
 
 def _roll_leg(p, side, elev, deg, azim=0.0):
@@ -336,65 +345,34 @@ def _roll_leg(p, side, elev, deg, azim=0.0):
     return p
 
 
-def _push_half(elev, lean, arm_elev, over=0.92, turn=0.0, stand_yaw=-50.0, **body):
-    p = _push_body(lean, arm_elev, stand_yaw=stand_yaw, **body)
-    leg_to(p, "L", elev=elev, over=over, flex=12.0, yaw=0.0, roll=0.0, toe=0.0, pole=(0.25, -0.1, 1.0))
+def _half_way(elev, lean, lead, rear=-68.0, over=0.92, turn=40.0, flex=12.0, toe=0.0, **body):
+    """On the way out and back: knee and elbows a little bent, body half laid back."""
+    p = _kick_body(lean, lead, rear, slope=11.0, toes=-42.0, over=0.93, **body)
+    leg_to(p, "L", elev=elev, over=over, flex=flex, yaw=0.0, roll=0.0, toe=toe, pole=(0.25, -0.1, 1.0))
     return _roll_leg(p, "L", elev, turn)
 
 
-def _push_kick(elev, lean, arm_elev, turn=0.0, **body):
+def _sole_kick(elev, lean, lead, turn=90.0, **body):
     """Hit pose: leg locked, toes pulled up so the whole sole meets the target,
     the foot turned by `turn` degrees towards the camera (side kick foot)."""
-    p = leg_to(_push_body(lean, arm_elev, **body), "L", elev=elev, flex=0.0, **SOLE_FOOT)
+    p = leg_to(_kick_body(lean, lead, **body), "L", elev=elev, flex=0.0, **SOLE_FOOT)
     return _roll_leg(p, "L", elev, turn)
 
 
-# front kick, seen as a clock face around hip and shoulders: kicking leg just
-# before 3, lead arm stretched out over it just after 3, rear arm stretched out
-# to 7, standing leg slanting forward to half past 5 with the toes turned the
-# same way.  The foot is put down further in front, so the hip (and with it the
-# reach) stays over the middle of the stance while the body leans back.
-FK_STAND = 0.238
-
-
-def _front_body(slope, lean, toes, lead, rear, over=1.4):
-    p = _side_on(lean, hip_part=0.7, head_part=0.3, head_yaw=-55.0, stand_yaw=toes, stand_x=FK_STAND, slope=slope)
-    arm_to(p, "L", elev=lead, azim=-6.0, over=over, pole=(0.0, -0.3, -1.0), twist=0.0)
-    return arm_to(p, "R", elev=rear, azim=180.0, over=over, pole=(-0.7, -0.5, 0.0), twist=0.0)
-
-
-def _front_kick(lean, elev):
-    p = leg_to(_front_body(15.0, lean, -70.0, -5.0, -60.0), "L", elev=elev, flex=0.0, **SOLE_FOOT)
-    return _roll_leg(p, "L", elev, 90.0)
-
-
-FK_CHAMBER = _chamber(stand_x=FK_STAND, slope=12.0)
-FK_HALF = _roll_leg(leg_to(_front_body(11.0, 50.0, -42.0, 0.0, -68.0, over=0.93), "L", elev=-22.0, over=0.92, flex=12.0,
-                           yaw=0.0, roll=0.0, toe=0.0, pole=(0.25, -0.1, 1.0)), "L", -22.0, 40.0)
-FK_KICK = _front_kick(84.0, 8.0)
-FK_KICK2 = _front_kick(85.0, 7.0)
-move("front_kick", [K(0.0, S)] + _kick_keys(FK_HALF, FK_KICK, FK_KICK2, chamber=FK_CHAMBER),
+FK_HALF = _half_way(-22.0, 50.0, 0.0)
+FK_KICK = _sole_kick(8.0, 84.0, -5.0)
+FK_KICK2 = _sole_kick(7.0, 85.0, -5.0)
+move("front_kick", [K(0.0, S)] + _kick_keys(FK_HALF, FK_KICK, FK_KICK2),
      strike=dict(limb="ball_L", t=(0.25, 0.40)), label="Fußstoß vorwärts")
 
-_HK_BODY = dict(hip_part=0.72, fist=(0.04, -0.06, -0.47))     # rear arm hangs almost straight
-HK_HALF = _push_half(10.0, 62.0, 24.0, over=0.875, turn=35.0, **_HK_BODY)
-HK_KICK = _push_kick(41.0, 94.0, 30.0, turn=75.0, **_HK_BODY)
-HK_KICK2 = _push_kick(40.0, 95.0, 30.0, turn=75.0, **_HK_BODY)
+HK_HALF = _half_way(10.0, 62.0, 14.0, rear=-66.0, over=0.875, turn=35.0, hip_part=0.72)
+HK_KICK = _sole_kick(43.2, 95.0, 17.0, turn=75.0, slope=14.4, hip_part=0.72)
+HK_KICK2 = _sole_kick(42.2, 96.0, 17.0, turn=75.0, slope=14.4, hip_part=0.72)
 move("high_kick", [K(0.0, S)] + _kick_keys(HK_HALF, HK_KICK, HK_KICK2),
      strike=dict(limb="ball_L", t=(0.25, 0.40)), label="Hoher Fußstoß")
 
-
-def _low_kick(elev, lean):
-    """Low push kick like the front kick (full sole, kicking and standing foot
-    turned to the camera, head upright), forearms crossed in front."""
-    p = _side_on(lean, hip_part=0.7, head_part=0.3, head_yaw=-55.0, stand_yaw=-85.0)
-    leg_to(p, "L", elev=elev, flex=0.0, **SOLE_FOOT)
-    _roll_leg(p, "L", elev, 90.0)
-    return _cross_guard(p, lean)
-
-
-LK_KICK = _low_kick(-24.0, 37.0)
-LK_KICK2 = _low_kick(-25.0, 38.0)
+LK_KICK = _sole_kick(-23.0, 42.0, -14.0, slope=16.2)
+LK_KICK2 = _sole_kick(-24.0, 43.0, -14.0, slope=16.2)
 move("low_kick", [K(0.0, S), K(0.10, CHAMBER), K(0.20, LK_KICK), K(0.35, LK_KICK2), K(0.45, CHAMBER), K(0.60, S)],
      strike=dict(limb="ball_L", t=(0.20, 0.35)), label="Tiefer Fußstoß")
 
@@ -484,10 +462,10 @@ def _spun(pose, root_yaw):
 
 
 _sk_a = world_feet(
-    fists_in(P(S, root=dict(yaw=-110.0), hips=dict(x=0.0, y=0.0, z=0.925, yaw=-25.0, pitch=0.0),
+    fists_in(P(S, root=dict(yaw=-110.0), hips=dict(x=0.0, y=0.10, z=0.925, yaw=-25.0, pitch=0.0),
                chest=dict(yaw=-30.0, pitch=2.0), head=dict(yaw=-72.0, pitch=2.0))),
     L=dict(x=0.26, y=0.10, yaw=-125.0, pitch=32.0, pole=(1.0, 0.3, 0.0)),
-    R=dict(x=0.0, y=0.0, yaw=-150.0, pole=(0.9, -0.4, 0.0)))
+    R=dict(x=0.16, y=0.0, yaw=-150.0, pole=(0.9, -0.4, 0.0)))
 # The leg sweeps round clockwise (seen from above), so it arrives from the far
 # side and hits the right half of the opponent's face with the top of the foot:
 # foot stretched along the leg, the leg turned in the hip so that the instep
@@ -495,25 +473,25 @@ _sk_a = world_feet(
 INSTEP_FOOT = dict(yaw=0.0, roll=0.0, toe=-10.0, pole=(0.0, -0.45, 1.0))
 
 
-def _instep_kick(elev, lean, arm_elev, turn=90.0, **body):
-    p = leg_to(_push_body(lean, arm_elev, **body), "L", elev=elev, flex=75.0, **INSTEP_FOOT)
+def _instep_kick(elev, lean, lead, turn=90.0, **body):
+    p = leg_to(_kick_body(lean, lead, **body), "L", elev=elev, flex=75.0, **INSTEP_FOOT)
     return _roll_leg(p, "L", elev, turn)
 
 
-def _instep_half(elev, lean, arm_elev, turn=45.0, stand_yaw=-50.0, over=0.92, **body):
-    p = _push_body(lean, arm_elev, stand_yaw=stand_yaw, **body)
-    leg_to(p, "L", elev=elev, over=over, flex=50.0, yaw=0.0, roll=0.0, toe=-6.0, pole=(0.25, -0.1, 1.0))
-    return _roll_leg(p, "L", elev, turn)
+def _round(pose, root_yaw):
+    """Turning on the standing foot: the root goes round on its spot."""
+    return P(pose, root=dict(x=STAND_X, yaw=root_yaw))
 
 
-SK_OUT = _instep_kick(0.0, 66.0, 4.0)       # leg out, still pointing away from the opponent
-SK_ROUND = _instep_kick(10.0, 78.0, 12.0)   # half way round
-SK_KICK = _instep_kick(22.0, 88.0, 21.0)
-SK_KICK2 = _instep_kick(21.0, 89.0, 21.0)
-SK_HALF = _instep_half(-8.0, 56.0, 20.0)
+SK_CHAMBER = _chamber()                                             # upright over the foot
+SK_OUT = _instep_kick(0.0, 66.0, 4.0, slope=0.0, stand_x=0.0)       # leg out, still pointing away from the opponent
+SK_ROUND = _instep_kick(10.0, 78.0, 6.0, slope=7.0, stand_x=0.0)    # half way round
+SK_KICK = _instep_kick(23.9, 88.0, 6.0, slope=15.4)
+SK_KICK2 = _instep_kick(22.9, 89.0, 6.0, slope=15.4)
+SK_HALF = _half_way(-8.0, 56.0, 6.0, turn=45.0, flex=50.0, toe=-6.0)
 move("spin_side_kick",
-     [K(0.0, S), K(0.10, _sk_a), K(0.20, _spun(CHAMBER, -180.0)), K(0.30, _spun(SK_OUT, -180.0)),
-      K(0.38, _spun(SK_ROUND, -270.0)), K(0.45, _spun(SK_KICK, -360.0)), K(0.60, _spun(SK_KICK2, -360.0)),
+     [K(0.0, S), K(0.10, _sk_a), K(0.20, _round(SK_CHAMBER, -180.0)), K(0.30, _round(SK_OUT, -180.0)),
+      K(0.38, _round(SK_ROUND, -270.0)), K(0.45, _spun(SK_KICK, -360.0)), K(0.60, _spun(SK_KICK2, -360.0)),
       K(0.70, _spun(SK_HALF, -360.0)), K(0.75, _spun(CHAMBER, -360.0)), K(0.90, _spun(S, -360.0))],
      strike=dict(limb="ball_L", t=(0.45, 0.60), whole=True), label="Gedrehter Seitstoß zum Kopf")
 
@@ -529,24 +507,32 @@ def _flipped(pose, root_yaw):
     return P(mirror(pose), root=dict(yaw=root_yaw))
 
 
-# knee pulled up high and close, fists in, body upright: a narrow spinning top
-TUCK = _cross_guard(leg_to(_side_on(6.0, stand_yaw=-60.0), "L", elev=-30.0, over=0.52,
-                           pitch=40.0, yaw=-20.0, toe=-10.0, pole=(1.0, -0.2, 0.9)))
+# knee pulled up high and close, fists in, body upright: a narrow spinning top.
+# A small hop, because the standing foot has to change over to the other side of
+# the body: it slants towards the new opponent again.
+def _tuck(hop=0.04):
+    p = _side_on(6.0, stand_yaw=-60.0)
+    p["foot_R"]["z"] = planted_z(0.0) + hop
+    p["hips"]["z"] += hop
+    return _cross_guard(leg_to(p, "L", elev=-30.0, over=0.52, pitch=40.0, yaw=-20.0, toe=-10.0, pole=(1.0, -0.2, 0.9)))
+
+
+TUCK = _tuck()
 _PV_T = (0.0, 0.10, 0.20, 0.25, 0.35, 0.45, 0.50, 0.55)
 _PV_YAW = (0.0, -40.0, -140.0, -170.0, -180.0, -180.0, -180.0, -180.0)
 # Seen from behind the sole is on the far side and stands higher in the picture
 # (the camera looks down a little): the leg goes up 2 degrees less, so that the
 # kick meets the same spot as from the front.
-BK_HALF = _push_half(8.0, 62.0, 24.0, over=0.875, turn=35.0, **_HK_BODY)
-BK_KICK = _push_kick(39.0, 94.0, 30.0, turn=75.0, **_HK_BODY)
-BK_KICK2 = _push_kick(38.0, 95.0, 30.0, turn=75.0, **_HK_BODY)
+BK_HALF = _half_way(8.0, 62.0, 14.0, rear=-66.0, over=0.875, turn=35.0, hip_part=0.72)
+BK_KICK = _sole_kick(41.2, 95.0, 17.0, turn=75.0, slope=14.4, hip_part=0.72)
+BK_KICK2 = _sole_kick(40.2, 96.0, 17.0, turn=75.0, slope=14.4, hip_part=0.72)
 _PV_1 = (HK_KICK2, TUCK, TUCK, BK_HALF, BK_KICK, BK_KICK2, BK_HALF, CHAMBER)
 _PV_2 = (BK_KICK2, TUCK, TUCK, HK_HALF, HK_KICK, HK_KICK2, HK_HALF, CHAMBER)
 # from the kick with his back to the camera the leg goes down behind him
 _PV_STEP = _spun(guard(world_feet(
-    P(S, hips=dict(x=0.02, y=0.0, z=0.93, yaw=10.0), chest=dict(yaw=5.0, pitch=0.0), head=dict(yaw=4.0)),
+    P(S, hips=dict(x=0.10, y=0.0, z=0.93, yaw=10.0), chest=dict(yaw=5.0, pitch=0.0), head=dict(yaw=4.0)),
     L=dict(x=-0.12, y=0.16, yaw=20.0, pitch=20.0, z=0.24, pole=(1.0, 0.5, 0.0)),
-    R=dict(x=0.12, y=-0.02, yaw=0.0, pole=(1.0, -0.1, 0.0)))), -180.0)
+    R=dict(x=0.24, y=-0.02, yaw=0.0, pole=(1.0, -0.1, 0.0)))), -180.0)
 move("pivot_kick",
      [K(t, _spun(q, y)) for t, q, y in zip(_PV_T, _PV_1, _PV_YAW)] + [K(0.62, _PV_STEP), K(0.75, mirror(S))],
      turn=True, strike=dict(limb="ball_L", t=(0.35, 0.45), joins=True, clear=0.60), label="Halbe Drehung + hoher Fußstoß")
