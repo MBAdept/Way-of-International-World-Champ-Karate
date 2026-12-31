@@ -10,6 +10,11 @@ extends Node2D
 ##   condors  = number of condors circling high up
 ##   mist     = {"color": [r, g, b], "banks": [[y, width, height, opacity, speed], ...]}
 ##              thin clouds drifting past in front of the picture
+##   petals   = {"colors": [[r, g, b], ...], "count": 40, "size": [3, 6], "wind": 24,
+##               "holes": [[x, y, width, height], ...]}
+##              blossoms or leaves sailing down, seen only through the holes
+##   glitter  = [[x, y, width, height, number], ...] sparkle on water
+##   falls    = [[x, y, width, height], ...] threads running down a waterfall
 
 ## how far the backdrop reaches beyond the 1920 x 1080 canvas, for other
 ## window shapes; there the picture is continued mirrored
@@ -69,6 +74,44 @@ func _draw() -> void:
 	draw_texture_rect_region(_picture, REACH, Rect2(REACH.position - at, REACH.size))
 
 
+## Water and falling leaves outside, for places with a view into the open.
+func _draw_garden() -> void:
+	for g: Array in _look.get("glitter", []):
+		for i in int(g[4]):
+			var p := Vector2(g[0] + g[2] * fposmod(i * 0.6180, 1.0), g[1] + g[3] * fposmod(i * 0.7549 + 0.13, 1.0))
+			var a := pow(maxf(0.0, sin(_t * (0.8 + 0.09 * (i % 7)) + i * 2.4)), 8.0)
+			var w := 3.0 + 5.0 * a
+			_moving.draw_line(p - Vector2(w, 0.0), p + Vector2(w, 0.0), Color(1.0, 0.98, 0.92, 0.55 * a), 1.2)
+	for f: Array in _look.get("falls", []):
+		for i in 16:
+			var x: float = f[0] + f[2] * fposmod(i * 0.6180 + 0.07, 1.0)
+			var u := fposmod(_t * (0.75 + 0.05 * (i % 5)) + i * 0.37, 1.0)
+			var top: float = f[1] + f[3] * u * u      # faster and faster
+			var bottom := minf(top + 6.0 + 16.0 * u, f[1] + f[3])
+			_moving.draw_line(Vector2(x, top), Vector2(x, bottom), Color(1.0, 1.0, 1.0, 0.45 * sin(PI * u)), 1.6)
+	if not _look.has("petals"):
+		return
+	var q: Dictionary = _look["petals"]
+	var area := Rect2()
+	var holes: Array[Rect2] = []
+	for h: Array in q["holes"]:
+		var r := Rect2(h[0], h[1], h[2], h[3])
+		area = r if holes.is_empty() else area.merge(r)
+		holes.append(r)
+	for i in int(q["count"]):
+		var near := fposmod(i * 0.6180, 1.0)      # 0 = far away, small and slow
+		var s: float = lerpf(q["size"][0], q["size"][1], near)
+		var fall := 26.0 + 30.0 * near
+		var y := area.position.y + fposmod(_t * fall + i * 97.0, area.size.y)
+		var x := area.position.x + fposmod(_t * float(q["wind"]) * (0.7 + 0.6 * near) + i * 211.0 + 26.0 * sin(_t * (0.7 + 0.05 * (i % 6)) + i), area.size.x)
+		var p := Vector2(x, y)
+		if not holes.any(func(r: Rect2) -> bool: return r.has_point(p)):
+			continue
+		var c: Array = q["colors"][i % (q["colors"] as Array).size()]
+		var turn := Transform2D(_t * (0.8 + 0.1 * (i % 5)) + i, Vector2(s, s * (0.25 + 0.75 * absf(sin(_t * 1.9 + i * 1.3)))), 0.0, p)
+		_moving.draw_colored_polygon(turn * PackedVector2Array([Vector2(-1.0, 0.0), Vector2(-0.2, -0.55), Vector2(0.8, -0.35), Vector2(1.0, 0.1), Vector2(0.1, 0.5)]), Color(c[0], c[1], c[2], 0.92))
+
+
 ## Clouds drifting past, condors: far away, behind the lamps and birds.
 func _draw_far() -> void:
 	var mist: Dictionary = _look.get("mist", {})
@@ -94,6 +137,7 @@ func _draw_far() -> void:
 
 func _draw_details() -> void:
 	_draw_far()
+	_draw_garden()
 	for i in (_look.get("lamps", []) as Array).size():
 		var l: Array = _look["lamps"][i]
 		var a := 0.30 + 0.035 * sin(_t * 2.3 + i * 1.7) + 0.02 * sin(_t * 9.1 + i * 2.9)

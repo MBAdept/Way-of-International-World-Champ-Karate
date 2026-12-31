@@ -8,7 +8,7 @@ const DIRS := {
 }
 const COL_PANEL := Color(0.05, 0.07, 0.12, 0.72)
 const COL_TEXT := Color(0.93, 0.94, 0.97)
-const COL_DIM := Color(0.62, 0.68, 0.78)
+const COL_DIM := Color(0.77, 0.82, 0.90)
 const COL_HOT := Color(1.0, 0.86, 0.35)
 const COL_FIRE := Color(0.96, 0.36, 0.26)
 

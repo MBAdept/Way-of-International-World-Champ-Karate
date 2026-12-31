@@ -13,7 +13,13 @@ werden nicht verwendet.
 
 ![Alle Animationen](docs/karateka_moves.jpg)
 
-![Ein Level mit Schiedsrichter](docs/screenshot_level.jpg)
+![Level 1: Dojo im Frühling, am Morgen](docs/screenshot_dojo_morgen.jpg)
+
+![Level 2: Dojo im Frühling, am Mittag](docs/screenshot_dojo_mittag.jpg)
+
+![Level 3: Dojo im Herbst, am Abend](docs/screenshot_dojo_abend.jpg)
+
+![Level 4: Dojo im Herbst, bei Nacht](docs/screenshot_dojo_nacht.jpg)
 
 ![Level 5: Platz vor der Kathedrale von Sevilla](docs/screenshot_sevilla_tag.jpg)
 
@@ -33,7 +39,7 @@ werden nicht verwendet.
 
 [Dieselben Gegner im Blender-Aussehen](docs/gegner.jpg).
 
-Level 1 bis 4 in den Dojos, mit Musik und Klängen (vom Computer gespielt):
+Level 1 bis 4 im Dojo mit Gartenblick, mit Musik und Klängen (vom Computer gespielt):
 [docs/dojo.mp4](docs/dojo.mp4). Level 9 und 10 in Machu Picchu:
 [docs/machu_picchu.mp4](docs/machu_picchu.mp4). Level 7 und 8 in Krakau:
 [docs/krakau.mp4](docs/krakau.mp4). Bisherige und neue Bewegung übereinander, in
@@ -47,7 +53,7 @@ Level 5 und 6 in Sevilla, mit Musik (vom Computer gespielt):
 [docs/level.mp4](docs/level.mp4). Drei Runden Dreikampf (Level 16 und 24, alle
 vom Computer gesteuert): [docs/dreikampf.mp4](docs/dreikampf.mp4). Freier Kampf: [docs/fight.mp4](docs/fight.mp4),
 [Bild](docs/screenshot_fight.jpg).
-Training ohne Gegner: [Bild](docs/screenshot.png).
+Training ohne Gegner: [Bild](docs/screenshot_training.jpg).
 Alle Techniken in Bewegung: [docs/demo.mp4](docs/demo.mp4) (Demo-Modus mit
 beiden Movesets). Nur die Treffer und Stürze: [docs/hits.mp4](docs/hits.mp4).
 Gegner mit ihren gezeichneten Köpfen, acht Level:
@@ -55,9 +61,10 @@ Gegner mit ihren gezeichneten Köpfen, acht Level:
 Animationen in Normaltempo und Zeitlupe, neben der gezeichneten Fassung, mit
 Status und Abhängigkeiten: [docs/abnahme](docs/abnahme/README.md). Alle Tritte
 aus der Nähe: [docs/tritte.mp4](docs/tritte.mp4). Die Videos zu Level, Dreikampf,
-freiem Kampf, Demo und Treffern sind älter und zeigen noch alle Gegner mit
-demselben Kopf, die früheren Schultern und die früheren Tritte. Klänge und die
-neue Bewegung sind nur in den drei Videos oben zu hören und zu sehen.
+freiem Kampf, Demo und Treffern sind älter und zeigen noch das frühere Dojo, alle
+Gegner mit demselben Kopf, die früheren Schultern und die früheren Tritte. Klänge
+und die neue Bewegung sind nur in den Videos im ersten Absatz zu hören und zu
+sehen.
 
 ## Ausprobieren
 
@@ -369,21 +376,24 @@ Reihenfolge und Anzahl der Level ergeben sich aus der Liste.
 
 | Level | Schauplatz | Musik |
 |---|---|---|
-| 1 – 2 | Dojo am Morgen und am Mittag | „Dojo 2“, mit langem Aufbau |
-| 3 – 4 | Dojo am Abend und bei Nacht | „Dojo 1“ |
+| 1 – 2 | Dojo im Frühling, am Morgen und am Mittag | „Dojo 2“, mit langem Aufbau |
+| 3 – 4 | dasselbe Dojo im Herbst, am Abend und bei Nacht | „Dojo 1“ |
 | 5 | Sevilla: Platz vor der Kathedrale am Tag | Flamenco |
 | 6 | derselbe Platz am Abend | läuft aus Level 5 weiter |
 | 7 | Krakau: Platz vor dem Barbakan am Tag | Mazurka |
 | 8 | derselbe Platz am Abend | läuft aus Level 7 weiter |
 | 9 | Machu Picchu: Terrasse über den Wolken am Tag | Huayno mit Bongos |
 | 10 | dieselbe Terrasse am Abend | läuft aus Level 9 weiter |
-| 11 – 30 | bisher wieder das Dojo | – |
+| 11 – 30 | bisher wieder das Dojo, zu allen vier Zeiten | – |
 
 Ein Schauplatz ist ein Eintrag in `stages.json`. Es gibt zwei Arten:
 
-- `dojo.tscn`: gezeichneter Raum, unter `look` stehen nur Farben.
-- `picture.tscn`: ein Bild mit ein paar bewegten Einzelheiten. Für einen neuen
-  Ort reichen damit ein Bild und ein Eintrag:
+- `picture.tscn`: ein Bild mit ein paar bewegten Einzelheiten. So sind alle
+  jetzigen Orte gemacht. Für einen neuen Ort reichen ein Bild und ein Eintrag.
+- `dojo.tscn`: der frühere, schlichte gezeichnete Raum, unter `look` stehen nur
+  Farben. Er wird zurzeit nicht benutzt, taugt aber als Platzhalter.
+
+Ein Eintrag sieht so aus:
 
 ```json
 "sevilla_abend": {"name": "Sevilla am Abend", "scene": "res://scenes/stages/picture.tscn",
@@ -399,6 +409,9 @@ Ein Schauplatz ist ein Eintrag in `stages.json`. Es gibt zwei Arten:
 | `birds` | Anzahl der Vögel am Himmel |
 | `condors` | Anzahl der Kondore, die hoch oben kreisen |
 | `mist` | ziehende Wolkenbänke: Farbe und je Bank y, Breite, Höhe, Deckkraft, Tempo |
+| `petals` | fallende Blüten oder Blätter: Farben, Anzahl, Größe, Wind und die Öffnungen (`holes`: x, y, Breite, Höhe), durch die man sie sieht |
+| `glitter` | Glitzern auf dem Wasser: x, y, Breite, Höhe, Anzahl |
+| `falls` | laufende Fäden im Wasserfall: x, y, Breite, Höhe |
 | `dim` | Färbung des Hintergrunds, nicht der Figuren |
 
 Die Füße der Kämpfer stehen auf y = 900, ein Meter sind dort 200 Pixel.
@@ -414,11 +427,16 @@ godot --headless --path . --fixed-fps 60 -s tools/tests/stages.gd
 ```
 
 **Bilder der Plätze neu erzeugen.** Die Plätze sind eigene 3D-Modelle, die
+[`dojo.py`](tools/stages/dojo.py),
 [`sevilla.py`](tools/stages/sevilla.py),
 [`krakau.py`](tools/stages/krakau.py) und
 [`machu_picchu.py`](tools/stages/machu_picchu.py) in Blender aufbauen;
 [`paint.py`](tools/stages/paint.py) malt Himmel und Pinselstrich dazu. Es sind
 keine maßstäblichen Nachbauten, sie sind für die Spielansicht zusammengerückt.
+Das Dojo ist frei erfunden: eine Holzhalle mit Papiertüren, Waffenständer,
+Schriftrolle, großer Trommel und knienden Schülern, die sich zu einem Garten mit
+Teich, roter Brücke, Wasserfall, Steinlaternen und Pagode öffnet. Im Frühling
+blühen die Kirschen, im Herbst sind die Ahornbäume rot und die Laternen brennen.
 Krakau zeigt den Barbakan, dahinter Florianstor, Stadtmauer und die Türme der
 Marienkirche. Machu Picchu zeigt links die Feldterrassen mit den strohgedeckten
 Wachhäusern, in der Mitte den Hügel mit dem Sonnenstein und den spitzen Berg über
@@ -432,6 +450,8 @@ python tools/stages/krakau.py day      # oder night; --scale 0.45 --samples 12 f
 ```bash
 python tools/stages/paint.py krakau day
 ```
+
+Das Dojo hat vier Zeiten: `morning`, `noon`, `evening` und `night`.
 
 **Musik neu abmischen.** [`flamenco_mix.py`](tools/music/flamenco_mix.py) löst
 die Drums aus der Aufnahme (160 Schläge pro Minute), schärft ihre Anschläge und
