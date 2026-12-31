@@ -1,6 +1,6 @@
 """Finish a rendered stage: painted sky, brushwork, colours.
 
-    /opt/bl/bin/python tools/stages/paint.py sevilla|krakau day|night [small]
+    /opt/bl/bin/python tools/stages/paint.py sevilla|krakau|machu_picchu day|night [small]
 
 Reads build/stages/<place>_<time>.png, writes assets/stages/<place>_<tag|abend>.jpg
 (with "small" only a preview next to the input).
@@ -26,6 +26,11 @@ SKY = {
         "day": [(0, (58, 112, 182)), (0.45, (108, 164, 214)), (0.8, (176, 208, 228)), (1.0, (232, 232, 220))],
         "night": [(0, (12, 12, 40)), (0.35, (26, 28, 80)), (0.62, (74, 54, 118)), (0.82, (164, 84, 116)), (1.0, (244, 150, 92))],
         "glow": [(0, (40, 34, 82)), (0.55, (128, 70, 122)), (0.85, (232, 110, 96)), (1, (252, 168, 104))]},
+    "machu_picchu": {
+        "seed": (41, 6), "cover": 0.47, "moon": (690, 215, 36),
+        "day": [(0, (38, 96, 176)), (0.4, (84, 150, 212)), (0.75, (158, 200, 228)), (1.0, (222, 232, 232))],
+        "night": [(0, (12, 10, 38)), (0.24, (34, 26, 82)), (0.40, (104, 54, 114)), (0.54, (206, 96, 102)), (0.68, (250, 162, 96)), (1.0, (252, 196, 130))],
+        "glow": [(0, (44, 32, 80)), (0.35, (138, 66, 116)), (0.55, (244, 122, 92)), (1, (255, 190, 118))]},
 }
 
 

@@ -7,6 +7,9 @@ extends Node2D
 ##   lamps    = [[x, y, radius], ...] flickering glow
 ##   water    = [[x, y, scale], ...] jets of a fountain, falling to both sides
 ##   birds    = number of birds crossing the sky
+##   condors  = number of condors circling high up
+##   mist     = {"color": [r, g, b], "banks": [[y, width, height, opacity, speed], ...]}
+##              thin clouds drifting past in front of the picture
 
 ## how far the backdrop reaches beyond the 1920 x 1080 canvas, for other
 ## window shapes; there the picture is continued mirrored
@@ -66,7 +69,31 @@ func _draw() -> void:
 	draw_texture_rect_region(_picture, REACH, Rect2(REACH.position - at, REACH.size))
 
 
+## Clouds drifting past, condors: far away, behind the lamps and birds.
+func _draw_far() -> void:
+	var mist: Dictionary = _look.get("mist", {})
+	for i in (mist.get("banks", []) as Array).size():
+		var m: Array = mist["banks"][i]
+		var c := Color(mist["color"][0], mist["color"][1], mist["color"][2])
+		for k in 3:      # three patches in a row, so that the bank never looks the same
+			var w: float = m[1] * (1.0 - 0.17 * k)
+			var way: float = 3200.0 + m[1]
+			var x: float = fposmod(_t * m[4] * (1.0 + 0.13 * k) + way * (0.31 * k + 0.22 * i), way) - 640.0 - m[1] * 0.5
+			var fade: float = smoothstep(0.0, 500.0, minf(x + 640.0 + m[1] * 0.5, way - 640.0 - m[1] * 0.5 - x))
+			_moving.draw_texture_rect(_glow, Rect2(x - w * 0.5, m[0] - m[2] * 0.5 + 9.0 * sin(_t * 0.11 + k * 2.1 + i), w, m[2]), false, Color(c, m[3] * fade))
+	for i in int(_look.get("condors", 0)):
+		var a := _t * (0.085 + 0.02 * i) + i * 2.6
+		var p := Vector2(960.0 + 330.0 * i + 560.0 * cos(a), 250.0 + 46.0 * i + 58.0 * sin(a * 1.7))
+		var lean := 0.22 * sin(a)      # banks into the turn
+		var s := 24.0 - 5.0 * i
+		var lift := 0.16 + 0.05 * sin(_t * 0.9 + i)
+		var wing := PackedVector2Array([Vector2(-1.0, -lift), Vector2(-0.94, 0.02 - lift), Vector2(-0.5, 0.10), Vector2(-0.12, 0.15), Vector2(0.0, 0.26),
+				Vector2(0.12, 0.15), Vector2(0.5, 0.10), Vector2(0.94, 0.02 - lift), Vector2(1.0, -lift), Vector2(0.5, -0.06), Vector2(0.0, -0.09), Vector2(-0.5, -0.06)])
+		_moving.draw_colored_polygon(Transform2D(lean, Vector2(s, s), 0.0, p) * wing, Color(0.13, 0.13, 0.18, 0.88))
+
+
 func _draw_details() -> void:
+	_draw_far()
 	for i in (_look.get("lamps", []) as Array).size():
 		var l: Array = _look["lamps"][i]
 		var a := 0.30 + 0.035 * sin(_t * 2.3 + i * 1.7) + 0.02 * sin(_t * 9.1 + i * 2.9)

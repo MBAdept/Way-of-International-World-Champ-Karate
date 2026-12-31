@@ -20,6 +20,13 @@
       "look": {"picture": "res://assets/stages/krakau_tag.jpg", "origin": [-320, 0], "birds": 7}},
     "krakau_abend": {"name": "Krakau am Abend", "scene": "res://scenes/stages/picture.tscn", "music": "res://assets/music/krakau.ogg",
       "look": {"picture": "res://assets/stages/krakau_abend.jpg", "origin": [-320, 0],
-        "lamps": [[330, 520, 58], [1130, 577, 34], [1560, 595, 27], [1820, 559, 42], [2200, 569, 37], [-160, 547, 47]]}}
+        "lamps": [[330, 520, 58], [1130, 577, 34], [1560, 595, 27], [1820, 559, 42], [2200, 569, 37], [-160, 547, 47]]}},
+    "machu_picchu_tag": {"name": "Machu Picchu · Terrasse über den Wolken", "scene": "res://scenes/stages/picture.tscn", "music": "res://assets/music/peru.ogg",
+      "look": {"picture": "res://assets/stages/machu_picchu_tag.jpg", "origin": [-320, 0], "condors": 2,
+        "mist": {"color": [0.96, 0.98, 1.0], "banks": [[560, 900, 100, 0.34, 9], [592, 700, 70, 0.30, -6], [500, 1100, 120, 0.20, 13]]}}},
+    "machu_picchu_abend": {"name": "Machu Picchu am Abend", "scene": "res://scenes/stages/picture.tscn", "music": "res://assets/music/peru.ogg",
+      "look": {"picture": "res://assets/stages/machu_picchu_abend.jpg", "origin": [-320, 0],
+        "mist": {"color": [0.62, 0.46, 0.66], "banks": [[560, 900, 90, 0.26, 7], [595, 700, 60, 0.22, -5]]},
+        "lamps": [[150, 628, 52], [690, 628, 52], [1330, 628, 52], [1935, 628, 52], [2380, 628, 52], [-250, 628, 52]]}}
   }
 }

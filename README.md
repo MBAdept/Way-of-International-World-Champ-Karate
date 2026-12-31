@@ -23,13 +23,18 @@ werden nicht verwendet.
 
 ![Level 8: Krakau am Abend](docs/screenshot_krakau_abend.jpg)
 
+![Level 9: Machu Picchu, Terrasse über den Wolken](docs/screenshot_machu_picchu_tag.jpg)
+
+![Level 10: Machu Picchu am Abend](docs/screenshot_machu_picchu_abend.jpg)
+
 ![Dreikampf](docs/screenshot_dreikampf.jpg)
 
 ![Alle Gegner im gezeichneten Aussehen](docs/gegner_gezeichnet.jpg)
 
 [Dieselben Gegner im Blender-Aussehen](docs/gegner.jpg).
 
-Level 7 und 8 in Krakau, mit Musik und Klängen (vom Computer gespielt):
+Level 9 und 10 in Machu Picchu, mit Musik und Klängen (vom Computer gespielt):
+[docs/machu_picchu.mp4](docs/machu_picchu.mp4). Level 7 und 8 in Krakau:
 [docs/krakau.mp4](docs/krakau.mp4). Bisherige und neue Bewegung übereinander, in
 Echtzeit und Zeitlupe: [docs/bewegung_vergleich.mp4](docs/bewegung_vergleich.mp4).
 Sprungtritt gegen Salto mit fünf verschiedenen Startzeitpunkten:
@@ -367,7 +372,9 @@ Reihenfolge und Anzahl der Level ergeben sich aus der Liste.
 | 6 | derselbe Platz am Abend | läuft aus Level 5 weiter |
 | 7 | Krakau: Platz vor dem Barbakan am Tag | Mazurka |
 | 8 | derselbe Platz am Abend | läuft aus Level 7 weiter |
-| 9 – 30 | bisher wieder das Dojo | – |
+| 9 | Machu Picchu: Terrasse über den Wolken am Tag | Huayno mit Bongos |
+| 10 | dieselbe Terrasse am Abend | läuft aus Level 9 weiter |
+| 11 – 30 | bisher wieder das Dojo | – |
 
 Ein Schauplatz ist ein Eintrag in `stages.json`. Es gibt zwei Arten:
 
@@ -387,6 +394,8 @@ Ein Schauplatz ist ein Eintrag in `stages.json`. Es gibt zwei Arten:
 | `lamps` | flackernder Lichtschein: x, y, Radius |
 | `water` | Wasserstrahlen des Brunnens: x, y, Größe |
 | `birds` | Anzahl der Vögel am Himmel |
+| `condors` | Anzahl der Kondore, die hoch oben kreisen |
+| `mist` | ziehende Wolkenbänke: Farbe und je Bank y, Breite, Höhe, Deckkraft, Tempo |
 | `dim` | Färbung des Hintergrunds, nicht der Figuren |
 
 Die Füße der Kämpfer stehen auf y = 900, ein Meter sind dort 200 Pixel.
@@ -394,13 +403,24 @@ Die Füße der Kämpfer stehen auf y = 900, ein Meter sind dort 200 Pixel.
 `music` läuft in Schleife. Hat der nächste Level dasselbe Stück, spielt es ohne
 Unterbrechung weiter, sonst wird es ausgeblendet ([`music.gd`](scripts/music.gd)).
 
-**Bilder der Plätze neu erzeugen.** Beide Plätze sind eigene 3D-Modelle, die
-[`sevilla.py`](tools/stages/sevilla.py) und
-[`krakau.py`](tools/stages/krakau.py) in Blender aufbauen;
+[`stages.gd`](tools/tests/stages.gd) prüft, ob jeder Level seinen Ort mit allen
+Dateien hat, ob sich jeder Ort zeigen lässt und ob die Musik richtig wechselt:
+
+```bash
+godot --headless --path . --fixed-fps 60 -s tools/tests/stages.gd
+```
+
+**Bilder der Plätze neu erzeugen.** Die Plätze sind eigene 3D-Modelle, die
+[`sevilla.py`](tools/stages/sevilla.py),
+[`krakau.py`](tools/stages/krakau.py) und
+[`machu_picchu.py`](tools/stages/machu_picchu.py) in Blender aufbauen;
 [`paint.py`](tools/stages/paint.py) malt Himmel und Pinselstrich dazu. Es sind
 keine maßstäblichen Nachbauten, sie sind für die Spielansicht zusammengerückt.
 Krakau zeigt den Barbakan, dahinter Florianstor, Stadtmauer und die Türme der
-Marienkirche.
+Marienkirche. Machu Picchu zeigt links die Feldterrassen mit den strohgedeckten
+Wachhäusern, in der Mitte den Hügel mit dem Sonnenstein und den spitzen Berg über
+den Wolken, rechts die Häuser der Stadt. Am Rand steht eine Band mit Panflöte,
+Charango, Bongos und Trommel.
 
 ```bash
 python tools/stages/krakau.py day      # oder night; --scale 0.45 --samples 12 für eine Vorschau
@@ -429,6 +449,15 @@ ffmpeg -i mix.wav -c:a libvorbis -q:a 5 assets/music/sevilla.ogg
 (132 Schläge pro Minute): große Dorftrommel mit Becken, Marschtrommel, Stiefel
 und Absätze, Schellen und Wirbel vor den Abschnitten. Die Schleife ist 96 Takte
 lang (174,5 s) und liegt in `assets/music/krakau.ogg`.
+
+[`huayno_mix.py`](tools/music/huayno_mix.py) macht aus dem Huayno (159 Schläge pro
+Minute) ein Stück, in dem Bongos führen: hoch und tief auf A und D gestimmt,
+passend zur Tonart, dazu eine Conga, eine tiefe Andentrommel, Klappern und
+Klatschen. Die Bongos betonen dieselben Achtel wie die Aufnahme, füllen jeden
+vierten Takt mit einem Wirbel und haben zwei Abschnitte, in denen sie im
+Vordergrund stehen. Auch die Drums der Aufnahme klingen in diesen beiden Tönen
+nach. Die Schleife ist 100 Takte lang (150,9 s) und liegt in
+`assets/music/peru.ogg`.
 
 ### Klänge
 
@@ -888,8 +917,9 @@ gezeichnete Köpfe aus ihren Charakterblättern. Den Stand je Animation zeigt di
 ## Stand und offene Punkte
 
 - Die Highscoreliste ist nur ein Platzhalter.
-- Eigene Orte gibt es bisher für Level 1 – 4 (Dojo), 5 – 6 (Sevilla) und 7 – 8
-  (Krakau). Ab Level 9 wird wieder im Dojo gekämpft, dort läuft noch keine Musik.
+- Eigene Orte gibt es bisher für Level 1 – 4 (Dojo), 5 – 6 (Sevilla), 7 – 8
+  (Krakau) und 9 – 10 (Machu Picchu). Ab Level 11 wird wieder im Dojo gekämpft,
+  dort läuft noch keine Musik.
 - Gegner unterscheiden sich in Gi-Farbe, Frisur, Bart und Hautton. Körperbau
   und Kleidung sind bei allen gleich.
 - Die gezeichneten Köpfe kennen vier Ansichten und einen Gesichtsausdruck. Die

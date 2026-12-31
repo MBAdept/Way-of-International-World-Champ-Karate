@@ -1,0 +1,106 @@
+extends SceneTree
+## Test of the places and their music: does every level have its place with all
+## files, does the music play on inside a pair of levels, change with the next
+## place, fade out where there is none, and does M keep it silent?
+##
+## Run:  godot --headless --path . --fixed-fps 60 -s tools/tests/stages.gd
+
+var fails := 0
+
+
+func check(c: bool, m: String) -> void:
+	if not c:
+		print("FAIL " + m)
+		fails += 1
+
+
+func wait(n: int) -> void:
+	for i in n: await process_frame
+
+
+func tap(code: Key) -> void:
+	for down in [true, false]:
+		var ev := InputEventKey.new()
+		ev.physical_keycode = code; ev.keycode = code; ev.pressed = down
+		Input.parse_input_event(ev)
+		await wait(2)
+
+
+func _initialize() -> void:
+	var main: Node = load("res://scenes/main.tscn").instantiate()
+	root.add_child(main)
+	await wait(2)
+	var st: Stage = main.stage
+	var mu: Music = st.music
+	# every level names a known stage, every file of a stage exists
+	for i in main.campaign.levels.size():
+		check(st.has_stage(main.campaign.level(i)["stage"]), "level %d has no stage" % (i + 1))
+	for id: String in st._data["stages"]:
+		var e: Dictionary = st._data["stages"][id]
+		check(ResourceLoader.exists(e["scene"]), id + " scene")
+		if e.has("music"): check(ResourceLoader.exists(e["music"]), id + " music")
+		if e["look"].has("picture"): check(ResourceLoader.exists(e["look"]["picture"]), id + " picture")
+	# every place can be shown, with all moving details
+	for id: String in st._data["stages"]:
+		st.show_stage(id)
+		var scene: Node = st.get_child(st.get_child_count() - 1)
+		check(scene.has_method("apply"), id + ": the script of the scene does not load")
+		var look: Dictionary = st._data["stages"][id]["look"]
+		for key: String in look:
+			check(scene.get_script() != null and key in (scene.get_script() as GDScript).source_code, id + ": nobody knows \"%s\"" % key)
+		await wait(3)
+	st.show_stage("dojo_mittag")
+	await wait(100)                             # the last music fades out
+	for i in 4:
+		check(String(main.campaign.level(i)["stage"]).begins_with("dojo"), "level %d not in the dojo" % (i + 1))
+	main.set_play("levels", 3)
+	await wait(5)
+	check(st.current == "dojo_nacht" and not mu.playing, "level 4: %s playing=%s" % [st.current, mu.playing])
+	await tap(KEY_PAGEUP)
+	check(st.current == "sevilla_tag" and mu.playing, "level 5: %s playing=%s" % [st.current, mu.playing])
+	check((mu.stream as AudioStreamOggVorbis).loop, "no loop")
+	print("length %.3f s, title '%s'" % [mu.stream.get_length(), st.title()])
+	var s := mu.stream
+	await create_timer(0.6, true, false, true).timeout
+	var pos := mu.get_playback_position()
+	await tap(KEY_PAGEUP)
+	check(st.current == "sevilla_abend" and mu.playing and mu.stream == s and mu.get_playback_position() >= pos, "music restarted between 5 and 6 (%.2f -> %.2f)" % [pos, mu.get_playback_position()])
+	check(st.get_child_count() == 2 or st.get_child_count() == 3, "backdrops: %d" % st.get_child_count())
+	await tap(KEY_M)
+	check(mu.muted and mu.stream_paused, "M does not mute")
+	await tap(KEY_PAGEDOWN)
+	check(mu.muted and mu.stream_paused, "mute lost at level change")
+	await tap(KEY_M)
+	check(not mu.muted and not mu.stream_paused and mu.playing, "M does not switch on again")
+	await tap(KEY_PAGEUP); await tap(KEY_PAGEUP)
+	check(st.current == "krakau_tag" and mu.playing and mu.stream != s and mu.volume_db == Music.VOLUME, "level 7: own music")
+	print("length %.3f s, title '%s'" % [mu.stream.get_length(), st.title()])
+	check((mu.stream as AudioStreamOggVorbis).loop, "no loop in level 7")
+	s = mu.stream
+	await tap(KEY_PAGEUP)
+	check(st.current == "krakau_abend" and mu.stream == s, "music changed between 7 and 8")
+	await tap(KEY_PAGEUP)
+	check(st.current == "machu_picchu_tag" and mu.playing and mu.stream != s and mu.volume_db == Music.VOLUME, "level 9: own music")
+	print("length %.3f s, title '%s'" % [mu.stream.get_length(), st.title()])
+	check((mu.stream as AudioStreamOggVorbis).loop, "no loop in level 9")
+	s = mu.stream
+	await tap(KEY_PAGEUP)
+	check(st.current == "machu_picchu_abend" and mu.stream == s and mu.playing, "music changed between 9 and 10")
+	await tap(KEY_PAGEUP)
+	check(st.current.begins_with("dojo") and mu.playing, "level 11 should fade, not cut")
+	await wait(30)
+	await tap(KEY_PAGEDOWN)                     # back during the fade
+	await wait(100)
+	check(mu.playing and is_equal_approx(mu.volume_db, Music.VOLUME), "music after a return during the fade: %s %.1f" % [mu.playing, mu.volume_db])
+	await tap(KEY_PAGEUP)
+	await wait(100)
+	check(not mu.playing, "music still on in level 11")
+	await tap(KEY_M)                            # muted in silence, then level 5
+	main.set_play("levels", 4); await wait(3)
+	check(mu.stream_paused, "muted, but the music starts")
+	await tap(KEY_M)
+	check(mu.playing and not mu.stream_paused, "music does not come back")
+	main.set_play("solo"); await wait(100)
+	check(not mu.playing and st.current == "dojo_mittag", "training: %s playing=%s" % [st.current, mu.playing])
+	print("stages: %d errors" % fails)
+	quit(1 if fails > 0 else 0)

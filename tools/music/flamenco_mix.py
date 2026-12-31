@@ -23,10 +23,17 @@ BARS = 88
 R = np.random.default_rng(12)
 
 
-def tune(eighth, first, bars, sections, own_drums):
-    """Set the script to another song (see mazurka_mix.py)."""
-    global E, BAR, FIRST, BARS, SECTIONS, drums
+def tune(eighth, first, bars, sections, own_drums, recolour=None):
+    """Set the script to another song (see mazurka_mix.py). own_drums may return
+    a fourth track: a lead drum for which the music makes room. recolour changes
+    the sound of the recorded drums (see huayno_mix.py)."""
+    global E, BAR, FIRST, BARS, SECTIONS, drums, colour
     E, BAR, FIRST, BARS, SECTIONS, drums = eighth, 8 * eighth, first, bars, sections, own_drums
+    colour = recolour or colour
+
+
+def colour(own):
+    return own
 
 
 def load(path):
@@ -355,7 +362,7 @@ def main():
     # its drums: hum and boom out, attacks up, then dense
     tops, lows = played(hits)
     own = curve(hits, [(60, -40), (110, -8), (180, 0), (400, 0), (900, 0), (2500, 2), (6000, 3), (11000, 5), (13000, 0)], True)
-    own = sharpen(own, 1.4)
+    own = colour(sharpen(own, 1.4))
     own *= 10 ** (-20 / 20) / 10 ** (db(own) / 20)
 
     # recording: take the hum out of the bass, keep the body, add bite and air
@@ -368,13 +375,18 @@ def main():
     bass = np.tanh(bass.mean(1, keepdims=True) * (2.2 if hard else 1.5)) * np.ones((1, 2))
     bass = curve(bass, [(30, -30), (50, 0), (180, 0), (700, -9), (2500, -30)], True)
 
-    low, mid, wet = drums(n, hard, tops, lows)
+    low, mid, wet, *lead = drums(n, hard, tops, lows)
     duck = follow(low, 2, 60)                      # the kick pushes the basses aside, the guitar only a little
     duck = 1 - (0.62 if hard else 0.5) * np.clip(duck / np.percentile(duck, 99), 0, 1)
     duck = np.roll(duck, -int(0.018 * SR))[:, None]   # a moment early, so that every kick starts out of a gap
     deep = curve(body, [(200, 0), (300, -3), (450, -16), (900, -50)], True)
     music = ((body - deep) * 0.150 * (0.80 + 0.20 * duck) + deep * 0.150 * duck + bass * 0.056 * duck ** 2) * level(n)
     beat = low * (0.50 if hard else 0.42) + mid * (0.34 if hard else 0.28) + wet * 0.07 + own * (0.95 if hard else 0.80) * level(n)
+    if lead:                                       # the music steps back in the range of the lead drum
+        push = follow(lead[0], 2, 70)
+        push = np.clip(push / np.percentile(push, 98), 0, 1)[:, None]
+        music = music - curve(music, [(110, -60), (190, -3), (260, 0), (1100, 0), (1700, -6), (3500, -50)], True) * 0.42 * push
+        beat = beat + lead[0] * (0.27 if hard else 0.21)
     mix = music + beat
     squash = np.tanh(compress(mix, -24, 6, 2, 60, 9.0) * 1.4)   # parallel: dense layer under the open one
     mix = mix + (0.22 if hard else 0.08) * squash
