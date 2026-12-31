@@ -1,20 +1,24 @@
-"""More punch for the Spain track: own drums on the beat grid of the recording,
-tighter bass, more top end, louder. Everything is synthesised here, no samples.
+"""More punch for the Spain track: the drums of the recording are taken out of
+the mix, sharpened and brought to the front, own drums play along with them on
+the same grid; tighter bass, more top end, louder. The added sounds are all
+synthesised here, no samples.
 
     python3 -I tools/music/flamenco_mix.py IN.wav OUT.wav [--hard] [--full]
 
-IN.wav: 44.1 kHz stereo, 16 bit. The recording runs at exactly 148 bpm, 4/4,
-accents 3-3-2. Without --full the result is a seamless loop of 88 bars.
+IN.wav: 44.1 kHz stereo, 16 bit. The recording runs at exactly 160 bpm, 4/4,
+with a kick on every beat; the harmony changes between A and E every two bars.
+Without --full the result is a seamless loop of 88 bars.
 """
 import sys
 import wave
 
 import numpy as np
+from numpy.lib.stride_tricks import sliding_window_view
 
 SR = 44100
-E = 60 / 296                    # an eighth
+E = 60 / 320                    # an eighth
 BAR = 8 * E
-FIRST = 0.0324 + E + 0.011      # first downbeat in the recording
+FIRST = 0.0245 + 2 * E          # first downbeat in the recording
 BARS = 88
 R = np.random.default_rng(12)
 
@@ -88,7 +92,7 @@ def noise(s):
 def kick(hard=False):
     t = T(0.42)
     f = 56 + 118 * np.exp(-t / 0.026) + 260 * np.exp(-t / 0.004)
-    y = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / 0.095)
+    y = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / 0.068)
     y = np.tanh(y * (3.4 if hard else 2.2)) / np.tanh(3.4 if hard else 2.2)
     y += 0.9 * band(noise(0.42), 1500, 6500) * np.exp(-t / 0.005)
     return y * np.minimum(1, (0.42 - t) / 0.03)
@@ -160,16 +164,65 @@ class Track:
         self.x[i, 1] += y * gain * np.sin(a) * 1.414
 
 
-# bars (from 0) where the recording changes: intro, theme, quiet, theme, quiet, finale
-SECTIONS = [(0, 8, "build"), (8, 16, "full"), (16, 24, "calm"), (24, 48, "full"), (48, 64, "calm"), (64, 88, "finale")]
+# bars (from 0) where the recording changes: intro, theme, more, break, back in
+SECTIONS = [(0, 4, "build"), (4, 28, "full"), (28, 52, "full"), (52, 60, "finale"), (60, 66, "calm"), (66, 68, "build"), (68, 88, "finale")]
 
 
-def drums(n, hard):
+def split(x, size=2048, hop=512, width=17):
+    """The drums of a recording: what is short in time and wide in frequency
+    (median filters along both axes of the spectrogram)."""
+    win = np.hanning(size + 1)[:size].astype(np.float32)
+    p = np.pad(x, ((size, size), (0, 0))).astype(np.float32)
+    n = (len(p) - size) // hop + 1
+    F = np.stack([np.fft.rfft(p[np.arange(n)[:, None] * hop + np.arange(size), c] * win, axis=1).astype(np.complex64) for c in (0, 1)], -1)
+    A = np.sqrt((np.abs(F) ** 2).sum(-1))[:, :600]          # up to 12.9 kHz, there is nothing above
+    tone, hit = np.empty_like(A), np.empty_like(A)
+    k = width // 2
+    along, across = np.pad(A, ((k, k), (0, 0)), mode="edge"), np.pad(A, ((0, 0), (k, k)), mode="edge")
+    for a in range(0, n, 1000):
+        tone[a:a + 1000] = np.median(sliding_window_view(along[a:a + 1000 + 2 * k], width, axis=0), axis=-1)
+        hit[a:a + 1000] = np.median(sliding_window_view(across[a:a + 1000], width, axis=1), axis=-1)
+    M = np.ones((n, F.shape[1]), np.float32)
+    M[:, :600] = hit ** 2 / (hit ** 2 + tone ** 2 + 1e-12)
+    out = np.zeros((n * hop + size, 2))
+    for c in (0, 1):
+        y = np.fft.irfft(F[..., c] * M, size, axis=1) * win
+        for j in range(size // hop):
+            part = y[j::size // hop].reshape(-1)
+            out[j * hop:j * hop + len(part), c] += part
+    return out[size:size + len(x)] / (size / hop * 0.375)
+
+
+def sharpen(x, amount):
+    """Lifts the attacks and shortens what rings after them."""
+    fast, slow = follow(x, 0.5, 25), follow(x, 25, 60)
+    g = (fast / (slow + 1e-4)).clip(0.25, 2.6) ** amount
+    return x * g[:, None]
+
+
+def played(hits):
+    """How hard the recorded drums hit on every sixteenth: 0..1, for the high
+    and the low drums."""
+    out = []
+    n = BARS * 16
+    for lo, hi in ((5000, 11500), (35, 130)):
+        e = (band(hits, lo, hi) ** 2).sum(1)
+        c = np.r_[0, np.cumsum(e)]
+        at = lambda ms: (((np.arange(n) * E / 2 + ms / 1000) * SR).astype(int)).clip(0, len(e))
+        v = np.sqrt((c[at(45)] - c[at(-3)]).clip(0))
+        out.append((v / np.percentile(v, 92)).clip(0, 1))
+    return out
+
+
+def drums(n, hard, tops, lows):
+    """Own drums along with the recorded ones: kick on every beat, slap and
+    claps on two and four, shaker where the recording has its cymbals."""
     low, mid, room = Track(n), Track(n), Track(n)
     K, CB = kick(hard), cajon_bass()
     hands = [(clap(True), R.uniform(-0.75, 0.75)) for _ in range(9)]
     soft = [(clap(False), R.uniform(-0.6, 0.6)) for _ in range(6)]
     heels = [heel() for _ in range(5)]
+    shakes = [shaker() for _ in range(6)]
 
     def palmas(t, g, who, people=3):
         for _ in range(people):
@@ -184,42 +237,51 @@ def drums(n, hard):
         room.hit(y, t, g * 0.7)
 
     for a, b, kind in SECTIONS:
-        low.hit(boom(), a * BAR, 0.95 if kind != "calm" else 0.6)
-        room.hit(boom(), a * BAR, 0.5)
-        if a:
+        if kind != "build" or a == 0:
+            low.hit(boom(), a * BAR, 0.9 if kind != "calm" else 0.6)
+            room.hit(boom(), a * BAR, 0.5)
+        if a and kind != "calm":
             mid.hit(reverse(), (a - 1) * BAR, 0.16)
         for bar in range(a, b):
             t0, k = bar * BAR, bar - a
             last = bar == b - 1
-            strong = kind in ("full", "finale") or (kind == "build" and k >= 4)
+            strong = kind in ("full", "finale")
+            grow = (k + 1) / (b - a) if kind == "build" else 1.0
             at = lambda e: t0 + e * E
-            # low end: the 3-3-2 of the guitar, driven by the kick
-            if strong:
-                for e, g in ((0, 1.0), (3, 0.82), (6, 0.88)) + (((4, 0.62),) if kind == "finale" or hard else ()):
-                    low.hit(K, at(e), g)
-                low.hit(CB, at(0), 0.45); low.hit(CB, at(3), 0.4)
-            else:
-                low.hit(K, at(0), 0.72 if kind == "calm" else 0.55 + 0.08 * k)
-                low.hit(CB, at(3), 0.7); low.hit(CB, at(6), 0.62)
-            # cajon: back beat and ghost notes
-            slap(at(2), 0.42 if strong else 0.2)
-            slap(at(4), 0.95 if strong else 0.55)
-            slap(at(7), 0.5 if strong else 0.3)
-            if strong:
-                for e in (1.5, 5.5):
-                    slap(at(e), 0.16)
-            # palmas: accents on 3-3-2, muffled ones in between
-            if kind != "calm" or k >= 4:
-                for e in (0, 3, 6):
-                    palmas(at(e), 0.40 if strong else 0.26, hands, 4 if strong else 2)
-            for e in (1, 2, 4, 5, 7):
-                palmas(at(e), 0.20, soft, 2)
-            # top
+            top, bot = tops[bar * 16:bar * 16 + 16], lows[bar * 16:bar * 16 + 16]
+            # kick: every beat like the recording, its extra strokes as well
+            for e, g in ((0, 1.0), (2, 0.84), (4, 0.94), (6, 0.84)):
+                if kind == "calm":
+                    if e in (0, 4):
+                        low.hit(K, at(e), 0.52)
+                    continue
+                low.hit(K, at(e), g * (0.85 + 0.15 * bot[2 * e]) * (0.55 + 0.45 * grow))
+            for e in (1, 3, 5, 7):
+                if strong and bot[2 * e] > 0.45:
+                    low.hit(K, at(e), 0.28)
+                elif e in (3, 7):
+                    low.hit(CB, at(e), 0.20 if strong else 0.42)
+            # two and four
+            for e in (2, 6):
+                slap(at(e), 0.95 if strong else 0.45 + 0.25 * grow * (kind == "build"))
+                if strong or kind == "build":
+                    palmas(at(e), 0.36 * grow, hands, 4)
+            # ghost notes and the 3-3-2 of the guitar
+            for e, g in ((3, 0.24), (7, 0.18)):
+                if strong:
+                    slap(at(e), g)
+            if kind == "finale" or (strong and k % 8 >= 4):
+                for e in (0, 3):
+                    palmas(at(e), 0.27, hands, 3)
+            for e in (1, 3, 5, 7):
+                palmas(at(e), 0.09, soft, 2)
+            # shaker
             for s in range(16):
-                mid.hit(shaker(), at(s / 2), (0.20 if s % 2 == 0 else 0.12) * (1 if strong else 0.6), 0.45 if s % 4 < 2 else 0.3)
+                g = 0.02 + 0.17 * top[s] + (0.06 if s % 4 == 2 else 0)
+                mid.hit(shakes[R.integers(6)], at(s / 2), g * (1 if strong else 0.7), 0.45 if s % 4 < 2 else -0.35)
             # heels: roll into every fourth bar, long one into the next section
             if k % 4 == 3 or last:
-                for s in range(0 if last else 8, 16):
+                for s in range(0 if last and kind != "calm" else 8, 16):
                     g = (0.30 + 0.035 * s) * (1.15 if s % 4 == 0 else 1.0)
                     y = heels[R.integers(5)]
                     mid.hit(y, at(s / 2), g * 0.95, 0.35 if s % 2 else -0.35)
@@ -236,13 +298,13 @@ def drums(n, hard):
 
 
 def level(n):
-    """Loudness of the recording by section: quiet parts 3 dB down."""
-    g = np.concatenate([np.full((b - a) * 8, 0.71 if k == "calm" else 0.89 if k == "build" else 1.0) for a, b, k in SECTIONS])
+    """Loudness of the recording by section: quiet parts 4 dB down."""
+    g = np.concatenate([np.full((b - a) * 8, 0.64 if k == "calm" else 0.80 if k == "build" else 1.0) for a, b, k in SECTIONS])
     g = np.convolve(np.r_[g[-1], g, g[0]], [0.25, 0.5, 0.25], "valid")
     return np.interp(np.arange(n), (np.arange(len(g)) + 0.5) * E * SR, g)[:, None]
 
 
-def limit(x, ceiling=0.77):
+def limit(x, ceiling=0.74):
     """Look-ahead limiter in 1 ms steps."""
     k = SR // 1000
     n = -(-len(x) // k)
@@ -265,42 +327,54 @@ def db(x):
 def main():
     src, out = sys.argv[1:3]
     hard = "--hard" in sys.argv
-    x = load(src)
+    whole = load(src)
+    hits = split(whole)
     n = int(round(BARS * BAR * SR))
     s = int(round(FIRST * SR))
     fade = int(0.030 * SR)
-    seg = x[s:s + n].copy()                       # loop: the end glides into what comes before the start
     w = np.linspace(0, 1, fade)[:, None]
-    pre = x[max(0, s - fade):s]
-    seg[-len(pre):] = seg[-len(pre):] * np.sqrt(1 - w[-len(pre):]) + pre * np.sqrt(w[-len(pre):])
-    seg /= 10 ** (db(seg) / 20)                   # to 0 dB RMS, levels below are relative
+
+    def loop(x):                                  # the end glides into what comes before the start
+        y, pre = x[s:s + n].copy(), x[max(0, s - fade):s]
+        y[-len(pre):] = y[-len(pre):] * np.sqrt(1 - w[-len(pre):]) + pre * np.sqrt(w[-len(pre):])
+        return y
+
+    unit = 10 ** (db(whole[s:s + n]) / 20)        # to 0 dB RMS, levels below are relative
+    seg, hits = loop(whole - hits) / unit, loop(hits) / unit
+
+    # its drums: hum and boom out, attacks up, then dense
+    tops, lows = played(hits)
+    own = curve(hits, [(60, -40), (110, -8), (180, 0), (400, 0), (900, 0), (2500, 2), (6000, 3), (11000, 5), (13000, 0)], True)
+    own = sharpen(own, 1.4)
+    own *= 10 ** (-20 / 20) / 10 ** (db(own) / 20)
 
     # recording: take the hum out of the bass, keep the body, add bite and air
-    body = curve(seg, [(30, -30), (55, -14), (90, -7), (140, -4), (220, -2.5), (400, -1.5), (900, 0), (2200, 3.0), (5000, 6.0), (10000, 8.0), (16000, 6)], True)
+    body = curve(seg, [(30, -30), (55, -14), (90, -7), (140, -4), (220, -2.5), (400, -1.5), (900, 0), (2200, 2.0), (5000, 3.5), (10000, 5.0), (16000, 4)], True)
     hi = band(body, 3500, 9000)
     air = curve(np.tanh(hi * 2.5) ** 3 + np.abs(hi) * 0.7, [(7000, -60), (10000, -6), (12000, 0), (18000, -3)], True)
-    body = body + 0.9 * air
+    body = body + 0.6 * air
     body = compress(body * 0.11, -22, 2.6, 8, 90, 4.0) / 0.11
     bass = curve(seg, [(25, -40), (48, -3), (62, 0), (125, 0), (170, -10), (300, -50)], True)
     bass = np.tanh(bass.mean(1, keepdims=True) * (2.2 if hard else 1.5)) * np.ones((1, 2))
     bass = curve(bass, [(30, -30), (50, 0), (180, 0), (700, -9), (2500, -30)], True)
 
-    low, mid, wet = drums(n, hard)
-    duck = follow(low, 2, 95)                      # the kick pushes the rest aside: this is what makes it pump
+    low, mid, wet = drums(n, hard, tops, lows)
+    duck = follow(low, 2, 60)                      # the kick pushes the basses aside, the guitar only a little
     duck = 1 - (0.62 if hard else 0.5) * np.clip(duck / np.percentile(duck, 99), 0, 1)
-    duck = duck[:, None]
-    music = (body * 0.150 * (0.45 + 0.55 * duck) + bass * 0.075 * duck ** 1.6) * level(n)
-    beat = low * (0.43 if hard else 0.36) + mid * (0.30 if hard else 0.245) + wet * 0.10
+    duck = np.roll(duck, -int(0.018 * SR))[:, None]   # a moment early, so that every kick starts out of a gap
+    deep = curve(body, [(200, 0), (300, -3), (450, -16), (900, -50)], True)
+    music = ((body - deep) * 0.150 * (0.80 + 0.20 * duck) + deep * 0.150 * duck + bass * 0.056 * duck ** 2) * level(n)
+    beat = low * (0.50 if hard else 0.42) + mid * (0.34 if hard else 0.28) + wet * 0.07 + own * (0.95 if hard else 0.80) * level(n)
     mix = music + beat
     squash = np.tanh(compress(mix, -24, 6, 2, 60, 9.0) * 1.4)   # parallel: dense layer under the open one
-    mix = mix + (0.30 if hard else 0.16) * squash
+    mix = mix + (0.22 if hard else 0.08) * squash
     mix = curve(mix, [(24, -30), (36, -7), (50, -1.5), (100, 0.5), (260, -0.5), (450, -0.5), (1500, 0), (6000, 1.0), (12000, 2.0), (17000, 1)], True)
-    mix = compress(mix, -13, 2.0, 12, 110, 0)
+    mix = compress(mix, -13, 1.6, 20, 80, 0)
     drive = 1.75 if hard else 1.35
     mix = np.tanh(mix * drive) / np.tanh(drive)
-    mix = limit(mix * (1.25 if hard else 1.12))
+    mix = limit(mix * (1.25 if hard else 1.12), 0.68 if hard else 0.74)
     print("music %.1f dB, drums %.1f dB, mix %.1f dB RMS, peak %.2f" % (db(music), db(beat), db(mix), np.abs(mix).max()))
-    if "--full" in sys.argv:                       # for listening: twice round the loop point is not needed, fade out
+    if "--full" in sys.argv:                       # for listening: fade out at the end
         mix = mix.copy()
         k = int(2.5 * SR)
         mix[-k:] *= np.linspace(1, 0, k)[:, None] ** 1.5

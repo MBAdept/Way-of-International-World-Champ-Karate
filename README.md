@@ -349,10 +349,14 @@ python tools/stages/sevilla.py day      # oder night; --scale 0.45 --samples 16 
 python tools/stages/paint.py day
 ```
 
-**Musik neu abmischen.** [`flamenco_mix.py`](tools/music/flamenco_mix.py) legt
-eigene Trommeln (Cajón, tiefe Trommel, Klatschen, Absätze) genau auf den Takt
-der Aufnahme (148 Schläge pro Minute), zieht den Bass zusammen und schneidet
-eine nahtlose Schleife von 88 Takten. `--hard` ergibt eine noch härtere Fassung.
+**Musik neu abmischen.** [`flamenco_mix.py`](tools/music/flamenco_mix.py) löst
+die Drums aus der Aufnahme (160 Schläge pro Minute), schärft ihre Anschläge und
+holt sie nach vorn. Dazu spielt es eigene Schläge genau auf demselben Raster:
+Kick auf jedem Viertel, Cajón und Klatschen auf Zwei und Vier, Absätze als
+Wirbel, Shaker dort, wo die Aufnahme Becken hat. Heraus kommt eine nahtlose
+Schleife von 88 Takten (132 s). `--hard` ergibt eine noch härtere Fassung. Das
+Skript ist auf Tempo und Aufbau dieser Aufnahme eingestellt, für ein anderes
+Stück müssen `E`, `FIRST`, `BARS` und `SECTIONS` angepasst werden.
 
 ```bash
 ffmpeg -i Aufnahme.mp3 -ar 44100 -ac 2 aufnahme.wav
