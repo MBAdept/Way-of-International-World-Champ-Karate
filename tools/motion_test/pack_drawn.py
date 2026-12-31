@@ -19,7 +19,7 @@ import json
 import os
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 
 REPO = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 SRC = os.path.join(REPO, "art", "motion_test")
@@ -62,6 +62,33 @@ def available(meta):
     return out
 
 
+def load(path, meta):
+    """One frame, with the cloth made neutral. The drawn cloth has yellowish and
+    pinkish stains; on the white gi nobody sees them, but in a dyed one they
+    would count as skin (assets/gi_tint.gdshader) and stay light."""
+    img = np.asarray(Image.open(path).convert("RGBA"))
+    f = img[..., :3].astype(np.float32)
+    top = np.maximum(f.max(-1), 1.0)
+    warm = (f[..., 0] - f[..., 2]) / top
+    lum = f @ np.array([0.30, 0.59, 0.11], np.float32)
+    anim, i = os.path.basename(os.path.dirname(path)), int(os.path.basename(path)[:3])
+    x, y = meta["animations"][anim]["points"]["head"][i]
+    yy, xx = np.mgrid[0:img.shape[0], 0:img.shape[1]]
+    far = np.hypot(xx - meta["anchor"][0] - x, yy - meta["anchor"][1] + y)
+    # real skin is an area of strong colour (a narrow one in the neckline); what
+    # lies next to it is its light and shade
+    strong = Image.fromarray(((warm > 0.33) & (lum > 50) & (img[..., 3] > 150)).astype(np.uint8) * 255)
+    wide, narrow = (np.asarray(strong.filter(ImageFilter.MinFilter(n)).filter(ImageFilter.MaxFilter(n))) for n in (5, 3))
+    skin = Image.fromarray(np.where(far < 95, narrow, wide)).filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(1))
+    cloth = (1.0 - np.asarray(skin, np.float32) / 255) * np.clip((lum - 45) / 30, 0, 1)
+    cloth *= np.clip((far - 36) / 6, 0, 1)                      # not the hair
+    keep = np.minimum(1.0, 0.07 / np.maximum(np.abs(warm), 0.001))
+    keep = (1 - cloth * (1 - keep))[..., None]
+    out = img.copy()
+    out[..., :3] = (lum[..., None] * (1 - keep) + f * keep).clip(0, 255)
+    return out
+
+
 def main():
     meta = json.load(open(META))
     cell_w, cell_h = meta["cell"]
@@ -71,7 +98,7 @@ def main():
         for p in paths:
             if p in by_path:          # a cell shared by two animations is packed once
                 continue
-            img = np.asarray(Image.open(p).convert("RGBA"))
+            img = load(p, meta)
             assert img.shape[:2] == (cell_h, cell_w), (p, img.shape)
             ys, xs = np.where(img[..., 3] > 2)
             x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1

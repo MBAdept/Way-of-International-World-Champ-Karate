@@ -189,4 +189,13 @@ python3 tools/motion_test/pack_drawn.py
 `pack_drawn.py` baut aus allen vollständigen Animationen Atlas und
 SpriteFrames für Godot. Fehlende Bilder nimmt es aus einer anderen Animation,
 wenn die Blender-Bilder dieselbe Pose zeigen. Godot importiert die neuen
-Atlasseiten beim nächsten Öffnen des Projekts.
+Atlasseiten beim nächsten Öffnen des Projekts. Beim Packen wird der Stoff
+farblos gemacht: Das Modell malt gelbliche und rötliche Flecken hinein, die auf
+Weiß nicht auffallen, in einem gefärbten Anzug aber wie Haut aussähen. Die
+Einzelbilder hier bleiben unverändert.
+
+Danach die Köpfe der Gegner neu setzen:
+
+```bash
+python tools/characters/drawn_heads.py
+```

@@ -1,6 +1,7 @@
 class_name HeadLook
 extends Node2D
-## Hair, beard and skin of an opponent. All opponents share the pictures of the
+## Hair, beard and skin of an opponent in the Blender look (the drawn look has
+## scripts/drawn_head.gd). All opponents share the pictures of the
 ## fighter; for each frame this finds the matching pictures in assets/heads:
 ## the bald head goes into the sprite itself (assets/gi_tint.gdshader), beard
 ## and hair are two layers on top, dyed by assets/hair_tint.gdshader.
@@ -20,6 +21,7 @@ static var _pages: Array[Texture2D] = []
 var _beard := Sprite2D.new()
 var _hair := Sprite2D.new()
 var _look: Dictionary = {}
+var _skin := Vector3.ONE
 
 
 static func hair_styles() -> Array:
@@ -61,13 +63,13 @@ static func color(rgb: Array) -> Color:
 
 
 ## Take over an entry "look" and set what stays the same in every frame.
-func wear(look: Dictionary, body: ShaderMaterial) -> void:
+func wear(look: Dictionary) -> void:
 	_look = look
 	var c := color(look["hair_color"])
 	for s: Sprite2D in [_beard, _hair]:
 		(s.material as ShaderMaterial).set_shader_parameter("hair", c)
 	var skin := color(look["skin"])
-	body.set_shader_parameter("skin", Vector3(skin.r / SKIN.r, skin.g / SKIN.g, skin.b / SKIN.b))
+	_skin = Vector3(skin.r / SKIN.r, skin.g / SKIN.g, skin.b / SKIN.b)
 
 
 ## Pictures for one frame. at = position of the body sprite. Returns false if
@@ -80,6 +82,7 @@ func show_frame(anim: String, frame: int, at: Vector2, body: ShaderMaterial) -> 
 	frame = mini(frame, rows.size() - 1)
 	var b: Array = rows[frame]
 	var page := _pages[int(b[0])]
+	body.set_shader_parameter("skin", _skin)
 	body.set_shader_parameter("head_page", page)
 	body.set_shader_parameter("head_box", Vector4(b[5], b[6], b[3], b[4]))
 	body.set_shader_parameter("head_at", Vector2(b[1], b[2]))

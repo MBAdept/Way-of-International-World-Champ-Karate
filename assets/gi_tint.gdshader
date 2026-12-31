@@ -10,8 +10,9 @@ uniform float skin_to = 0.17;
 // shade, so around the head only really bright pixels (a sleeve) are dyed.
 uniform vec2 head = vec2(0.0, -316.0);
 uniform float head_radius = 30.0;
-// Opponents with a look of their own (scripts/head_look.gd): a box of the sprite
-// is replaced by the same head without hair, and the skin gets another tone.
+// Opponents with a look of their own: a box of the sprite is replaced by the
+// same head without hair (scripts/head_look.gd) or by the neck without a head
+// (scripts/drawn_head.gd), and the skin gets another tone.
 uniform bool own_head = false;
 uniform sampler2D head_page : source_color, filter_linear;
 uniform vec4 head_box = vec4(0.0);      // left, top, width, height in the sprite
@@ -45,9 +46,7 @@ void fragment() {
 	cloth *= smoothstep(dark, dark + 0.20, lum);
 	vec3 dyed = gi * lum * 1.12 + 0.10 * clamp((lum - 0.75) / 0.25, 0.0, 1.0);
 	vec3 body = c.rgb;
-	if (own_head) {
-		float warm = smoothstep(skin_from, skin_to, (c.r - c.b) / top);
-		body = mix(c.rgb, min(c.rgb * skin, vec3(1.0)), warm);
-	}
+	float warm = smoothstep(skin_from, skin_to, (c.r - c.b) / top);
+	body = mix(c.rgb, min(c.rgb * skin, vec3(1.0)), warm);
 	COLOR = vec4(mix(body, dyed, cloth), c.a);
 }

@@ -21,7 +21,9 @@ werden nicht verwendet.
 
 ![Dreikampf](docs/screenshot_dreikampf.jpg)
 
-![Alle Gegner](docs/gegner.jpg)
+![Alle Gegner im gezeichneten Aussehen](docs/gegner_gezeichnet.jpg)
+
+[Dieselben Gegner im Blender-Aussehen](docs/gegner.jpg).
 
 Level 5 und 6 in Sevilla, mit Musik (vom Computer gespielt):
 [docs/sevilla.mp4](docs/sevilla.mp4), dieselben Level mit gezeichneten Kämpfern:
@@ -32,7 +34,8 @@ vom Computer gesteuert): [docs/dreikampf.mp4](docs/dreikampf.mp4). Freier Kampf:
 Training ohne Gegner: [Bild](docs/screenshot.png).
 Alle Techniken in Bewegung: [docs/demo.mp4](docs/demo.mp4) (Demo-Modus mit
 beiden Movesets). Nur die Treffer und Stürze: [docs/hits.mp4](docs/hits.mp4).
-Alle Gegner im Einsatz: [docs/gegner.mp4](docs/gegner.mp4). Alle 38
+Gegner mit ihren gezeichneten Köpfen, acht Level:
+[docs/gegner.mp4](docs/gegner.mp4). Alle 38
 Animationen in Normaltempo und Zeitlupe, neben der gezeichneten Fassung, mit
 Status und Abhängigkeiten: [docs/abnahme](docs/abnahme/README.md). Alle Tritte
 aus der Nähe: [docs/tritte.mp4](docs/tritte.mp4). Die Videos zu Level, Dreikampf,
@@ -370,18 +373,22 @@ ffmpeg -i mix.wav -c:a libvorbis -q:a 5 assets/music/sevilla.ogg
 Jeder Eintrag in [`data/opponents.json`](data/opponents.json) hat ein `look`:
 
 ```json
-"look": {"hair": "tail", "beard": "goatee", "hair_color": [0.86, 0.68, 0.36], "skin": [0.90, 0.73, 0.64]}
+"look": {"face": "opp01", "hair": "tail", "beard": "goatee", "hair_color": [0.86, 0.68, 0.36], "skin": [0.90, 0.73, 0.64]}
 ```
 
 | Wert | Bedeutung |
 |---|---|
+| `face` | Kopf im gezeichneten Aussehen: eine Figur aus [`art/characters`](art/characters/README.md) |
 | `hair` | `bald` Glatze, `wreath` Haarkranz, `short` kurz, `swept` seitlich mit Fransen, `spiky` Stacheln, `curls` Locken, `mohawk` Irokese, `bun` Dutt, `tail` Pferdeschwanz, `long` schulterlang, `dreads` Rastas |
 | `beard` | `none` keiner, `moustache` Schnurrbart, `goatee` Kinnbart, `full` Vollbart, `long` langer Bart |
 | `hair_color` | Farbe von Haar, Bart und Brauen |
 | `skin` | Hautton |
 
-Alles lässt sich frei kombinieren, neue Bilder sind dafür nicht nötig. Ohne
-`look` hat ein Gegner den Kopf der Spielerfigur. Im Video:
+`hair`, `beard`, `hair_color` und `skin` gelten für das Blender-Aussehen. Sie
+lassen sich frei kombinieren, neue Bilder sind dafür nicht nötig. Ein neues
+`face` holt [`drawn_heads.py`](tools/characters/drawn_heads.py) aus dem
+Charakterblatt, siehe [Gezeichnete Köpfe](#gezeichnete-köpfe). Ohne `look` hat
+ein Gegner den Kopf der Spielerfigur. Im Video:
 [docs/gegner.mp4](docs/gegner.mp4).
 
 Der Schiedsrichter steht in derselben Datei unter `referee`: schwarzer Gi wie
@@ -589,6 +596,40 @@ durchgerechnet. Für die Zeichen des Schiedsrichters gibt es nur seine eigenen
 Stile (`REFEREE` in `heads.py`). Ein neuer oder geänderter Stil lässt die
 fertigen Bilder der anderen gültig.
 
+### Gezeichnete Köpfe
+
+Alle gezeichneten Bilder zeigen die Spielerfigur. Die Köpfe der Gegner stammen
+aus ihren Charakterblättern: vier Ansichten je Figur, bei jedem Bild die
+passende. `assets/heads_drawn/` enthält
+
+| Datei | Inhalt |
+|---|---|
+| `faces.png` | die Köpfe von vorn, halb seitlich, im Profil und von hinten; Zöpfe extra |
+| `bodies.png` | zu jedem Bild die Umgebung des Kopfes ohne den Kopf, dazu alles, was vor ihm liegt (Schulter, Hand) |
+| `heads.json` | zu jedem Bild Ansicht, Ort und Drehung des Kopfes; Hauttöne |
+
+[`scripts/drawn_head.gd`](scripts/drawn_head.gd) setzt das zusammen und gibt
+dem Körper den Hautton des Gesichts. Pferdeschwänze und Zöpfe hängen am
+Haarband, schwingen mit und legen sich auf den Boden. Neu erzeugen, wenn sich
+gezeichnete Bilder oder ein `face` geändert haben:
+
+```bash
+python tools/blender/head_pose.py
+```
+
+```bash
+pip install opencv-python-headless
+```
+
+```bash
+python tools/characters/drawn_heads.py
+```
+
+Das erste Skript braucht `bpy`, rendert nichts und muss nur nach geänderten
+Bewegungen laufen. Für eine Figur, die noch kein Gegner ist, fehlen in
+[`head_marks.json`](art/characters/head_marks.json) die Messpunkte (Auge oder
+Ohr, Kinn, Nacken, Schnittlinie am Hals).
+
 ### In eigenen Szenen verwenden
 
 `scenes/karateka.tscn` instanziieren (Skript `scripts/karateka.gd`,
@@ -721,7 +762,8 @@ Motion-Transfer auf die Spielerfigur übertragen:
 [art/motion_test/README.md](art/motion_test/README.md). In der Demo schaltet
 **G** auf diese gezeichnete Figur um, mit `-- --drawn` startet sie gleich so. Nur
 der Flik-Flak kommt weiter aus Blender, weil das Modell ihn nicht mitmacht,
-ebenso die drei Zeichen des Schiedsrichters. Den Stand je Animation zeigt die
+ebenso die drei Zeichen des Schiedsrichters. Die 17 Gegner haben gezeichnete
+Köpfe aus ihren Charakterblättern. Den Stand je Animation zeigt die
 [Abnahme](docs/abnahme/README.md).
 
 ![Demo mit gezeichneter Figur](docs/screenshot_drawn.jpg)
@@ -733,7 +775,8 @@ ebenso die drei Zeichen des Schiedsrichters. Den Stand je Animation zeigt die
   Level 7 wird wieder im Dojo gekämpft, dort läuft noch keine Musik.
 - Gegner unterscheiden sich in Gi-Farbe, Frisur, Bart und Hautton. Körperbau
   und Kleidung sind bei allen gleich, auch beim Schiedsrichter.
-- Eigene Köpfe haben die Gegner nur im Blender-Aussehen, nicht im gezeichneten.
+- Die gezeichneten Köpfe kennen vier Ansichten und einen Gesichtsausdruck. Die
+  Miene ändert sich also nicht, auch nicht bei einem Treffer.
 - Der Computer hält keine Technik, wechselt nicht direkt in eine andere und
   benutzt die halbe Drehung aus dem hohen Fußstoß nicht. Ein
   stehengelassenes Bein hält niemanden auf, der Gegner läuft durch es hindurch.

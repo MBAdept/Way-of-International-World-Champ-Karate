@@ -48,9 +48,8 @@ const AIR_FALL := {&"hit_head": &"fall_back", &"hit_body": &"fall_front"}
 		if is_node_ready():
 			_dye()
 
-## Hair, beard and skin (entry "look" of data/opponents.json); empty = the head
-## of the sprite. Only for dyed fighters, and not in the drawn look, which has
-## no such heads.
+## Head, hair, beard and skin (entry "look" of data/opponents.json); empty = the
+## head of the sprite. Only for dyed fighters.
 var look: Dictionary = {}:
 	set(value):
 		look = value
@@ -75,7 +74,8 @@ var meta: Dictionary = {}
 var anims: Dictionary = {}
 var _frames_blender: SpriteFrames
 var _frames_drawn: SpriteFrames
-var _head: HeadLook
+var _head: HeadLook            # for the Blender render
+var _drawn_head: DrawnHead     # for the drawn figure
 var current: StringName = &"idle"
 ## a one-shot move is playing and cannot be interrupted
 var busy := false
@@ -174,6 +174,10 @@ func _dye() -> void:
 	if _head != null:
 		_head.queue_free()
 		_head = null
+	if _drawn_head != null:
+		_drawn_head.tail_behind.queue_free()
+		_drawn_head.queue_free()
+		_drawn_head = null
 	if gi.a <= 0.0:
 		sprite.material = null
 		return
@@ -183,22 +187,42 @@ func _dye() -> void:
 	sprite.material = m
 	if not look.is_empty():
 		_head = HeadLook.new()
-		_head.wear(look, m)
+		_head.wear(look)
 		visual.add_child(_head)
+		if DrawnHead.has_face(look):
+			_drawn_head = DrawnHead.new()
+			_drawn_head.wear(look, gi)
+			visual.add_child(_drawn_head)
+			visual.add_child(_drawn_head.tail_behind)
+			visual.move_child(_drawn_head.tail_behind, sprite.get_index())
 	_fit_dye()
 
 
-## The drawn figure has warmer cloth shadows than the Blender render.
+## The drawn figure has warmer cloth shadows than the Blender render, and each
+## look has its own heads.
 func _fit_dye() -> void:
 	var m := sprite.material as ShaderMaterial
 	if m == null:
 		return
-	m.set_shader_parameter("skin_from", 0.16 if showing_drawn() else 0.09)
-	m.set_shader_parameter("skin_to", 0.28 if showing_drawn() else 0.17)
+	var as_drawn := showing_drawn()
+	var from := 0.16 if as_drawn else 0.09
+	var to := 0.28 if as_drawn else 0.17
+	m.set_shader_parameter("skin_from", from)
+	m.set_shader_parameter("skin_to", to)
+	var own := false
 	if _head != null:
 		_head.visible = false
-		m.set_shader_parameter("own_head", not drawn
-				and _head.show_frame(String(sprite.animation), sprite.frame, sprite.position, m))
+		if not as_drawn:
+			own = _head.show_frame(String(sprite.animation), sprite.frame, sprite.position, m)
+	if _drawn_head != null:
+		if as_drawn:
+			_drawn_head.set_skin_range(from, to)
+			own = _drawn_head.show_frame(String(sprite.animation), sprite.frame, sprite.position, m)
+		else:
+			_drawn_head.hide_all()
+	m.set_shader_parameter("own_head", own)
+	if not own:
+		m.set_shader_parameter("skin", Vector3.ONE)
 
 
 ## Start a one-shot move. Returns false while another move is still running.

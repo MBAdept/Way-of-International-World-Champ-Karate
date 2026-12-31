@@ -24,6 +24,7 @@ Weitere Übersichten: [2](overview_2.jpg) · [3](overview_3.jpg) ·
 | `manifest.json` | Job-IDs und URLs der Originale bei Higgsfield (2720 × 1536 PNG) |
 | `sheets/<id>/<id>_<n>.jpg` | die 144 Blätter, auf 1600 px Breite verkleinert |
 | `overview_1..6.jpg` | je sechs Figuren mit ihren vier Varianten |
+| `head_marks.json` | Messpunkte an den Köpfen der Figuren, die im Spiel sind |
 
 Die Originale in voller Auflösung (zusammen rund 700 MB) liegen nicht im
 Repo, sondern bei Higgsfield; `manifest.json` führt die Adressen.
@@ -99,6 +100,27 @@ Alle Figuren sind barfuß, außer `opp07` (Stoffschuhe).
 | `opp33` | Der Großvater | m | 60 | 1,77 m | solid heavy build | white karate gi, black belt with a gold embroidered edge |
 | `opp34` | Der lange Arm | m | 31 | 1,87 m | lean long-limbed build | dark grey karate gi with the sleeves rolled to the elbow, black belt |
 | `opp35` | Die Faust | w | 26 | 1,66 m | compact muscular build | white karate gi, brown belt, red fingerless sparring mitts |
+
+## Im Spiel
+
+Die Köpfe von 17 Figuren sind im gezeichneten Aussehen des Spiels, jeweils aus
+Variante 1. Körper und Anzug kommen von der Spielerfigur, die Anzugfarbe aus
+`data/opponents.json`. Wie das geht, steht in der
+[README](../../README.md#gezeichnete-köpfe).
+
+| Gegner | Figur | Gegner | Figur | Gegner | Figur |
+| --- | --- | --- | --- | --- | --- |
+| Sparringspartner | `opp13` | Kupfer | `opp09` | Sand | `opp26` |
+| Grün | `opp25` | Oliv | `opp03` | Nachtblau | `opp30` |
+| Ocker | `opp06` | Flieder | `opp29` | Gold | `opp01` |
+| Violett | `opp05` | Weinrot | `opp14` | Blau | `opp04` |
+| Braun | `opp02` | Türkis | `opp10` | Schwarz | `opp07` |
+| Petrol | `opp08` | Rosa | `opp32` | | |
+
+`opp08` ist nur mit dem Kopf dabei, ohne Handbandagen und ohne die Kleidung
+des Blatts.
+
+![Alle Gegner](../../docs/gegner_gezeichnet.jpg)
 
 ## Neu erzeugen
 
