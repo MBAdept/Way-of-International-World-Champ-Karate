@@ -13,7 +13,7 @@ angezerrter Klang mit kurzem Hall wie in einer alten Filmsynchronisation). Welch
 | `kiai_high_1/2` | hohe, schrille Kampfschreie (Spielerfigur) | seed_audio_1_5 |
 | `kiai_deep` | tiefe, raue Kampfschreie (Männer) | seed_audio_1_5 |
 | `kiai_woman`, `kiai_woman_low` | Kampfschreie (Frauen, hell und tief) | seed_audio_1_5 |
-| `pain_man`, `pain_old`, `pain_woman` | je sechs kurze Schmerzlaute und vier lange Schreie | seed_audio_1_5 |
+| `pain_man`, `pain_old`, `pain_woman` | kurze Schmerzlaute und lange Schreie (im Spiel je auf ein Viertel gekürzt) | seed_audio_1_5 |
 
 Alles ist für dieses Spiel erzeugt (über Higgsfield, nur nach Textbeschreibung). Es wurden keine Filme gesampelt und
 keine Stimmen wirklicher Personen nachgebildet.

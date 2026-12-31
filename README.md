@@ -436,12 +436,15 @@ lang (174,5 s) und liegt in `assets/music/krakau.ogg`.
 alter Kung-Fu-Filme, die Luft davor, Kampfschreie, Schmerzschreie, Stürze,
 Landungen, Schritte und der Gong am Anfang und am Ende der Zeit.
 
-- **Schreie:** Die Spielerfigur schreit hoch und schrill, bei den fliegenden
-  Techniken und dem gedrehten Seitstoß lang gezogen, manchmal auch nach einem
-  vollen Punkt. Die Gegner haben je nach Person tiefe, junge, alte oder
-  weibliche Stimmen (`voice` in `opponents.json`).
+- **Schreie:** kurz und knapp, 0,15 bis 0,4 s. Die Spielerfigur schreit hoch und
+  schrill, bei den fliegenden Techniken und dem gedrehten Seitstoß etwas länger,
+  manchmal auch nach einem vollen Punkt. Wie viel von der vollen Aufnahme bleibt,
+  legt `SHORTEN` in `make_sounds.py` fest (0,25 = ein Viertel). Die Gegner haben
+  je nach Person tiefe, junge, alte oder weibliche Stimmen (`voice` in
+  `opponents.json`).
 - **Treffer:** Ein halber Treffer klatscht nur, ein voller knallt mit Druck
-  dahinter. Wer getroffen wird, stöhnt kurz auf, wer stürzt, schreit länger.
+  dahinter. Wer getroffen wird, stöhnt kurz auf, wer stürzt, schreit etwas
+  länger, beides 0,12 s nach dem Treffer, damit der Knall es nicht verschluckt.
   Der Schmerz schneidet den eigenen Kampfschrei ab.
 - **Zeitpunkt:** Der lauteste Moment des Luftgeräuschs fällt mit dem Erreichen
   der Endstellung zusammen, auch wenn die Bewegung geändert wird.
@@ -588,15 +591,34 @@ in passender Entfernung stehen, und aus dem Nahkampf löst er sich meist. Steht 
 dreht er sich mit einer Technik um; liegt der andere, lässt er ihm Platz zum
 Aufstehen. Von Level 1 bis 15 entscheidet er schneller, greift öfter an und
 weicht öfter aus. Name, Gi-Farbe und Verhalten (`pause`, `nerve` = Angriffslust,
-`caution` = Vorsicht) stehen in [`data/opponents.json`](data/opponents.json).
+`caution` = Vorsicht, `flip` = Neigung zu Salti) stehen in
+[`data/opponents.json`](data/opponents.json).
 Von Level 16 bis 30 steigt die Stärke noch einmal von vorn an, dort steht das
 Verhalten beim Level.
+
+Salti setzt er in vier Lagen ein:
+
+- **Auftakt:** Salto vorwärts gleich nach dem Gong, mal sofort, mal bis zu 0,35 s
+  später. Ein Sprungtritt 10 bis 20 Bilder (0,17 bis 0,33 s) nach Beginn seines
+  Saltos trifft ihn voll in der Luft.
+- **Entfernung überbrücken:** von weit weg direkt vor den Gegner.
+- **Darüber hinweg:** aus 1,40 bis 2,25 m über ihn hinweg, dann greift er von
+  hinten an.
+- **Ausweichen:** rückwärts aus der Reichweite einer Technik oder aus dem
+  Nahkampf, wenn hinter ihm Platz ist.
+
+In Level 1 springt er etwa einmal je Kampf, in Level 2 bis 5 anderthalbmal, in
+Level 6 bis 10 zwei- bis dreimal und danach dreimal. Der Test dazu:
+
+```bash
+godot --headless --path . --fixed-fps 60 -s tools/tests/computer_somersaults.gd
+```
 
 Im Dreikampf nimmt er sich bei jeder Entscheidung den vor, an den er am
 leichtesten herankommt. Wer weiter weg ist, hinter ihm steht oder am Boden liegt,
 kommt seltener dran; ein Zufallsanteil sorgt für Abwechslung. In 30 Runden
 Computer gegen Computer verteilten sich die Treffer fast gleichmäßig: Jeder
-traf jeden 47- bis 63-mal.
+traf jeden 53- bis 65-mal.
 
 ## Das Sprite
 
@@ -875,7 +897,6 @@ gezeichnete Köpfe aus ihren Charakterblättern. Den Stand je Animation zeigt di
 - Der Computer hält keine Technik, wechselt nicht direkt in eine andere und
   benutzt die halbe Drehung aus dem hohen Fußstoß nicht. Ein
   stehengelassenes Bein hält niemanden auf, der Gegner läuft durch es hindurch.
-- Der Computer springt von sich aus keine Salti.
 - Es fehlen noch: Block, Sieg- und Niederlage-Posen, eine Stimme für die Ansagen.
 - Den Flik-Flak gibt es nur als Blender-Bilder. Im gezeichneten Aussehen
   wechselt die Figur dafür kurz zum Blender-Sprite.

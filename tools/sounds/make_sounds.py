@@ -254,6 +254,29 @@ def even(x, amount=0.5):
     return x * np.interp(np.arange(len(x)), (np.arange(n) + 0.5) * k, g)
 
 
+# All cries last only this part of the full take: a short bark instead of a
+# drawn-out shout. 1.0 = the whole cry.
+SHORTEN = 0.25
+
+
+def loudest(x, part):
+    """The strongest stretch of a cry, begun where it swells up, with a soft end."""
+    n = int(len(x) * part)
+    if n >= len(x):
+        return x
+    k = SR // 200                                                    # steps of 5 ms
+    m = len(x) // k
+    e = np.sqrt((x[:m * k].reshape(m, k) ** 2).mean(1))
+    w = n // k
+    score = [(e[s:s + w] ** 2).mean() ** 0.5 * (1.0 - 0.5 * e[s] / e.max()) for s in range(m - w + 1)]
+    a = int(np.argmax(score)) * k
+    y = x[a:a + n].copy()
+    y[:int(0.006 * SR)] *= np.linspace(0, 1, int(0.006 * SR))
+    f = int(0.40 * n)
+    y[-f:] *= np.cos(np.linspace(0, np.pi / 2, f)) ** 1.5
+    return y * np.abs(x).max() / np.abs(y).max()
+
+
 def voice(name, cuts, longest=9.0, k=1.0, wet=0.15):
     for a, b in cuts:
         x = take(name, max(0, a - 0.01), b + 0.02)
@@ -264,7 +287,7 @@ def voice(name, cuts, longest=9.0, k=1.0, wet=0.15):
         if k != 1.0:
             x = pitch(x, k)
         x = curve(tape(even(norm(x)), 1.7), VOICE)
-        yield finish(tape(room(x, wet, 0.10), 1.25), 0.82)
+        yield loudest(finish(tape(room(x, wet, 0.10), 1.25), 0.82), SHORTEN)
 
 
 KIAI = {

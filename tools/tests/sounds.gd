@@ -153,11 +153,11 @@ func _hits() -> void:
 				impact = tick
 			await _step()
 		var cry := _heard(1, ["man_hurt", "man_down"])
-		pains[reaction] = cry.size() == 1 and cry[0]["tick"] == now and _heard(1, ["deep_short", "deep_long", "swoosh"]).is_empty()
+		pains[reaction] = cry.size() == 1 and absi(cry[0]["tick"] - now - roundi(sounds.rules["shout"]["pain"] / TICK)) <= 1 and _heard(1, ["deep_short", "deep_long", "swoosh"]).is_empty()
 		var thud := _heard(1, ["fall"])
 		if foe.info(reaction).has("impact") or not thud.is_empty():
 			pains[reaction] = pains[reaction] and thud.size() == 1 and absi(thud[0]["tick"] - impact) <= 1
-	_check(pains.values().all(func(v: bool) -> bool: return v), "a cry of pain at once, a thud at the impact, no shout any more: %s" % [pains])
+	_check(pains.values().all(func(v: bool) -> bool: return v), "a cry of pain right after the hit, a thud at the impact, no shout any more: %s" % [pains])
 	# full and half hits, from far to near
 	var kinds := {}
 	for gap in range(300, 120, -10):

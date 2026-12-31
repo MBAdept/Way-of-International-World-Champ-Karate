@@ -4,7 +4,8 @@ extends RefCounted
 ## decides: strike with a technique that reaches, close in, wait or step back.
 ## It knows the reach of its techniques (HitTest.reach_table) but not what the
 ## other fighter is about to do. With more than one opponent it turns to the
-## one who is easiest to get at.
+## one who is easiest to get at. Somersaults bring him in from far away, over
+## the other one's head or out of the way of a technique.
 
 ## Most techniques land cleanly between these distances (px). He stops there
 ## when he closes in, and gets out of a clinch, where fist and foot go past.
@@ -33,6 +34,8 @@ var pause := Vector2(0.30, 0.75)
 var nerve := 0.55
 ## chance to back off from a technique that is coming in
 var caution := 0.35
+## chance of a somersault where one is of use
+var flip := 0.25
 var rng := RandomNumberGenerator.new()
 
 var _next := 0.6
@@ -43,6 +46,8 @@ var _options := 1.0
 var _last: StringName = &""
 ## he is walking backwards to get out of a clinch
 var _clinch := false
+## he starts the fight with a somersault
+var _opening := false
 ## fighter -> his running technique, if it has already been thought about
 var _seen: Dictionary = {}
 
@@ -57,10 +62,13 @@ func setup(values: Dictionary) -> void:
 	pause = Vector2(values.get("pause", [pause.x, pause.y])[0], values.get("pause", [pause.x, pause.y])[1])
 	nerve = values.get("nerve", nerve)
 	caution = values.get("caution", caution)
+	flip = values.get("flip", flip)
 
 
 func reset() -> void:
-	_next = 0.6
+	_opening = rng.randf() < flip
+	# a little later or earlier after the gong, so it has to be seen, not learned
+	_next = rng.randf_range(0.0, 0.35) if _opening else 0.6
 	_dir = 0
 	_clinch = false
 	_seen.clear()
@@ -80,6 +88,8 @@ func think(delta: float) -> void:
 		var from := _danger()
 		if from != null:      # away from him
 			_dir = -1 if (from.ground_x() - me.ground_x()) * me.facing >= 0.0 else 1
+			if _dir < 0 and rng.randf() < flip:
+				_flip_back()
 		elif not foe.is_down() and _at_range():
 			_dir = 0
 			_next = minf(_next, pause.x)
@@ -92,6 +102,8 @@ func _decide() -> void:
 	var gap := foe.ground_x() - me.ground_x()
 	var dist := absf(gap)
 	var ahead := gap * me.facing >= 0.0
+	var opening := _opening
+	_opening = false
 	_dir = 0
 	_clinch = dist < NEAR
 	if foe.is_down():
@@ -106,14 +118,43 @@ func _decide() -> void:
 		# he got behind: turn round, with a hit if possible
 		me.play_move(choice if choice != &"" else &"turn_punch_head")
 		return
+	if _flip_in(dist, opening):
+		return
 	if choice != &"" and rng.randf() < nerve * _options:
 		me.play_move(choice)
 	elif dist > FAR:
 		_dir = 1
 	elif dist < NEAR:
-		_dir = -1 if rng.randf() < 0.75 else 0
+		if rng.randf() >= flip * 0.5 or not _flip_back():
+			_dir = -1 if rng.randf() < 0.75 else 0
 	elif rng.randf() < 0.4:
 		_dir = -1 if rng.randf() < 0.5 else 1
+
+
+## Closing in with a somersault: from far away he lands in front of the other
+## one, from half that distance behind his back. In between he would come down
+## on top of him.
+func _flip_in(dist: float, opening: bool) -> bool:
+	var short := dist - float(me.info(&"somersault_forward")["end_travel"][0])      # what is missing when he lands
+	var chance := 0.0
+	if short > NEAR:
+		chance = 1.0 if opening else flip
+	elif short < -90.0 and short > -260.0:
+		chance = flip
+	if rng.randf() >= chance:
+		return false
+	me.play_move(&"somersault_forward")
+	_next = pause.x * rng.randf_range(0.3, 1.0)
+	return true
+
+
+## Out of reach with a somersault, if there is room behind him.
+func _flip_back() -> bool:
+	var x := me.ground_x() + me.facing * float(me.info(&"somersault_backward")["end_travel"][0])
+	if x < me.min_x or x > me.max_x:
+		return false
+	me.play_move(&"somersault_backward")
+	return true
 
 
 func _choose_foe() -> void:

@@ -105,7 +105,8 @@ func _on_move(anim: StringName, who: int, f: Karateka) -> void:
 	_heard[who].clear()
 	var a := f.info(anim)
 	if String(anim).begins_with("hit_") or a.has("impact"):
-		_say(who, f, "down" if a.has("impact") else "hurt")
+		# at the very moment of the hit its crack would swallow the short cry
+		_later(who, float(rules["shout"]["pain"]), _say.bind(who, f, "down" if a.has("impact") else "hurt"))
 		return
 	var mv: Dictionary = rules["moves"].get(String(anim), {})
 	if not a.has("strike"):
