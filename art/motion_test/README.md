@@ -14,6 +14,12 @@ Grün lässt sie sich sauber freistellen. Es fehlt der Flik-Flak; im Spiel kommt
 er weiter aus Blender. Die neun später gebauten Animationen für Treffer,
 Stürze, Liegen und Aufstehen sind noch nicht übertragen.
 
+**Stand heute:** Fußstoß vorwärts, hoher und tiefer Fußstoß, gedrehter Seitstoß
+und Drehung + hoher Fußstoß haben in Blender inzwischen eine neue Haltung. Ihre
+Zeichnungen sind veraltet, die übrigen 14 passen weiter. Welche Animation
+aktuell ist und welche voneinander abhängen, zeigt die
+[Abnahme](../../docs/abnahme/README.md).
+
 ## Clips
 
 Die 20 Animationen sind auf vier Clips verteilt, dazu kommen zwei Nachversuche

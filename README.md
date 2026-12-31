@@ -26,7 +26,9 @@ vom Computer gesteuert): [docs/dreikampf.mp4](docs/dreikampf.mp4). Freier Kampf:
 Training ohne Gegner: [Bild](docs/screenshot.png).
 Alle Techniken in Bewegung: [docs/demo.mp4](docs/demo.mp4) (Demo-Modus mit
 beiden Movesets). Nur die Treffer und Stürze: [docs/hits.mp4](docs/hits.mp4).
-Alle Gegner im Einsatz: [docs/gegner.mp4](docs/gegner.mp4). Alle Tritte
+Alle Gegner im Einsatz: [docs/gegner.mp4](docs/gegner.mp4). Alle 38
+Animationen in Normaltempo und Zeitlupe, neben der gezeichneten Fassung, mit
+Status und Abhängigkeiten: [docs/abnahme](docs/abnahme/README.md). Alle Tritte
 aus der Nähe: [docs/tritte.mp4](docs/tritte.mp4). Die Videos zu Level, Dreikampf,
 freiem Kampf, Demo und Treffern sind älter und zeigen noch alle Gegner mit
 demselben Kopf, die früheren Schultern und die früheren Tritte.
@@ -652,7 +654,8 @@ Besetzungsliste und Neuerzeugung stehen in
 19 der 38 Animationen des Blender-Sprites gibt es auch gezeichnet, per
 Motion-Transfer auf die Spielerfigur übertragen:
 [art/motion_test/README.md](art/motion_test/README.md). In der Demo schaltet
-**G** auf diese gezeichnete Figur um. Den Flik-Flak hat das Modell nicht
+**G** auf diese gezeichnete Figur um. Fünf davon, die Tritte im Stand, zeigen noch die frühere
+Haltung (siehe [Abnahme](docs/abnahme/README.md)). Den Flik-Flak hat das Modell nicht
 mitgemacht; er kommt weiter aus Blender, ebenso Treffer, Stürze, Liegen und
 Aufstehen, die erst danach entstanden sind. Mit `-- --drawn` startet die Demo gleich so.
 
