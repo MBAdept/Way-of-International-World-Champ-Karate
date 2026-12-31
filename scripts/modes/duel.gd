@@ -65,7 +65,7 @@ func _process(delta: float) -> void:
 				return
 			time_left = maxf(time_left - dt, 0.0)
 			if time_left <= 0.0:
-				fight.stop()
+				fight.time_over()
 				winner = _better()
 				_enter(Phase.HIT)
 		Phase.HIT:      # let the techniques and falls come to their end

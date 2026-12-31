@@ -713,28 +713,9 @@ def lights(night):
     light("square", "SPOT", (0, 2, 13), 3300, (1.0, 0.74, 0.46), 2.5, (0, 11, 0), 125)
 
 
-def main():
-    a = sys.argv[1:]
-    night = a[0] == "night"
-    opt = dict(zip(a[1::2], a[2::2]))
+def render(name, opt, exposure):
+    """Picture of the scene from the eye point of the game -> build/stages/<name>.png."""
     scale, samples = float(opt.get("--scale", 1)), int(opt.get("--samples", 48))
-    bpy.ops.wm.read_factory_settings(use_empty=True)
-    mats = materials(night)
-    b = Builder()
-    cathedral(b)
-    palace(b)
-    houses(b)
-    posts(b)
-    terrace(b)
-    people(b)
-    lantern(b, at(585, 44), 44)
-    for px, y in ((1420, 70), (1580, 52), (355, 62), (150, 36), (2150, 34)):
-        street_lamp(b, at(px, y), y)
-    b._add("ground", [(-400, 10, 0), (400, 10, 0), (400, -420, 0), (-400, -420, 0)], [(0, 3, 2, 1)])
-    b.finish(mats, "")
-    trees(mats)
-    lights(night)
-
     sc = bpy.context.scene
     cam = bpy.data.cameras.new("cam")
     co = bpy.data.objects.new("cam", cam)
@@ -759,14 +740,37 @@ def main():
     c.max_bounces, c.diffuse_bounces, c.glossy_bounces = 4, 2, 2
     c.sample_clamp_indirect = 4.0
     sc.view_settings.view_transform = "Standard"
-    sc.view_settings.exposure = 0.9 if night else 0.12
+    sc.view_settings.exposure = exposure
     if "--threads" in opt:
         r.threads_mode, r.threads = "FIXED", int(opt["--threads"])
     out = os.path.join(REPO, "build", "stages")
     os.makedirs(out, exist_ok=True)
-    r.filepath = os.path.join(out, "sevilla_%s%s.png" % (a[0], "" if scale == 1 else "_small"))
+    r.filepath = os.path.join(out, "%s%s.png" % (name, "" if scale == 1 else "_small"))
     bpy.ops.render.render(write_still=True)
     print("rendered", r.filepath)
+
+
+def main():
+    a = sys.argv[1:]
+    night = a[0] == "night"
+    opt = dict(zip(a[1::2], a[2::2]))
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    mats = materials(night)
+    b = Builder()
+    cathedral(b)
+    palace(b)
+    houses(b)
+    posts(b)
+    terrace(b)
+    people(b)
+    lantern(b, at(585, 44), 44)
+    for px, y in ((1420, 70), (1580, 52), (355, 62), (150, 36), (2150, 34)):
+        street_lamp(b, at(px, y), y)
+    b._add("ground", [(-400, 10, 0), (400, 10, 0), (400, -420, 0), (-400, -420, 0)], [(0, 3, 2, 1)])
+    b.finish(mats, "")
+    trees(mats)
+    lights(night)
+    render("sevilla_" + a[0], opt, 0.9 if night else 0.12)
 
 
 if __name__ == "__main__":

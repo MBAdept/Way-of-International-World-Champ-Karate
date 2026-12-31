@@ -36,7 +36,7 @@ Spiel (Taste U) sie abliest. Eigene Werte: `--motion=<Variante aus data/motion.j
 | | Sprungtritt bisher | neu | Salto vorwärts bisher | neu |
 |---|---|---|---|---|
 | Eingabe bis Trefferphase | 300 ms | 150 ms | – | – |
-| Zeit in der Luft | 500 ms | 317 ms | 600 ms | 400 ms |
+| Zeit in der Luft | 500 ms | 300 ms | 600 ms | 400 ms |
 | Höhe der Flugbahn | 126 px | 60 px | 197 px | 140 px |
 | Weite | 120 px | 360 px | 220 px | 540 px |
 | Landung bis wieder handlungsfähig | 200 ms | 217 ms | 150 ms | 217 ms |

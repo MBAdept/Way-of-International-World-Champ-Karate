@@ -5,6 +5,8 @@ extends Node
 
 ## who: 0 = player, 1, 2 = opponents; at: where the hit landed
 signal scored(who: int, points: int, full: bool, technique: Dictionary, at: Vector2)
+## The fight begins or its time is up. soft = it goes on after a point.
+signal gong(soft: bool)
 
 const OPPONENTS_PATH := "res://data/opponents.json"
 ## Free fight: at a quarter and three quarters of the picture. NEAR = the marks
@@ -143,6 +145,13 @@ func restart() -> void:
 
 func go() -> void:
 	live = true
+	gong.emit(points.any(func(p: int) -> bool: return p > 0))
+
+
+## The time is up: the gong, then as `stop`.
+func time_over(stay_down := true) -> void:
+	gong.emit(false)
+	stop(stay_down)
 
 
 ## No more hits. Techniques and falls are played to their end. Whoever is on

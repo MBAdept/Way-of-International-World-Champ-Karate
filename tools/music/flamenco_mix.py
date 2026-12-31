@@ -23,6 +23,12 @@ BARS = 88
 R = np.random.default_rng(12)
 
 
+def tune(eighth, first, bars, sections, own_drums):
+    """Set the script to another song (see mazurka_mix.py)."""
+    global E, BAR, FIRST, BARS, SECTIONS, drums
+    E, BAR, FIRST, BARS, SECTIONS, drums = eighth, 8 * eighth, first, bars, sections, own_drums
+
+
 def load(path):
     w = wave.open(path)
     assert w.getframerate() == SR and w.getnchannels() == 2
@@ -286,15 +292,19 @@ def drums(n, hard, tops, lows):
                     y = heels[R.integers(5)]
                     mid.hit(y, at(s / 2), g * 0.95, 0.35 if s % 2 else -0.35)
                     room.hit(y, at(s / 2), g * 0.5, 0.2 if s % 2 else -0.2)
-    # stone square: short diffuse echo
+    return low.x, mid.x, square(room.x)
+
+
+def square(x):
+    """Stone square: short diffuse echo, running over the loop point."""
+    n = len(x)
     t = T(1.1)
     ir = np.stack([band(R.standard_normal(len(t)), 350, 7500) * np.exp(-t / 0.20) * np.minimum(1, t / 0.006) for _ in range(2)], 1)
     ir /= np.sqrt((ir ** 2).sum(0))
     m = quick(n + len(ir))
-    wet = np.fft.irfft(np.fft.rfft(room.x, m, axis=0) * np.fft.rfft(ir, m, axis=0), m, axis=0)
+    wet = np.fft.irfft(np.fft.rfft(x, m, axis=0) * np.fft.rfft(ir, m, axis=0), m, axis=0)
     wet[:len(ir)] += wet[n:n + len(ir)]
-    wet = wet[:n]
-    return low.x, mid.x, wet
+    return wet[:n]
 
 
 def level(n):

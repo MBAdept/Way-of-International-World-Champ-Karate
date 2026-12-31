@@ -1,0 +1,38 @@
+{
+  "_comment": "Klänge im Kampf. Die Gruppen (punch, kick, ...) stehen mit ihren Dateien in sound_files.json, das schreibt tools/sounds/make_sounds.py. volume = Lautstärke je Gruppe in dB. moves: air = Luftgeräusch, dessen lautester Moment mit dem ersten Trefferbild zusammenfällt (oder mit dem Bild at), leap = Absprung in diesem Bild, land = Bilder, in denen etwas auf dem Boden aufkommt, hit = Klang des Treffers, shout = Schrei (short oder long), sure = der Schrei kommt immer. steps = Bilder, in denen beim Gehen ein Fuß aufsetzt. shout: chance = Wahrscheinlichkeit eines Schreis bei Techniken ohne sure (für die Spielerfigur und für den Computer), lead = so viele Sekunden vor dem Treffer beginnt er, rest = Mindestabstand zweier Schreie eines Kämpfers, triumph = Wahrscheinlichkeit eines langen Schreis nach einem vollen Punkt der Spielerfigur und Sekunden danach. voices: short, long, hurt (Treffer, bleibt stehen), down (geht zu Boden), pitch = Tonhöhe; welcher Gegner welche Stimme hat, steht in opponents.json (voice). half = so viel leiser sind halbe Treffer, vary = zufällige Tonhöhe.",
+  "volume": {"punch": 0, "kick": 0.5, "graze": -2, "swing": -9, "swoosh": -7.5, "leap": -9, "fall": -1, "land": -5, "step": -15, "gong": -5, "voice": -5.5},
+  "half": -3,
+  "vary": 0.06,
+  "steps": {"walk_forward": [7, 3], "walk_backward": [4, 0]},
+  "moves": {
+    "punch_head":          {"air": "swing",  "hit": "punch", "shout": "short"},
+    "kneel_punch":         {"air": "swing",  "hit": "punch", "shout": "short"},
+    "turn_punch_head":     {"air": "swing",  "hit": "punch", "shout": "short"},
+    "turn_punch_body":     {"air": "swing",  "hit": "punch", "shout": "short"},
+    "headbutt":            {"air": "swing",  "hit": "punch", "shout": "short"},
+    "front_kick":          {"air": "swoosh", "hit": "kick",  "shout": "short"},
+    "high_kick":           {"air": "swoosh", "hit": "kick",  "shout": "short"},
+    "low_kick":            {"air": "swoosh", "hit": "kick",  "shout": "short"},
+    "leg_sweep":           {"air": "swoosh", "hit": "kick",  "shout": "short"},
+    "turn_high_kick":      {"air": "swoosh", "hit": "kick",  "shout": "short"},
+    "spin_side_kick":      {"air": "swoosh", "hit": "kick",  "shout": "long"},
+    "pivot_kick":          {"air": "swoosh", "hit": "kick",  "shout": "short"},
+    "pivot_kick_2":        {"air": "swoosh", "hit": "kick",  "shout": "short"},
+    "jump_kick":           {"air": "swoosh", "hit": "kick",  "shout": "long", "sure": true, "land": [13]},
+    "split_kick":          {"air": "swoosh", "hit": "kick",  "shout": "long", "sure": true, "land": [13]},
+    "jump":                {"leap": 2, "land": [12]},
+    "somersault_forward":  {"leap": 2, "land": [15]},
+    "somersault_backward": {"leap": 2, "land": [15]},
+    "flik_flak":           {"leap": 3, "land": [6, 10]}
+  },
+  "shout": {"chance": [0.55, 0.40], "lead": 0.07, "rest": 0.8, "triumph": [0.6, 0.45]},
+  "voices": {
+    "hero":  {"short": "hero_short",      "long": "hero_long",      "hurt": "man_hurt",   "down": "man_down",   "pitch": 1.0},
+    "man":   {"short": "deep_short",      "long": "deep_long",      "hurt": "man_hurt",   "down": "man_down",   "pitch": 0.94},
+    "young": {"short": "deep_short",      "long": "deep_long",      "hurt": "man_hurt",   "down": "man_down",   "pitch": 1.10},
+    "big":   {"short": "deep_short",      "long": "deep_long",      "hurt": "man_hurt",   "down": "man_down",   "pitch": 0.84},
+    "old":   {"short": "deep_short",      "long": "deep_long",      "hurt": "old_hurt",   "down": "old_down",   "pitch": 0.90},
+    "woman": {"short": "woman_short",     "long": "woman_long",     "hurt": "woman_hurt", "down": "woman_down", "pitch": 1.0},
+    "alto":  {"short": "low_woman_short", "long": "low_woman_long", "hurt": "woman_hurt", "down": "woman_down", "pitch": 0.95}
+  }
+}

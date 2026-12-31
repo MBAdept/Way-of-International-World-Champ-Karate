@@ -12,8 +12,8 @@ extends Node2D
 ##        Tab = switch moveset, G = drawn / Blender look, T = slow motion,
 ##        H = hit points, 1-5 = the fighter is hit, F11 = fullscreen
 ##        K = levels / free fight / training, R = start again, L = move list,
-##        PageUp / PageDown = other level, M = music on / off, P = demo (in a fight the computer
-##        takes over the player)
+##        PageUp / PageDown = other level, M = music on / off, V = sounds on / off,
+##        P = demo (in a fight the computer takes over the player)
 ##        For comparison: B = new / former movement (data/motion.json), N = new / former
 ##        starting distance, U = practice: jump kick against a somersault at the gong
 ## Command line (after "--"):  --level=<n>   --free   --solo   --watch   --demo
@@ -47,6 +47,7 @@ const SOLO_MAX_X := 1780.0
 ## "levels", "free", "solo" or "timing"
 var play := "levels"
 var drill := TimingDrill.new()
+var sounds := Sounds.new()
 var moves: Dictionary = {}
 var set_id := "a"
 var table: Dictionary = {}
@@ -82,6 +83,9 @@ func _ready() -> void:
 	fight.setup(moves)
 	fight.scored.connect(_on_scored)
 	add_child(drill)
+	add_child(sounds)
+	var all: Array[Karateka] = [fighter, opponent, opponent_2]
+	sounds.setup(fight, all)
 	var args := OS.get_cmdline_user_args()
 	_set_look(not args.has("--blender"))
 	fight.near = args.has("--near")
@@ -151,7 +155,7 @@ func _register_inputs() -> void:
 		"kk_fire": [KEY_SPACE, KEY_CTRL, KEY_J, KEY_X],
 		"kk_set": [KEY_TAB], "kk_look": [KEY_G], "kk_slow": [KEY_T], "kk_points": [KEY_H], "kk_demo": [KEY_P],
 		"kk_fullscreen": [KEY_F11], "kk_fight": [KEY_K], "kk_restart": [KEY_R], "kk_list": [KEY_L],
-		"kk_music": [KEY_M], "kk_motion": [KEY_B], "kk_near": [KEY_N], "kk_timing": [KEY_U],
+		"kk_music": [KEY_M], "kk_sounds": [KEY_V], "kk_motion": [KEY_B], "kk_near": [KEY_N], "kk_timing": [KEY_U],
 		"kk_level_up": [KEY_PAGEUP], "kk_level_down": [KEY_PAGEDOWN],
 	}
 	for action: String in keys:
@@ -249,6 +253,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		campaign.begin(campaign.index - 1, campaign.total)
 	elif event.is_action_pressed("kk_music"):
 		stage.music.toggle()
+	elif event.is_action_pressed("kk_sounds"):
+		sounds.toggle()
+		_note("Klänge aus" if sounds.muted else "Klänge an")
 	elif event.is_action_pressed("kk_list"):
 		show_list = not show_list
 	elif event.is_action_pressed("kk_points"):

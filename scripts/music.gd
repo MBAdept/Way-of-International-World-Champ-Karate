@@ -3,14 +3,20 @@ extends AudioStreamPlayer
 ## Music of the stages, looped. The same piece simply plays on when the next
 ## stage uses it too, otherwise it fades out.
 
-## leaves room for the sounds of the fight
-const VOLUME := -3.0
+## leaves room for the sounds of the fight, which also push it back a little
+## while they last (compressor of the bus, default_bus_layout.tres)
+const VOLUME := -4.0
+const BUS := &"Music"
 const FADE := 1.2
 
 var piece := ""
 var muted := false
 
 var _tween: Tween = null
+
+
+func _init() -> void:
+	bus = BUS
 
 
 ## "" = silence

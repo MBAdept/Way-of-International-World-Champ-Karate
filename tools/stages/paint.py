@@ -1,8 +1,8 @@
 """Finish a rendered stage: painted sky, brushwork, colours.
 
-    /opt/bl/bin/python tools/stages/paint.py day|night [small]
+    /opt/bl/bin/python tools/stages/paint.py sevilla|krakau day|night [small]
 
-Reads build/stages/sevilla_<time>.png, writes assets/stages/sevilla_<tag|abend>.jpg
+Reads build/stages/<place>_<time>.png, writes assets/stages/<place>_<tag|abend>.jpg
 (with "small" only a preview next to the input).
 """
 import os
@@ -12,7 +12,21 @@ import numpy as np
 from PIL import Image, ImageFilter
 
 REPO = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
-NAME = {"day": "sevilla_tag", "night": "sevilla_abend"}
+NAME = {"day": "_tag", "night": "_abend"}
+# sky of every place: seeds of the clouds, how much of them, colours by height
+# (0 = top, 1 = horizon), moon (column, height, radius of the full size picture)
+SKY = {
+    "sevilla": {
+        "seed": (9, 4), "cover": 0.50, "moon": (950, 270, 34),
+        "day": [(0, (66, 118, 176)), (0.4, (112, 160, 204)), (0.75, (170, 200, 220)), (1.0, (240, 222, 190))],
+        "night": [(0, (9, 14, 44)), (0.35, (18, 30, 82)), (0.65, (48, 56, 122)), (0.85, (122, 84, 124)), (1.0, (226, 128, 92))],
+        "glow": [(0, (30, 36, 84)), (0.6, (92, 70, 124)), (1, (240, 132, 96))]},
+    "krakau": {
+        "seed": (23, 17), "cover": 0.44, "moon": (1985, 250, 40),
+        "day": [(0, (58, 112, 182)), (0.45, (108, 164, 214)), (0.8, (176, 208, 228)), (1.0, (232, 232, 220))],
+        "night": [(0, (12, 12, 40)), (0.35, (26, 28, 80)), (0.62, (74, 54, 118)), (0.82, (164, 84, 116)), (1.0, (244, 150, 92))],
+        "glow": [(0, (40, 34, 82)), (0.55, (128, 70, 122)), (0.85, (232, 110, 96)), (1, (252, 168, 104))]},
+}
 
 
 def fbm(h, w, base, octaves, seed, stretch=2.6):
@@ -39,20 +53,17 @@ def smooth(a, lo, hi):
     return t * t * (3 - 2 * t)
 
 
-def sky(h, w, night):
+def sky(h, w, night, look):
     v = w / 2.4                                          # height of the view, the picture reaches further down
     y = np.arange(h) / (v * 0.55)                        # 1 = horizon
-    if night:
-        s = gradient(y, [(0, (9, 14, 44)), (0.35, (18, 30, 82)), (0.65, (48, 56, 122)), (0.85, (122, 84, 124)), (1.0, (226, 128, 92))])
-    else:
-        s = gradient(y, [(0, (66, 118, 176)), (0.4, (112, 160, 204)), (0.75, (170, 200, 220)), (1.0, (240, 222, 190))])
+    s = gradient(y, look["night" if night else "day"])
     s = np.repeat(s[:, None, :], w, 1).astype(np.float32)
-    n = fbm(h, w, v * 0.34, 6, 4 if night else 9)
+    n = fbm(h, w, v * 0.34, 6, look["seed"][night])
     wisp = fbm(h, w, v * 0.10, 5, 31, 7.0)
     yy = np.clip(y, 0, 1)[:, None]
     if night:
-        a = smooth(n * 0.6 + wisp * 0.4, 0.50, 0.68) * (0.15 + 0.6 * yy) * 0.75
-        col = gradient(y, [(0, (30, 36, 84)), (0.6, (92, 70, 124)), (1, (240, 132, 96))])[:, None, :]
+        a = smooth(n * 0.6 + wisp * 0.4, look["cover"], look["cover"] + 0.18) * (0.15 + 0.6 * yy) * 0.75
+        col = gradient(y, look["glow"])[:, None, :]
         r = np.random.default_rng(2)
         k = int(260 * w / 2880)
         sx, sy, sb = r.integers(0, w, k), (r.random(k) ** 1.5 * v * 0.36).astype(int), r.random(k) ** 2 * 170 + 40
@@ -62,13 +73,13 @@ def sky(h, w, night):
         st = st + np.asarray(soft, np.float32) * 2.2
         s += (st * (1 - a) * (1 - yy))[..., None] * np.array([0.95, 0.97, 1.0])
     else:
-        a = smooth(n * 0.72 + wisp * 0.28, 0.50, 0.70) * (0.35 + 0.65 * yy) * 0.9
+        a = smooth(n * 0.72 + wisp * 0.28, look["cover"], look["cover"] + 0.20) * (0.35 + 0.65 * yy) * 0.9
         dy, dx = int(v * 0.02), int(v * 0.03)
         lit = smooth(n - np.pad(n, ((dy, 0), (dx, 0)), mode="edge")[:h, :w], -0.05, 0.05)[..., None]
         col = np.array([206, 208, 222]) * (1 - lit) + np.array([255, 244, 224]) * lit
     s = s * (1 - a[..., None]) + col * a[..., None]
     if night:                                            # moon
-        cx, cy, q = 950 * w / 2880, v * 0.225, 34 * w / 2880
+        cx, cy, q = (c * w / 2880 for c in look["moon"])
         Y, X = np.mgrid[:h, :w]
         d = np.hypot(X - cx, Y - cy)
         s += (np.exp(-d / (q * 3.2)) * 70)[..., None] * np.array([0.9, 0.95, 1.0])
@@ -105,14 +116,14 @@ def brush(img, r):
 
 
 def main():
-    time, small = sys.argv[1], "small" in sys.argv
+    place, time, small = sys.argv[1], sys.argv[2], "small" in sys.argv
     night = time == "night"
-    src = os.path.join(REPO, "build", "stages", "sevilla_%s%s.png" % (time, "_small" if small else ""))
+    src = os.path.join(REPO, "build", "stages", "%s_%s%s.png" % (place, time, "_small" if small else ""))
     im = Image.open(src).convert("RGBA")
     w, h = im.size
     a = np.asarray(im, np.float32)
     rgb, al = a[..., :3], a[..., 3:] / 255
-    out = rgb * al + sky(h, w, night) * (1 - al)
+    out = rgb * al + sky(h, w, night, SKY[place]) * (1 - al)
     if night:                                            # lamps and lit walls glow
         hot = np.clip(out - 205, 0, 50) * 5.1 * al
         g = np.asarray(Image.fromarray(hot.clip(0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(w / 160)), np.float32)
@@ -132,8 +143,8 @@ def main():
     else:
         d = os.path.join(REPO, "assets", "stages")
         os.makedirs(d, exist_ok=True)
-        res.save(os.path.join(d, NAME[time] + ".jpg"), quality=91, subsampling=0)
-        print(NAME[time], res.size, os.path.getsize(os.path.join(d, NAME[time] + ".jpg")) // 1024, "KB")
+        res.save(os.path.join(d, place + NAME[time] + ".jpg"), quality=91, subsampling=0)
+        print(place + NAME[time], res.size, os.path.getsize(os.path.join(d, place + NAME[time] + ".jpg")) // 1024, "KB")
 
 
 if __name__ == "__main__":

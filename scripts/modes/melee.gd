@@ -73,7 +73,7 @@ func _enter(next: Phase) -> void:
 		Phase.FIGHT:
 			fight.go()
 		Phase.END:
-			fight.stop(false)
+			fight.time_over(false)
 		Phase.RESULT:
 			_judge()
 

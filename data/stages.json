@@ -15,6 +15,11 @@
     "sevilla_abend": {"name": "Sevilla am Abend", "scene": "res://scenes/stages/picture.tscn", "music": "res://assets/music/sevilla.ogg",
       "look": {"picture": "res://assets/stages/sevilla_abend.jpg", "origin": [-320, 0],
         "water": [[585, 690, 25.0]],
-        "lamps": [[585, 504, 46], [617, 539, 34], [570, 537, 34], [554, 542, 34], [599, 544, 34], [1420, 608, 21], [1580, 591, 29], [355, 602, 24], [150, 560, 42], [2150, 554, 44]]}}
+        "lamps": [[585, 504, 46], [617, 539, 34], [570, 537, 34], [554, 542, 34], [599, 544, 34], [1420, 608, 21], [1580, 591, 29], [355, 602, 24], [150, 560, 42], [2150, 554, 44]]}},
+    "krakau_tag": {"name": "Krakau · Vor dem Barbakan", "scene": "res://scenes/stages/picture.tscn", "music": "res://assets/music/krakau.ogg",
+      "look": {"picture": "res://assets/stages/krakau_tag.jpg", "origin": [-320, 0], "birds": 7}},
+    "krakau_abend": {"name": "Krakau am Abend", "scene": "res://scenes/stages/picture.tscn", "music": "res://assets/music/krakau.ogg",
+      "look": {"picture": "res://assets/stages/krakau_abend.jpg", "origin": [-320, 0],
+        "lamps": [[330, 520, 58], [1130, 577, 34], [1560, 595, 27], [1820, 559, 42], [2200, 569, 37], [-160, 547, 47]]}}
   }
 }
