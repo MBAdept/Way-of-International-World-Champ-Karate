@@ -7,7 +7,10 @@ extends Node
 signal scored(who: int, points: int, full: bool, technique: Dictionary, at: Vector2)
 
 const OPPONENTS_PATH := "res://data/opponents.json"
-const START_X: Array[float] = [680.0, 1240.0]      # free fight
+## Free fight: at a quarter and three quarters of the picture. NEAR = the marks
+## used before, for comparison (key N).
+const START_X: Array[float] = [480.0, 1440.0]
+const START_X_NEAR: Array[float] = [680.0, 1240.0]
 const MIN_X := 180.0
 const MAX_X := 1740.0
 ## two standing fighters do not get closer than this (body to body: headbutt range)
@@ -24,6 +27,8 @@ var active := false
 ## The fight is running: hits count, player and computer may act. A mode stops
 ## it for bows and announcements.
 var live := false
+## the opponents do nothing by themselves (practice)
+var tame := false
 ## the computer controls the player as well (demo)
 var auto_player := false
 ## everything per fighter: 0 = player, then the opponents
@@ -36,6 +41,9 @@ var profiles: Array[Dictionary] = []
 var techniques: Dictionary = {}
 var rules: Dictionary = {}
 var reach: Dictionary = {}
+var motion := ""
+## start from the closer marks used before
+var near := false
 
 ## all that exist, whether they take part or not
 var _all: Array[Karateka] = []
@@ -62,6 +70,7 @@ func setup(moves: Dictionary) -> void:
 	_book = JSON.parse_string(FileAccess.get_file_as_string(OPPONENTS_PATH))["opponents"]
 	_all = [player, opponent, opponent_2]
 	reach = HitTest.reach_table(player, techniques)
+	motion = player.motion
 	for i in _all.size():
 		_all[i].move_started.connect(_on_move_started.bind(i))
 		_all_brains.append(Brain.new(_all[i], reach, techniques))
@@ -69,6 +78,18 @@ func setup(moves: Dictionary) -> void:
 		_last_x.append(0.0)
 	set_opponents([_book.keys()[0]])
 	set_active(false)
+
+
+## How everyone moves: a variant of data/motion.json. The computer has to learn
+## again how far its techniques reach.
+func set_motion(variant: String) -> void:
+	if variant == motion:
+		return
+	motion = variant
+	for f in _all:
+		f.motion = variant
+	reach.clear()      # the brains hold the same dictionary
+	reach.merge(HitTest.reach_table(player, techniques))
 
 
 ## Who fights: entries of data/opponents.json (colour, look and behaviour), from left
@@ -94,6 +115,7 @@ func set_opponents(ids: Array, brain := {}) -> void:
 func set_active(on: bool) -> void:
 	active = on
 	live = false
+	tame = false
 	auto_player = false
 	_show()
 
@@ -115,7 +137,7 @@ func reset_points() -> void:
 ## Free fight from the starting positions, score cleared.
 func restart() -> void:
 	reset_points()
-	place(START_X)
+	place(START_X_NEAR if near else START_X)
 	go()
 
 
@@ -195,6 +217,8 @@ func _process(delta: float) -> void:
 	_keep_apart(delta)
 	if not live:      # may have been stopped by a hit just now
 		return
+	if tame:
+		return
 	for i in range(0 if auto_player else 1, fighters.size()):
 		brains[i].think(delta * fighters[i].time_scale)
 
@@ -229,12 +253,30 @@ func _judge_pair(a: Karateka, d: Karateka, mv: Dictionary) -> Dictionary:
 		return {}
 	if hit["quality"] == HitTest.HALF:
 		# the first touch can be a graze although the technique is still coming in
-		for next in a.strikes_to_come():
-			if HitTest.check(next, a.strike_points(), d.pose(), sweep).get("quality", HitTest.MISS) == HitTest.FULL:
-				return {}
+		if _full_to_come(a, d, sweep):
+			return {}
 		if _behind_him(a, d, hit["at"]):
 			return {}
 	return hit
+
+
+## Will this technique still land cleanly? Both go on with what they are doing:
+## a kick in flight and a somersault close in on each other at 2000 px/s.
+func _full_to_come(a: Karateka, d: Karateka, sweep: bool) -> bool:
+	if not a.info(a.current).has("ticks"):      # moves without own timing: picture by picture
+		for next in a.strikes_to_come():
+			if HitTest.check(next, a.strike_points(), d.pose(), sweep).get("quality", HitTest.MISS) == HitTest.FULL:
+				return true
+		return false
+	var ticks := 1.0
+	while true:
+		var next := a.pose_after(ticks, true)
+		if next.is_empty():
+			return false
+		if HitTest.check(next, a.strike_points(), d.pose_after(ticks), sweep).get("quality", HitTest.MISS) == HitTest.FULL:
+			return true
+		ticks += 1.0
+	return false
 
 
 ## Has fist or foot gone past the place where he stands? Someone who leans back
@@ -258,6 +300,10 @@ func _apply(hit: Dictionary, down: Dictionary) -> void:
 			down[hit["victim"]] = true
 	elif not down.has(hit["victim"]):      # two hit him in the same moment: both score
 		return
+	var stop := Motion.hit_stop(motion, full)
+	if stop > 0.0:
+		a.freeze(stop)
+		d.freeze(stop)
 	var score := int(mv["full"] if full else mv["half"])
 	points[i] += score
 	scored.emit(i, score, full, mv, hit["at"])

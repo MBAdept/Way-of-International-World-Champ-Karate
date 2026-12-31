@@ -14,8 +14,10 @@ extends Node2D
 ##        K = levels / free fight / training, R = start again, L = move list,
 ##        PageUp / PageDown = other level, M = music on / off, P = demo (in a fight the computer
 ##        takes over the player)
+##        For comparison: B = new / former movement (data/motion.json), N = new / former
+##        starting distance, U = practice: jump kick against a somersault at the gong
 ## Command line (after "--"):  --level=<n>   --free   --solo   --watch   --demo
-##        --drawn   --shots=<directory>
+##        --blender   --shots=<directory>   --motion=<variant>   --near   --timing[=<delays>]
 
 const MOVES_PATH := "res://data/moves.json"
 ## a direction has to be held this long before a move *without* fire starts,
@@ -42,8 +44,9 @@ const SOLO_MAX_X := 1780.0
 @onready var hud: Control = $HudLayer/Hud
 @onready var markers: Node2D = $Markers
 
-## "levels", "free" or "solo"
+## "levels", "free", "solo" or "timing"
 var play := "levels"
+var drill := TimingDrill.new()
 var moves: Dictionary = {}
 var set_id := "a"
 var table: Dictionary = {}
@@ -52,6 +55,8 @@ var show_list := true
 var demo := false
 ## last judgement: {who, text, points, left (seconds)}
 var call_out: Dictionary = {}
+## short message about a setting that has just been changed: {text, left}
+var note: Dictionary = {}
 
 ## stick and fire: last frame, and those that started the running technique
 var _last_input: Array = []
@@ -76,8 +81,10 @@ func _ready() -> void:
 	markers.draw.connect(_draw_markers)
 	fight.setup(moves)
 	fight.scored.connect(_on_scored)
+	add_child(drill)
 	var args := OS.get_cmdline_user_args()
-	_set_look(args.has("--drawn"))
+	_set_look(not args.has("--blender"))
+	fight.near = args.has("--near")
 	hud.setup(self)
 	var first := 0
 	for arg in args:
@@ -86,6 +93,12 @@ func _ready() -> void:
 		elif arg.begins_with("--shots="):
 			play = "solo"
 			_run_shots(arg.trim_prefix("--shots="))
+		elif arg.begins_with("--motion="):
+			fight.set_motion(arg.trim_prefix("--motion="))
+		elif arg.begins_with("--timing"):
+			play = "timing"
+			if "=" in arg:
+				drill.plan = Array(arg.get_slice("=", 1).split(",")).map(func(v: String) -> int: return int(v))
 	if args.has("--solo") or args.has("--demo"):
 		play = "solo"
 	elif args.has("--free"):
@@ -96,7 +109,7 @@ func _ready() -> void:
 
 
 ## "levels": the levels one after the other, "free": endless fight against the
-## computer, "solo": training alone.
+## computer, "solo": training alone, "timing": see TimingDrill.
 func set_play(id: String, level := 0) -> void:
 	play = id
 	demo = false
@@ -104,6 +117,7 @@ func set_play(id: String, level := 0) -> void:
 	call_out = {}
 	_current = {}
 	campaign.stop()
+	drill.stop()
 	fight.set_active(id != "solo")
 	match id:
 		"levels":
@@ -112,6 +126,11 @@ func set_play(id: String, level := 0) -> void:
 			stage.show_stage("")
 			fight.set_opponents(["sparring"])
 			fight.restart()
+		"timing":
+			stage.show_stage("")
+			fight.set_opponents(["sparring"])
+			fight.tame = true
+			drill.start(fight)
 		"solo":
 			stage.show_stage("")
 			fighter.min_x = SOLO_MIN_X
@@ -132,7 +151,7 @@ func _register_inputs() -> void:
 		"kk_fire": [KEY_SPACE, KEY_CTRL, KEY_J, KEY_X],
 		"kk_set": [KEY_TAB], "kk_look": [KEY_G], "kk_slow": [KEY_T], "kk_points": [KEY_H], "kk_demo": [KEY_P],
 		"kk_fullscreen": [KEY_F11], "kk_fight": [KEY_K], "kk_restart": [KEY_R], "kk_list": [KEY_L],
-		"kk_music": [KEY_M],
+		"kk_music": [KEY_M], "kk_motion": [KEY_B], "kk_near": [KEY_N], "kk_timing": [KEY_U],
 		"kk_level_up": [KEY_PAGEUP], "kk_level_down": [KEY_PAGEDOWN],
 	}
 	for action: String in keys:
@@ -202,13 +221,28 @@ func _unhandled_input(event: InputEvent) -> void:
 		for f: Karateka in [fighter, opponent, opponent_2]:
 			f.time_scale = speed
 	elif event.is_action_pressed("kk_fight"):
-		set_play({"levels": "free", "free": "solo", "solo": "levels"}[play])
+		set_play({"levels": "free", "free": "solo"}.get(play, "levels"))
+	elif event.is_action_pressed("kk_timing"):
+		set_play("timing" if play != "timing" else "free")
+	elif event.is_action_pressed("kk_motion"):
+		var all := Motion.names()
+		fight.set_motion(all[(all.find(fight.motion) + 1) % all.size()])
+		_note("Bewegung: " + Motion.label(fight.motion))
+		if play == "timing":
+			drill.start(fight)
+	elif event.is_action_pressed("kk_near"):
+		fight.near = not fight.near
+		_note("Startabstand: " + ("bisheriger (35 % / 65 %)" if fight.near else "neuer (25 % / 75 %)"))
+		if play == "timing":
+			drill.start(fight)
 	elif event.is_action_pressed("kk_restart"):
 		call_out = {}
 		if play == "levels":
 			campaign.retry()
 		elif play == "free":
 			fight.restart()
+		elif play == "timing":
+			drill.start(fight)
 	elif event.is_action_pressed("kk_level_up") and play == "levels":
 		campaign.begin(campaign.index + 1, campaign.total)
 	elif event.is_action_pressed("kk_level_down") and play == "levels":
@@ -246,6 +280,10 @@ func _select_set(id: String) -> void:
 		table[key] = s["moves"][key]
 
 
+func _note(text: String) -> void:
+	note = {"text": text, "left": 2.5}
+
+
 func set_label() -> String:
 	return moves["sets"][set_id]["label"]
 
@@ -259,6 +297,10 @@ func _process(delta: float) -> void:
 		call_out["left"] -= delta
 		if call_out["left"] <= 0.0:
 			call_out = {}
+	if not note.is_empty():
+		note["left"] -= delta
+		if note["left"] <= 0.0:
+			note = {}
 	if not fight.active and fighter.busy and not _popup_done and fighter.is_striking():
 		_popup_done = true
 		_score_popup()

@@ -86,7 +86,7 @@ func _process(delta: float) -> void:
 			if _t >= VEIL and not _moved:
 				_moved = true
 				referee.leave(true)
-				fight.place(cfg["start_x"], &"stand")
+				_to_marks()
 			if _t >= 2.0 * VEIL:
 				veil = 0.0
 				if winner == 2:

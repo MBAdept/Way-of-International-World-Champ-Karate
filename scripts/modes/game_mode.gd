@@ -53,9 +53,15 @@ func _reset_round() -> void:
 	tally.clear()
 	for n in names:
 		tally.append(0.0)
+	fight.live = false      # the level may have been started in the middle of another fight
 	fight.reset_points()
 	time_left = cfg["time"]
-	fight.place(cfg["start_x"], &"stand")
+	_to_marks()
+
+
+## Everyone back to his starting place (key N: the closer one used before).
+func _to_marks() -> void:
+	fight.place(cfg["start_x_near"] if fight.near and cfg.has("start_x_near") else cfg["start_x"], &"stand")
 
 
 ## The current announcement has been up long enough, or fire was pressed.

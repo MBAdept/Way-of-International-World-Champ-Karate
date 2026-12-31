@@ -55,6 +55,8 @@ func _draw() -> void:
 		_draw_level()
 	elif main.play == "free":
 		_draw_fight()
+	elif main.play == "timing":
+		_draw_timing()
 	else:
 		_draw_title(fighter)
 	if main.show_list:
@@ -62,6 +64,9 @@ func _draw() -> void:
 		_draw_stick()
 	if not main.fight.active:
 		_draw_current()
+	if not main.note.is_empty():
+		_text(Vector2(0, get_size().y - 150), main.note["text"], 34, Color(COL_HOT, clampf(main.note["left"] / 0.4, 0.0, 1.0)),
+				HORIZONTAL_ALIGNMENT_CENTER, get_size().x)
 	_draw_help()
 
 
@@ -146,9 +151,11 @@ func _draw_help() -> void:
 	var size := get_size()
 	var help := "Pfeile/WASD: Richtung   Leertaste/Strg: Feuer   K: Level spielen   G: Aussehen   T: Zeitlupe   H: Trefferpunkte   1–5: Treffer einstecken   P: Demo   M: Musik   F11: Vollbild"
 	if main.fight.active:
-		help = "Pfeile/WASD: Richtung   Leertaste/Strg: Feuer   Tab: %s   L: Techniktafel   R: neuer Kampf   K: Training   G: Aussehen   T: Zeitlupe   H: Trefferzonen   P: Computer spielt" % main.set_label()
+		help = "Pfeile/WASD: Richtung   Leertaste/Strg: Feuer   Tab: %s   L: Techniktafel   R: neuer Kampf   K: Training   U: Timing-Übung   B: Bewegung   N: Startabstand   G: Aussehen   T: Zeitlupe   P: Computer spielt" % main.set_label()
 	if main.play == "levels":
-		help = "Pfeile/WASD: Richtung   Leertaste/Strg: Feuer   Tab: %s   L: Techniktafel   R: Level neu   Bild↑/↓: anderer Level   K: freier Kampf   G: Aussehen   T: Zeitlupe   P: Computer spielt" % main.set_label()
+		help = "Pfeile/WASD: Richtung   Leertaste/Strg: Feuer   Tab: %s   L: Techniktafel   R: Level neu   Bild↑/↓: anderer Level   K: freier Kampf   B: Bewegung   N: Startabstand   G: Aussehen   T: Zeitlupe   P: Computer" % main.set_label()
+	if main.play == "timing":
+		help = "Hoch + Feuer: Sprungtritt   B: neue / bisherige Bewegung   N: neuer / bisheriger Startabstand   T: Zeitlupe   H: Trefferzonen   R: von vorn   U: zurück zum freien Kampf"
 	if main.demo or main.fight.auto_player:
 		help = "DEMO läuft – P beendet"
 	_text(Vector2(0, size.y - 14), help, 19, COL_DIM, HORIZONTAL_ALIGNMENT_RIGHT, size.x - 30)
@@ -172,6 +179,47 @@ func _draw_fight() -> void:
 		_text(Vector2(480, 70), "%s: +%d" % [names[c["who"]], c["points"]], 40, Color(col, fade),
 				HORIZONTAL_ALIGNMENT_CENTER, size.x - 960)
 		_text(Vector2(480, 110), c["text"], 26, Color(COL_TEXT, fade), HORIZONTAL_ALIGNMENT_CENTER, size.x - 960)
+
+
+## Practice: time from the gong to the start of the kick on a scale, with the
+## measured window.
+func _draw_timing() -> void:
+	const LAST := 50.0
+	var d: TimingDrill = main.drill
+	var box := Rect2(get_size().x * 0.5 - 520.0, 26.0, 1040.0, 236.0)
+	draw_rect(box, COL_PANEL)
+	draw_rect(box, Color(1, 1, 1, 0.10), false, 2.0)
+	_text(box.position + Vector2(24, 40), "Timing-Übung: Sprungtritt gegen Vorwärtssalto", 28, COL_TEXT)
+	_text(box.position + Vector2(24, 72), "%s · Startabstand %s" % [Motion.label(main.fight.motion), "35 % / 65 %" if main.fight.near else "25 % / 75 %"], 21, COL_DIM)
+	_text(box.position + Vector2(24, 40), "Volle Treffer %d / %d" % [d.hits, d.tries], 24, COL_DIM, HORIZONTAL_ALIGNMENT_RIGHT, box.size.x - 48)
+	var bar := Rect2(box.position + Vector2(40, 142), Vector2(box.size.x - 80, 30))
+	var px := bar.size.x / LAST
+	draw_rect(bar, Color(1, 1, 1, 0.10))
+	var air: Array = d.window("air")
+	var busy: Array = d.window("busy")
+	if not busy.is_empty():
+		draw_rect(Rect2(bar.position.x + busy[0] * px, bar.position.y, (busy[1] - busy[0] + 1) * px, bar.size.y), Color(0.45, 0.72, 0.35, 0.45))
+	if not air.is_empty():
+		draw_rect(Rect2(bar.position.x + air[0] * px, bar.position.y, (air[1] - air[0] + 1) * px, bar.size.y), Color(0.45, 0.85, 0.35, 0.95))
+	for i in range(0, int(LAST) + 1, 5):
+		var x := bar.position.x + i * px
+		draw_line(Vector2(x, bar.end.y), Vector2(x, bar.end.y + 8), COL_DIM, 2.0)
+		_text(Vector2(x - 40, bar.end.y + 28), str(i), 17, COL_DIM, HORIZONTAL_ALIGNMENT_CENTER, 80)
+	_text(Vector2(bar.position.x, bar.end.y + 52), "Bilder (1/60 s) vom Gong bis zum Start des Tritts · hellgrün: Treffer im Flug · dunkelgrün: Treffer bei der Landung", 18, COL_DIM)
+	if d.delay >= 0:
+		var x := bar.position.x + (minf(d.delay, LAST - 0.5) + 0.5) * px
+		draw_line(Vector2(x, bar.position.y - 8), Vector2(x, bar.end.y + 8), COL_HOT, 5.0)
+	var text := "Achtung …"
+	var col := COL_TEXT
+	match d.phase:
+		TimingDrill.Phase.RUN:
+			text = "Jetzt!"
+			col = COL_FIRE
+		TimingDrill.Phase.SHOW:
+			var said: String = {"full": "voller Treffer", "half": "halber Treffer", "miss": "daneben", "none": "kein Sprungtritt"}[d.result]
+			text = said if d.delay < 0 else "%d Bilder = %d ms nach dem Gong: %s" % [d.delay, roundi(d.delay * 1000.0 / 60.0), said]
+			col = COL_HOT if d.result == "full" else COL_TEXT
+	_text(Vector2(bar.position.x, bar.position.y - 18), text, 30, col, HORIZONTAL_ALIGNMENT_CENTER, bar.size.x)
 
 
 func _gi(who: int) -> Color:

@@ -25,7 +25,7 @@ const SKULL := 20.0
 
 ## reach table: distances from 0 in steps of STEP px
 const STEP := 20
-const STEPS := 22
+const STEPS := 28
 
 
 ## attacker, defender: poses; strike: names of the striking points.
@@ -101,11 +101,13 @@ static func reach_table(f: Karateka, techniques: Dictionary) -> Dictionary:
 			var row := PackedInt32Array()
 			row.resize(STEPS)
 			for frame in range(int(st["from"]), Karateka.strike_end(info) + 1):
-				var me := f.pose_of(anim, frame, Vector2.ZERO, 1)
-				for i in STEPS:
-					if row[i] < FULL:
-						var hit := check(me, st["points"], targets[side][i], techniques[anim].get("sweep", false))
-						row[i] = maxi(row[i], hit.get("quality", MISS))
+				# in a jump the foot flies on while the picture stays
+				for part: float in ([0.0, 0.34, 0.67] if info.has("flight") else [0.0]):
+					var me := f.pose_of(anim, frame, Vector2.ZERO, 1, part)
+					for i in STEPS:
+						if row[i] < FULL:
+							var hit := check(me, st["points"], targets[side][i], techniques[anim].get("sweep", false))
+							row[i] = maxi(row[i], hit.get("quality", MISS))
 			entry[side] = row
 		table[anim] = entry
 	return table

@@ -1,0 +1,47 @@
+{
+  "_comment": "Bewegungsvarianten zum Vergleichen (Taste B im Spiel, --motion=<name>). Die Bilder sind immer dieselben, hier stehen nur Zeiten und Flugbahnen. bisher = Werte aus karateka.json: jedes Bild 3 Ticks lang, symmetrische Flugkurve, Weg bildweise. ticks = Standzeit je Bild in 1/60 s; pace = gleichmäßig schneller; air = erstes und letztes Bild in der Luft; height, dist = Höhe und Weite des Sprungs in px (200 px = 1 m); rise = Anteil der Flugzeit bis zum höchsten Punkt (über 0.5 = fällt schneller, als er steigt); squash = Stauchung bei der Landung (ab Bild frame, Anteil by, klingt in ticks ab); hit_stop = so viele Ticks stehen beide still, wenn eine Technik trifft.",
+  "default": "wucht",
+  "variants": {
+    "bisher": {"label": "bisherige Bewegung", "moves": {}},
+    "wucht": {
+      "label": "neue Bewegung",
+      "hit_stop": {"half": 3, "full": 5},
+      "moves": {
+        "walk_forward":        {"pace": 1.25},
+        "walk_backward":       {"pace": 1.25},
+
+        "punch_head":          {"ticks": [3,3,1, 2,3,3,3, 2,3,4]},
+        "headbutt":            {"ticks": [3,3,1, 2,3,3,3, 3,3,4]},
+        "kneel_punch":         {"ticks": [3,3,1, 2,3,3,3, 2,3,3,4]},
+        "front_kick":          {"ticks": [3,4,1,1, 2,3,3,3, 2,2,3,3,4]},
+        "high_kick":           {"ticks": [3,4,1,1, 2,3,3,3, 2,2,3,3,4]},
+        "low_kick":            {"ticks": [3,3,1, 2,3,3,3, 2,3,3,4]},
+        "leg_sweep":           {"ticks": [2,3,3, 2,2,2,3,3, 3,3,4,4,4]},
+        "spin_side_kick":      {"ticks": [3,3,2,2,2,2,1,1, 2,3,3,3, 2,2,3,3,4]},
+        "turn_punch_head":     {"ticks": [3,3,2,1, 2,3,3, 2,3,4]},
+        "turn_punch_body":     {"ticks": [3,3,2,2,1, 2,3,3,3, 2,3,3,4]},
+        "turn_high_kick":      {"ticks": [3,3,3,3,1,1, 2,3,3,3, 2,2,3,3,3,4]},
+        "pivot_kick":          {"ticks": [2,3,3,3,1,1, 2,3,3, 2,3,3,3,4]},
+        "pivot_kick_2":        {"ticks": [2,3,3,3,1,1, 2,3,3, 2,3,3,4]},
+
+        "jump":                {"ticks": [2,4,1, 2,2,3,3,3,3,2,2,1, 1,5,4,3], "air": [3, 11], "rise": 0.55, "height": 120, "dist": 30,
+                                "squash": {"frame": 13, "by": 0.07, "ticks": 9}},
+        "jump_kick":           {"ticks": [2,3,1, 1,1,1, 2,3,3,2, 1,2,2, 1,5,4,3], "air": [3, 12], "rise": 0.55, "height": 60, "dist": 360,
+                                "squash": {"frame": 14, "by": 0.07, "ticks": 9}},
+        "split_kick":          {"ticks": [2,3,1, 2,2,1, 3,3,3,2, 1,2,2, 1,5,4,3], "air": [3, 12], "rise": 0.55, "height": 118, "dist": 0,
+                                "squash": {"frame": 14, "by": 0.07, "ticks": 9}},
+        "somersault_forward":  {"ticks": [3,4,2, 2,2,2,2,2,2,2,2,2,2,2,2, 4,5,4], "air": [3, 14], "rise": 0.52, "height": 140, "dist": 540,
+                                "squash": {"frame": 15, "by": 0.08, "ticks": 9}},
+        "somersault_backward": {"ticks": [3,4,2, 2,2,2,2,2,2,2,2,2,2,2,2, 4,5,4], "air": [3, 14], "rise": 0.52, "height": 140, "dist": -300,
+                                "squash": {"frame": 15, "by": 0.08, "ticks": 9}},
+        "flik_flak":           {"ticks": [3,3,3,2,2,2,2,2,2,2,2,2,3,4,4,3]},
+
+        "hit_head":            {"ticks": [1,3,4,3,3,3,3,3]},
+        "hit_body":            {"ticks": [1,2,4,4,3,3,3,3,3]},
+        "fall_back":           {"ticks": [2,2,2,3,2,2, 6,3,3,3,3,3,3], "squash": {"frame": 6, "by": 0.10, "ticks": 7}},
+        "fall_sweep":          {"ticks": [2,2,2,2,2,2, 6,3,3,3,3,3,3], "squash": {"frame": 6, "by": 0.10, "ticks": 7}},
+        "fall_front":          {"ticks": [2,2,4,3,3,2,3,2,2,1, 6,4], "squash": {"frame": 10, "by": 0.10, "ticks": 7}}
+      }
+    }
+  }
+}

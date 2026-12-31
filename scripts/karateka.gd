@@ -12,6 +12,8 @@ extends Node2D
 signal move_started(anim: StringName)
 ## after a knockdown: emitted with the name of the fall once the fighter stands again
 signal move_finished(anim: StringName)
+## another picture is on the screen
+signal frame_shown(anim: StringName, frame: int)
 
 const META_PATH := "res://assets/karateka/karateka.json"
 const DRAWN_PATH := "res://assets/karateka_drawn/drawn_frames.tres"
@@ -40,6 +42,13 @@ const AIR_FALL := {&"hit_head": &"fall_back", &"hit_body": &"fall_front"}
 		drawn = value
 		if is_node_ready():
 			_swap_frames()
+
+## how the moves are played: a variant of data/motion.json
+var motion: String = Motion.default_name():
+	set(value):
+		motion = value
+		if is_node_ready():
+			anims = Motion.build(meta["animations"], motion)
 
 ## colour of the gi; transparent = the white one of the sprite
 @export var gi: Color = Color(1, 1, 1, 0):
@@ -92,6 +101,8 @@ var stay_down := false
 var keep_last := false
 var _stopping := false
 var _holding := false
+## seconds for which he still stands frozen (see `freeze`)
+var _frozen := 0.0
 ## change into another technique: which one ("" = none), the frames of the
 ## running one that still come before, and the frame at which it is entered
 var _change: StringName = &""
@@ -106,7 +117,7 @@ var _down_left := 0.0
 
 func _ready() -> void:
 	meta = JSON.parse_string(FileAccess.get_file_as_string(META_PATH))
-	anims = meta["animations"]
+	anims = Motion.build(meta["animations"], motion)
 	_frames_blender = sprite.sprite_frames
 	if ResourceLoader.exists(DRAWN_PATH):
 		_frames_drawn = load(DRAWN_PATH)
@@ -118,6 +129,7 @@ func _ready() -> void:
 	shadow.scale = Vector2(1.0, -SHADOW_SQUASH)
 	shadow.modulate = Color(0.02, 0.03, 0.08, 0.30)
 	visual.scale.x = facing
+	sprite.process_priority = -1      # the picture first, then _place puts it where it belongs
 	_dye()
 	sprite.frame_changed.connect(_on_frame_changed)
 	sprite.animation_finished.connect(_on_animation_finished)
@@ -262,7 +274,6 @@ func change_to(anim: StringName) -> bool:
 	_change_into = way["into"]
 	hold = false
 	_holding = false
-	sprite.speed_scale = time_scale
 	_next_change_frame()
 	return true
 
@@ -275,6 +286,7 @@ func _next_change_frame() -> void:
 	_change = &""      # setting the frame reports a changed frame as well
 	sprite.set_frame_and_progress(_change_out.pop_front(), 0.0)
 	_change = anim
+	_set_speed()
 	_place()
 
 
@@ -285,6 +297,7 @@ func _enter_change() -> void:
 	position.x = clampf(position.x, min_x, max_x)
 	_play(anim)
 	sprite.set_frame_and_progress(frame, 0.0)
+	_set_speed()
 	_place()
 	move_started.emit(anim)
 
@@ -293,7 +306,9 @@ func _on_frame_changed() -> void:
 	if _change != &"":
 		_next_change_frame()
 	else:
+		_set_speed()      # every picture has its own duration
 		_place()
+	frame_shown.emit(current, sprite.frame)
 
 
 ## The fighter is hit: plays a hit reaction (hit_*) or a knockdown (fall_*).
@@ -313,6 +328,12 @@ func take_hit(anim: StringName) -> bool:
 	_play(anim)
 	move_started.emit(anim)
 	return true
+
+
+## Stand still for a moment: a technique has landed (both fighters).
+func freeze(seconds: float) -> void:
+	_frozen = maxf(_frozen, seconds)
+	_set_speed()
 
 
 ## Knocked down: falling, lying or getting up. Cannot be hit again until he stands.
@@ -367,6 +388,7 @@ func reset_to(x: float, face: int, pose_name: StringName = &"idle") -> void:
 	_stopping = false
 	_reaction = &""
 	_drop = 0.0
+	_frozen = 0.0
 	position.x = x
 	facing = face
 	shadow.modulate.a = 0.30
@@ -405,20 +427,28 @@ func _play(anim: StringName) -> void:
 	current = anim
 	sprite.position = Vector2.ZERO
 	shadow.position = Vector2(0.0, -SHADOW_LIFT)
-	sprite.speed_scale = time_scale
 	var frames := _frames_for(anim)
 	sprite.sprite_frames = frames
 	shadow.sprite_frames = frames
 	sprite.play(anim)
+	_set_speed()
 	_sync_shadow()
+	frame_shown.emit(anim, sprite.frame)
+
+
+## Playback speed: slow motion, held or frozen, duration of the picture shown.
+func _set_speed() -> void:
+	var speed := 0.0 if _holding or _frozen > 0.0 else time_scale * (1.7 if _stopping else 1.0)
+	sprite.speed_scale = speed * Motion.pace(anims[String(current)], sprite.frame)
 
 
 func _process(delta: float) -> void:
+	_frozen = maxf(_frozen - delta * time_scale, 0.0)
 	_holding = false
 	if busy and hold:
 		var st: Dictionary = anims[String(current)].get("strike", {})
 		_holding = st.get("hold", false) and sprite.frame == int(st["to"])
-	sprite.speed_scale = 0.0 if _holding else time_scale * (1.7 if _stopping else 1.0)
+	_set_speed()
 	if walking != 0 and not busy:
 		var a: Dictionary = anims[String(current)]
 		position.x += facing * float(a["speed"]) * delta * sprite.speed_scale
@@ -433,13 +463,14 @@ func _process(delta: float) -> void:
 ## Put the sprite where the running move has carried him. Also called whenever
 ## the frame changes, so that picture and position always belong together.
 func _place() -> void:
+	var a: Dictionary = anims[String(current)]
+	var squash := Motion.squash(a, sprite.frame, sprite.frame_progress) if busy else 0.0
+	visual.scale = Vector2(facing * (1.0 + 0.6 * squash), 1.0 - squash)
 	if busy:
-		var a: Dictionary = anims[String(current)]
-		var travel: Array = a["travel"]
-		var t: Array = travel[mini(sprite.frame, travel.size() - 1)]
+		var way := Motion.way(a, sprite.frame, sprite.frame_progress)
 		# the edge of the stage stops the body, not only the final position
-		var x := facing * (clampf(position.x + facing * float(t[0]), min_x, max_x) - position.x)
-		var y := float(t[1]) + _drop_height(a)
+		var x := facing * (clampf(position.x + facing * way.x, min_x, max_x) - position.x)
+		var y := way.y + _drop_height(a)
 		sprite.position = Vector2(x, -y)
 		# the shadow stays on the ground and drifts a little with the height
 		shadow.position = Vector2(x, y * SHADOW_SQUASH - SHADOW_LIFT)
@@ -464,7 +495,7 @@ func _lie(a: Dictionary, delta: float) -> void:
 func _drop_height(a: Dictionary) -> float:
 	if _drop <= 0.0:
 		return 0.0
-	var s := (sprite.frame + sprite.frame_progress) / maxf(float(a.get("impact", 0)), 1.0)
+	var s := Motion.elapsed(a, sprite.frame, sprite.frame_progress) / maxf(Motion.elapsed(a, int(a.get("impact", 0))), 1.0)
 	if s >= 1.0:
 		_drop = 0.0
 	return _drop * (1.0 - s * s)
@@ -527,13 +558,14 @@ func pose() -> Dictionary:
 
 
 ## The same for any frame of any animation, standing at `at` and facing `face`.
-func pose_of(anim: StringName, frame: int, at: Vector2, face: int) -> Dictionary:
+## progress: how much of the frame's time has gone by (a jump flies on meanwhile).
+func pose_of(anim: StringName, frame: int, at: Vector2, face: int, progress := 0.0) -> Dictionary:
 	var a: Dictionary = anims[String(anim)]
-	var t: Array = a["travel"][frame]
+	var t := Motion.way(a, frame, progress)
 	var all := {}
 	for p: String in a["points"]:
 		var q: Array = a["points"][p][frame]
-		all[p] = at + Vector2(face * (float(q[0]) + float(t[0])), -float(q[1]) - float(t[1]))
+		all[p] = at + Vector2(face * (float(q[0]) + t.x), -float(q[1]) - t.y)
 	return all
 
 
@@ -556,10 +588,30 @@ func strikes_to_come() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if not is_striking():
 		return out
-	var at: Vector2 = point("hips") - pose_of(current, sprite.frame, Vector2.ZERO, facing)["hips"]
+	var at: Vector2 = point("hips") - pose_of(current, sprite.frame, Vector2.ZERO, facing, sprite.frame_progress)["hips"]
 	for frame in range(sprite.frame + 1, strike_end(anims[String(current)]) + 1):
 		out.append(pose_of(current, frame, at, facing))
 	return out
+
+
+## The pose `ticks` (1/60 s) from now if he goes on with what he is doing. striking:
+## only if the technique can still hit by then, otherwise {}. For moves whose
+## pictures have durations (see Motion); anyone else is taken to stand still.
+func pose_after(ticks: float, striking := false) -> Dictionary:
+	var a: Dictionary = anims[String(current)]
+	if not busy or a["loop"] or not a.has("ticks"):
+		return {} if striking else pose()
+	var frame := sprite.frame
+	var t := Motion.elapsed(a, frame, sprite.frame_progress) + ticks
+	while frame < int(a["frames"]) - 1 and t >= float(a["since"][frame + 1]):
+		frame += 1
+	if striking and frame > strike_end(a):
+		return {}
+	var part := clampf((t - float(a["since"][frame])) / float(a["ticks"][frame]), 0.0, 1.0)
+	var now := pose_of(current, sprite.frame, Vector2.ZERO, facing, sprite.frame_progress)
+	var at: Vector2 = point("hips") - now["hips"]
+	var x := clampf(at.x, min_x, max_x)
+	return pose_of(current, frame, Vector2(x, at.y), facing, part)
 
 
 ## True while a technique is frozen in its hit pose (see `hold`).

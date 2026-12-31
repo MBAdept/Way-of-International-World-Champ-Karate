@@ -1,5 +1,5 @@
 {
-  "_comment": "Spielmodi und Level. Ein Level übernimmt alle Werte seines Modus und kann jeden davon überschreiben, zum Beispiel {\"opponent\": \"braun\", \"stage\": \"dojo_abend\", \"time\": 45}. Mit brain bekommen alle Gegner des Levels ein eigenes Verhalten (siehe opponents.json). Reihenfolge der Liste = Reihenfolge im Spiel. opponent und opponents stehen in opponents.json, stage in stages.json, script ist das Ablaufskript des Modus (scripts/modes).",
+  "_comment": "Spielmodi und Level. start_x = Startplätze in px von 1920 (480 und 1440 = 25 und 75 Prozent der Bildbreite), start_x_near = die früheren, engeren zum Vergleich (Taste N). Ein Level übernimmt alle Werte seines Modus und kann jeden davon überschreiben, zum Beispiel {\"opponent\": \"braun\", \"stage\": \"dojo_abend\", \"time\": 45}. Mit brain bekommen alle Gegner des Levels ein eigenes Verhalten (siehe opponents.json). Reihenfolge der Liste = Reihenfolge im Spiel. opponent und opponents stehen in opponents.json, stage in stages.json, script ist das Ablaufskript des Modus (scripts/modes).",
   "modes": {
     "duel": {
       "name": "Zweikampf",
@@ -9,7 +9,8 @@
       "half": 0.5,
       "full": 1.0,
       "bonus_per_second": 100,
-      "start_x": [680, 1240],
+      "start_x": [480, 1440],
+      "start_x_near": [680, 1240],
       "after_loss": "restart",
       "player": "Weiß",
       "pace": {"intro": 1.8, "hit": 0.9, "call": 2.4, "result": 2.2, "bonus": 2.4, "leave": 0.5},
