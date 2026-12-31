@@ -5,27 +5,23 @@ gezeichnete Spielerfigur aus den Charakterblättern übertragen. So entsteht ein
 2D-Sprite im Zeichenstil mit denselben Animationen, Bildzahlen und
 Fußpunkten wie das Blender-Sprite.
 
-Ergebnis: 19 der 20 Techniken und Grundbewegungen sind gezeichnet. 18 stammen aus dem
-Motion-Transfer, der Salto vorwärts ist aus gezeichneten Posen anderer
-Techniken zusammengesetzt. Die Posen stimmen Bild für Bild mit der Vorlage
-überein, auch bei Drehungen, Sprüngen und Saltos. Die Figur behält den
-Zeichenstil des Charakterblatts mit Tuschekontur, Haaren und Stofffalten. Vor
-Grün lässt sie sich sauber freistellen. Es fehlt der Flik-Flak; im Spiel kommt
-er weiter aus Blender. Die neun später gebauten Animationen für Treffer,
-Stürze, Liegen und Aufstehen sind noch nicht übertragen.
-
-**Stand heute:** Fußstoß vorwärts, hoher und tiefer Fußstoß, gedrehter Seitstoß
-und Drehung + hoher Fußstoß haben in Blender inzwischen eine neue Haltung. Ihre
-Zeichnungen sind veraltet, die übrigen 14 passen weiter. Welche Animation
-aktuell ist und welche voneinander abhängen, zeigt die
+Ergebnis: 34 der 35 Animationen der Kämpfer sind gezeichnet, es fehlt nur der
+Flik-Flak. 33 stammen aus dem Motion-Transfer, der Salto vorwärts ist aus
+gezeichneten Posen anderer Techniken zusammengesetzt. Die Posen stimmen Bild
+für Bild mit der Vorlage überein, auch bei Drehungen, Sprüngen, Stürzen und
+Saltos. Die Figur behält den Zeichenstil des Charakterblatts mit Tuschekontur,
+Haaren und Stofffalten. Vor Grün lässt sie sich sauber freistellen. Der
+Flik-Flak kommt im Spiel weiter aus Blender, ebenso die drei Zeichen des
+Schiedsrichters. Welche Animationen voneinander abhängen, zeigt die
 [Abnahme](../../docs/abnahme/README.md).
 
 ## Clips
 
-Die 20 Animationen sind auf vier Clips verteilt, dazu kommen zwei Nachversuche
-(e, f). Jeder Clip ist ein eigener
-Auftrag bei Kling 3.0 Motion Control über Higgsfield (720p, Hintergrund aus
-dem Figurenbild).
+Jeder Clip ist ein eigener Auftrag bei Kling 3.0 Motion Control über
+Higgsfield (720p, Hintergrund aus dem Figurenbild). Die Clips a bis d brachten
+die ersten 20 Animationen, e und f waren Nachversuche. g bis j übertragen die
+fünf Tritte mit ihrer neuen Haltung und die 15 später gebauten Bewegungen, k
+und l schließen die Lücken daraus.
 
 | Clip | Inhalt | Länge | Credits | Job |
 | --- | --- | --- | --- | --- |
@@ -35,8 +31,15 @@ dem Figurenbild).
 | d | Flik-Flak, Salto vorwärts und rückwärts (zweiter Versuch) | 9,4 s | 17, davon 8 erstattet | `0a881c7d-a92a-42c5-9948-a746ca5adfca` |
 | e | Flik-Flak allein, Figur größer | 3,6 s | 8, ganz erstattet | `3458fe4b-3552-4dfc-8b68-45ef55f4e9d6` |
 | f | Salto vorwärts allein, Figur größer | 3,8 s | 8, ganz erstattet | `e6947116-dd5e-4335-99ce-fe8b3a5c8a0f` |
+| g | Fußstoß vorwärts, hoher und tiefer Fußstoß, gedrehter Seitstoß, Drehung + hoher Fußstoß, alle in neuer Haltung | 11,0 s | 19 | `bb9d4689-aec4-4be7-866c-1e3338d949c4` |
+| h | Halbe Drehung und zweite halbe Drehung aus dem gehaltenen hohen Fußstoß | 6,7 s | 13, davon 3 erstattet | `be576d7a-59b2-4aa6-a8a3-d905f50bdef1` |
+| i | Treffer am Kopf, Sturz rückwärts, Beine weggefegt, Liegen, Aufstehen vom Rücken | 7,7 s | 14 | `ddb8f7b5-0c82-447f-9717-724620daf268` |
+| j | Verbeugung, Stehen, in die und aus der Grundstellung, Treffer am Bauch, Sturz nach vorn, Liegen | 8,8 s | 16, davon 3 erstattet | `d765d490-4268-432a-8c21-b24c949fef58` |
+| k | Aufstehen vom Bauch, rückwärts gezeigt | 3,0 s | 7 | `fcae9155-e20f-426e-a7d6-ae14414304bd` |
+| l | Einzelne Bilder aus gedrehtem Seitstoß, zweiter halber Drehung und Sturz nach vorn | 5,9 s | 11 | `3bd86afe-766c-40b7-a18f-e1ea9cf6ebac` |
 
-Bezahlt sind nach Abzug der Erstattungen 81 Credits.
+Bezahlt sind nach Abzug der Erstattungen 81 Credits für a bis f und 74 Credits
+für g bis l.
 
 Die Überschläge macht das Modell nicht zuverlässig mit:
 
@@ -57,18 +60,34 @@ Die Überschläge macht das Modell nicht zuverlässig mit:
 - Clip a kam ohne die ersten 0,38 s zurück, das traf nur die Grundstellung.
   Clip b kam vollständig zurück.
 
-Schlüsselbilder, oben Blender, unten Motion-Transfer:
-[a](keyframes_a.jpg), [b](keyframes_b.jpg), [c](keyframes_c.jpg).
-Vergleich in Echtzeit, links Blender, rechts Motion-Transfer:
-[a](compare_a.mp4), [b](compare_b.mp4), [c](compare_c.mp4).
+Auch die Clips h und j kamen gekürzt zurück. Das Modell hört auf, wo es die
+Figur aus einer schwer lesbaren Lage neu erkennen muss: h endet, als sich die
+Figur aus der Rückansicht herausdreht, j beim Aufstehen aus der Bauchlage.
+Zwei Mittel haben geholfen, und beide sind für weitere Clips zu empfehlen:
 
-![Schlüsselbilder Clip b](keyframes_b.jpg)
+- **Rückwärts zeigen.** In k und l laufen die fehlenden Bilder aus der
+  Grundstellung heraus rückwärts. Das Modell kennt die Figur dann schon, wenn
+  sie zu Boden geht. Beide Clips kamen vollständig zurück.
+- **Posen doppelt so lange zeigen.** Schnelle Drehbilder, die in g verzeichnet
+  waren (`spin_side_kick` 6 und 7), sind in l richtig.
+
+Schlüsselbilder, oben Blender, unten Motion-Transfer:
+[a](keyframes_a.jpg), [b](keyframes_b.jpg), [c](keyframes_c.jpg),
+[g](keyframes_g.jpg), [h](keyframes_h.jpg), [i](keyframes_i.jpg),
+[j](keyframes_j.jpg), [k](keyframes_k.jpg), [l](keyframes_l.jpg).
+Vergleich in Echtzeit, links Blender, rechts Motion-Transfer:
+[a](compare_a.mp4), [b](compare_b.mp4), [c](compare_c.mp4),
+[g](compare_g.mp4), [h](compare_h.mp4), [i](compare_i.mp4),
+[j](compare_j.mp4), [k](compare_k.mp4), [l](compare_l.mp4).
+Die Tritte in a und b zeigen noch die frühere Haltung, im Spiel sind die aus g.
+
+![Schlüsselbilder Clip i](keyframes_i.jpg)
 
 ## Aufbau
 
 | Datei | Inhalt |
 | --- | --- |
-| `char_<clip>.png` | Profilansicht aus Charakterblatt `player_3`, freigestellt, auf Grün, im Maßstab des Clips an der ersten Fußposition (b, c und d nutzen dasselbe Bild) |
+| `char_<clip>.png` | Profilansicht aus Charakterblatt `player_3`, freigestellt, auf Grün, im Maßstab des Clips an der ersten Fußposition (b, c und d nutzen dasselbe Bild, ebenso g und h sowie j, k und l) |
 | `ref_<clip>.mp4` | Blender-Einzelbilder der Techniken mit Grundstellung dazwischen, in halber Geschwindigkeit, 1280 × 720, 30 fps |
 | `timeline_<clip>.json` | welches Blender-Bild wann und wo im Referenzvideo steht |
 | `<animation>/NNN.png` | herausgeschnittene Einzelbilder, 600 × 580 wie das Blender-Sprite, Fußpunkt bei (300, 510), Blick nach rechts |
@@ -88,14 +107,22 @@ Bewegungen statt springender Einzelbilder.
   verschiebt und vergrößert, vergleicht es die Umrisse über ihre Korrelation.
   Fehlt dem Ergebnis ein Teil der Vorlage, warnt es und nennt die fehlenden
   Bilder. Folgt das Ergebnis der Vorlage nicht (Korrelation unter 0,75),
-  schreibt es nichts.
+  schreibt es nichts. Kanten, die sich kaum bewegen, zählen dabei wenig.
 - Lage und Größe: über die Bilder der Grundstellung. Das Modell stellt die
   Figur in Clip b 25 % größer dar und streckt die Wege im selben Maß. Das
   wird herausgerechnet.
 
-Je Blender-Bild nimmt es das Videobild in der Mitte seines Zeitfensters,
-schneidet es im Maßstab und am Fußpunkt des Blender-Sprites aus und spiegelt
-Bilder mit Blick nach links zurück.
+Das Video zeigt jede Pose etwa drei Bilder lang, manchmal etwas zu früh oder
+zu spät. Rund um die Mitte des Zeitfensters sucht `cut.py` deshalb die Pose,
+deren Umriss am besten zum Blender-Bild passt, und nimmt davon das Bild mit
+den saubersten Farben. Es schneidet im Maßstab und am Fußpunkt des
+Blender-Sprites aus und spiegelt Bilder mit Blick nach links zurück. Umrisse,
+die schlecht passen, listet es auf.
+
+Danach bereinigt es die Farben: Die Videokompression färbt in schnellen
+Bildern Haut rötlich und Stoff violett, und zwischen den Füßen bleibt manchmal
+ein grüner Bodenschatten stehen. Die Bilder der Clips a bis c sind
+nachträglich genauso bereinigt.
 
 ## Posen wiederverwenden
 
@@ -115,8 +142,6 @@ und Brücke, und schreibt deshalb nichts.
 
 ## Beobachtungen
 
-- Bei einzelnen Bildern ist ein Fuß rötlich eingefärbt, etwa
-  `high_kick/012.png`.
 - Beim Gehen setzt die gezeichnete Figur die Füße kaum um; im Spiel gleitet
   sie dadurch etwas.
 - Der Spagatsprung wird flacher als in Blender: Die Beine gehen nicht ganz so
@@ -124,6 +149,10 @@ und Brücke, und schreibt deshalb nichts.
 - Übertragen wird die Bewegung der Blender-Figur, mit allem, was dort noch
   steif wirkt. Für natürlichere Abläufe braucht es eine bessere Vorlage, etwa
   ein eigenes Video einer echten Ausführung vor neutralem Hintergrund.
+- In den schnellsten Bildern der Stürze verwischt das Modell Hände und Gesicht.
+  `fall_back/003.png` ist deshalb nachträglich ausgebessert: Kopf und Oberkörper
+  stammen aus Bild 4, um 12 Grad gedreht. Wer Clip i neu schneidet, überschreibt
+  das. In `fall_back/002.png` ist die hintere Hand noch unsauber.
 - Nach dem Angleichen sitzen die Körperpunkte für die Treffer (`points` in
   `karateka.json`) auf der gezeichneten Figur: Fäuste, Füße, Knie und Kopf.
 
@@ -147,10 +176,12 @@ python3 tools/motion_test/make_ref.py PLAYER_SHEET.png [CLIP ...]
 `char_<clip>.png` und `ref_<clip>.mp4` zu Higgsfield hochladen und
 `motion_control` mit `scene_control: image` aufrufen. Dann das Ergebnis
 herunterladen und schneiden (`--idle` nur bei Clip a, er liefert die
-Grundstellung):
+Grundstellung; `--take` übernimmt nur die genannten Bilder). Clip h vor g
+schneiden: h enthält den hohen Fußstoß nur zur Hälfte.
 
 ```bash
 python3 tools/motion_test/cut.py RESULT.mp4 CLIP [--idle]
+python3 tools/motion_test/cut.py RESULT.mp4 l --take spin_side_kick:4,5,6,7 pivot_kick_2:4,5,9,10,11,12 fall_front:7,8
 python3 tools/motion_test/reuse_poses.py somersault_forward
 python3 tools/motion_test/pack_drawn.py
 ```

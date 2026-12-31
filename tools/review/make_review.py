@@ -73,7 +73,8 @@ GROUPS = {
 NOTES = {
     "idle": "Anfang und Ende fast aller Bewegungen. Eine neue Grundstellung betrifft alle.",
     "pivot_kick": "Beginnt im gehaltenen hohen Fußstoß (Nr. %d)." % NO["high_kick"],
-    "pivot_kick_2": "Beginnt in der gehaltenen Halbdrehung (Nr. %d)." % NO["pivot_kick"],
+    "pivot_kick_2": "Beginnt in der gehaltenen Halbdrehung (Nr. %d). Die gestreckte Haltung ist die Zeichnung aus Nr. %d."
+                    % (NO["pivot_kick"], NO["turn_high_kick"]),
     "somersault_forward": "Zeichnung zusammengesetzt aus Nr. %d (15 Bilder) und Nr. %d (3 Bilder)."
                           % (NO["somersault_backward"], NO["jump"]),
     "somersault_backward": "Zeichnung: Bild 1 und 2 stammen aus Nr. %d. Nr. %d ist aus dieser hier gebaut."
@@ -84,7 +85,8 @@ NOTES = {
     "leg_sweep": "Unabhängig von anderen Techniken.",
     "headbutt": "Unabhängig von anderen Techniken.",
 }
-BORROWED = {("somersault_backward", 0): ("jump", 0), ("somersault_backward", 1): ("jump", 1)}
+BORROWED = {("somersault_backward", 0): ("jump", 0), ("somersault_backward", 1): ("jump", 1),
+            **{("pivot_kick_2", i): ("turn_high_kick", 6) for i in (6, 7, 8)}}
 KEY_POSE = {"walk_forward": 2, "walk_backward": 2, "jump": 7, "somersault_forward": 7, "somersault_backward": 7,
             "flik_flak": 7, "hit_head": 2, "hit_body": 3, "fall_back": 5, "fall_sweep": 5, "fall_front": 6,
             "get_up_back": 5, "get_up_front": 5, "bow": 7, "ready": 2, "stand_up": 2, "ref_half": 4, "ref_full": 4}

@@ -5,9 +5,9 @@ extends Node2D
 ## assets/karateka/karateka.json.
 ##
 ## Two looks: the Blender render, and the drawn figure from the motion test
-## (assets/karateka_drawn). The drawn set has only some animations; the others
-## are shown from the Blender render. Both share timing, travel, body points
-## and hit windows.
+## (assets/karateka_drawn). The drawn set lacks the back handspring and the
+## referee; these are shown from the Blender render. Both share timing, travel,
+## body points and hit windows.
 
 signal move_started(anim: StringName)
 ## after a knockdown: emitted with the name of the fall once the fighter stands again

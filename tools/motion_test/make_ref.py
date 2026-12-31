@@ -36,7 +36,9 @@ SLOW = 2                    # 20 fps source shown at 10 fps
 REF_BG = (127, 127, 127)
 CHAR_BG = (0, 177, 64)
 
-# (name, n): stance for n frames, or n cycles of a looping animation
+# (name, n): stance for n frames, or n cycles of a looping animation;
+# (name, [frames]): just these frames, forwards or backwards; the next technique
+# follows from the last one
 CLIPS = {
     # four ground techniques, large
     "a": dict(scale=1.6, ground=(586, 667), seq=[
@@ -63,6 +65,30 @@ CLIPS = {
     # reuse_poses.py builds the forward somersault instead
     "e": dict(scale=1.4, ground=(836, 690), seq=[("idle", 6), "flik_flak", ("idle", 4)]),
     "f": dict(scale=1.25, ground=(503, 700), seq=[("idle", 6), "somersault_forward", ("idle", 4)]),
+    # the kicks with their new posture
+    "g": dict(scale=1.4, ground=(560, 690), seq=[
+        ("idle", 4), "front_kick", ("idle", 3), "high_kick", ("idle", 3), "low_kick", ("idle", 3),
+        "spin_side_kick", ("idle", 3), "turn_high_kick", ("idle", 4)]),
+    # half turns out of the held high kick
+    "h": dict(scale=1.4, ground=(640, 690), seq=[
+        ("idle", 4), ("high_kick", range(6)), "pivot_kick", ("idle", 3),
+        ("high_kick", range(6)), ("pivot_kick", range(8)), "pivot_kick_2", ("idle", 3)]),
+    # hits and falls on the back
+    "i": dict(scale=1.3, ground=(980, 660), seq=[
+        ("idle", 4), "hit_head", ("idle", 2), "fall_back", ("lie_back", 1), "get_up_back", ("idle", 2),
+        "fall_sweep", ("lie_back", 1)]),
+    # bow, hit and fall on the front
+    "j": dict(scale=1.3, ground=(560, 660), seq=[
+        ("idle", 3), "stand_up", ("stand", 2), "bow", ("stand", 1), "ready", ("idle", 2), "hit_body", ("idle", 2),
+        "fall_front", ("lie_front", 1), "get_up_front", ("idle", 3)]),
+    # What h and j left open. The model stops where it has to find a lying or
+    # turned figure again, so these run backwards out of the stance, and slower.
+    "k": dict(scale=1.3, ground=(560, 660), seq=[
+        ("idle", 4), ("get_up_front", [10, 10, 9, 9, 8, 8, 7, 7, 6, 6, 5, 5, 4, 4, 3, 3, 2, 2, 1, 1, 0, 0])]),
+    "l": dict(scale=1.3, ground=(560, 660), seq=[
+        ("idle", 3), ("spin_side_kick", [0, 1, 2, 3, 4, 4, 5, 5, 6, 6, 7, 7, 7, 8, 8, 13, 14, 15, 16]),
+        ("idle", 2), ("pivot_kick_2", [12, 12, 11, 11, 10, 9, 5, 5, 4, 4, 9, 10, 11, 12]),
+        ("idle", 2), ("fall_front", [0, 1, 3, 4, 5, 6, 7, 7, 8, 8, 8, 9])]),
 }
 
 
@@ -79,7 +105,9 @@ def plan(clip):
     idle = frames_of("idle")
     slots = []
     for item in clip["seq"]:
-        name, n = item if isinstance(item, tuple) else (item, 1)
+        name, *more = item if isinstance(item, tuple) else (item,)
+        part = list(more[0]) if more and not isinstance(more[0], int) else None
+        n = more[0] if more and not part else 1
         a = META["animations"][name]
         files = frames_of(name)
         if name == "idle":
@@ -94,12 +122,20 @@ def plan(clip):
                     slots.append(dict(anim=name, frame=i, file=f, ax=x, ay=gy, facing=facing))
                     x += step
         else:
-            for i, f in enumerate(files):
+            last = len(files) - 1
+            show = part or range(len(files))
+            half = lambda i: a["turn"] and 2 * i >= len(files)       # turned, as in Karateka.looks()
+            moved = lambda i: (0.0 if i == 0 else a["end_travel"][0] if i == last else a["travel"][i][0]) * S
+            if half(show[0]):                                         # begins with the turn behind him
+                facing = -facing
+            if show[0]:
+                x -= facing * moved(show[0])
+            for i in show:
                 tx, ty = a["travel"][i]
-                slots.append(dict(anim=name, frame=i, file=f, ax=x + facing * tx * S, ay=gy - ty * S,
+                slots.append(dict(anim=name, frame=i, file=files[i], ax=x + facing * tx * S, ay=gy - ty * S,
                                   facing=facing))
-            x += facing * a["end_travel"][0] * S
-            if a["turn"]:
+            x += facing * moved(show[-1])
+            if half(show[-1]):
                 facing = -facing
     return slots
 

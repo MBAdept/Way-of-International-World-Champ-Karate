@@ -1,6 +1,8 @@
 """Cut a motion-transfer result back into sprite cells and build comparisons.
 
-    python3 tools/motion_test/cut.py RESULT.mp4 CLIP [--idle]
+    python3 tools/motion_test/cut.py RESULT.mp4 CLIP [--idle] [--take ANIM:0,3,4 ...]
+
+--take writes only the named frames, for a clip that repairs single frames.
 
 Reads ref_<CLIP>.mp4 and timeline_<CLIP>.json (make_ref.py). Measures where
 the result sits in time and space - the model may drop the start of the clip
@@ -15,16 +17,22 @@ and move or resize the figure - and writes:
     keyframes_<CLIP>.jpg  per technique: Blender row above result row
 """
 import json
+import math
 import os
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 VID, CLIP = sys.argv[1], sys.argv[2]
 WITH_IDLE = "--idle" in sys.argv[3:]
+TAKE = None
+if "--take" in sys.argv:
+    TAKE = {(a, int(f)) for w in sys.argv[sys.argv.index("--take") + 1:] for a, fs in [w.split(":")]
+            for f in fs.split(",")}
 REPO = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 HERE = os.path.join(REPO, "art", "motion_test")
 REF = os.path.join(HERE, f"ref_{CLIP}.mp4")
@@ -43,10 +51,14 @@ def probe(path):
     return st["width"], st["height"], float(j["format"]["duration"]), float(num) / float(den)
 
 
-def grab(path, t, w, h):
-    raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{t:.4f}", "-i", path, "-frames:v", "1",
-                          "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True, check=True).stdout
-    return np.frombuffer(raw, np.uint8).reshape(h, w, 3)
+def grab(path, t, w, h, cache={}):
+    """The video frame that starts at or right after time t."""
+    if path not in cache:
+        raw = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+                             capture_output=True, check=True).stdout
+        cache[path] = np.frombuffer(raw, np.uint8).reshape(-1, h, w, 3), probe(path)[3]
+    frames, fps = cache[path]
+    return frames[min(max(math.ceil(t * fps - 0.01), 0), len(frames) - 1)]
 
 
 def all_frames(path, w=320, h=180):
@@ -79,6 +91,74 @@ def key(rgb):
     return Image.fromarray(out, "RGBA")
 
 
+def tints(cell):
+    """Where video compression has shifted the colours of a cell: skin that
+    turned red, cloth that turned lilac. Returns both masks and the hue/value."""
+    c = cell[..., :3]
+    mx, mn = c.max(-1), c.min(-1)
+    d = np.maximum(mx - mn, 1e-3)
+    r, g, b = c[..., 0], c[..., 1], c[..., 2]
+    hue = np.where(mx == r, (g - b) / d, np.where(mx == g, 2 + (b - r) / d, 4 + (r - g) / d)) * 60.0   # -60..300
+    sat = d / np.maximum(mx, 1.0)
+    ink = cell[..., 3] > 20
+    red = ink & (sat > 0.22) & (mx > 60) & ((hue < 14) | (hue > 290))
+    lilac = ink & (sat <= 0.22) & (sat > 0.03) & ((hue < 14) | (hue > 200)) & (mx > 90)
+    return red, lilac, mx, mn
+
+
+def without_shadow(img):
+    """The model paints a dark green shadow between the feet; the key leaves it."""
+    cell = np.array(img)
+    r, g, b = [cell[..., n].astype(np.int16) for n in range(3)]
+    mx, mn = np.maximum(np.maximum(r, g), b), np.minimum(np.minimum(r, g), b)
+    m = (np.minimum(g, b) > r + 14) & (mx - mn > 0.22 * mx)
+    m[:380] = False                       # only near the ground
+    cell[m] = 0
+    return Image.fromarray(cell, "RGBA")
+
+
+def settle(img):
+    """Skin back to a warm hue, cloth back to nearly grey."""
+    cell = np.asarray(without_shadow(img)).astype(np.float32)
+    red, lilac, mx, mn = tints(cell)
+    out = cell.copy()
+    # same lightness range, hue 20 degrees (green a third of the way up)
+    out[..., 0] = np.where(red, mx, out[..., 0])
+    out[..., 1] = np.where(red, mn + (mx - mn) * 0.36, out[..., 1])
+    out[..., 2] = np.where(red, mn, out[..., 2])
+    grey = cell[..., :3].mean(-1, keepdims=True)
+    out[..., :3] = np.where(lilac[..., None], grey + (cell[..., :3] - grey) * 0.3, out[..., :3])
+    return Image.fromarray(out.clip(0, 255).astype(np.uint8), "RGBA")
+
+
+def solid(img):
+    return np.asarray(img)[..., 3] > 128
+
+
+def overlap(a, b):
+    return (a & b).sum() / max((a | b).sum(), 1)
+
+
+def cleanest(cells, pose):
+    """The video shows each pose for about three frames, now and then a little
+    early or late; the colours are worst right after the change. `cells` are the
+    frames around the slot, the middle of the slot first. Find the pose (outline
+    of the Blender frame), then take the frame with the least tint among those
+    that show it. Returns how well the outlines agree and the cell."""
+    masks = [solid(c) for c in cells]
+    fit = [overlap(m, pose) for m in masks]
+    lead = max(range(len(cells)), key=lambda n: fit[n] + (0.03 if n == 0 else 0.0))
+    best = None
+    for c, m in zip(cells, masks):
+        if overlap(m, masks[lead]) < 0.93:
+            continue
+        red, lilac, _, _ = tints(np.asarray(c).astype(np.float32))
+        n = red.sum() + 0.5 * lilac.sum()
+        if best is None or n < best[0]:
+            best = (n, c)
+    return fit[lead], best[1]
+
+
 def measure_timing(fps):
     """Result time = a * reference time + b, found by matching the outline of
     the figure over the whole clip. The result may move and resize the figure,
@@ -103,8 +183,10 @@ def measure_timing(fps):
                 x, y = sr[ok], ss[idx[ok]]
                 x, y = x - x.mean(0), y - y.mean(0)
                 c = (x * y).sum(0) / np.sqrt((x * x).sum(0) * (y * y).sum(0) + 1e-9)
-                if best is None or c.mean() > best[0]:
-                    best = (c.mean(), a, b)
+                move = x.std(0)              # an edge that hardly moves says little
+                c = (c * move).sum() / move.sum()
+                if best is None or c > best[0]:
+                    best = (c, a, b)
         return best
     _, a, b = search(np.linspace(0.94, 1.04, 26), np.arange(-len(sr), len(ss), 2.0))
     c, a, b = search(np.linspace(a - 0.006, a + 0.006, 13), np.arange(b - 3, b + 3.01, 0.5))
@@ -127,7 +209,8 @@ def measure_geometry(w, h, a, b, dur):
         t = tm * a + b
         if s["anim"] != "idle" or t < 0 or t > dur - 0.02:
             continue
-        rows.append((s, bbox(ref_mask(grab(REF, tm, 1280, 720))) * k, bbox(res_mask(grab(VID, t, w, h)))))
+        rows.append((s, tm, t))
+    rows = [(s, bbox(ref_mask(grab(REF, tm, 1280, 720))) * k, bbox(res_mask(grab(VID, t, w, h)))) for s, tm, t in rows]
     sc = float(np.median([(sb[3] - sb[1]) / (rb[3] - rb[1]) for _, rb, sb in rows]))
     ax = np.array([s["ax"] * k for s, _, _ in rows])
     fa = np.array([s["facing"] for s, _, _ in rows], float)
@@ -165,17 +248,27 @@ def main():
     a, b, corr = measure_timing(fps)
     if corr < 0.75:
         sys.exit("the result does not follow the reference (outline correlation %.2f): nothing written" % corr)
+    when = lambda s: (s["t0"] + s["t1"]) / 2 * a + b
+    near = lambda t: [x for x in (t + n / fps for n in (0, -1, 1, -2, 2, -3, 3, -4)) if 0 <= x <= dur - 0.02]
     geo = measure_geometry(w, h, a, b, dur)
     pairs, cells = [], {}
-    for s in TL["slots"]:
-        t = (s["t0"] + s["t1"]) / 2 * a + b
-        if t < 0 or t > dur - 0.02:
-            continue
-        cell = to_cell(key(grab(VID, t, w, h)), s, geo)
-        src = os.path.join(REPO, "build", "frames", s["anim"], f"{s['frame']:03d}.png")
-        pairs.append((s, Image.open(src).convert("RGBA"), cell))
-        # frames shown several times (stance, walk cycles): the last one wins
-        cells.setdefault(s["anim"], {})[s["frame"]] = cell
+    grab(VID, 0, w, h)
+    slots = [s for s in TL["slots"] if 0 <= when(s) <= dur - 0.02]
+    def draw(s):
+        src = Image.open(os.path.join(REPO, "build", "frames", s["anim"], f"{s['frame']:03d}.png")).convert("RGBA")
+        fit, cell = cleanest([to_cell(key(grab(VID, x, w, h)), s, geo) for x in near(when(s))], solid(src))
+        return src, fit, settle(cell)
+    with ThreadPoolExecutor(4) as pool:
+        drawn = list(pool.map(draw, slots))
+    for s, (src, fit, cell) in zip(slots, drawn):
+        pairs.append((s, src, cell))
+        # frames shown several times (stance, walk cycles): the best outline wins
+        have = cells.setdefault(s["anim"], {})
+        if s["frame"] not in have or fit > have[s["frame"]][0]:
+            have[s["frame"]] = (fit, cell)
+    cells = {anim: {f: c for f, (_, c) in have.items()} for anim, have in cells.items()}
+    poor = ["%s/%d %.2f" % (s["anim"], s["frame"], fit) for s, (_, fit, _) in zip(slots, drawn) if fit < 0.7]
+    print("outline agrees poorly:", ", ".join(poor) or "nowhere")
     # sprite cells for everything the result holds
     for anim in dict.fromkeys(s["anim"] for s in TL["slots"]):
         if anim == "idle" and not WITH_IDLE:
@@ -189,6 +282,8 @@ def main():
             print("only in part: %s, frames %s missing" % (anim, sorted(want - set(have))))
         os.makedirs(os.path.join(HERE, anim), exist_ok=True)
         for f, cell in have.items():
+            if TAKE is not None and (anim, f) not in TAKE:
+                continue
             cell.save(os.path.join(HERE, anim, f"{f:03d}.png"))
 
     # side-by-side animation at real speed (20 fps): Blender left, result right

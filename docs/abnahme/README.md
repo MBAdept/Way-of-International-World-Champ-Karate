@@ -24,7 +24,7 @@ Zeichnung decken sich im Mittel zu weniger als 70 % mit den heutigen Blender-Bil
 |---|---|---|---|---|---|---|
 | 4 | Fauststoß zum Kopf (`punch_head`) | aktuell | 84 % | B | 0:27 |  |
 | 5 | Drehung + Fauststoß zum Kopf (`turn_punch_head`) | aktuell | 85 % | B, D | 0:33 |  |
-| 6 | Kniestand + Fauststoß zum Bauch (`kneel_punch`) | aktuell | 83 % | C | 0:39 |  |
+| 6 | Kniestand + Fauststoß zum Bauch (`kneel_punch`) | aktuell | 84 % | C | 0:39 |  |
 | 7 | Drehung + Fauststoß zum Bauch (`turn_punch_body`) | aktuell | 84 % | C, D | 0:45 |  |
 | 8 | Kopfstoß (`headbutt`) | aktuell | 84 % | – | 0:52 | Unabhängig von anderen Techniken. |
 
@@ -32,13 +32,13 @@ Zeichnung decken sich im Mittel zu weniger als 70 % mit den heutigen Blender-Bil
 
 | Nr. | Bewegung | Zeichnung | Umrisse | Gruppe | Video | Hinweis |
 |---|---|---|---|---|---|---|
-| 9 | Fußstoß vorwärts (`front_kick`) | **veraltet** | 52 % | A | 0:58 |  |
-| 10 | Hoher Fußstoß (`high_kick`) | **veraltet** | 52 % | A | 1:05 |  |
-| 11 | Tiefer Fußstoß (`low_kick`) | **veraltet** | 53 % | A | 1:12 |  |
-| 12 | Gedrehter Seitstoß zum Kopf (`spin_side_kick`) | **veraltet** | 62 % | A | 1:19 |  |
-| 13 | Drehung + hoher Fußstoß (`turn_high_kick`) | **veraltet** | 60 % | A, D | 1:27 |  |
-| 14 | Halbe Drehung + hoher Fußstoß (`pivot_kick`) | fehlt noch | – | A | 1:35 | Beginnt im gehaltenen hohen Fußstoß (Nr. 10). |
-| 15 | Zweite halbe Drehung + hoher Fußstoß (`pivot_kick_2`) | fehlt noch | – | A | 1:42 | Beginnt in der gehaltenen Halbdrehung (Nr. 14). |
+| 9 | Fußstoß vorwärts (`front_kick`) | aktuell | 87 % | A | 0:58 |  |
+| 10 | Hoher Fußstoß (`high_kick`) | aktuell | 86 % | A | 1:05 |  |
+| 11 | Tiefer Fußstoß (`low_kick`) | aktuell | 88 % | A | 1:12 |  |
+| 12 | Gedrehter Seitstoß zum Kopf (`spin_side_kick`) | aktuell | 84 % | A | 1:19 |  |
+| 13 | Drehung + hoher Fußstoß (`turn_high_kick`) | aktuell | 83 % | A, D | 1:27 |  |
+| 14 | Halbe Drehung + hoher Fußstoß (`pivot_kick`) | aktuell | 85 % | A | 1:35 | Beginnt im gehaltenen hohen Fußstoß (Nr. 10). |
+| 15 | Zweite halbe Drehung + hoher Fußstoß (`pivot_kick_2`) | aktuell | 85 % | A | 1:42 | Beginnt in der gehaltenen Halbdrehung (Nr. 14). Die gestreckte Haltung ist die Zeichnung aus Nr. 13. |
 | 16 | Fußfeger (`leg_sweep`) | aktuell | 82 % | – | 1:49 | Unabhängig von anderen Techniken. |
 
 ## Sprünge und Überschläge
@@ -56,24 +56,24 @@ Zeichnung decken sich im Mittel zu weniger als 70 % mit den heutigen Blender-Bil
 
 | Nr. | Bewegung | Zeichnung | Umrisse | Gruppe | Video | Hinweis |
 |---|---|---|---|---|---|---|
-| 23 | Treffer am Kopf (`hit_head`) | fehlt noch | – | G | 2:45 |  |
-| 24 | Sturz rückwärts (`fall_back`) | fehlt noch | – | G | 2:50 |  |
-| 25 | Beine weggefegt (`fall_sweep`) | fehlt noch | – | G | 2:57 |  |
-| 26 | Liegen auf dem Rücken (`lie_back`) | fehlt noch | – | G | 3:04 |  |
-| 27 | Aufstehen vom Rücken (`get_up_back`) | fehlt noch | – | G | 3:11 |  |
-| 28 | Treffer am Bauch (`hit_body`) | fehlt noch | – | H | 3:17 |  |
-| 29 | Sturz nach vorn (`fall_front`) | fehlt noch | – | H | 3:23 |  |
-| 30 | Liegen auf dem Bauch (`lie_front`) | fehlt noch | – | H | 3:30 |  |
-| 31 | Aufstehen vom Bauch (`get_up_front`) | fehlt noch | – | H | 3:36 |  |
+| 23 | Treffer am Kopf (`hit_head`) | aktuell | 86 % | G | 2:45 |  |
+| 24 | Sturz rückwärts (`fall_back`) | aktuell | 81 % | G | 2:50 |  |
+| 25 | Beine weggefegt (`fall_sweep`) | aktuell | 83 % | G | 2:57 |  |
+| 26 | Liegen auf dem Rücken (`lie_back`) | aktuell | 85 % | G | 3:04 |  |
+| 27 | Aufstehen vom Rücken (`get_up_back`) | aktuell | 87 % | G | 3:11 |  |
+| 28 | Treffer am Bauch (`hit_body`) | aktuell | 83 % | H | 3:17 |  |
+| 29 | Sturz nach vorn (`fall_front`) | aktuell | 83 % | H | 3:23 |  |
+| 30 | Liegen auf dem Bauch (`lie_front`) | aktuell | 81 % | H | 3:30 |  |
+| 31 | Aufstehen vom Bauch (`get_up_front`) | aktuell | 80 % | H | 3:36 |  |
 
 ## Verbeugung und Schiedsrichter
 
 | Nr. | Bewegung | Zeichnung | Umrisse | Gruppe | Video | Hinweis |
 |---|---|---|---|---|---|---|
-| 32 | Aufrecht stehen (`stand`) | fehlt noch | – | I | 3:43 |  |
-| 33 | Verbeugung (`bow`) | fehlt noch | – | I | 3:45 |  |
-| 34 | In die Grundstellung (`ready`) | fehlt noch | – | I | 3:53 |  |
-| 35 | Aus der Grundstellung (`stand_up`) | fehlt noch | – | I | 3:57 |  |
+| 32 | Aufrecht stehen (`stand`) | aktuell | 86 % | I | 3:43 |  |
+| 33 | Verbeugung (`bow`) | aktuell | 89 % | I | 3:45 |  |
+| 34 | In die Grundstellung (`ready`) | aktuell | 89 % | I | 3:53 |  |
+| 35 | Aus der Grundstellung (`stand_up`) | aktuell | 89 % | I | 3:57 |  |
 | 36 | Schiedsrichter (`ref_stand`) | nicht geplant | – | J | 4:02 |  |
 | 37 | Schiedsrichter: halber Punkt (`ref_half`) | nicht geplant | – | J | 4:04 |  |
 | 38 | Schiedsrichter: voller Punkt (`ref_full`) | nicht geplant | – | J | 4:09 |  |

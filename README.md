@@ -24,7 +24,8 @@ werden nicht verwendet.
 ![Alle Gegner](docs/gegner.jpg)
 
 Level 5 und 6 in Sevilla, mit Musik (vom Computer gespielt):
-[docs/sevilla.mp4](docs/sevilla.mp4). Level 1 mit Übergang zu Level 2 (beide Figuren vom Computer gesteuert):
+[docs/sevilla.mp4](docs/sevilla.mp4), dieselben Level mit gezeichneten Kämpfern:
+[docs/sevilla_gezeichnet.mp4](docs/sevilla_gezeichnet.mp4). Level 1 mit Übergang zu Level 2 (beide Figuren vom Computer gesteuert):
 [docs/level.mp4](docs/level.mp4). Drei Runden Dreikampf (Level 16 und 24, alle
 vom Computer gesteuert): [docs/dreikampf.mp4](docs/dreikampf.mp4). Freier Kampf: [docs/fight.mp4](docs/fight.mp4),
 [Bild](docs/screenshot_fight.jpg).
@@ -715,13 +716,13 @@ Besetzungsliste und Neuerzeugung stehen in
 
 ![Figurenentwürfe, Seite 1](art/characters/overview_1.jpg)
 
-19 der 38 Animationen des Blender-Sprites gibt es auch gezeichnet, per
+34 der 38 Animationen des Blender-Sprites gibt es auch gezeichnet, per
 Motion-Transfer auf die Spielerfigur übertragen:
 [art/motion_test/README.md](art/motion_test/README.md). In der Demo schaltet
-**G** auf diese gezeichnete Figur um. Fünf davon, die Tritte im Stand, zeigen noch die frühere
-Haltung (siehe [Abnahme](docs/abnahme/README.md)). Den Flik-Flak hat das Modell nicht
-mitgemacht; er kommt weiter aus Blender, ebenso Treffer, Stürze, Liegen und
-Aufstehen, die erst danach entstanden sind. Mit `-- --drawn` startet die Demo gleich so.
+**G** auf diese gezeichnete Figur um, mit `-- --drawn` startet sie gleich so. Nur
+der Flik-Flak kommt weiter aus Blender, weil das Modell ihn nicht mitmacht,
+ebenso die drei Zeichen des Schiedsrichters. Den Stand je Animation zeigt die
+[Abnahme](docs/abnahme/README.md).
 
 ![Demo mit gezeichneter Figur](docs/screenshot_drawn.jpg)
 
@@ -738,9 +739,9 @@ Aufstehen, die erst danach entstanden sind. Mit `-- --drawn` startet die Demo gl
   stehengelassenes Bein hält niemanden auf, der Gegner läuft durch es hindurch.
 - Es fehlen noch: Block, Sieg- und Niederlage-Posen, Geräusche für Treffer und
   Ansagen.
-- Treffer, Stürze, Verbeugung und die halbe Drehung aus dem hohen Fußstoß gibt
-  es nur als Blender-Bilder. Im
-  gezeichneten Aussehen wechselt die Figur dafür kurz zum Blender-Sprite.
+- Den Flik-Flak gibt es nur als Blender-Bilder. Im gezeichneten Aussehen
+  wechselt die Figur dafür kurz zum Blender-Sprite. Der Schiedsrichter kommt
+  immer aus Blender.
 - Der Shader ([`assets/gi_tint.gdshader`](assets/gi_tint.gdshader)) färbt Gi und
   Gürtel gemeinsam. Eine eigene Gürtelfarbe braucht einen neuen Render oder
   einen Maskenkanal im Atlas. Andere Körpermaße und Kleidung aus den
