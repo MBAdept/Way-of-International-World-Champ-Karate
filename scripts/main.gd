@@ -143,7 +143,7 @@ func set_play(id: String, level := 0) -> void:
 
 
 func _set_look(drawn: bool) -> void:
-	for f: Karateka in [fighter, opponent, opponent_2]:
+	for f: Karateka in [fighter, opponent, opponent_2, campaign.referee]:
 		f.drawn = drawn
 
 

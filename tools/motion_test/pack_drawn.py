@@ -67,6 +67,8 @@ def load(path, meta):
     pinkish stains; on the white gi nobody sees them, but in a dyed one they
     would count as skin (assets/gi_tint.gdshader) and stay light."""
     img = np.asarray(Image.open(path).convert("RGBA"))
+    if os.path.basename(os.path.dirname(path)).startswith("ref_"):
+        return img      # the referee is never dyed
     f = img[..., :3].astype(np.float32)
     top = np.maximum(f.max(-1), 1.0)
     warm = (f[..., 0] - f[..., 2]) / top

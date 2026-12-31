@@ -19,11 +19,21 @@ werden nicht verwendet.
 
 ![Level 6: derselbe Platz am Abend](docs/screenshot_sevilla_abend.jpg)
 
+![Level 7: Krakau, vor dem Barbakan](docs/screenshot_krakau_tag.jpg)
+
+![Level 8: Krakau am Abend](docs/screenshot_krakau_abend.jpg)
+
 ![Dreikampf](docs/screenshot_dreikampf.jpg)
 
 ![Alle Gegner im gezeichneten Aussehen](docs/gegner_gezeichnet.jpg)
 
 [Dieselben Gegner im Blender-Aussehen](docs/gegner.jpg).
+
+Level 7 und 8 in Krakau, mit Musik und Klängen (vom Computer gespielt):
+[docs/krakau.mp4](docs/krakau.mp4). Bisherige und neue Bewegung übereinander, in
+Echtzeit und Zeitlupe: [docs/bewegung_vergleich.mp4](docs/bewegung_vergleich.mp4).
+Sprungtritt gegen Salto mit fünf verschiedenen Startzeitpunkten:
+[docs/salto_sprungtritt.mp4](docs/salto_sprungtritt.mp4).
 
 Level 5 und 6 in Sevilla, mit Musik (vom Computer gespielt):
 [docs/sevilla.mp4](docs/sevilla.mp4), dieselben Level mit gezeichneten Kämpfern:
@@ -40,7 +50,8 @@ Animationen in Normaltempo und Zeitlupe, neben der gezeichneten Fassung, mit
 Status und Abhängigkeiten: [docs/abnahme](docs/abnahme/README.md). Alle Tritte
 aus der Nähe: [docs/tritte.mp4](docs/tritte.mp4). Die Videos zu Level, Dreikampf,
 freiem Kampf, Demo und Treffern sind älter und zeigen noch alle Gegner mit
-demselben Kopf, die früheren Schultern und die früheren Tritte.
+demselben Kopf, die früheren Schultern und die früheren Tritte. Klänge und die
+neue Bewegung sind nur in den drei Videos oben zu hören und zu sehen.
 
 ## Ausprobieren
 
@@ -54,7 +65,7 @@ zum [freien Kampf](#kampf) und weiter zum Training ohne Gegner.
 | Pfeiltasten / WASD, Steuerkreuz, linker Stick | Richtung |
 | Leertaste, Strg, J, X, Pad-Taste A | Feuer, bei Ansagen: weiter |
 | Tab, Pad-Taste Y | Moveset A ↔ B |
-| G, Pad-Taste X | Aussehen: Blender ↔ gezeichnet (siehe [Figurenentwürfe](#figurenentwürfe)) |
+| G, Pad-Taste X | Aussehen: gezeichnet ↔ Blender (siehe [Figurenentwürfe](#figurenentwürfe)) |
 | T | Zeitlupe (25 %) |
 | H | Körper- und Trefferpunkte einblenden, im Kampf auch die Trefferzonen |
 | K | Level → freier Kampf → Training |
@@ -64,6 +75,10 @@ zum [freien Kampf](#kampf) und weiter zum Training ohne Gegner.
 | 1 – 5 | Treffer einstecken (nicht in den Leveln): Kopf, Bauch, Sturz rückwärts, Beine weggefegt, Sturz nach vorn |
 | P | Kampf: der Computer spielt auch die eigene Figur. Training: Demo aller Techniken beider Movesets und der Treffer |
 | M | Musik aus / ein |
+| V | Klänge aus / ein |
+| B | Bewegung: neue ↔ bisherige (siehe [Bewegungsgefühl](#bewegungsgefühl)) |
+| N | Startabstand: 25 % / 75 % ↔ bisherige 35 % / 65 % der Bildbreite (gilt ab der nächsten Aufstellung) |
+| U | Übung: Sprungtritt gegen Salto, mit Anzeige des Zeitpunkts |
 | F11 | Vollbild |
 
 Die Eingaben gelten relativ zur Blickrichtung: „vorwärts“ ist dort, wohin die
@@ -72,8 +87,10 @@ Techniken ohne Feuer starten erst, wenn die Richtung 70 ms stabil anliegt,
 damit sich Diagonalen und Richtung + Feuer sauber eingeben lassen.
 
 Startparameter hinter `--`: `--level=7`, `--free` (freier Kampf), `--solo`
-(Training), `--watch` (Computer gegen Computer), `--demo`, `--drawn`
-(gezeichnetes Aussehen).
+(Training), `--watch` (Computer gegen Computer), `--demo`, `--blender`
+(Blender-Aussehen), `--motion=bisher` (frühere Bewegung), `--near` (früherer
+Startabstand), `--timing` (Übung Sprungtritt gegen Salto; mit
+`--timing=5,10,15` tritt die Figur von selbst so viele Bilder nach dem Gong).
 
 Schläge, Tritte am Boden und der Kopfstoß bleiben in der Endstellung stehen,
 solange die Eingabe gedrückt bleibt. Erst beim Loslassen geht die Figur zurück
@@ -101,13 +118,13 @@ neue Technik wieder.
 Anders als in modernen Prüglern muss man erst an den Gegner herankommen, und
 das geht meist gefahrlos. Schläge und Tritte gewinnen deshalb keinen Raum: Die
 Figur steht danach wieder auf dem Punkt, an dem sie die Technik begonnen hat.
-Es gibt nur zwei Ausnahmen: den Sprungtritt (0,60 m nach vorn) und die
+Es gibt nur zwei Ausnahmen: den Sprungtritt (1,80 m nach vorn) und die
 Drehung + hoher Fußstoß aus Set B. Dort zieht der neue hintere Fuß während der
 Drehung bis an die Stelle des alten hinteren Fußes nach und wird zum Standbein,
 das Trittbein landet nach dem Tritt vorn. Die Figur steht danach in
 Gegenrichtung, eine Grundstellungsbreite (0,84 m) weiter. Distanz überwinden
-nur Gehen (0,42 m pro Schrittzyklus), Salto vorwärts (1,10 m), Salto
-rückwärts (1,00 m) und Flick-Flack (1,33 m), der Sprung ohne Tritt nur
+nur Gehen (0,42 m pro Schrittzyklus), Salto vorwärts (2,70 m), Salto
+rückwärts (1,50 m) und Flick-Flack (1,33 m), der Sprung ohne Tritt nur
 minimal (0,15 m).
 
 ## Movesets
@@ -134,6 +151,38 @@ Codeänderung anpassen. Punkte: halber / voller Punkt.
 | ↖ | Drehung + Fauststoß zum Kopf | 400 / 800 | | |
 | ↖ + Feuer | Salto rückwärts | – | Grätsch-Sprungtritt | 1000, Doppeltreffer 2000 |
 | Feuer | – | | | |
+
+## Bewegungsgefühl
+
+Die Bilder jeder Technik sind immer dieselben. Wie lange jedes steht, wie hoch
+und weit gesprungen und wie hart gelandet wird, steht in
+[`data/motion.json`](data/motion.json), und zwar in zwei Varianten: `wucht`
+(Standard) und `bisher` (die früheren Werte, unverändert zum Vergleich). **B**
+schaltet im Spiel um.
+
+| | bisher | neu |
+|---|---|---|
+| Schläge und Tritte | jedes Bild gleich lang | Ausholen, dann der Weg zum Ziel in ein bis zwei schnellen Bildern, kurzer Halt, langsamer zurück |
+| Fußstoß vorwärts, Eingabe bis Treffer | 200 ms | 150 ms |
+| Sprung, Zeit in der Luft | 450 ms | 350 ms |
+| Sprungtritt, Zeit in der Luft | 500 ms | 300 ms |
+| Salto, Zeit in der Luft | 600 ms | 400 ms |
+| Flugkurve | gleichmäßig | fällt schneller, als sie steigt |
+| Landung | geht ohne Halt in die Grundstellung über | Körper staucht sich, bleibt kurz in der Hocke |
+| Treffer | läuft durch | beide stehen 50 ms (halb) oder 83 ms (voll) still |
+| Gehen | | ein Viertel schneller |
+
+Der Startabstand ist jetzt 25 % und 75 % der Bildbreite (480 und 1440 px,
+4,80 m), bisher waren es 680 und 1240 px. **N** schaltet um. Beides gehört
+zusammen: Aus 4,80 m Entfernung treffen sich Salto und Sprungtritt mit den
+früheren Werten nicht mehr.
+
+**Sprungtritt gegen Vorwärtssalto.** Springt der Gegner im Moment des Gongs
+einen Salto, trifft der Sprungtritt voll im Flug, wenn er 10 bis 20 Bilder
+danach beginnt (167 bis 333 ms, also ein Fenster von 11 Bildern oder 183 ms).
+Bis zum Ende der Landung sind es 22 Bilder oder 367 ms. Die ganze Messung mit
+allen Varianten: [docs/salto_sprungtritt.md](docs/salto_sprungtritt.md). Taste
+**U** macht daraus eine Übung mit wechselnder Wartezeit bis zum Gong.
 
 ## Bewegungsstil
 
@@ -316,7 +365,9 @@ Reihenfolge und Anzahl der Level ergeben sich aus der Liste.
 | 1 – 4 | Dojo am Morgen, Mittag, Abend und bei Nacht | – |
 | 5 | Sevilla: Platz vor der Kathedrale am Tag | Flamenco |
 | 6 | derselbe Platz am Abend | läuft aus Level 5 weiter |
-| 7 – 30 | bisher wieder das Dojo | – |
+| 7 | Krakau: Platz vor dem Barbakan am Tag | Mazurka |
+| 8 | derselbe Platz am Abend | läuft aus Level 7 weiter |
+| 9 – 30 | bisher wieder das Dojo | – |
 
 Ein Schauplatz ist ein Eintrag in `stages.json`. Es gibt zwei Arten:
 
@@ -343,14 +394,20 @@ Die Füße der Kämpfer stehen auf y = 900, ein Meter sind dort 200 Pixel.
 `music` läuft in Schleife. Hat der nächste Level dasselbe Stück, spielt es ohne
 Unterbrechung weiter, sonst wird es ausgeblendet ([`music.gd`](scripts/music.gd)).
 
-**Bild von Sevilla neu erzeugen.** Der Platz ist ein eigenes 3D-Modell, das
-[`tools/stages/sevilla.py`](tools/stages/sevilla.py) in Blender aufbaut;
-[`paint.py`](tools/stages/paint.py) malt Himmel und Pinselstrich dazu. Es ist
-kein maßstäblicher Nachbau, sondern für die Spielansicht zusammengerückt.
+**Bilder der Plätze neu erzeugen.** Beide Plätze sind eigene 3D-Modelle, die
+[`sevilla.py`](tools/stages/sevilla.py) und
+[`krakau.py`](tools/stages/krakau.py) in Blender aufbauen;
+[`paint.py`](tools/stages/paint.py) malt Himmel und Pinselstrich dazu. Es sind
+keine maßstäblichen Nachbauten, sie sind für die Spielansicht zusammengerückt.
+Krakau zeigt den Barbakan, dahinter Florianstor, Stadtmauer und die Türme der
+Marienkirche.
 
 ```bash
-python tools/stages/sevilla.py day      # oder night; --scale 0.45 --samples 16 für eine Vorschau
-python tools/stages/paint.py day
+python tools/stages/krakau.py day      # oder night; --scale 0.45 --samples 12 für eine Vorschau
+```
+
+```bash
+python tools/stages/paint.py krakau day
 ```
 
 **Musik neu abmischen.** [`flamenco_mix.py`](tools/music/flamenco_mix.py) löst
@@ -366,6 +423,38 @@ Stück müssen `E`, `FIRST`, `BARS` und `SECTIONS` angepasst werden.
 ffmpeg -i Aufnahme.mp3 -ar 44100 -ac 2 aufnahme.wav
 python3 tools/music/flamenco_mix.py aufnahme.wav mix.wav
 ffmpeg -i mix.wav -c:a libvorbis -q:a 5 assets/music/sevilla.ogg
+```
+
+[`mazurka_mix.py`](tools/music/mazurka_mix.py) macht dasselbe mit der Mazurka
+(132 Schläge pro Minute): große Dorftrommel mit Becken, Marschtrommel, Stiefel
+und Absätze, Schellen und Wirbel vor den Abschnitten. Die Schleife ist 96 Takte
+lang (174,5 s) und liegt in `assets/music/krakau.ogg`.
+
+### Klänge
+
+110 Klänge begleiten den Kampf: Schläge und Tritte mit dem übertriebenen Knall
+alter Kung-Fu-Filme, die Luft davor, Kampfschreie, Schmerzschreie, Stürze,
+Landungen, Schritte und der Gong am Anfang und am Ende der Zeit.
+
+- **Schreie:** Die Spielerfigur schreit hoch und schrill, bei den fliegenden
+  Techniken und dem gedrehten Seitstoß lang gezogen, manchmal auch nach einem
+  vollen Punkt. Die Gegner haben je nach Person tiefe, junge, alte oder
+  weibliche Stimmen (`voice` in `opponents.json`).
+- **Treffer:** Ein halber Treffer klatscht nur, ein voller knallt mit Druck
+  dahinter. Wer getroffen wird, stöhnt kurz auf, wer stürzt, schreit länger.
+  Der Schmerz schneidet den eigenen Kampfschrei ab.
+- **Zeitpunkt:** Der lauteste Moment des Luftgeräuschs fällt mit dem Erreichen
+  der Endstellung zusammen, auch wenn die Bewegung geändert wird.
+- Klänge kommen von der Seite, auf der die Figur steht. Die Musik weicht bei
+  jedem Treffer kurz etwas zurück (`default_bus_layout.tres`).
+
+Welcher Klang zu welcher Technik gehört, Lautstärken und Häufigkeit der Schreie
+stehen in [`data/sounds.json`](data/sounds.json), abgespielt werden sie von
+[`sounds.gd`](scripts/sounds.gd). [`make_sounds.py`](tools/sounds/make_sounds.py)
+baut die Dateien aus dem Rohmaterial in [`art/sounds`](art/sounds/README.md):
+
+```bash
+python3 tools/sounds/make_sounds.py --sheet=alle.wav
 ```
 
 ### Aussehen der Gegner
@@ -391,12 +480,18 @@ Charakterblatt, siehe [Gezeichnete Köpfe](#gezeichnete-köpfe). Ohne `look` hat
 ein Gegner den Kopf der Spielerfigur. Im Video:
 [docs/gegner.mp4](docs/gegner.mp4).
 
-Der Schiedsrichter steht in derselben Datei unter `referee`: schwarzer Gi wie
-der Gegner Schwarz, aber offene lange Haare (`mane`) und ein noch größerer Bart
-(`sage`). Diese beiden Stile sind nur für seine Zeichen gerendert, die übrigen
-nur für die Gegner; Farben lassen sich frei ändern.
+Der Schiedsrichter ist im gezeichneten Aussehen eine eigene Figur: schwarzer Gi
+wie der Gegner Schwarz, aber lange offene Haare und ein noch größerer Bart. Er
+steht still und hebt nur einen Arm. Deshalb gibt es für jede Armhaltung ein
+eigenes Bild ([`art/characters/referee`](art/characters/README.md)), aus denen
+[`referee.py`](tools/characters/referee.py) die elf Bilder baut. Kopf und Körper
+stammen immer aus demselben Bild, sodass sich wirklich nur der Arm bewegt.
 
-![Schiedsrichter: bereit, halber Punkt, voller Punkt](docs/schiedsrichter.jpg)
+![Schiedsrichter: bereit, Arm auf dem Weg, halber Punkt, Arm auf dem Weg, voller Punkt](docs/schiedsrichter.jpg)
+
+Für das Blender-Aussehen steht er in derselben Datei unter `referee`, mit den
+Stilen `mane` (Haare) und `sage` (Bart). Diese beiden sind nur für seine Zeichen
+gerendert, die übrigen nur für die Gegner; Farben lassen sich frei ändern.
 
 ### Neuer Spielmodus
 
@@ -455,12 +550,12 @@ steht in [`data/moves.json`](data/moves.json) unter `hits` und an der jeweiligen
 Technik (`fall`, `sweep`) und lässt sich dort ändern.
 
 Abstand der beiden Fußpunkte in Metern, bei dem eine Technik einen stehenden
-Gegner trifft, im laufenden Kampf in Schritten von 0,02 m gemessen. Bei den
+Gegner trifft, im laufenden Kampf in kleinen Schritten gemessen. Bei den
 Drehungen steht der Gegner hinter dem Angreifer:
 
 | Technik | voll | halb |
 |---|---|---|
-| Sprungtritt | 1,20–1,62 | 1,64 |
+| Sprungtritt | 1,26–2,42 | 2,44–2,46 |
 | Fauststoß zum Kopf | 0,62–0,88 | 0,90 |
 | Fußstoß vorwärts | 0,88–1,16 | 1,18–1,20 |
 | Tiefer Fußstoß | 0,80–1,32 | 1,34 |
@@ -473,7 +568,7 @@ Drehungen steht der Gegner hinter dem Angreifer:
 | Drehung + Fauststoß zum Kopf | 0,62–0,88 | 0,90 |
 | Kopfstoß | 0,38 | 0,40–0,42 |
 | Drehung + hoher Fußstoß | 1,14–1,26 | 1,28–1,32 |
-| Grätsch-Sprungtritt | 0,94–1,20 | – |
+| Grätsch-Sprungtritt | 0,86–1,16 | – |
 
 Näher als hier angegeben geht der Schlag oder Tritt vorbei. Auf Tuchfühlung
 helfen nur Kopfstoß und Fußfeger, sonst ein Schritt zurück.
@@ -757,34 +852,33 @@ Besetzungsliste und Neuerzeugung stehen in
 
 ![Figurenentwürfe, Seite 1](art/characters/overview_1.jpg)
 
-34 der 38 Animationen des Blender-Sprites gibt es auch gezeichnet, per
-Motion-Transfer auf die Spielerfigur übertragen:
-[art/motion_test/README.md](art/motion_test/README.md). In der Demo schaltet
-**G** auf diese gezeichnete Figur um, mit `-- --drawn` startet sie gleich so. Nur
-der Flik-Flak kommt weiter aus Blender, weil das Modell ihn nicht mitmacht,
-ebenso die drei Zeichen des Schiedsrichters. Die 17 Gegner haben gezeichnete
-Köpfe aus ihren Charakterblättern. Den Stand je Animation zeigt die
+37 der 38 Animationen des Blender-Sprites gibt es auch gezeichnet: 34 der
+Kämpfer, per Motion-Transfer auf die Spielerfigur übertragen
+([art/motion_test/README.md](art/motion_test/README.md)), und die drei des
+Schiedsrichters. Das Spiel startet mit dem gezeichneten Aussehen, **G** schaltet
+auf Blender um, mit `-- --blender` startet es gleich so. Nur der Flik-Flak kommt
+weiter aus Blender, weil das Modell ihn nicht mitmacht. Die 17 Gegner haben
+gezeichnete Köpfe aus ihren Charakterblättern. Den Stand je Animation zeigt die
 [Abnahme](docs/abnahme/README.md).
 
-![Demo mit gezeichneter Figur](docs/screenshot_drawn.jpg)
+![Kampf im gezeichneten Aussehen](docs/screenshot_drawn.jpg)
 
 ## Stand und offene Punkte
 
 - Die Highscoreliste ist nur ein Platzhalter.
-- Eigene Orte gibt es bisher für Level 1 – 4 (Dojo) und 5 – 6 (Sevilla). Ab
-  Level 7 wird wieder im Dojo gekämpft, dort läuft noch keine Musik.
+- Eigene Orte gibt es bisher für Level 1 – 4 (Dojo), 5 – 6 (Sevilla) und 7 – 8
+  (Krakau). Ab Level 9 wird wieder im Dojo gekämpft, dort läuft noch keine Musik.
 - Gegner unterscheiden sich in Gi-Farbe, Frisur, Bart und Hautton. Körperbau
-  und Kleidung sind bei allen gleich, auch beim Schiedsrichter.
+  und Kleidung sind bei allen gleich.
 - Die gezeichneten Köpfe kennen vier Ansichten und einen Gesichtsausdruck. Die
   Miene ändert sich also nicht, auch nicht bei einem Treffer.
 - Der Computer hält keine Technik, wechselt nicht direkt in eine andere und
   benutzt die halbe Drehung aus dem hohen Fußstoß nicht. Ein
   stehengelassenes Bein hält niemanden auf, der Gegner läuft durch es hindurch.
-- Es fehlen noch: Block, Sieg- und Niederlage-Posen, Geräusche für Treffer und
-  Ansagen.
+- Der Computer springt von sich aus keine Salti.
+- Es fehlen noch: Block, Sieg- und Niederlage-Posen, eine Stimme für die Ansagen.
 - Den Flik-Flak gibt es nur als Blender-Bilder. Im gezeichneten Aussehen
-  wechselt die Figur dafür kurz zum Blender-Sprite. Der Schiedsrichter kommt
-  immer aus Blender.
+  wechselt die Figur dafür kurz zum Blender-Sprite.
 - Der Shader ([`assets/gi_tint.gdshader`](assets/gi_tint.gdshader)) färbt Gi und
   Gürtel gemeinsam. Eine eigene Gürtelfarbe braucht einen neuen Render oder
   einen Maskenkanal im Atlas. Andere Körpermaße und Kleidung aus den

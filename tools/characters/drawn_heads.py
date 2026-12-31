@@ -407,7 +407,8 @@ def main():
     entries = opponents.get("opponents", opponents)
     who = sorted({e["look"]["face"] for e in (entries.values() if isinstance(entries, dict) else entries)
                   if isinstance(e, dict) and "face" in e.get("look", {})})
-    drawn = pack_drawn.available(META)
+    # the referee is a figure of his own and keeps his head
+    drawn = {anim: paths for anim, paths in pack_drawn.available(META).items() if not anim.startswith("ref_")}
     shown = {(anim, i): p for anim, paths in drawn.items() for i, p in enumerate(paths)}
     place_of = lambda p: (os.path.basename(os.path.dirname(p)), int(os.path.basename(p)[:3]))       # borrowed cells
     frames = {place_of(p): p for p in shown.values()}

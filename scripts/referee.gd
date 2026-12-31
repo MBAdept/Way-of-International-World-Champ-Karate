@@ -15,6 +15,8 @@ const WIDTH := 1920.0
 
 var _tween: Tween
 var _leaving := false
+## the dye of the Blender render while the drawn figure is shown
+var _dyed: Material
 
 
 func _ready() -> void:
@@ -27,6 +29,21 @@ func _ready() -> void:
 	visible = false
 	min_x = 0.0
 	max_x = WIDTH
+
+
+## In the drawn look he is a figure of his own, with his own head and gi: nothing
+## to dye or to put on.
+func _fit_dye() -> void:
+	if not showing_drawn():
+		if _dyed != null:
+			sprite.material = _dyed
+		super()
+		return
+	if sprite.material != null:
+		_dyed = sprite.material
+		sprite.material = null
+	if _head != null:
+		_head.visible = false
 
 
 ## Appear at `x`, arms down.

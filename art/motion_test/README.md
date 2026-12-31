@@ -11,8 +11,7 @@ gezeichneten Posen anderer Techniken zusammengesetzt. Die Posen stimmen Bild
 für Bild mit der Vorlage überein, auch bei Drehungen, Sprüngen, Stürzen und
 Saltos. Die Figur behält den Zeichenstil des Charakterblatts mit Tuschekontur,
 Haaren und Stofffalten. Vor Grün lässt sie sich sauber freistellen. Der
-Flik-Flak kommt im Spiel weiter aus Blender, ebenso die drei Zeichen des
-Schiedsrichters. Welche Animationen voneinander abhängen, zeigt die
+Flik-Flak kommt im Spiel weiter aus Blender. Welche Animationen voneinander abhängen, zeigt die
 [Abnahme](../../docs/abnahme/README.md).
 
 ## Clips
@@ -59,6 +58,11 @@ Die Überschläge macht das Modell nicht zuverlässig mit:
   bleibt davon in einem kurzen Clip zu wenig übrig.
 - Clip a kam ohne die ersten 0,38 s zurück, das traf nur die Grundstellung.
   Clip b kam vollständig zurück.
+
+Ein Clip für den Schiedsrichter (halber und voller Punkt, 4,6 s) wurde ebenfalls
+abgelehnt und ganz erstattet. Seine Bilder (`ref_stand`, `ref_half`, `ref_full`)
+baut [`tools/characters/referee.py`](../../tools/characters/referee.py) aus
+Einzelbildern mit verschiedenen Armhaltungen.
 
 Auch die Clips h und j kamen gekürzt zurück. Das Modell hört auf, wo es die
 Figur aus einer schwer lesbaren Lage neu erkennen muss: h endet, als sich die
