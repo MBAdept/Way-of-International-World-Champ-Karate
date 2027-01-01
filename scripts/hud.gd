@@ -48,7 +48,7 @@ func _split_key(key: String) -> Array:
 
 
 func _draw() -> void:
-	if main == null:
+	if main == null or main.page.visible:      # the high scores are on the screen
 		return
 	var fighter: Karateka = main.fighter
 	if main.play == "levels":
@@ -254,42 +254,13 @@ func _draw_rank(board: Rect2) -> void:
 	var rank: int = main.grading.rank
 	var box := Rect2(board.position.x, board.end.y, board.size.x, RANK_H)
 	draw_rect(box, COL_PANEL)
-	_belt(Rect2(box.position + Vector2(0, 2), Vector2(box.size.x, 16)), rank)
+	BeltIcon.draw(self, Rect2(box.position + Vector2(0, 2), Vector2(box.size.x, 16)), rank)
 	_text(box.position + Vector2(84, 44), Ranks.grade(rank), 24, COL_TEXT)
 	var next := "höchster Grad"
 	if rank + 1 < Ranks.size():
 		var other := Ranks.belt_name(rank + 1) != Ranks.belt_name(rank)
 		next = "%s ab %d" % [Ranks.belt_name(rank + 1) if other else Ranks.grade(rank + 1), Ranks.from(rank + 1)]
 	_text(box.position + Vector2(150, 42), next, 19, COL_DIM, HORIZONTAL_ALIGNMENT_RIGHT, box.size.x - 168)
-
-
-## A tied belt seen from the front: band, knot and both ends, with a golden
-## stripe for every Dan.
-func _belt(band: Rect2, rank: int) -> void:
-	var col := Ranks.hud_color(rank)
-	var black := col.get_luminance() < 0.2
-	var rim := Color(0.62, 0.64, 0.70) if black else Color(0.08, 0.07, 0.09)
-	var seam := Color(1, 1, 1, 0.22) if black else Color(col.darkened(0.45), 0.55)
-	var h := band.size.y
-	var knot := band.position + Vector2(h * 2.6, h * 0.5)
-	for side: int in [-1, 1]:      # the two ends
-		var top := knot + Vector2(side * h * 0.25, 0)
-		var low := knot + Vector2(side * h * 1.05, h * 2.35)
-		var end := PackedVector2Array([top + Vector2(-h * 0.36, 0), top + Vector2(h * 0.36, 0), low + Vector2(h * 0.36, 0), low + Vector2(-h * 0.36, h * 0.10 * side)])
-		draw_colored_polygon(end, col.darkened(0.10))
-		end.append(end[0])
-		draw_polyline(end, rim, 2.0, true)
-	draw_rect(band, col)
-	for y: float in [0.34, 0.66]:
-		draw_line(band.position + Vector2(0, h * y), band.position + Vector2(band.size.x, h * y), seam, 1.5)
-	for i in Ranks.dan(rank):
-		draw_rect(Rect2(band.end.x - h * (0.9 + 0.68 * i), band.position.y, h * 0.34, h), Color(0.95, 0.76, 0.28))
-	draw_rect(band, rim, false, 2.0)
-	var r := h * 0.72
-	var shape := PackedVector2Array([knot + Vector2(-r * 0.95, -r * 0.55), knot + Vector2(r * 0.45, -r), knot + Vector2(r * 0.95, r * 0.50), knot + Vector2(-r * 0.40, r)])
-	draw_colored_polygon(shape, col.lightened(0.10))
-	shape.append(shape[0])
-	draw_polyline(shape, rim, 2.0, true)
 
 
 ## A new belt: a paper strip comes in from the left, under the player's board.
@@ -306,7 +277,7 @@ func _draw_promotion() -> void:
 	draw_rect(box.grow(-6.0), Color(COL_INK, 0.35), false, 2.0)
 	var fresh: bool = Ranks.belt_name(rank) != Ranks.belt_name(news["before"])
 	_ink(box, 46.0, "Neuer Gürtel!" if fresh else "Aufstieg!", 36, COL_INK)
-	_belt(Rect2(box.position + Vector2(0, 60), Vector2(box.size.x, 18)), rank)
+	BeltIcon.draw(self, Rect2(box.position + Vector2(0, 60), Vector2(box.size.x, 18)), rank)
 	_ink(Rect2(box.position + Vector2(50, 0), box.size - Vector2(50, 0)), 110.0, Ranks.title(rank), 28, COL_INK)
 
 
@@ -316,9 +287,6 @@ func _draw_level() -> void:
 	var camp: Campaign = main.campaign
 	var mode := camp.mode
 	if mode == null:
-		return
-	if camp.state == Campaign.State.SCORES:
-		_draw_scores(camp.final_score)
 		return
 	if mode.veil > 0.0:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(0.03, 0.03, 0.05, mode.veil))
@@ -353,25 +321,6 @@ func _draw_level() -> void:
 
 func _result(score: int) -> String:
 	return "Punkte %d · %s" % [score, Ranks.title(Ranks.of(score))]
-
-
-## Placeholder for the high scores: ten empty places and the score just reached.
-func _draw_scores(score: int) -> void:
-	draw_rect(Rect2(Vector2.ZERO, get_size()), Color(0.03, 0.03, 0.05, 0.6))
-	var w := 860.0
-	var box := Rect2(get_size().x * 0.5 - w * 0.5, 120.0, w, 800.0)
-	draw_rect(Rect2(box.position + Vector2(6, 8), box.size), Color(0, 0, 0, 0.35))
-	draw_rect(box, COL_PAPER)
-	draw_rect(box.grow(-7.0), Color(COL_INK, 0.35), false, 2.0)
-	_ink(box, 78.0, "Highscores", 58, COL_INK)
-	_ink(box, 116.0, "Platzhalter – die Liste folgt später", 24, Color(COL_INK, 0.72))
-	for i in 10:
-		var y := box.position.y + 184.0 + i * 50.0
-		for part: Array in [["%d." % (i + 1), HORIZONTAL_ALIGNMENT_LEFT], ["– – –", HORIZONTAL_ALIGNMENT_CENTER], ["0", HORIZONTAL_ALIGNMENT_RIGHT]]:
-			draw_string(font, Vector2(box.position.x + 150.0, y), part[0], part[1], w - 300.0, 34, Color(COL_INK, 0.55))
-	_ink(box, 694.0, "Dein Score: %d" % score, 42, COL_INK)
-	_ink(box, 733.0, Ranks.title(Ranks.of(score)), 27, COL_INK)
-	_ink(box, 772.0, "Feuer: neues Spiel ab Level 1", 25, Color(COL_INK, 0.72))
 
 
 ## Points have been taken from a fighter: his board flashes, the loss rises

@@ -24,5 +24,6 @@
   "woman_hurt": [["woman_hurt_1.ogg", 0.1], ["woman_hurt_2.ogg", 0.092], ["woman_hurt_3.ogg", 0.123], ["woman_hurt_4.ogg", 0.056], ["woman_hurt_5.ogg", 0.105], ["woman_hurt_6.ogg", 0.079]],
   "woman_down": [["woman_down_1.ogg", 0.106], ["woman_down_2.ogg", 0.06], ["woman_down_3.ogg", 0.23], ["woman_down_4.ogg", 0.203]],
   "rise": [["rise_1.ogg", 0.444]],
-  "master": [["master_1.ogg", 0.84]]
+  "master": [["master_1.ogg", 0.84]],
+  "tick": [["tick_1.ogg", 0.003]]
 }

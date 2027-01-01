@@ -50,6 +50,7 @@ var play := "levels"
 var drill := TimingDrill.new()
 var sounds := Sounds.new()
 var grading := Grading.new()
+var page := ScorePage.new()
 var moves: Dictionary = {}
 var set_id := "a"
 var table: Dictionary = {}
@@ -92,6 +93,10 @@ func _ready() -> void:
 	grading.fighter = fighter
 	add_child(grading)
 	grading.promoted.connect(func(rank: int) -> void: sounds.promotion(Ranks.dan(rank) > 0))
+	$HudLayer.add_child(page)
+	campaign.ended.connect(page.show_run)
+	page.entered.connect(func(place: int) -> void: sounds.promotion(place == 0))
+	page.touched.connect(sounds.tick)
 	var args := OS.get_cmdline_user_args()
 	_set_look(not args.has("--blender"))
 	fight.near = args.has("--near")
@@ -280,6 +285,8 @@ func set_label() -> String:
 
 func _process(delta: float) -> void:
 	markers.queue_redraw()
+	if page.visible and campaign.state != Campaign.State.SCORES:
+		page.close()
 	grading.follow(score(), delta * fighter.time_scale)
 	for b in _bursts:
 		b["t"] += delta * fighter.time_scale

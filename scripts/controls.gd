@@ -10,15 +10,23 @@ const KEYS := {
 	"kk_music": [KEY_M], "kk_sounds": [KEY_V], "kk_motion": [KEY_B], "kk_near": [KEY_N], "kk_timing": [KEY_U],
 	"kk_level_up": [KEY_PAGEUP], "kk_level_down": [KEY_PAGEDOWN],
 	"kk_enter": [KEY_ENTER, KEY_KP_ENTER], "kk_title": [KEY_ESCAPE],
+	# writing a name (score_page.gd): the letter keys are letters there
+	"kk_cursor_left": [KEY_LEFT], "kk_cursor_right": [KEY_RIGHT], "kk_cursor_up": [KEY_UP], "kk_cursor_down": [KEY_DOWN],
+	"kk_take": [KEY_SPACE, KEY_CTRL], "kk_rub": [KEY_BACKSPACE, KEY_DELETE],
 }
 const BUTTONS := {
 	"kk_left": JOY_BUTTON_DPAD_LEFT, "kk_right": JOY_BUTTON_DPAD_RIGHT,
 	"kk_up": JOY_BUTTON_DPAD_UP, "kk_down": JOY_BUTTON_DPAD_DOWN,
 	"kk_fire": JOY_BUTTON_A, "kk_set": JOY_BUTTON_Y, "kk_look": JOY_BUTTON_X,
 	"kk_enter": JOY_BUTTON_START, "kk_title": JOY_BUTTON_BACK,
+	"kk_cursor_left": JOY_BUTTON_DPAD_LEFT, "kk_cursor_right": JOY_BUTTON_DPAD_RIGHT,
+	"kk_cursor_up": JOY_BUTTON_DPAD_UP, "kk_cursor_down": JOY_BUTTON_DPAD_DOWN,
+	"kk_take": JOY_BUTTON_A, "kk_rub": JOY_BUTTON_B,
 }
 const STICK := [["kk_left", JOY_AXIS_LEFT_X, -1.0], ["kk_right", JOY_AXIS_LEFT_X, 1.0],
-		["kk_up", JOY_AXIS_LEFT_Y, -1.0], ["kk_down", JOY_AXIS_LEFT_Y, 1.0]]
+		["kk_up", JOY_AXIS_LEFT_Y, -1.0], ["kk_down", JOY_AXIS_LEFT_Y, 1.0],
+		["kk_cursor_left", JOY_AXIS_LEFT_X, -1.0], ["kk_cursor_right", JOY_AXIS_LEFT_X, 1.0],
+		["kk_cursor_up", JOY_AXIS_LEFT_Y, -1.0], ["kk_cursor_down", JOY_AXIS_LEFT_Y, 1.0]]
 
 
 ## May be called by every scene, the actions are made only once.

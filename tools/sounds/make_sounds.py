@@ -296,6 +296,13 @@ def masters():
     yield finish(add((y, 1.0, 0.0), (norm(gong), 0.38, 0.80)), 0.85, 0.003)
 
 
+def ticks():
+    """Writing a name: a small wood block."""
+    x = tock(1180.0, 0.011) * 0.8
+    x[int(0.10 * SR):] = 0
+    yield finish(add((x, 1.0, 0.0), (tock(1770.0, 0.006), 0.25, 0.0)), 0.55, 0.003)
+
+
 # ----------------------------------------------------------------- voices ----
 VOICE = [(70, -36), (160, -14), (280, -2), (700, 0), (1500, 2), (3200, 3), (5200, 0), (7500, -9), (12000, -28)]
 
@@ -379,7 +386,7 @@ def groups():
         yield g, (x for name, cut in cuts for x in voice(name, [cut], 1.3))
     for g, (name, cuts, longest) in PAIN.items():
         yield g, voice(name, cuts, longest)
-    yield from (("rise", rises()), ("master", masters()))
+    yield from (("rise", rises()), ("master", masters()), ("tick", ticks()))
 
 
 def main():

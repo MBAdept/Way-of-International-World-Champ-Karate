@@ -3,6 +3,10 @@ extends Node
 ## Runs the levels of data/levels.json one after the other: picks stage and
 ## opponents, starts the mode of the level and adds up the player's score.
 
+## The run is over, the high scores are shown: level = how far he has come,
+## all = every level won, counts = the computer has not fought for him.
+signal ended(score: int, level: int, all: bool, counts: bool)
+
 const LEVELS_PATH := "res://data/levels.json"
 ## seconds until the computer goes on by itself (demo)
 const AUTO_GO := 3.0
@@ -21,6 +25,8 @@ var index := 0
 var total := 0
 ## score of the run that has just ended
 var final_score := 0
+## the computer has fought for the player in this run
+var helped := false
 var mode: GameMode = null
 var levels: Array = []
 
@@ -45,6 +51,8 @@ func begin(i: int, score := 0) -> void:
 	stop()
 	index = clampi(i, 0, levels.size() - 1)
 	total = score
+	if score == 0:
+		helped = false
 	var cfg := level(index)
 	stage.show_stage(cfg.get("stage", ""), cfg.get("music", ""))
 	cfg["title"] = "Level %d" % (index + 1)
@@ -107,11 +115,14 @@ func fire() -> void:
 				begin(0)
 
 
-## Placeholder: the HUD draws an empty list, nothing is entered or saved yet.
+## The score of the run is used up here: no way back into it with R or PageUp.
 func _show_scores() -> void:
 	final_score = score()
+	var all := state == State.DONE
 	state = State.SCORES
+	total = 0
 	_t = 0.0
+	ended.emit(final_score, index + 1, all, not helped)
 
 
 func _on_finished(won: bool) -> void:
@@ -128,5 +139,7 @@ func _on_finished(won: bool) -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
+	if fight.auto_player and state == State.PLAY:
+		helped = true
 	if fight.auto_player and state in [State.LOST, State.DONE, State.SCORES] and _t > AUTO_GO:
 		fire()

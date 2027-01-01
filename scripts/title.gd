@@ -14,7 +14,7 @@ const CANVAS := Vector2(1920, 1080)
 const SUBTITLE := "The Way Of International World Champ Karate"
 const LOGO_Y := 78.0
 const SUB_Y := 392.0
-const MENU_Y := 500.0
+const MENU_Y := 490.0
 const ROW := 62.0
 const LABEL_X := 690.0         # names of the rows, their choices
 const VALUE_X := 930.0
@@ -27,8 +27,10 @@ const COL_HOT := Color(1.0, 0.84, 0.38)
 const COL_EDGE := Color(0.07, 0.03, 0.08, 0.80)
 const COL_PANEL := Color(0.07, 0.035, 0.09, 0.40)
 ## [name, choices, choices that do not exist yet]
-const ROWS := [["Spieler", ["1", "2"], [1]], ["Anzeige", ["Fenster", "Vollbild"], []], ["Musik", ["An", "Aus"], []], ["Spiel starten", [], []]]
-const START := 3
+const ROWS := [["Spieler", ["1", "2"], [1]], ["Anzeige", ["Fenster", "Vollbild"], []], ["Musik", ["An", "Aus"], []],
+		["Highscores", [], []], ["Spiel starten", [], []]]
+const SCORES := 3
+const START := 4
 ## Who shows what: entries of data/opponents.json ("" = the player's own figure).
 ## More than one technique: one after the other.
 const PARADE := [["", ["high_kick"]], ["ocker", ["somersault_forward"]], ["weinrot", ["jump_kick"]], ["tuerkis", ["spin_side_kick"]],
@@ -46,6 +48,7 @@ const MARGIN := 40.0
 var sunset := Sunset.new()
 var logo := Logo.new()
 var menu := Control.new()
+var page := ScorePage.new()
 var music := Music.new()
 var font: Font
 ## the row the cursor is on
@@ -60,6 +63,7 @@ var _veil := ColorRect.new()
 var _stage := CanvasGroup.new()
 var _shown := 0                # how many have been here
 var _wait := FIRST_AFTER
+var _quiet := false            # the key that closed the high scores is still down
 var _note := 0.0               # seconds for which the hint about two players stays lit
 var _book: Dictionary = {}
 var _panel := StyleBoxFlat.new()
@@ -69,6 +73,7 @@ var _boxes: Array = []         # [rectangle, row, choice] for the mouse
 func _ready() -> void:
 	Controls.register()
 	Settings.open()
+	Highscores.open()
 	var args := OS.get_cmdline_user_args()
 	if not args.is_empty() and get_tree().current_scene == self:
 		visible = false
@@ -101,6 +106,10 @@ func _ready() -> void:
 	_veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_veil)
 	create_tween().tween_property(_veil, "color:a", 0.0, FADE)
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	layer.add_child(page)
+	page.closed.connect(func() -> void: _quiet = true)
 	add_child(music)
 	music.muted = not Settings.music
 	music.change(THEME)
@@ -120,22 +129,27 @@ func _process(delta: float) -> void:
 	_note = maxf(_note - delta, 0.0)
 	_steer()
 	_parade(delta)
+	logo.visible = not page.visible
+	menu.visible = not page.visible
 	menu.queue_redraw()
 
 
 # ----------------------------------------------------------------- menu ----
 func _steer() -> void:
-	if leaving:
+	if leaving or page.visible:
+		return
+	if _quiet:
+		_quiet = Input.is_action_pressed("kk_enter") or Input.is_action_pressed("kk_fire")
 		return
 	var v := int(Input.is_action_just_pressed("kk_down")) - int(Input.is_action_just_pressed("kk_up"))
 	if v != 0:
 		row = posmod(row + v, ROWS.size())
 	var h := int(Input.is_action_just_pressed("kk_right")) - int(Input.is_action_just_pressed("kk_left"))
-	if h != 0 and row != START:
+	if h != 0 and row < SCORES:
 		choose(row, clampi(chosen(row) + h, 0, 1))
 	if Input.is_action_just_pressed("kk_enter") or Input.is_action_just_pressed("kk_fire"):
-		if row == START:
-			start()
+		if row >= SCORES:
+			go()
 		else:
 			choose(row, 1 - chosen(row))
 
@@ -157,8 +171,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		if not (box[0] as Rect2).has_point(at):
 			continue
 		row = box[1]
-		if click and row == START:
-			start()
+		if click and row >= SCORES:
+			go()
 		elif click and box[2] >= 0:
 			choose(row, box[2])
 		break
@@ -186,6 +200,14 @@ func choose(r: int, n: int) -> void:
 				music.toggle()
 
 
+## The rows without choices.
+func go() -> void:
+	if row == SCORES:
+		page.show_list()
+	else:
+		start()
+
+
 func start() -> void:
 	if leaving:
 		return
@@ -207,7 +229,7 @@ func _draw_menu() -> void:
 	menu.draw_string_outline(font, Vector2(0, SUB_Y), SUBTITLE, HORIZONTAL_ALIGNMENT_CENTER, CANVAS.x, 50, 8, Color(0.10, 0.015, 0.04, 0.80 * shown))
 	menu.draw_string(font, Vector2(0, SUB_Y), SUBTITLE, HORIZONTAL_ALIGNMENT_CENTER, CANVAS.x, 50, Color(COL_SUB, shown))
 	_boxes.clear()
-	menu.draw_style_box(_panel, Rect2(620, MENU_Y - 62, 680, 4 * ROW + 50))
+	menu.draw_style_box(_panel, Rect2(620, MENU_Y - 62, 680, 5 * ROW + 46))
 	for r in ROWS.size():
 		var y := MENU_Y + r * ROW + (14.0 if r == START else 0.0)
 		var here := r == row

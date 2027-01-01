@@ -20,7 +20,7 @@ const PLAYERS := 14
 ## how far to the side a sound goes at the edge of the picture (1 = completely)
 const PANNING := 0.55
 ## played as they are, without a random pitch
-const TUNED := ["gong", "rise", "master"]
+const TUNED := ["gong", "rise", "master", "tick"]
 
 var rules: Dictionary = {}
 var muted := false:
@@ -172,6 +172,11 @@ func _on_gong(soft: bool) -> void:
 func promotion(master: bool) -> void:
 	var group := "master" if master else "rise"
 	_play(-1, null, group, _pick(group))
+
+
+## Writing a name: the cursor moves, or a letter is taken.
+func tick(taken: bool) -> void:
+	_play(-1, null, "tick", _pick("tick"), 0.0 if taken else -8.0)
 
 
 # --------------------------------------------------------------- playing ----

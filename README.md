@@ -215,6 +215,7 @@ Sechzehnteln der Musik.
 | Spieler | 1. Der Modus für 2 Spieler folgt noch und lässt sich nicht wählen |
 | Anzeige | Fenster oder Vollbild (auch F11) |
 | Musik | an oder aus (auch M) |
+| Highscores | zeigt die [Highscoreliste](#highscoreliste) |
 | Spiel starten | beginnt mit Level 1 |
 
 Gewählt wird mit Pfeiltasten oder WASD, bestätigt mit Enter oder Feuer. Steuerkreuz,
@@ -545,11 +546,51 @@ liegen in [`art/belt_masks`](art/belt_masks/README.md).
 
 ### Highscoreliste
 
-Bisher nur ein Platzhalter: Sie erscheint nach einer Niederlage und nach dem
-letzten Level, zeigt zehn leere Plätze, den gerade erreichten Score und den Rang. Es wird
-noch nichts eingetragen oder gespeichert. Der Ablauf steht in
-[`campaign.gd`](scripts/campaign.gd) (`_show_scores`), das Aussehen in
-[`hud.gd`](scripts/hud.gd) (`_draw_scores`).
+Die zehn besten Läufe mit Platz, Gürtel, Namen, Rang, Level und Punkten. Sie erscheint
+nach einer Niederlage und nach dem letzten Level, ansehen lässt sie sich auch auf dem
+[Titelscreen](#titelscreen) ([Video](docs/highscores.mp4)).
+
+![Eintrag in die Highscoreliste](docs/screenshot_highscores.jpg)
+
+Wer es unter die ersten zehn schafft, trägt sich gleich in seiner Zeile ein, mit bis zu
+acht Zeichen:
+
+| | Joystick / Pad | Tastatur |
+|---|---|---|
+| Buchstabe wählen | Richtung (gedrückt halten: läuft weiter) | Pfeiltasten, oder den Namen einfach tippen |
+| übernehmen | Feuer (A) | Leertaste, Strg |
+| löschen | Feld „Löschen“ oder B | Rücktaste |
+| fertig | Feld „Fertig“ oder Start | Enter, Esc |
+
+Die Maus geht auch. Solange der Name geschrieben wird, sind alle Buchstabentasten
+Buchstaben und keine Befehle. Der letzte Name steht beim nächsten Mal schon da: Feuer
+übernimmt ihn, jeder neue Buchstabe ersetzt ihn. Ohne Namen heißt man KARATEKA. Danach
+führt Feuer zu Level 1 und Esc zum Titelscreen.
+
+- **Reihenfolge:** nach Punkten. Wer genauso viele hat wie ein anderer, kommt hinter ihn.
+- **Anfangs** stehen zehn Kämpfer des Hauses auf der Liste, von 3000 bis 80000 Punkten,
+  mindestens einer je Gürtelfarbe. Sie sind blasser geschrieben als eigene Einträge und
+  rutschen nach und nach hinaus. Namen und Punkte stehen in
+  [`data/highscores.json`](data/highscores.json); mit `"house": []` beginnt die Liste leer.
+- **Nicht gezählt** wird ein Lauf, in dem der Computer die eigene Figur gespielt hat
+  (Taste P). Wer mit R wiederholt, mit Bild ↑ Level überspringt oder mit `--level=7`
+  später einsteigt, kommt derzeit noch auf die Liste.
+- **Größenordnung:** Ein gewonnener Zwei- oder Dreikampf bringt etwa 3500 Punkte, ein Level
+  im Endurance-Modus 10000 bis 14000, alle 33 Level zusammen also etwa 140000 (5. Dan).
+  Gemessen an Computerkämpfen.
+
+Gespeichert wird sofort nach dem Eintragen in `highscores.json` im Benutzerordner des
+Spiels, neben `settings.cfg`. Löscht man die Datei, steht wieder die Liste vom Anfang da.
+Lässt sie sich nicht lesen, legt das Spiel sie als `highscores.json.broken` beiseite.
+Wer im Godot-Editor nur die Szene `main.tscn` startet, sieht die Liste auch, sie wird dann
+aber weder gelesen noch gespeichert; so lassen die Tests die eigene Liste in Ruhe.
+
+Die Liste führt [`highscores.gd`](scripts/highscores.gd), die Seite mit der Eingabe steht
+in [`score_page.gd`](scripts/score_page.gd). Der Test dazu:
+
+```bash
+godot --headless --path . --fixed-fps 60 -s tools/tests/highscores.gd
+```
 
 ### Level ändern
 
@@ -888,7 +929,7 @@ Der Beginn der Schleife steht in den Importeinstellungen der Datei
 
 ### Klänge
 
-112 Klänge begleiten den Kampf: Schläge und Tritte mit dem übertriebenen Knall
+113 Klänge begleiten das Spiel: Schläge und Tritte mit dem übertriebenen Knall
 alter Kung-Fu-Filme, die Luft davor, Kampfschreie, Schmerzschreie, Stürze,
 Landungen, Schritte und der Gong am Anfang und am Ende der Zeit.
 
@@ -906,7 +947,9 @@ Landungen, Schritte und der Gong am Anfang und am Ende der Zeit.
   der Endstellung zusammen, auch wenn die Bewegung geändert wird.
 - **Neuer Gürtel:** Saiten steigen eine pentatonische Leiter hinauf, darunter große
   Trommeln; beim schwarzen Gürtel länger, tiefer und mit Gong. Beide sind vollständig
-  berechnet, bis auf den Gong.
+  berechnet, bis auf den Gong. Sie erklingen auch beim Eintrag in die
+  Highscoreliste, der lange auf Platz 1. Ein kleiner Holzschlag begleitet das
+  Wählen der Buchstaben.
 - Klänge kommen von der Seite, auf der die Figur steht. Die Musik weicht bei
   jedem Treffer kurz etwas zurück (`default_bus_layout.tres`).
 
@@ -1353,7 +1396,8 @@ gezeichnete Köpfe aus ihren Charakterblättern. Den Stand je Animation zeigt di
 
 - Der Modus für 2 Spieler steht schon im Menü des Titelscreens, ist aber noch nicht
   gebaut.
-- Die Highscoreliste ist nur ein Platzhalter.
+- Der 6. bis 10. Dan (ab 155000 Punkten) ist in einem Lauf durch die 33 Level bisher
+  kaum zu erreichen.
 - Eigene Orte gibt es für Level 1 – 4 (Dojo), 5 – 6 (Sevilla), 7 – 8
   (Krakau), 9 – 10 (Machu Picchu), 11 – 12 (Madagaskar), 13 – 15 (Memphis),
   16 – 18 (Bukhansan), 19 – 21 (Sydney), 22 – 24 (Sakkara), 25 – 27 (Bergen),

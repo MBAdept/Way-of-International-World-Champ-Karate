@@ -6,6 +6,7 @@ extends SceneTree
 ##     godot --headless --path . --fixed-fps 60 -s tools/tests/title.gd
 
 const KEPT := "user://test_title.cfg"
+const SCORES := "user://test_title_scores.json"
 
 var _bad := 0
 var _good := 0
@@ -52,6 +53,7 @@ func _click(at: Vector2) -> void:
 func _initialize() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(KEPT))
 	Settings.path = KEPT
+	Highscores.path = SCORES
 	change_scene_to_file("res://scenes/title.tscn")
 	await _frames(3)
 	var title := current_scene as Title
@@ -74,6 +76,18 @@ func _initialize() -> void:
 	var theme := title.music.stream as AudioStreamOggVorbis
 	_check(theme.loop and theme.loop_offset == 0.0, "the theme repeats from the beginning")
 	_check(absf(theme.get_length() - 184 * 16 * Logo.BEAT) < 0.001, "a stroke of the name is a sixteenth of its 184 bars")
+	await _tap("kk_up")
+	_check(title.row == Title.SCORES, "up: high scores")
+	await _tap("kk_right")
+	_check(title.row == Title.SCORES and not title.page.visible, "nothing to choose there")
+	await _tap("kk_enter")
+	_check(title.page.visible and not title.page.writing, "Enter: the high scores")
+	await _tap("kk_up")
+	_check(title.row == Title.SCORES, "the menu waits behind them")
+	await _frames(20)
+	await _key(KEY_SPACE)
+	_check(not title.page.visible and not title.leaving, "fire: back to the menu")
+	await _frames(3)
 	await _tap("kk_up")
 	_check(title.row == 2, "up: music")
 	await _tap("kk_right")

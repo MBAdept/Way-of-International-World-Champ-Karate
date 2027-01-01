@@ -168,6 +168,8 @@ func _initialize() -> void:
 	await wait(40)
 	await fire()
 	check(camp.state == Campaign.State.SCORES, "no high scores")
+	check(main.page.writing, "enough points, but no name asked")
+	main.page.finish()
 	await wait(40)
 	await fire()
 	check(camp.state == Campaign.State.PLAY and camp.index == 0 and fight.closed.is_empty(), "not back at level 1")
