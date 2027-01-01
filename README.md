@@ -415,7 +415,7 @@ Treffer zuerst.
 Gegen zwei gleich starke Gegner tritt man in diesem Modus auf der Stelle: Was man
 gewinnt, nehmen sie wieder ab. Deshalb reagieren die Gegner hier etwas langsamer
 als in Level 30, in Level 31 etwa wie in Level 22, in Level 33 wie in Level 28.
-In 120 simulierten Kämpfen gewann ein weißer Computerkämpfer, der so stark ist wie
+In 120 simulierten Kämpfen (je 20) gewann ein weißer Computerkämpfer, so stark wie
 die Gegner in Level 30, die drei Level in 95, 80 und 60 % der Fälle; einer von
 mittlerer Stärke (etwa Level 26) in 45, 25 und 0 %. Lief die Zeit ab, hatte dabei
 immer schon mindestens ein Gegner seine 10 Punkte: Praktisch führt der Weg also

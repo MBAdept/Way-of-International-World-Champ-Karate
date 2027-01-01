@@ -34,7 +34,7 @@ extends Node2D
 ##              and how far from the shore (see assets/surf.gdshader)
 ##   rain     = {"count": 200, "slant": -0.12, "floor": [y, height], "splashes": 50}
 ##              falling behind and, a little, in front of the fighters; rings on the wet ground
-##   snow     = {"count": 260, "wind": 16, "floor": [y, height]}
+##   snow     = {"count": 460, "wind": 18, "floor": [y, height]}
 ##              flakes sailing down to the ground, the nearest ones in front of the fighters
 ##   jets     = [[x, y, x, y, height], ...] drops running along the arcs of a fountain,
 ##              from the nozzle to where they fall back into the basin
