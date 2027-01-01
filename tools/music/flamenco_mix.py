@@ -23,19 +23,29 @@ BARS = 88
 R = np.random.default_rng(12)
 
 
-def tune(eighth, first, bars, sections, own_drums, recolour=None, beats=None):
+def tune(eighth, first, bars, sections, own_drums, recolour=None, beats=None, bassline=None, prepare=None, gains=(1, 1, 1)):
     """Set the script to another song (see mazurka_mix.py). own_drums may return
     a fourth track: a lead drum for which the music makes room. recolour changes
     the sound of the recorded drums (see huayno_mix.py). beats is for songs that
     speed up and slow down: the time of every eighth from the first downbeat on
-    (see salegy_mix.py); the own drums then follow the recording."""
-    global E, BAR, FIRST, BARS, SECTIONS, drums, colour, BEATS
+    (see salegy_mix.py); the own drums then follow the recording. bassline
+    plays an own bass, which then takes over from most of the recorded one;
+    prepare repairs the recording before anything else, gains weigh recording,
+    drums and the finished song (see sydney_mix.py)."""
+    global E, BAR, FIRST, BARS, SECTIONS, drums, colour, BEATS, own_bass, repair, GAINS
+    own_bass, repair, GAINS = bassline, prepare or repair, gains
     E, BAR, FIRST, BARS, SECTIONS, drums = eighth, 8 * eighth, first, bars, sections, own_drums
     colour = recolour or colour
     BEATS = None if beats is None else np.asarray(beats)[:8 * bars + 1] - beats[0]
 
 
 BEATS = None
+own_bass = None
+GAINS = (1, 1, 1)
+
+
+def repair(x):
+    return x
 
 
 def when(t):
@@ -358,7 +368,7 @@ def db(x):
 def main():
     src, out = sys.argv[1:3]
     hard = "--hard" in sys.argv
-    whole = load(src)
+    whole = repair(load(src))
     hits = split(whole)
     n = int(round((BARS * BAR if BEATS is None else BEATS[-1]) * SR))
     s = int(round(FIRST * SR))
@@ -394,8 +404,12 @@ def main():
     duck = 1 - (0.62 if hard else 0.5) * np.clip(duck / np.percentile(duck, 99), 0, 1)
     duck = np.roll(duck, -int(0.018 * SR))[:, None]   # a moment early, so that every kick starts out of a gap
     deep = curve(body, [(200, 0), (300, -3), (450, -16), (900, -50)], True)
-    music = ((body - deep) * 0.150 * (0.80 + 0.20 * duck) + deep * 0.150 * duck + bass * 0.056 * duck ** 2) * level(n)
+    if own_bass is None:
+        music = ((body - deep) * 0.150 * (0.80 + 0.20 * duck) + deep * 0.150 * duck + bass * 0.056 * duck ** 2) * level(n)
+    else:
+        music = ((body - deep) * 0.150 * GAINS[0] * (0.80 + 0.20 * duck) + deep * 0.075 * duck + bass * 0.018 * duck ** 2) * level(n) + own_bass(n, hard) * (0.35 + 0.65 * duck)
     beat = low * (0.50 if hard else 0.42) + mid * (0.34 if hard else 0.28) + wet * 0.07 + own * (0.95 if hard else 0.80) * level(n)
+    beat = beat * GAINS[1]
     if lead:                                       # the music steps back in the range of the lead drum
         push = follow(lead[0], 2, 70)
         push = np.clip(push / np.percentile(push, 98), 0, 1)[:, None]
@@ -409,6 +423,7 @@ def main():
     drive = 1.75 if hard else 1.35
     mix = np.tanh(mix * drive) / np.tanh(drive)
     mix = limit(mix * (1.25 if hard else 1.12), 0.68 if hard else 0.74)
+    mix = mix * GAINS[2]
     print("music %.1f dB, drums %.1f dB, mix %.1f dB RMS, peak %.2f" % (db(music), db(beat), db(mix), np.abs(mix).max()))
     if "--full" in sys.argv:                       # for listening: fade out at the end
         mix = mix.copy()

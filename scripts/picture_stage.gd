@@ -22,6 +22,11 @@ extends Node2D
 ##   leds     = {"colors": [[r, g, b], ...], "speed": 0.12, "waves": 2.0,
 ##               "points": [[x, y, radius, place], ...]}
 ##              chain of lamps, the colours run along it; place = 0 to 1 from end to end
+##   fireworks = {"colors": [[r, g, b], ...], "area": [x, y, width, height], "from": y,
+##                "size": [90, 170], "rockets": 4, "edge": [y, y, ...], "step": 24, "floor": [y, height]}
+##              rockets rising from the height "from" and bursting in the area; edge = lowest free
+##              point of the sky every step px from x = 0 on, nothing is drawn below it;
+##              floor = where they shine on the ground
 
 ## how far the backdrop reaches beyond the 1920 x 1080 canvas, for other
 ## window shapes; there the picture is continued mirrored
@@ -30,6 +35,8 @@ const GLOW := Color(1.0, 0.72, 0.36)
 const DROPS := 14
 const METEOR_EVERY := 9.0      # seconds
 const METEOR_TIME := 0.7
+const ROCKET_TIME := 0.95      # seconds from the ground to the burst
+const BURST_TIME := 2.1
 
 var _look: Dictionary = {}
 var _picture: Texture2D
@@ -178,6 +185,75 @@ func _draw_leds() -> void:
 		_moving.draw_circle(Vector2(l[0], l[1]), maxf(1.2, l[2] * 0.16), c.lerp(Color.WHITE, 0.55 + 0.45 * flash))
 
 
+## Always the same "random" number 0..1 for the n-th rocket of a battery.
+func _chance(battery: int, n: int, what: int) -> float:
+	return fposmod(sin(battery * 127.1 + n * 311.7 + what * 74.7) * 43758.5453, 1.0)
+
+
+func _draw_fireworks() -> void:
+	if not _look.has("fireworks"):
+		return
+	var q: Dictionary = _look["fireworks"]
+	var edge: Array = q["edge"]
+	var colors: Array = q["colors"]
+	var free := func(p: Vector2) -> bool:
+		var i := int(roundf(p.x / float(q["step"])))
+		return i >= 0 and i < edge.size() and p.y < float(edge[i]) - 2.0
+	for k in int(q["rockets"]):
+		var cycle := 3.3 + 0.47 * k
+		var now := _t + 1.31 * k + 1.0
+		var n := int(now / cycle)
+		var u := fposmod(now, cycle)
+		var at := Vector2(q["area"][0] + q["area"][2] * _chance(k, n, 1), q["area"][1] + q["area"][3] * _chance(k, n, 2))
+		if u < ROCKET_TIME:
+			var start := Vector2(at.x + 90.0 * (_chance(k, n, 3) - 0.5), q["from"])
+			var v := u / ROCKET_TIME
+			for i in 9:      # glowing tail
+				var w := v - 0.022 * i
+				var p := start.lerp(at, 1.0 - (1.0 - w) * (1.0 - w))
+				if w > 0.0 and free.call(p):
+					_moving.draw_circle(p, 2.1 - 0.17 * i, Color(1.0, 0.86, 0.60, (0.85 - 0.09 * i) * (1.0 - 0.5 * v)))
+			continue
+		var a := u - ROCKET_TIME
+		if a > BURST_TIME:
+			continue
+		var c0: Array = colors[int(_chance(k, n, 4) * colors.size()) % colors.size()]
+		var c1: Array = colors[int(_chance(k, n, 5) * colors.size()) % colors.size()]
+		var size := lerpf(q["size"][0], q["size"][1], _chance(k, n, 6))
+		var kind := int(_chance(k, n, 7) * 3.0)      # 0 = ball, 1 = ball in a ring, 2 = golden willow
+		var tint := Color(c0[0], c0[1], c0[2])
+		var flash := exp(-a * 3.2)
+		var wide := size * 3.4
+		_moving.draw_texture_rect(_glow, Rect2(at - Vector2(wide, wide), Vector2(2.0 * wide, 2.0 * wide)), false, Color(tint, 0.46 * flash))
+		if q.has("floor"):
+			_moving.draw_texture_rect(_glow, Rect2(at.x - 210.0, q["floor"][0], 420.0, q["floor"][1]), false, Color(tint, 0.30 * flash + 0.07 * maxf(0.0, 1.0 - a)))
+		var many := 84 if kind != 1 else 98
+		for i in many:
+			var ring := kind == 1 and i >= 64
+			var turn := i * 2.39996 + k
+			# points spread over a ball, seen from the front; the ring lies slanted
+			var out := Vector2(cos(turn), sin(turn)) * sqrt(1.0 - pow(1.0 - 2.0 * (i + 0.5) / many, 2.0))
+			if ring:
+				turn = TAU * (i - 64) / 34.0
+				out = Vector2(cos(turn) * 1.25, sin(turn) * 0.38).rotated(0.5 - _chance(k, n, 8))
+			out *= 0.92 + 0.16 * _chance(i, k, 9)
+			var c := Color(1.0, 0.74, 0.36) if kind == 2 else Color(c1[0], c1[1], c1[2]) if ring else tint
+			var life := BURST_TIME * (1.0 if kind == 2 else 0.78) * (0.82 + 0.18 * _chance(i, n, 10))
+			if a >= life:
+				continue
+			var place := func(t: float) -> Vector2:
+				return at + out * size * (1.0 - exp(-3.0 * t)) + Vector2(0.0, (46.0 if kind == 2 else 26.0) * t * t)
+			var p: Vector2 = place.call(a)
+			if not free.call(p):
+				continue
+			var fade := 1.0 - pow(a / life, 2.2)
+			if a > 0.55 * life and kind != 2:      # crackles before it goes out
+				fade *= 0.55 + 0.45 * sin(_t * 31.0 + i * 2.7)
+			_moving.draw_line(place.call(maxf(0.0, a - (0.22 if kind == 2 else 0.10))), p, Color(c, 0.60 * fade), 2.4, true)
+			_moving.draw_texture_rect(_glow, Rect2(p - Vector2(11.0, 11.0), Vector2(22.0, 22.0)), false, Color(c, 0.42 * fade))
+			_moving.draw_circle(p, 2.3, Color(c.lerp(Color.WHITE, 0.55 * flash + 0.25), fade))
+
+
 ## Clouds drifting past, condors: far away, behind the lamps and birds.
 func _draw_far() -> void:
 	var mist: Dictionary = _look.get("mist", {})
@@ -205,6 +281,7 @@ func _draw_details() -> void:
 	_draw_far()
 	_draw_garden()
 	_draw_night()
+	_draw_fireworks()
 	_draw_leds()
 	for i in (_look.get("lamps", []) as Array).size():
 		var l: Array = _look["lamps"][i]

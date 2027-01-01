@@ -49,12 +49,19 @@ werden nicht verwendet.
 
 ![Level 18: derselbe Pfad bei Nacht über den Lichtern von Seoul](docs/screenshot_bukhansan_nacht.jpg)
 
+![Level 19: Dreikampf in Sydney, auf dem Vorplatz des Opera House](docs/screenshot_sydney_tag.jpg)
+
+![Level 20: derselbe Platz im Abendrot](docs/screenshot_sydney_abend.jpg)
+
+![Level 21: derselbe Platz bei Nacht, mit Lichtbildern auf den Dachsegeln und Feuerwerk](docs/screenshot_sydney_nacht.jpg)
+
 ![Alle Gegner im gezeichneten Aussehen](docs/gegner_gezeichnet.jpg)
 
 [Dieselben Gegner im Blender-Aussehen](docs/gegner.jpg).
 
 Level 1 bis 4 im Dojo mit Gartenblick, mit Musik und Klängen (vom Computer gespielt):
-[docs/dojo.mp4](docs/dojo.mp4). Level 16 bis 18, Dreikampf im Bukhansan:
+[docs/dojo.mp4](docs/dojo.mp4). Level 19 bis 21, Dreikampf in Sydney:
+[docs/sydney.mp4](docs/sydney.mp4). Level 16 bis 18, Dreikampf im Bukhansan:
 [docs/bukhansan.mp4](docs/bukhansan.mp4). Level 13 bis 15 in Memphis:
 [docs/memphis.mp4](docs/memphis.mp4). Level 11 und 12 in Madagaskar:
 [docs/madagaskar.mp4](docs/madagaskar.mp4). Level 9 und 10 in Machu Picchu:
@@ -409,7 +416,10 @@ Reihenfolge und Anzahl der Level ergeben sich aus der Liste.
 | 16 | Korea: Bergpfad im Bukhansan am Morgen, Nebel in den Tälern | koreanisches Stück |
 | 17 | derselbe Pfad im Abendrot | läuft aus Level 16 weiter |
 | 18 | derselbe Pfad bei Nacht, unten die Lichter von Seoul | läuft aus Level 17 weiter |
-| 19 – 30 | bisher wieder das Dojo, zu allen vier Zeiten | – |
+| 19 | Sydney: Vorplatz des Opera House am Tag, Blick zur Harbour Bridge | Rock mit eigenem Schlagzeug und Bass |
+| 20 | derselbe Platz im Abendrot | läuft aus Level 19 weiter |
+| 21 | derselbe Platz bei Nacht, mit Lichtbildern auf den Dachsegeln und Feuerwerk | läuft aus Level 20 weiter |
+| 22 – 30 | bisher wieder das Dojo, zu allen vier Zeiten | – |
 
 Ein Schauplatz ist ein Eintrag in `stages.json`. Es gibt zwei Arten:
 
@@ -442,6 +452,7 @@ Ein Eintrag sieht so aus:
 | `sparks` | aufsteigende Funken über einem Lagerfeuer: x, y, Höhe, Anzahl |
 | `fireflies` | Glühwürmchen: x, y, Breite, Höhe, Anzahl |
 | `leds` | Lichterkette, durch die Farben laufen: Farben, Tempo (`speed`), Zahl der Farbwellen (`waves`) und die Lampen (`points`: x, y, Radius, Stelle in der Kette von 0 bis 1). `memphis.py` schreibt die Lampen der Brücke nach `build/stages/` |
+| `fireworks` | Raketen, die aufsteigen und platzen: Farben, das Feld der Explosionen (`area`: x, y, Breite, Höhe), Starthöhe (`from`), Größe von und bis, Zahl der Batterien (`rockets`), Schein auf dem Boden (`floor`: y, Höhe). `edge` ist der untere Rand des freien Himmels alle `step` Pixel, darunter wird nichts gezeichnet. `sydney.py` schreibt ihn nach `build/stages/` |
 | `dim` | Färbung des Hintergrunds, nicht der Figuren |
 
 Die Füße der Kämpfer stehen auf y = 900, ein Meter sind dort 200 Pixel.
@@ -462,8 +473,9 @@ godot --headless --path . --fixed-fps 60 -s tools/tests/stages.gd
 [`krakau.py`](tools/stages/krakau.py),
 [`machu_picchu.py`](tools/stages/machu_picchu.py),
 [`madagaskar.py`](tools/stages/madagaskar.py),
-[`memphis.py`](tools/stages/memphis.py) und
-[`bukhansan.py`](tools/stages/bukhansan.py) in Blender aufbauen;
+[`memphis.py`](tools/stages/memphis.py),
+[`bukhansan.py`](tools/stages/bukhansan.py) und
+[`sydney.py`](tools/stages/sydney.py) in Blender aufbauen;
 [`paint.py`](tools/stages/paint.py) malt Himmel und Pinselstrich dazu. Es sind
 keine maßstäblichen Nachbauten, sie sind für die Spielansicht zusammengerückt.
 Das Dojo ist frei erfunden: eine Holzhalle mit Papiertüren, Waffenständer,
@@ -492,7 +504,13 @@ und Tor, rechts sieht man über das Seilgeländer hinunter auf die Stadt. Auf ei
 flachen Felsen spielen fünf Musiker im Hanbok: Fasstrommel Buk, Wölbbrettzither
 Gayageum, Sanduhrtrommel Janggu, zweisaitige Geige Haegeum und Bambusflöte
 Daegeum. Morgens füllt Nebel die Täler, abends und nachts leuchten bunte Laternen
-am Pfad bis hinauf zum Tor.
+am Pfad bis hinauf zum Tor. In Sydney steht man auf dem Vorplatz des Opera House.
+Die Dachsegel sind wie beim echten Bau Ausschnitte aus Kugeln, auf der Freitreppe
+davor sitzen Hunderte Zuschauer. Links liegt der Hafen mit Fähren und Segelbooten,
+dahinter spannt sich die Harbour Bridge vor der Skyline. Rechts spielt eine
+Rockband neben einer großen Feige, und ein Ibis plündert den Mülleimer. Nachts
+laufen Farben über die Segel und die Lampen der Brücke, und über dem Hafen steigt
+ein Feuerwerk auf.
 
 ```bash
 python tools/stages/krakau.py day      # oder night; --scale 0.45 --samples 12 für eine Vorschau
@@ -503,8 +521,8 @@ python tools/stages/paint.py krakau day
 ```
 
 Das Dojo hat vier Zeiten: `morning`, `noon`, `evening` und `night`. Memphis hat
-drei: `day`, `evening` und `night`, der Bukhansan ebenfalls: `morning`, `evening`
-und `night`.
+drei: `day`, `evening` und `night`, Sydney ebenso. Auch der Bukhansan hat drei:
+`morning`, `evening` und `night`.
 
 **Musik neu abmischen.** [`flamenco_mix.py`](tools/music/flamenco_mix.py) löst
 die Drums aus der Aufnahme (160 Schläge pro Minute), schärft ihre Anschläge und
@@ -543,6 +561,16 @@ Klatschen. In den Soli und Übergängen rollt die Djembe in Sechsergruppen. Das
 Tempo dieser Aufnahme schwankt leicht. Deshalb sucht das Skript zuerst jedes
 Achtel in der Aufnahme und setzt die eigenen Schläge genau darauf, statt die
 Aufnahme zu dehnen. Die Schleife ist 88 Takte lang (126,3 s) und liegt in `assets/music/madagaskar.ogg`.
+
+[`sydney_mix.py`](tools/music/sydney_mix.py) gibt dem Stück für Sydney (165 Schläge
+pro Minute) eine neue Rhythmusgruppe, denn die Aufnahme hat kaum Schlagzeug und
+einen dünnen Bass. Ein Rockschlagzeug spielt dazu: Kick, kräftige Snare mit kurzem
+Raumhall, drei auf die Tonart gestimmte Toms, Hi-Hat, Ride und Crash. Ein
+E-Bass mit Plektrum spielt Achtel für Achtel die Basstöne der Aufnahme mit,
+darunter liegt eine tiefe Lage, darüber ein angezerrter Ton. Der Bass der Aufnahme
+tritt dafür zurück. Nach 71 Takten hatte die Aufnahme einen halben Takt zu viel,
+den schneidet das Skript heraus. Die Schleife ist 112 Takte lang (162,9 s) und
+liegt in `assets/music/sydney.ogg`.
 
 [`dojo_mix.py`](tools/music/dojo_mix.py) bereitet die beiden Dojo-Stücke, den
 Bluegrass für Memphis und das koreanische Stück vor.
@@ -1019,9 +1047,9 @@ gezeichnete Köpfe aus ihren Charakterblättern. Den Stand je Animation zeigt di
 
 - Die Highscoreliste ist nur ein Platzhalter.
 - Eigene Orte gibt es bisher für Level 1 – 4 (Dojo), 5 – 6 (Sevilla), 7 – 8
-  (Krakau), 9 – 10 (Machu Picchu), 11 – 12 (Madagaskar), 13 – 15 (Memphis) und
-  16 – 18 (Bukhansan). Ab Level 19 wird wieder im Dojo gekämpft, dort läuft noch
-  keine Musik, auch im Training nicht.
+  (Krakau), 9 – 10 (Machu Picchu), 11 – 12 (Madagaskar), 13 – 15 (Memphis),
+  16 – 18 (Bukhansan) und 19 – 21 (Sydney). Ab Level 22 wird wieder im Dojo
+  gekämpft, dort läuft noch keine Musik, auch im Training nicht.
 - Gegner unterscheiden sich in Gi-Farbe, Frisur, Bart und Hautton. Körperbau
   und Kleidung sind bei allen gleich.
 - Die gezeichneten Köpfe kennen vier Ansichten und einen Gesichtsausdruck. Die
