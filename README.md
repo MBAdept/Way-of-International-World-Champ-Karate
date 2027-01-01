@@ -21,6 +21,8 @@ werden nicht verwendet.
 
 ![Die zwölf Stationen auf der Weltkarte](docs/weltkarte.jpg)
 
+![Sturz und Landung auf vier Böden](docs/effekte.jpg)
+
 ![Alle Animationen](docs/karateka_moves.jpg)
 
 ![Level 1: Dojo im Frühling, am Morgen](docs/screenshot_dojo_morgen.jpg)
@@ -94,7 +96,8 @@ werden nicht verwendet.
 [Dieselben Gegner im Blender-Aussehen](docs/gegner.jpg).
 
 Titelscreen mit Musik: [docs/titel.mp4](docs/titel.mp4). Alle Gürtel im Kampf, mit
-Meldung und Klang: [docs/guertel.mp4](docs/guertel.mp4).
+Meldung und Klang: [docs/guertel.mp4](docs/guertel.mp4). Staub, Spritzer und Bildwackeln auf sechs
+Böden: [docs/effekte.mp4](docs/effekte.mp4).
 Level 1 bis 4 im Dojo mit Gartenblick, mit Musik und Klängen (vom Computer gespielt):
 [docs/dojo.mp4](docs/dojo.mp4). Level 31 bis 33, Endurance-Modus in Istanbul:
 [docs/istanbul.mp4](docs/istanbul.mp4). Level 28 bis 30, Dreikampf in Rio de Janeiro:
@@ -154,6 +157,7 @@ starten“ zeigt die [Weltkarte](#weltkarte) und beginnt dann mit [Level 1](#lev
 | P | Kampf: der Computer spielt auch die eigene Figur. Training: Demo aller Techniken beider Movesets und der Treffer |
 | M | Musik aus / ein |
 | V | Klänge aus / ein |
+| C | Bildwackeln aus / ein (wird gemerkt, siehe [Effekte](#effekte)) |
 | B | Bewegung: neue ↔ bisherige (siehe [Bewegungsgefühl](#bewegungsgefühl)) |
 | N | Startabstand: 25 % / 75 % ↔ bisherige 35 % / 65 % der Bildbreite (gilt ab der nächsten Aufstellung) |
 | U | Übung: Sprungtritt gegen Salto, mit Anzeige des Zeitpunkts |
@@ -224,7 +228,8 @@ Sechzehnteln der Musik.
 Gewählt wird mit Pfeiltasten oder WASD, bestätigt mit Enter oder Feuer. Steuerkreuz,
 Stick und Maus gehen auch. Anzeige und Musik merkt sich das Spiel
 ([`settings.gd`](scripts/settings.gd), Datei `settings.cfg` im Benutzerordner des
-Spiels), auch wenn sie erst im Kampf mit F11 oder M geändert werden.
+Spiels), auch wenn sie erst im Kampf mit F11 oder M geändert werden. Dort
+steht auch, ob das Bild wackeln darf (Taste C).
 
 Nacheinander kommen die Kämpfer vorbei: Sie laufen am Strand herein, zeigen eine
 Technik und laufen wieder hinaus. Wer kommt und was er zeigt, steht in `PARADE` in
@@ -397,7 +402,51 @@ Die Bewegungen sind bewusst steif und posenbetont gehalten:
 - Wer fällt, liegt oder aufsteht, kann nicht noch einmal getroffen werden.
 
 Die Tasten 1 bis 5 lösen die Reaktionen von Hand aus. Welcher Treffer im Kampf
-welche Reaktion auslöst, steht im nächsten Abschnitt.
+welche Reaktion auslöst, steht unter [Kampf](#kampf).
+
+### Effekte
+
+Damit Treffer und Stürze mehr Wucht haben, antworten Boden und Bild darauf
+([Video](docs/effekte.mp4)). Jeder Schauplatz hat seinen Boden:
+
+| Boden | Wo | Was geschieht |
+|---|---|---|
+| `holz` | Dojo | wenig heller Staub |
+| `stein` | Sevilla, Krakau, Machu Picchu, Sydney, Rio, Istanbul | Staub, ein paar Körnchen |
+| `asphalt` | Memphis | grauer Staub, ein paar Körnchen |
+| `erde` | Madagaskar, Bukhansan | dichter Staub und Erdkrümel, auch beim Gehen etwas |
+| `sand` | Sakkara | die dichtesten Wolken, Sand fliegt, auch beim Gehen |
+| `nass` | Bergen | Wasser spritzt, Ringe laufen über das Pflaster |
+| `schnee` | Istanbul bei Nacht | Schnee stäubt hoch, Flocken wirbeln nach |
+
+- **Staub** wirbelt auf, wenn ein Körper aufschlägt (unter seiner ganzen Länge),
+  bei Landung, Absprung und Fußfeger, und zwar dort, wo Füße oder Hände den
+  Boden berühren. Den Moment geben die [Klänge](#klänge) vor, man sieht und hört
+  ihn also gleichzeitig.
+- **Treffer:** ein Blitz mit spitzen Strahlen, die in Schlagrichtung länger sind, und
+  Funken. Ein voller Treffer ist größer, hat einen Ring und schlägt Staub aus der
+  Jacke, ein halber ist klein und kurz.
+- **Bildwackeln:** bei einem vollen Treffer kräftig in Schlagrichtung, bei einem
+  halben kaum, bei Sturz und Landung nach unten. Nach einer guten halben Sekunde
+  ist es vorbei, mehr als 16 px werden es nie. Die Anzeigen stehen still. Taste C
+  schaltet es ab, Blitz und Staub bleiben.
+- Am Kampf ändert das alles nichts: Derselbe Kampf verläuft mit und ohne Effekte
+  gleich. In Zeitlupe läuft auch der Staub langsamer.
+
+Anzahl, Größe, Dichte und Stärke stehen in [`data/effects.json`](data/effects.json),
+gezeichnet wird alles von [`effects.gd`](scripts/effects.gd). Die acht Staubwolken sind
+berechnet, nicht gezeichnet; der [Shader](assets/effects/puff.gdshader) löst sie von den dünnen
+Stellen her auf:
+
+```bash
+python3 -I tools/effects/make_puffs.py --sheet=vorschau.png
+```
+
+Der Test dazu:
+
+```bash
+godot --headless --path . --fixed-fps 60 -s tools/tests/effects.gd
+```
 
 ## Level
 
@@ -643,14 +692,15 @@ godot --headless --path . --fixed-fps 60 -s tools/tests/highscores.gd
 
 ### Level ändern
 
-Alles Veränderliche steht in vier Dateien:
+Alles Veränderliche steht in fünf Dateien:
 
 | Datei | Inhalt |
 |---|---|
 | [`data/levels.json`](data/levels.json) | Spielmodi mit ihren Regeln, darunter die Liste der Level |
 | [`data/opponents.json`](data/opponents.json) | Gegner: Farbname, Gi-Farbe, [Aussehen](#aussehen-der-gegner), Verhalten |
-| [`data/stages.json`](data/stages.json) | Schauplätze: Szene, Farben oder Bild, Musik, Ort auf der Weltkarte |
+| [`data/stages.json`](data/stages.json) | Schauplätze: Szene, Farben oder Bild, Musik, Ort auf der Weltkarte, [Boden](#effekte) mit der Farbe seines Staubs |
 | [`data/places.json`](data/places.json) | die zwölf Orte der [Weltkarte](#weltkarte) mit ihrer Info |
+| [`data/effects.json`](data/effects.json) | Bodenarten, Staub, Treffer und Bildwackeln, siehe [Effekte](#effekte) |
 
 Ein Level übernimmt alle Werte seines Modus und kann jeden davon überschreiben:
 

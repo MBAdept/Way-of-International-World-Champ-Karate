@@ -10,6 +10,8 @@ extends Node2D
 
 ## for tests: something is played (who = -1: gong, new belt)
 signal played(who: int, group: String, file: String)
+## something touches the ground: "step", "leap", "land" or "fall" (for the dust)
+signal moment(who: int, f: Karateka, what: String)
 
 const RULES := "res://data/sounds.json"
 const FILES := "res://data/sound_files.json"
@@ -136,18 +138,22 @@ func _on_frame(anim: StringName, frame: int, who: int, f: Karateka) -> void:
 		if _stride[who] <= 0.0 and frame in _ints(rules["steps"].get(String(anim), [])):
 			_stride[who] = 0.1
 			_play(who, f, "step", _pick("step"))
+			moment.emit(who, f, "step")
 		return
 	if _heard[who].has(frame):      # a held or resumed picture is reported again
 		return
 	_heard[who][frame] = true
 	if frame == int(f.info(anim).get("impact", -1)):
 		_play(who, f, "fall", _pick("fall"))
+		moment.emit(who, f, "fall")
 		return
 	var mv: Dictionary = rules["moves"].get(String(anim), {})
 	if frame == int(mv.get("leap", -1)):
 		_play(who, f, "leap", _pick("leap"))
+		moment.emit(who, f, "leap")
 	if frame in _ints(mv.get("land", [])):
 		_play(who, f, "land", _pick("land"))
+		moment.emit(who, f, "land")
 
 
 func _on_scored(who: int, _points: int, full: bool, technique: Dictionary, _at: Vector2) -> void:

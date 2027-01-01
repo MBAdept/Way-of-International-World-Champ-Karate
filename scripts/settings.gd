@@ -1,5 +1,5 @@
 class_name Settings
-## What has been chosen on the title screen (or with F11 and M in a fight). It is
+## What has been chosen on the title screen (or with F11, M and C in a fight). It is
 ## kept in a file, so that the game starts the same way next time. Only the title
 ## screen opens that file: a test that loads the fight directly starts with the
 ## values below and leaves the player's choice alone.
@@ -7,6 +7,7 @@ class_name Settings
 static var path := "user://settings.cfg"
 static var fullscreen := false
 static var music := true
+static var shake := true
 
 static var _open := false
 
@@ -19,6 +20,7 @@ static func open() -> void:
 	if file.load(path) == OK:
 		fullscreen = bool(file.get_value("game", "fullscreen", fullscreen))
 		music = bool(file.get_value("game", "music", music))
+		shake = bool(file.get_value("game", "shake", shake))
 
 
 static func save() -> void:
@@ -27,11 +29,17 @@ static func save() -> void:
 	var file := ConfigFile.new()
 	file.set_value("game", "fullscreen", fullscreen)
 	file.set_value("game", "music", music)
+	file.set_value("game", "shake", shake)
 	file.save(path)
 
 
 static func set_music(on: bool) -> void:
 	music = on
+	save()
+
+
+static func set_shake(on: bool) -> void:
+	shake = on
 	save()
 
 

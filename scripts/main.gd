@@ -30,7 +30,6 @@ const STICK_PASSING := 0.15
 ## how long the demo keeps a punch or kick in its hit pose
 const DEMO_HOLD := 0.4
 const HOME_X := 1280.0
-const BURST_TIME := 0.22
 const CALL_TIME := 1.4
 ## training: the move list covers the left part of the stage
 const SOLO_MIN_X := 800.0
@@ -52,6 +51,7 @@ var sounds := Sounds.new()
 var grading := Grading.new()
 var page := ScorePage.new()
 var journey := Journey.new()
+var effects := Effects.new()
 var moves: Dictionary = {}
 var set_id := "a"
 var table: Dictionary = {}
@@ -74,7 +74,6 @@ var _demo_hold := 0.0
 var _demo_turns := 0
 var _popup_done := false
 var _current: Dictionary = {}
-var _bursts: Array[Dictionary] = []
 
 
 func _ready() -> void:
@@ -91,6 +90,7 @@ func _ready() -> void:
 	add_child(sounds)
 	var all: Array[Karateka] = [fighter, opponent, opponent_2]
 	sounds.setup(fight, all)
+	_set_effects(all)
 	grading.fighter = fighter
 	add_child(grading)
 	grading.promoted.connect(func(rank: int) -> void: sounds.promotion(Ranks.dan(rank) > 0))
@@ -157,6 +157,21 @@ func set_play(id: String, level := 0) -> void:
 			fighter.min_x = SOLO_MIN_X
 			fighter.max_x = SOLO_MAX_X
 			fighter.reset_to(HOME_X, 1)
+
+
+## Dust in front of the fighters and behind them, and the picture shakes.
+func _set_effects(all: Array[Karateka]) -> void:
+	effects.setup(fight, sounds, all)
+	effects.shaking = Settings.shake
+	add_child(effects)
+	move_child(effects, markers.get_index())
+	add_child(effects.behind)
+	move_child(effects.behind, stage.get_index() + 1)
+	fight.struck.connect(func(who: int, victim: int, full: bool, at: Vector2) -> void:
+		var way := fight.fighters[victim].ground_x() - fight.fighters[who].ground_x()
+		effects.hit(at, signf(way) if way != 0.0 else float(fight.fighters[who].facing), full))
+	stage.changed.connect(func() -> void: effects.set_floor(stage.ground()))
+	effects.set_floor(stage.ground())
 
 
 func _on_travels(to: String, been: Array, levels: String) -> void:
@@ -253,6 +268,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("kk_sounds"):
 		sounds.toggle()
 		_note("Klänge aus" if sounds.muted else "Klänge an")
+	elif event.is_action_pressed("kk_shake"):
+		effects.shaking = not effects.shaking
+		Settings.set_shake(effects.shaking)
+		_note("Bildwackeln an" if effects.shaking else "Bildwackeln aus")
 	elif event.is_action_pressed("kk_list"):
 		show_list = not show_list
 	elif event.is_action_pressed("kk_points"):
@@ -311,9 +330,6 @@ func _process(delta: float) -> void:
 		journey.close()
 	if not journey.visible:
 		grading.follow(score(), delta * fighter.time_scale)
-	for b in _bursts:
-		b["t"] += delta * fighter.time_scale
-	_bursts = _bursts.filter(func(b: Dictionary) -> bool: return b["t"] < BURST_TIME)
 	if not call_out.is_empty():
 		call_out["left"] -= delta
 		if call_out["left"] <= 0.0:
@@ -447,7 +463,6 @@ static func score_text(mv: Dictionary) -> String:
 func _on_scored(who: int, score: int, full: bool, technique: Dictionary, at: Vector2) -> void:
 	call_out = {"who": who, "text": "%s · %s" % ["Voller Punkt" if full else "Halber Punkt", technique["name"]],
 			"points": score, "left": CALL_TIME}
-	_bursts.append({"at": at, "t": 0.0, "full": full})
 	if score > 0:
 		_popup("+%d" % score, at)
 
@@ -485,26 +500,12 @@ func _popup(text: String, at: Vector2) -> void:
 
 
 func _draw_markers() -> void:
-	for b in _bursts:
-		_draw_burst(b)
 	if not show_points:
 		return
 	if fight.active:
 		fight.fighters.map(_draw_points)
 	else:
 		_draw_points(fighter)
-
-
-## Short star where a technique has landed.
-func _draw_burst(b: Dictionary) -> void:
-	var u: float = b["t"] / BURST_TIME
-	var size: float = (62.0 if b["full"] else 40.0) * (0.45 + 0.55 * u)
-	var col := Color(1.0, 0.95, 0.70, 1.0 - u)
-	for i in 8:
-		var dir := Vector2.from_angle(TAU * i / 8.0 + 0.2)
-		var side := dir.orthogonal() * size * 0.10 * (1.0 - u)
-		var from: Vector2 = b["at"] + dir * size * (0.20 + 0.5 * u)
-		markers.draw_colored_polygon(PackedVector2Array([from + side, b["at"] + dir * size, from - side]), col)
 
 
 ## Body points; in a fight also the zones the hit test uses.

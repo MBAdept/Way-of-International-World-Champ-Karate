@@ -3,6 +3,9 @@ extends Node2D
 ## Holds the backdrop of the current level. Which scene draws it, and in which
 ## colours, is listed in data/stages.json, and so is its music.
 
+## another place is shown
+signal changed
+
 const STAGES_PATH := "res://data/stages.json"
 
 var current := ""
@@ -38,6 +41,12 @@ func show_stage(id: String, piece := "") -> void:
 	add_child(_backdrop)
 	if _backdrop.has_method("apply"):
 		_backdrop.apply(entry.get("look", {}))
+	changed.emit()
+
+
+## What the fighters stand on: {"kind": ..., "dust": colour}, see data/effects.json.
+func ground() -> Dictionary:
+	return _data["stages"][current].get("floor", {})
 
 
 ## Where on the world it is (data/places.json).

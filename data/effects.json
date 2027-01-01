@@ -1,0 +1,27 @@
+{
+  "_comment": "Staub, Treffer und Bildwackeln, gezeichnet von scripts/effects.gd. floors = Bodenarten: puffs = Anzahl der Wolken (1 = wie in moments angegeben), size = ihre Größe, strength = Deckkraft, time = Lebensdauer in Sekunden, grains = Körnchen, drops = Wassertropfen und Ringe, flakes = aufgewirbelte Flocken, steps = Staub beim Gehen (0 = keiner). Welcher Schauplatz welchen Boden hat und wie dessen Staub gefärbt ist, steht in stages.json unter floor. moments: was auf dem Boden geschieht (fall = Aufprall nach einem Sturz, land = Landung, leap = Absprung, step = Schritt, scrape = Fuß, der über den Boden fegt), mit Anzahl der Wolken und Körnchen, Geschwindigkeit in px/s, Größe in px und Stärke des Wackelns. scrape: welche Technik mit welchem Körperpunkt in welchen Bildern über den Boden fegt. hits: halber und voller Treffer. shake: Stärken sind der größte Ausschlag in px, time = nach so vielen Sekunden ist es fast vorbei, beats = Schwingungen pro Sekunde, most = mehr wird es nie.",
+  "floors": {
+    "holz":    {"puffs": 0.6, "size": 0.85, "strength": 0.46, "time": 0.75, "grains": 0.0, "drops": 0.0, "flakes": 0.0, "steps": 0.0},
+    "stein":   {"puffs": 0.8, "size": 0.90, "strength": 0.44, "time": 0.90, "grains": 0.25, "drops": 0.0, "flakes": 0.0, "steps": 0.0},
+    "asphalt": {"puffs": 0.7, "size": 0.85, "strength": 0.36, "time": 0.85, "grains": 0.35, "drops": 0.0, "flakes": 0.0, "steps": 0.0},
+    "erde":    {"puffs": 1.1, "size": 1.00, "strength": 0.78, "time": 1.20, "grains": 1.0, "drops": 0.0, "flakes": 0.0, "steps": 0.7},
+    "sand":    {"puffs": 1.3, "size": 1.05, "strength": 0.86, "time": 1.30, "grains": 1.5, "drops": 0.0, "flakes": 0.0, "steps": 1.0},
+    "nass":    {"puffs": 0.4, "size": 0.75, "strength": 0.30, "time": 0.60, "grains": 0.0, "drops": 1.7, "flakes": 0.0, "steps": 0.6},
+    "schnee":  {"puffs": 1.1, "size": 0.95, "strength": 0.85, "time": 1.10, "grains": 0.4, "drops": 0.0, "flakes": 1.0, "steps": 0.8}
+  },
+  "moments": {
+    "fall":   {"puffs": 20, "grains": 36, "speed": 340, "size": 112, "shake": 8.0},
+    "land":   {"puffs": 11, "grains": 16, "speed": 280, "size": 90, "shake": 2.5},
+    "leap":   {"puffs": 5,  "grains": 8,  "speed": 150, "size": 60, "shake": 0.0},
+    "step":   {"puffs": 2,  "grains": 2,  "speed": 50,  "size": 42, "shake": 0.0},
+    "scrape": {"puffs": 2.5, "grains": 5, "speed": 100, "size": 58, "shake": 0.0}
+  },
+  "scrape": {
+    "leg_sweep": {"point": "ball_R", "frames": [2, 3, 4, 5]}
+  },
+  "hits": {
+    "half": {"size": 50,  "time": 0.18, "spikes": 8,  "sparks": 4,  "dust": 0, "shake": 3.5},
+    "full": {"size": 92,  "time": 0.26, "spikes": 14, "sparks": 12, "dust": 5, "shake": 11.0}
+  },
+  "shake": {"time": 0.34, "beats": 12.5, "most": 16.0}
+}
