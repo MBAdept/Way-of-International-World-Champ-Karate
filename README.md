@@ -796,14 +796,18 @@ die Bateria einen Takt für sich. Die Aufnahme war aus zwei Teilen zusammengeset
 an der Stelle fehlten 42 ms, die füllt das Skript auf. Die Schleife ist 93 Takte
 lang (136,1 s) und liegt in `assets/music/copacabana.ogg`.
 
-[`theme_mix.py`](tools/music/theme_mix.py) gibt dem Titelthema (143 Schläge pro
+[`theme_mix.py`](tools/music/theme_mix.py) gibt dem Titelthema (148 Schläge pro
 Minute) härtere Drums. Zur Aufnahme spielt ein hartes Schlagzeug mit: Bassdrum mit
 Doppelschlägen, fette Snare, Toms und Becken. Um es herum stehen die Trommeln eines
 Dojos, eine große Fasstrommel, eine kleine, straff geschnürte und deren Holzrand.
-Alle neuen Klänge sind synthetisch. Neun Takte Einleitung laufen einmal, danach
-wiederholen sich 88 Takte (147,7 s) ab Sekunde 15,105. Der zweite Teil der
-Aufnahme ab 2:43 fehlt: Er schwankt im Tempo zwischen 143 und 155 Schlägen pro
-Minute, und die Drums stünden dort neben der Musik. Das Ergebnis liegt in
+Alle neuen Klänge sind synthetisch. Am Anfang begleitet ein Wirbel die 25 Striche
+des Schriftzugs, in der Mitte geht es 16 Takte lang in halbem Tempo weiter, und wo
+die Band pausiert, pausieren auch die Trommeln. Toms und Fasstrommel sind auf die
+Tonart e-Moll gestimmt. Kick, Trommeln und Becken liegen 7 bis 9 dB vor der
+Aufnahme, in der Lage der Melodie sind beide gleich laut. Die 48 kHz der Aufnahme
+bleiben erhalten. Sie wird für sich weder verdichtet noch verzerrt und weicht nur im
+Moment der Schläge etwas zurück. Alle 184 Takte (298,4 s) laufen durch, danach
+beginnt das Stück ohne Lücke von vorn. Das Ergebnis liegt in
 `assets/music/theme.ogg`.
 
 [`istanbul_mix.py`](tools/music/istanbul_mix.py) gibt dem türkischen Stück (156

@@ -13,7 +13,7 @@ dest_files=["res://.godot/imported/theme.ogg-57382f5fa0ad3a8ee4f1b28429418ca0.og
 [params]
 
 loop=true
-loop_offset=15.104898
+loop_offset=0
 bpm=0
 beat_count=0
 bar_beats=4

@@ -27,7 +27,7 @@ const LETTERS := {
 const GAP := 0.105
 const TALL := 232.0
 ## seconds between two strokes (a sixteenth of the music), and for one of them
-const BEAT := 60.0 / 143.0 / 4.0
+const BEAT := 60.0 / 148.0 / 4.0
 const FLIGHT := 0.20
 const GLEAM_EVERY := 8.0
 const GLEAM_TIME := 1.1

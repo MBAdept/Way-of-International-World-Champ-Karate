@@ -72,7 +72,8 @@ func _initialize() -> void:
 	_check(title.row == Title.START, "the cursor begins on the start button")
 	_check(Settings.music and title.music.playing and not title.music.stream_paused, "music plays")
 	var theme := title.music.stream as AudioStreamOggVorbis
-	_check(theme.loop and absf(theme.loop_offset - 15.1049) < 0.001, "the theme repeats from bar 9")
+	_check(theme.loop and theme.loop_offset == 0.0, "the theme repeats from the beginning")
+	_check(absf(theme.get_length() - 184 * 16 * Logo.BEAT) < 0.001, "a stroke of the name is a sixteenth of its 184 bars")
 	await _tap("kk_up")
 	_check(title.row == 2, "up: music")
 	await _tap("kk_right")
