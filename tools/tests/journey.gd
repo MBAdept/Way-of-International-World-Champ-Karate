@@ -137,17 +137,17 @@ func _win(level: int, total: int, here: int) -> void:
 
 func _next_place() -> void:
 	heard.clear()
-	await _win(4, 15000, 2600)
+	await _win(4, 45000, 2600)
 	_check(camp.state == Campaign.State.TRAVEL and camp.index == 4 and map.to == "sevilla" and map._from == "dojo", "after level 4: to Sevilla", [map.to, map._from])
-	_check(camp.score() == 17600, "with all his points", camp.score())
+	_check(camp.score() == 47600, "with all his points", camp.score())
 	_check(not map.covers(), "the old place gets dark first")
 	_check(map._hero != null and map._hero.facing == -1 and map._hero.sprite.animation == Journey.POSE and not map._hero.sprite.is_playing(), "he flies west, in a jump kick")
 	var at := map._hero.position
 	await _step(int((Journey.VEIL + Journey.START + map._fly * 0.5) * 60))
 	_check(map.covers() and map._hero.visible and map._hero.position.distance_to(at) > 100.0, "he is on his way")
-	_check(map._hero.belt == Ranks.color(Ranks.of(17600)), "with the belt of now")
+	_check(map._hero.belt == Ranks.color(Ranks.of(47600)), "with the belt of now")
 	_check(heard == ["fly"], "to be heard", heard)
-	_check(main.grading.news.is_empty() and main.grading.rank < Ranks.of(17600), "a new belt is not announced behind the map")
+	_check(main.grading.news.is_empty() and main.grading.rank < Ranks.of(47600), "a new belt is not announced behind the map")
 	while not map.arrived():
 		await process_frame
 	await _step(3)
@@ -155,10 +155,10 @@ func _next_place() -> void:
 	_check(map.on_screen(map._b).x > Journey.CARD.x + Journey.EDGE, "the card does not hide the place")
 	await _press("kk_enter")
 	await _step(60)
-	_check(camp.state == Campaign.State.PLAY and camp.index == 4 and camp.total == 17600 and camp.here == "sevilla", "Enter: level 5 with the same points", [camp.index, camp.total])
+	_check(camp.state == Campaign.State.PLAY and camp.index == 4 and camp.total == 47600 and camp.here == "sevilla", "Enter: level 5 with the same points", [camp.index, camp.total])
 	_check(main.stage.music.piece.ends_with("sevilla.ogg"), "flamenco", main.stage.music.piece)
 	await _step(40)
-	_check(main.grading.rank == Ranks.of(17600) and not main.grading.news.is_empty(), "but now")
+	_check(main.grading.rank == Ranks.of(47600) and not main.grading.news.is_empty(), "but now")
 
 
 func _same_place() -> void:

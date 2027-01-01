@@ -103,7 +103,9 @@ func _initialize() -> void:
 	await _tap("kk_up")
 	_check(title.row == 0, "up: players")
 	await _tap("kk_right")
-	_check(title.players == 1 and title._note > 0.0, "two players are still to come")
+	_check(title.players == 2 and title.chosen(0) == 1, "right: two players")
+	await _tap("kk_left")
+	_check(title.players == 1, "left: one")
 	await _tap("kk_up")
 	_check(title.row == Title.QUIT, "round to the last row: leave the game")
 	await _tap("kk_up")
@@ -152,7 +154,10 @@ func _initialize() -> void:
 	# --- start, the setting goes along, Esc leads back
 	title.row = Title.START
 	await _tap("kk_fire")
-	await _frames(60)
+	await _frames(5)
+	_check(title.select.visible and not title.logo.visible and not title.leaving, "first the choice of the figure")
+	await _tap("kk_fire")
+	await _frames(150)
 	_check(current_scene != null and current_scene.name == "Main", "the game has started")
 	if current_scene != null and current_scene.name == "Main":
 		_check(current_scene.play == "levels" and current_scene.campaign.index == 0, "level 1")

@@ -60,6 +60,16 @@ static func has_face(look: Dictionary) -> bool:
 	return not _data.is_empty() and _data["faces"].has(look.get("face", ""))
 
 
+## The head of a figure from the front.
+static func portrait(face: String) -> Texture2D:
+	_load()
+	var h: Array = _data["faces"][face]["views"]["front"]["head"]
+	var t := AtlasTexture.new()
+	t.atlas = _faces
+	t.region = Rect2(h[0], h[1], h[2], h[3])
+	return t
+
+
 static func _picture() -> Sprite2D:
 	var s := Sprite2D.new()
 	s.centered = false
@@ -91,6 +101,7 @@ func wear(look: Dictionary, gi: Color) -> void:
 	var m := ShaderMaterial.new()
 	m.shader = TINT
 	m.set_shader_parameter("gi", Vector3(gi.r, gi.g, gi.b))
+	m.set_shader_parameter("gi_amount", 1.0 if gi.a > 0.0 else 0.0)
 	m.set_shader_parameter("skin", _skin)
 	m.set_shader_parameter("head_radius", 0.0)
 	_front.texture = _bodies

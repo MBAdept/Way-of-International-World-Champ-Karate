@@ -58,7 +58,7 @@ var motion: String = Motion.default_name():
 			_dye()
 
 ## Head, hair, beard and skin (entry "look" of data/opponents.json); empty = the
-## head of the sprite. Only for dyed fighters.
+## head of the sprite.
 var look: Dictionary = {}:
 	set(value):
 		look = value
@@ -199,7 +199,7 @@ func _dye() -> void:
 		_drawn_head.tail_behind.queue_free()
 		_drawn_head.queue_free()
 		_drawn_head = null
-	if gi.a <= 0.0 and belt.a <= 0.0:
+	if gi.a <= 0.0 and belt.a <= 0.0 and look.is_empty():
 		sprite.material = null
 		return
 	var m := ShaderMaterial.new()
@@ -209,7 +209,7 @@ func _dye() -> void:
 	m.set_shader_parameter("belt", Vector3(belt.r, belt.g, belt.b))
 	m.set_shader_parameter("belt_sheen", belt_sheen)
 	sprite.material = m
-	if gi.a > 0.0 and not look.is_empty():
+	if not look.is_empty():
 		_head = HeadLook.new()
 		_head.wear(look)
 		visual.add_child(_head)

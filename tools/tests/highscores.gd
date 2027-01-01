@@ -79,14 +79,14 @@ func _places() -> void:
 		belts[Ranks.belt_name(Ranks.of(e["score"]))] = true
 		_check(e["name"].length() <= Highscores.LETTERS and not e["own"], "house: " + e["name"])
 	_check(belts.size() == 8, "one of them for every belt", belts.keys())
-	_check(Highscores.place(0) == -1 and Highscores.place(2900) == -1 and Highscores.place(3000) == -1, "too few points, or only as many as the last one")
-	_check(Highscores.place(3100) == 9 and Highscores.place(80000) == 1 and Highscores.place(80100) == 0, "places 10, 2 and 1")
+	_check(Highscores.place(0) == -1 and Highscores.place(8900) == -1 and Highscores.place(9000) == -1, "too few points, or only as many as the last one")
+	_check(Highscores.place(9100) == 9 and Highscores.place(240000) == 1 and Highscores.place(240100) == 0, "places 10, 2 and 1")
 
 
 func _file() -> void:
-	_check(Highscores.enter("  tora ", 30000, 9, false) == 6, "as many points as somebody else: behind him")
-	_check(Highscores.enter("TORA", 90000, 33, true) == 0, "first")
-	_check(Highscores.enter("", 30000, 8, false) == 8, "without a name, behind both")
+	_check(Highscores.enter("  tora ", 90000, 9, false) == 6, "as many points as somebody else: behind him")
+	_check(Highscores.enter("TORA", 270000, 33, true) == 0, "first")
+	_check(Highscores.enter("", 90000, 8, false) == 8, "without a name, behind both")
 	_check(Highscores.enter("X", 100, 1, false) == -1, "not on the list")
 	var before := Highscores.list()
 	_check(before.size() == 10 and before[0]["all"] and before[7]["name"] == "TORA" and before[8]["name"] == "KARATEKA", "the list", _names())
@@ -94,20 +94,20 @@ func _file() -> void:
 	_check(Highscores.list() == before, "the same after a new start")
 	_check(Highscores.last_name == "", "the name entered last")
 	for i in 12:
-		Highscores.enter("A%d" % i, 100000 + i * 100, 33, false)
+		Highscores.enter("A%d" % i, 300000 + i * 100, 33, false)
 	_reopen()
 	_check(_names() == ["A11", "A10", "A9", "A8", "A7", "A6", "A5", "A4", "A3", "A2"], "only the ten best stay", _names())
 	_check(Highscores.last_name == "A11" and Highscores._own.size() == 10, "... in the file too")
 	for bad: String in ["", "{\"scores\": [", "[1, 2]", "nonsense"]:
 		_write(bad)
 		_check(_names()[0] == "SCHWARZ" and FileAccess.file_exists(FILE + ".broken"), "a broken file is put aside: '%s'" % bad)
-	_write("{\"name\": 5, \"scores\": [7, {\"name\": \"viel zu lang\"}, {\"score\": \"x\"}, {\"name\": \"viel zu lang\", \"score\": 81000}]}")
+	_write("{\"name\": 5, \"scores\": [7, {\"name\": \"viel zu lang\"}, {\"score\": \"x\"}, {\"name\": \"viel zu lang\", \"score\": 241000}]}")
 	_check(_names()[0] == "VIEL ZU" and Highscores._own.size() == 1, "odd entries are left out", _names())
 	_write("{\"scores\": {}}")
 	_check(Highscores._own.is_empty(), "no list in it")
 	Highscores._open = false
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(FILE))
-	Highscores.enter("TEST", 90000, 5, false)
+	Highscores.enter("TEST", 270000, 5, false)
 	_check(not FileAccess.file_exists(FILE), "without the title screen nothing is written")
 
 
@@ -155,7 +155,7 @@ func _at() -> String:
 
 
 func _write_by_stick() -> void:
-	await _lose(8, 24000, 500)
+	await _lose(18, 70000, 500)
 	_check(camp.state == Campaign.State.LOST and not page.visible, "lost")
 	heard.clear()
 	await _press("kk_fire", 3)
@@ -190,7 +190,7 @@ func _write_by_stick() -> void:
 	var state := camp.state
 	await _press("kk_take")
 	_check(not page.writing and page.visible and camp.state == state, "done, the list stays")
-	_check(Highscores.list()[6]["name"] == "A" and Highscores.list()[6]["score"] == 24500 and Highscores.list()[6]["level"] == 8, "he is on it", Highscores.list()[6])
+	_check(Highscores.list()[6]["name"] == "A" and Highscores.list()[6]["score"] == 70500 and Highscores.list()[6]["level"] == 18, "he is on it", Highscores.list()[6])
 	_check("tick" in heard and heard[-1] == "rise", "with sounds", heard)
 	_check(FileAccess.file_exists(FILE), "and in the file")
 	await _press("kk_fire")
@@ -203,7 +203,7 @@ func _write_by_stick() -> void:
 func _write_by_keys() -> void:
 	var muted: bool = main.stage.music.muted
 	var drawn: bool = main.fighter.drawn
-	await _lose(24, 80500, 0)
+	await _lose(33, 240500, 0)
 	await _press("kk_fire", 3)
 	_check(page.writing and page.place == 0 and page.word == "A" and _at() == "Fertig", "first place, the name from last time is offered")
 	await _step(40)
@@ -247,11 +247,11 @@ func _not_good_enough() -> void:
 
 
 func _helped() -> void:
-	camp.begin(9, 50000)
+	camp.begin(9, 150000)
 	main.fight.auto_player = true
 	await _step(5)
 	main.fight.auto_player = false
-	await _lose(11, 60500, 0)
+	await _lose(11, 180500, 0)
 	_check(camp.helped, "the computer has fought for him")
 	var before := Highscores.list()
 	await _press("kk_fire", 3)
@@ -262,7 +262,7 @@ func _helped() -> void:
 
 
 func _all_levels() -> void:
-	camp.begin(camp.levels.size() - 1, 120000)
+	camp.begin(camp.levels.size() - 1, 300000)
 	while not main.fight.live:
 		await process_frame
 	main.fight.points[0] = 10000
@@ -270,7 +270,7 @@ func _all_levels() -> void:
 	await _step(40)
 	_check(camp.state == Campaign.State.DONE, "all levels won")
 	await _press("kk_fire", 3)
-	_check(page.writing and page.place == 0 and page.run["score"] == 130000 and page.run["all"], "first, every level won", page.run)
+	_check(page.writing and page.place == 0 and page.run["score"] == 310000 and page.run["all"], "first, every level won", page.run)
 	await _step(40)
 	await _key(KEY_ESCAPE)
 	_check(not page.writing and Highscores.list()[0]["all"] and Highscores.list()[0]["name"] == "MAX-0123", "Esc keeps the name too", _names())
@@ -278,7 +278,7 @@ func _all_levels() -> void:
 
 
 func _pad_and_mouse() -> void:
-	await _lose(20, 150000, 0)
+	await _lose(20, 350000, 0)
 	await _press("kk_fire", 3)
 	await _step(40)
 	page.rub()

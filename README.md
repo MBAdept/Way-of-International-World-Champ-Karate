@@ -7,7 +7,8 @@ Joystick-Steuerung (8 Richtungen und [zwei Tasten](#steuerung-mit-zwei-tasten)):
 einem [Gürtel, der mit den Punkten die Farbe wechselt](#gürtel-und-ränge), 38 Animationen, 428 Einzelbilder. Dazu ein
 [Titelscreen](#titelscreen) und ein erster Spielablauf mit 33 Leveln: 15 Zweikämpfe, 15 Dreikämpfe und drei im
 [Endurance-Modus](#level-31-bis-33-endurance-modus). Zwischen den zwölf Orten führt die
-Reise über eine [Weltkarte](#weltkarte).
+Reise über eine [Weltkarte](#weltkarte). Gespielt wird mit einer von
+[18 Figuren](#charakterwahl), allein oder [zu zweit](#zwei-spieler) in vier verschiedenen Spielen.
 
 Figur, Animationen und Kulisse sind Eigenentwicklungen. Übernommen ist die
 Spielmechanik – die Belegung „Richtung (+ Taste) → Technik“ samt Punkten aus
@@ -18,6 +19,10 @@ werden nicht verwendet.
 ![Titelscreen: Sonnenuntergang am Meer](docs/screenshot_titel.jpg)
 
 ![Derselbe Titelscreen knapp zwei Minuten später](docs/screenshot_titel_abend.jpg)
+
+![Charakterwahl für zwei Spieler](docs/screenshot_charakterwahl.jpg)
+
+![Zwei Spieler und der Computer in Istanbul](docs/screenshot_zwei_spieler.jpg)
 
 ![Alle Gürtel vom 9. Kyu bis zum 1. Dan](docs/guertel.jpg)
 
@@ -97,7 +102,8 @@ werden nicht verwendet.
 
 [Dieselben Gegner im Blender-Aussehen](docs/gegner.jpg).
 
-Titelscreen mit Musik: [docs/titel.mp4](docs/titel.mp4). Alle Gürtel im Kampf, mit
+Titelscreen mit Musik: [docs/titel.mp4](docs/titel.mp4). Charakterwahl und zwei Spiele für
+zwei Spieler: [docs/zwei_spieler.mp4](docs/zwei_spieler.mp4). Alle Gürtel im Kampf, mit
 Meldung und Klang: [docs/guertel.mp4](docs/guertel.mp4). Staub, Spritzer und Bildwackeln auf sechs
 Böden: [docs/effekte.mp4](docs/effekte.mp4). Was dem Schiedsrichter so alles passiert:
 [docs/streiche.mp4](docs/streiche.mp4).
@@ -142,15 +148,16 @@ Fertige Pakete für Linux und Steam Deck liegen unter
 [Releases](https://github.com/MBAdept/Way-of-International-World-Champ-Karate/releases): auspacken,
 `WOIWCHAK.x86_64` starten. Wie das Spiel mit Bildern in die Steam-Bibliothek kommt, steht in der
 [`LIESMICH.txt`](tools/release/LIESMICH.txt) des Pakets. Was neu ist, steht in den
-[Notizen](docs/releases/v0.1.0-beta.1.md) zur Version.
+[Notizen](docs/releases/v0.2.0.md) zur Version.
 
 ## Ausprobieren
 
 Projekt in **Godot 4** öffnen (`project.godot`) und mit F5 starten. Getestet
 mit Godot 4.7.2 und dem Renderer „Compatibility“; die Skripte nutzen nichts,
 was neuer als 4.3 ist. Zuerst kommt der [Titelscreen](#titelscreen), „Spiel
-starten“ zeigt die [Weltkarte](#weltkarte) und beginnt dann mit [Level 1](#level); K wechselt dort zum
-[freien Kampf](#kampf) und weiter zum Training ohne Gegner.
+starten“ führt zur [Charakterwahl](#charakterwahl), dann zur [Weltkarte](#weltkarte) und zu
+[Level 1](#level); K wechselt dort zum [freien Kampf](#kampf) und weiter zum Training ohne Gegner.
+Welche Tasten [zu zweit](#zwei-spieler) gelten, steht dort.
 
 | Taste | Funktion |
 |---|---|
@@ -187,7 +194,9 @@ Startparameter hinter `--` überspringen den Titelscreen: `--level=7`, `--free` 
 (Blender-Aussehen), `--motion=bisher` (frühere Bewegung), `--near` (früherer
 Startabstand), `--timing` (Übung Sprungtritt gegen Salto; mit
 `--timing=5,10,15` tritt die Figur von selbst so viele Bilder nach dem Gong), `--prank`
-(nach jedem Kampf ein [Streich](#streiche)).
+(nach jedem Kampf ein [Streich](#streiche)), `--figure=ailsa` (Spielfigur), `--match=points`,
+`score`, `last` oder `race` (ein [Spiel für zwei](#zwei-spieler), zweite Figur mit
+`--figure2=modou`).
 
 Schläge, Tritte am Boden und der Kopfstoß bleiben in der Endstellung stehen,
 solange die Eingabe gedrückt bleibt. Erst beim Loslassen geht die Figur zurück
@@ -233,11 +242,11 @@ Sechzehnteln der Musik.
 
 | Auswahl | |
 |---|---|
-| Spieler | 1. Der Modus für 2 Spieler folgt noch und lässt sich nicht wählen |
+| Spieler | 1 (die Level) oder 2 ([vier Spiele für zwei](#zwei-spieler)) |
 | Anzeige | Fenster oder Vollbild (auch F11) |
 | Musik | an oder aus (auch M) |
 | Highscores | zeigt die [Highscoreliste](#highscoreliste) |
-| Spiel starten | beginnt mit Level 1 |
+| Spiel starten | zur [Charakterwahl](#charakterwahl), zu zweit vorher zur Wahl des Spiels |
 | Beenden | schließt das Spiel |
 
 Gewählt wird mit Pfeiltasten oder WASD, bestätigt mit Enter oder Feuer. Steuerkreuz,
@@ -285,6 +294,77 @@ python3 tools/title/waves.py
 ```
 
 Test: `godot --headless --path . --fixed-fps 60 -s tools/tests/title.gd`
+
+## Charakterwahl
+
+Vor jedem Spiel wählt man eine von 18 Figuren: die bisherige Spielerfigur (Naoki) oder eine
+mit dem Kopf und der Stimme eines der Gegner. Richtung bewegt den Rahmen, Feuer nimmt die
+Figur, Esc führt zurück. Die Maus geht auch. Das Spiel merkt sich die letzte Wahl.
+
+Alle kämpfen gleich: dieselben Techniken, dieselbe Reichweite, dieselben Bilder des Körpers.
+Der Gi bleibt weiß, damit die Farbe der Gegner und der eigene [Gürtel](#gürtel-und-ränge) gut
+zu sehen sind. Der Gürtel wird unabhängig vom Kopf gefärbt und passt deshalb zu jeder Figur.
+Tritt in einem Level ein Gegner mit demselben Kopf an, bekommt er den von Naoki.
+
+Wer zur Wahl steht, steht in [`data/fighters.json`](data/fighters.json): Name, Land und mit
+`like` der Eintrag aus [`data/opponents.json`](data/opponents.json), von dem Kopf und Stimme
+kommen. Gelesen wird das von [`roster.gd`](scripts/roster.gd), die Seite ist
+[`select_page.gd`](scripts/select_page.gd). Naokis Porträt schneidet
+[`portrait.py`](tools/characters/portrait.py) aus seinem Charakterblatt, die anderen kommen
+aus den [gezeichneten Köpfen](#gezeichnete-köpfe).
+
+Test: `godot --headless --path . --fixed-fps 60 -s tools/tests/select.gd`
+
+## Zwei Spieler
+
+„Spieler: 2“ auf dem Titelscreen, dann das Spiel wählen, dann wählen beide gleichzeitig ihre
+Figur ([Video](docs/zwei_spieler.mp4)). Spieler 1 kämpft in Weiß, Spieler 2 in Rot.
+
+| Spiel | Wer | Ziel |
+|---|---|---|
+| 12 Punkte | 1 gegen 1 | Wer zuerst 12 Punkte hat (halbe und volle Treffer), gewinnt |
+| 50.000 Score | 1 gegen 1 | Wer zuerst 50.000 Scorepunkte hat, gewinnt |
+| Bloß nicht Letzter | 1 gegen 1 gegen Computer | Wer als Erster Letzter wird, verliert |
+| 100.000 Score | 1 gegen 1 gegen Computer | Wer zuerst 100.000 Scorepunkte hat, gewinnt |
+
+| | Spieler 1 | Spieler 2 |
+|---|---|---|
+| Richtung | W A S D | Pfeiltasten |
+| Feuer | F oder Strg links | Strg rechts, Punkt oder Num 0 |
+| Akrobatik | G oder Umschalt links | Umschalt rechts, Minus oder Num , |
+| Pad | das erste, A und B | das zweite, A und B |
+
+Die Ansagen blättert jeder mit seinem Feuer weiter. Von den übrigen Tasten gelten nur L, M, F11
+und Esc, damit niemand mitten im Kampf aus Versehen das Aussehen umschaltet.
+
+**Runden.** Jedes Spiel besteht aus Runden nach den Regeln des Zwei- oder Dreikampfs, jede an
+einem anderen Platz; es beginnt an einem zufälligen Ort. Was man gesammelt hat, nimmt man in
+die nächste Runde mit. Unter den Tafeln steht, wie weit es noch ist.
+
+- Ist das Ziel mitten in einer Runde erreicht, ist sofort Schluss. Haben es beide mit demselben
+  Treffer und genau gleich viel, entscheidet der nächste.
+- Eine unentschiedene Runde wird nicht wiederholt, es geht weiter.
+- „50.000 Score“ zählt auch den Bonus für die Restzeit, 100 je Sekunde für den Sieger der Runde.
+  Bei „12 Punkte“ gibt es keinen.
+- „Bloß nicht Letzter“: Gewertet wird nach jeder Runde, erst die Punkte, dann der Score. Ist der
+  Computer Letzter oder teilen sich zwei den letzten Platz, folgt die nächste Runde.
+- „100.000 Score“ kann auch der Computer gewinnen.
+- Der Computer beginnt so stark wie in Level 16 und steigert sich bis Level 30: bei „Bloß nicht
+  Letzter“ von Runde zu Runde, bei „100.000 Score“ mit dem Stand des Führenden.
+- Es gibt keine Gürtel, keine Ränge und keine Einträge in die Highscoreliste. Der Schiedsrichter
+  ist auch hier vor [Streichen](#streiche) nicht sicher.
+- Am Ende: Feuer für die Revanche, Esc zum Titelscreen.
+
+Wie lange das dauert, wenn zwei gleich starke Computer spielen: „12 Punkte“ 1½ bis 3½ Minuten
+(6 bis 10 Runden), „50.000 Score“ etwa 7 Minuten (26 Runden), „Bloß nicht Letzter“ ½ bis
+3½ Minuten (1 bis 6 Runden), „100.000 Score“ 18 bis 19 Minuten (38 Runden).
+
+Regeln, Ziele, Farben und Ansagen stehen in [`data/versus.json`](data/versus.json), den Ablauf
+regelt [`versus.gd`](scripts/versus.gd). Die Eingabe jedes Spielers übersetzt ein eigener
+[`Pilot`](scripts/pilot.gd), die Tasten stehen in `HALVES` in
+[`controls.gd`](scripts/controls.gd).
+
+Test: `godot --headless --path . --fixed-fps 60 -s tools/tests/versus.gd`
 
 ## Steuerung mit zwei Tasten
 
@@ -686,16 +766,16 @@ Mit den Punkten steigt die Spielerfigur auf, zu sehen an der Farbe ihres Gürtel
 | Ab Punkten | Rang | Gürtel |
 |---:|---|---|
 | 0 | 9. Kyu | weiß |
-| 7000 | 8. Kyu | gelb |
-| 15000 | 7. Kyu | orange |
-| 22000 | 6. Kyu | grün |
-| 30000 | 5. Kyu | blau |
-| 40000 | 4. Kyu | violett |
-| 50000 | 3. Kyu | braun |
-| 60000 | 2. Kyu | braun |
-| 70000 | 1. Kyu | braun |
-| 80000 | 1. Dan | schwarz |
-| 95000, 110000 … 215000 | 2. bis 10. Dan, alle 15000 Punkte einer | schwarz |
+| 21000 | 8. Kyu | gelb |
+| 45000 | 7. Kyu | orange |
+| 66000 | 6. Kyu | grün |
+| 90000 | 5. Kyu | blau |
+| 120000 | 4. Kyu | violett |
+| 150000 | 3. Kyu | braun |
+| 180000 | 2. Kyu | braun |
+| 210000 | 1. Kyu | braun |
+| 240000 | 1. Dan | schwarz |
+| 285000, 330000 … 645000 | 2. bis 10. Dan, alle 45000 Punkte einer | schwarz |
 
 Über dem 10. Dan gibt es keinen Rang mehr, die Punkte zählen ohne Grenze weiter.
 
@@ -750,7 +830,7 @@ Buchstaben und keine Befehle. Der letzte Name steht beim nächsten Mal schon da:
 führt Feuer zu Level 1 und Esc zum Titelscreen.
 
 - **Reihenfolge:** nach Punkten. Wer genauso viele hat wie ein anderer, kommt hinter ihn.
-- **Anfangs** stehen zehn Kämpfer des Hauses auf der Liste, von 3000 bis 80000 Punkten,
+- **Anfangs** stehen zehn Kämpfer des Hauses auf der Liste, von 9000 bis 240000 Punkten,
   mindestens einer je Gürtelfarbe. Sie sind blasser geschrieben als eigene Einträge und
   rutschen nach und nach hinaus. Namen und Punkte stehen in
   [`data/highscores.json`](data/highscores.json); mit `"house": []` beginnt die Liste leer.
@@ -758,7 +838,8 @@ führt Feuer zu Level 1 und Esc zum Titelscreen.
   (Taste P). Wer mit R wiederholt, mit Bild ↑ Level überspringt oder mit `--level=7`
   später einsteigt, kommt derzeit noch auf die Liste.
 - **Größenordnung:** Ein gewonnener Zwei- oder Dreikampf bringt etwa 3500 Punkte, ein Level
-  im Endurance-Modus 10000 bis 14000, alle 33 Level zusammen also etwa 140000 (5. Dan).
+  im Endurance-Modus 10000 bis 14000, alle 33 Level zusammen also etwa 140000 (4. Kyu, violett).
+  Das reicht derzeit für Platz 5; die Plätze darüber warten auf weitere Level und Bonusrunden.
   Gemessen an Computerkämpfen.
 
 Gespeichert wird sofort nach dem Eintragen in `highscores.json` im Benutzerordner des
@@ -1618,14 +1699,18 @@ godot --path . --rendering-driver opengl3 -s tools/release/artwork.gd -- art/ste
   es vier Richtungen.
 - **Kurze Kämpfe, schnelle Punkte (im Auge behalten):** Ein starker Spieler gewinnt einen
   Zweikampf nach etwa 4 bis 5 Sekunden auf der Uhr und bekommt dafür rund 3850 Punkte, davon
-  2600 als Bonus für die Restzeit. Braun ist so etwa in Level 13 erreicht, der 1. Dan in
-  Level 21. Gemessen mit 315 Computerkämpfen. Stellschrauben: `win_at` und
+  2600 als Bonus für die Restzeit. Die Gürtelstufen sind deshalb dreimal so hoch wie am Anfang:
+  So jemand trägt gelb etwa ab Level 6, orange ab 12, grün ab 18, blau ab 24 und violett ab 31.
+  Braun und schwarz (ab 150000) sind für weitere Level und Bonusrunden gedacht, in einem Lauf
+  durch die 33 Level sind sie kaum zu erreichen. Gemessen mit 315 Computerkämpfen. Stellschrauben: `win_at` und
   `bonus_per_second` in [`data/levels.json`](data/levels.json), die Stufen in
   [`data/belts.json`](data/belts.json).
-- Der Modus für 2 Spieler steht schon im Menü des Titelscreens, ist aber noch nicht
-  gebaut.
-- Der 6. bis 10. Dan (ab 155000 Punkten) ist in einem Lauf durch die 33 Level bisher
-  kaum zu erreichen.
+- Die [Spiele für zwei](#zwei-spieler) sind mit simulierten Eingaben und mit Computerkämpfen geprüft,
+  aber noch nicht von zwei Menschen gespielt. Ob das mit zwei echten Pads klappt, ist offen. Manche
+  Tastaturen melden nicht beliebig viele Tasten gleichzeitig; Strg und Umschalt kommen fast
+  immer durch.
+- Die älteren Videos zeigen noch die früheren Punktzahlen der Gürtel, zum Beispiel das der
+  Highscoreliste.
 - Eigene Orte gibt es für Level 1 – 4 (Dojo), 5 – 6 (Sevilla), 7 – 8
   (Krakau), 9 – 10 (Machu Picchu), 11 – 12 (Madagaskar), 13 – 15 (Memphis),
   16 – 18 (Bukhansan), 19 – 21 (Sydney), 22 – 24 (Sakkara), 25 – 27 (Bergen),
@@ -1633,7 +1718,7 @@ godot --path . --rendering-driver opengl3 -s tools/release/artwork.gd -- art/ste
   seinen Ort und seine Musik. Im Training läuft keine.
 - Wie schwer der Endurance-Modus ist, ist bisher nur mit Computerkämpfen
   abgeschätzt, nicht mit Menschen erprobt.
-- Gegner unterscheiden sich in Gi-Farbe, Frisur, Bart und Hautton. Körperbau
+- Figuren und Gegner unterscheiden sich in Gi-Farbe, Frisur, Bart und Hautton. Körperbau
   und Kleidung sind bei allen gleich.
 - Die gezeichneten Köpfe kennen vier Ansichten und einen Gesichtsausdruck. Die
   Miene ändert sich also nicht, auch nicht bei einem Treffer.

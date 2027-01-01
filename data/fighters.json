@@ -1,0 +1,23 @@
+{
+ "_comment": "Figuren der Charakterwahl, in der Reihenfolge des Feldes (sechs je Zeile). like = Kopf und Stimme dieses Eintrags aus opponents.json; ohne like ist es die Spielerfigur, wie sie gezeichnet ist. Alle kämpfen gleich: dieselben Techniken, dieselbe Reichweite. Tritt ein Gegner mit demselben Kopf an, bekommt er den der Spielerfigur.",
+ "fighters": [
+  {"id": "naoki", "name": "Naoki", "from": "Japan"},
+  {"id": "anders", "name": "Anders", "from": "Schweden", "like": "gold"},
+  {"id": "minji", "name": "Minji", "from": "Korea", "like": "violett"},
+  {"id": "bartek", "name": "Bartek", "from": "Polen", "like": "gruen"},
+  {"id": "adaeze", "name": "Adaeze", "from": "Nigeria", "like": "tuerkis"},
+  {"id": "seiji", "name": "Seiji", "from": "Okinawa", "like": "braun"},
+  {"id": "jussara", "name": "Jussara", "from": "Brasilien", "like": "ocker"},
+  {"id": "cormac", "name": "Cormac", "from": "Irland", "like": "kupfer"},
+  {"id": "oksana", "name": "Oksana", "from": "Ukraine", "like": "flieder"},
+  {"id": "modou", "name": "Modou", "from": "Senegal", "like": "blau"},
+  {"id": "ailsa", "name": "Ailsa", "from": "Schottland", "like": "rosa"},
+  {"id": "tarek", "name": "Tarek", "from": "Ägypten", "like": "sand"},
+  {"id": "niran", "name": "Niran", "from": "Thailand", "like": "sparring"},
+  {"id": "tavita", "name": "Tavita", "from": "Samoa", "like": "oliv"},
+  {"id": "milo", "name": "Milo", "from": "Kanada", "like": "petrol"},
+  {"id": "joost", "name": "Joost", "from": "Niederlande", "like": "weinrot"},
+  {"id": "ramiro", "name": "Ramiro", "from": "Kuba", "like": "nachtblau"},
+  {"id": "wen", "name": "Wen", "from": "China", "like": "schwarz"}
+ ]
+}

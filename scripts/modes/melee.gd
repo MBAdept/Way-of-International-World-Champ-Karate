@@ -53,7 +53,7 @@ func _process(delta: float) -> void:
 				_enter(Phase.FIGHT)
 		Phase.FIGHT:
 			time_left = maxf(time_left - dt, 0.0)
-			if time_left <= 0.0 or _leader() >= 0:
+			if time_left <= 0.0 or _leader() >= 0 or _decided() >= 0:
 				_enter(Phase.END)
 		Phase.END:      # all come to their end and stand again
 			if _t >= float(cfg["pace"]["hit"]) and fight.all_ready():

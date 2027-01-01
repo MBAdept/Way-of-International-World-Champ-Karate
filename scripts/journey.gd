@@ -46,6 +46,7 @@ var auto := false
 ## how he looks
 var drawn := true
 var belt := Color(1, 1, 1, 0)
+var look: Dictionary = {}
 var belt_sheen := 0.05
 
 ## the place the map shows, "" = none
@@ -395,6 +396,7 @@ func _dress_hero() -> void:
 	move_child(_hero, _pin.get_index())
 	_hero.belt_sheen = belt_sheen
 	_hero.belt = belt
+	_hero.look = look
 	_hero.drawn = drawn
 	_hero.shadow.hide()
 	_hero._play(POSE)

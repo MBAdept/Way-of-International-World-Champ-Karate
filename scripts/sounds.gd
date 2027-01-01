@@ -120,7 +120,7 @@ func _on_move(anim: StringName, who: int, f: Karateka) -> void:
 		var pick := _pick(mv["air"])
 		_later(who, until - pick[1], _play.bind(who, f, mv["air"], pick))
 	if mv.has("shout"):
-		var chance: float = rules["shout"]["chance"][0 if who == 0 else 1]
+		var chance: float = rules["shout"]["chance"][0 if who < _fight.humans else 1]
 		if _breath[who] <= 0.0 and (mv.get("sure", false) or _rng.randf() < chance):
 			_later(who, until - float(rules["shout"]["lead"]), _say.bind(who, f, mv["shout"]))
 
@@ -163,7 +163,7 @@ func _on_scored(who: int, _points: int, full: bool, technique: Dictionary, _at: 
 		_play(who, f, group, _pick(group))
 		_play(who, f, "graze", _pick("graze"), -5.0)      # the slap on top of the blow
 		var t: Array = rules["shout"]["triumph"]
-		if who == 0 and _rng.randf() < float(t[0]):
+		if who < _fight.humans and _rng.randf() < float(t[0]):
 			_later(who, float(t[1]), _say.bind(who, f, "long"))
 	else:
 		_play(who, f, "graze", _pick("graze"))
@@ -230,7 +230,7 @@ func _say(who: int, f: Karateka, what: String) -> void:
 
 
 func _voice(who: int) -> Dictionary:
-	var id := "hero"
+	var id := _fight.voice
 	if who > 0 and who <= _fight.profiles.size():
 		id = _fight.profiles[who - 1].get("voice", "man")
 	return rules["voices"][id]

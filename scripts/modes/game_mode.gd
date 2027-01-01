@@ -38,6 +38,8 @@ var loss: Dictionary = {}
 ## where the level takes place (data/places.json), and is it the last one there?
 var place := ""
 var last_here := false
+## the match between two players this round belongs to, null = a level
+var versus: Versus = null
 ## something has happened to the referee, his arm is up already
 var pranked := false
 
@@ -140,6 +142,11 @@ func _all_take_stance() -> void:
 	for f in fight.fighters:
 		f.play_move(&"ready")
 		f.rest = &"idle"
+
+
+## Who has just won the whole match between two players, -1 = nobody yet.
+func _decided() -> int:
+	return versus.decided() if versus != null else -1
 
 
 ## Better tally, then higher score: 1 = a is ahead of b, -1 = behind, 0 = equal.

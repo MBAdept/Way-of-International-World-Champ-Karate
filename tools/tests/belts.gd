@@ -8,10 +8,10 @@ extends SceneTree
 
 ## as agreed: points, grade, belt
 const PLAN := [
-	[0, "9. Kyu", "Weißgurt"], [7000, "8. Kyu", "Gelbgurt"], [15000, "7. Kyu", "Orangegurt"], [22000, "6. Kyu", "Grüngurt"],
-	[30000, "5. Kyu", "Blaugurt"], [40000, "4. Kyu", "Violettgurt"], [50000, "3. Kyu", "Braungurt"], [60000, "2. Kyu", "Braungurt"],
-	[70000, "1. Kyu", "Braungurt"], [80000, "1. Dan", "Schwarzgurt"]]
-const DAN_STEP := 15000
+	[0, "9. Kyu", "Weißgurt"], [21000, "8. Kyu", "Gelbgurt"], [45000, "7. Kyu", "Orangegurt"], [66000, "6. Kyu", "Grüngurt"],
+	[90000, "5. Kyu", "Blaugurt"], [120000, "4. Kyu", "Violettgurt"], [150000, "3. Kyu", "Braungurt"], [180000, "2. Kyu", "Braungurt"],
+	[210000, "1. Kyu", "Braungurt"], [240000, "1. Dan", "Schwarzgurt"]]
+const DAN_STEP := 45000
 
 var main: Node
 var grading: Grading
@@ -62,12 +62,12 @@ func _table() -> void:
 		if p[0] > 0 and Ranks.of(p[0] - 1) != i - 1:
 			wrong.append([p[0] - 1])
 	for d in range(1, 11):
-		var at := 80000 + (d - 1) * DAN_STEP
+		var at := 240000 + (d - 1) * DAN_STEP
 		var r := Ranks.of(at)
 		if Ranks.grade(r) != "%d. Dan" % d or Ranks.dan(r) != d or Ranks.dan(Ranks.of(at - 1)) != d - 1:
 			wrong.append(at)
 	_check(wrong.is_empty() and Ranks.size() == 19, "19 ranks, each from its first point on %s" % [wrong])
-	_check(Ranks.grade(Ranks.of(215000)) == "10. Dan" and Ranks.of(99999999) == Ranks.of(215000), "the 10th Dan has no upper end")
+	_check(Ranks.grade(Ranks.of(645000)) == "10. Dan" and Ranks.of(99999999) == Ranks.of(645000), "the 10th Dan has no upper end")
 	_check(Ranks.color(0).a == 0.0 and Ranks.color(1).a == 1.0, "a white belt stays as it is drawn")
 
 
@@ -99,18 +99,18 @@ func _free() -> void:
 	main.set_play("free")
 	await _step(5)
 	_check(grading.rank == 0 and me.belt.a == 0.0 and me.sprite.material == null, "starts with the white belt, without a shader")
-	main.fight.points[0] = 6999
+	main.fight.points[0] = 20999
 	await _step(60)
-	_check(grading.rank == 0 and heard.is_empty(), "6999 points: still white")
-	main.fight.points[0] = 7000
+	_check(grading.rank == 0 and heard.is_empty(), "20999 points: still white")
+	main.fight.points[0] = 21000
 	await _step(int(Grading.WAIT * 60.0) - 4)
-	_check(grading.rank == 0, "7000 points: the belt waits until the hit has faded")
+	_check(grading.rank == 0, "21000 points: the belt waits until the hit has faded")
 	await _step(8)
 	_check(grading.rank == 1 and me.belt.is_equal_approx(Ranks.color(1)) and not grading.news.is_empty(), "... then it is yellow, with a message")
 	_check(heard == ["rise"] and rises == [1], "... and with one sound %s" % [heard])
 	await _step(int(Grading.SHOW * 60.0) + 5)
 	_check(grading.news.is_empty() and heard.size() == 1, "the message goes away by itself")
-	main.fight.points[0] = 81000
+	main.fight.points[0] = 241000
 	await _step(45)
 	_check(Ranks.grade(grading.rank) == "1. Dan" and heard == ["rise", "master"] and rises.size() == 2, "a big jump counts as one rise; the black belt has its own sound")
 	main.fight.restart()
@@ -122,7 +122,7 @@ func _levels() -> void:
 	heard.clear()
 	main.set_play("levels", 0)
 	var camp: Campaign = main.campaign
-	camp.begin(3, 14900)
+	camp.begin(3, 44900)
 	await _step(45)
 	_check(grading.rank == 1, "the score of the levels already won counts")
 	main.fight.points[0] = 200
@@ -130,7 +130,7 @@ func _levels() -> void:
 	_check(grading.rank == 2, "... together with the points of this level")
 	camp.retry()
 	await _step(3)
-	_check(grading.rank == 1 and main.score() == 14900, "the same level again: back to the belt it began with")
+	_check(grading.rank == 1 and main.score() == 44900, "the same level again: back to the belt it began with")
 	main.fight.points[0] = 200
 	await _step(45)
 	camp._on_finished(false)
@@ -138,7 +138,7 @@ func _levels() -> void:
 	_check(grading.rank == 2, "after a defeat he still wears it")
 	camp._show_scores()
 	await _step(3)
-	_check(camp.final_score == 15100 and grading.rank == 2, "... and on the high score page")
+	_check(camp.final_score == 45100 and grading.rank == 2, "... and on the high score page")
 	camp.begin(0)
 	await _step(3)
 	_check(grading.rank == 0 and camp.score() == 0, "a new game starts with the white belt")
@@ -150,7 +150,7 @@ func _levels() -> void:
 ## The dye has to follow the animation, and it must leave the opponents alone.
 func _looks() -> void:
 	main.set_play("free")
-	main.fight.points[0] = 31000
+	main.fight.points[0] = 91000
 	await _step(45)
 	for drawn: bool in [true, false]:
 		main._set_look(drawn)

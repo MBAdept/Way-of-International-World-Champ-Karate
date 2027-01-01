@@ -54,8 +54,23 @@ STEUERUNG
   Akrobatik macht Salti, Flick-Flack und den Ausweichschlag nach hinten.
   Weitere Tasten stehen im Spiel am unteren Bildrand.
 
-  Zum Testen: Bild auf / Bild ab springt zum nächsten oder vorigen Level.
-  Taste O lässt nach jedem entschiedenen Kampf einen Streich folgen.
+
+ZU ZWEIT
+
+  Im Titelscreen "Spieler: 2" wählen, dann eines der vier Spiele und für jeden
+  eine Figur. Spieler 1 kämpft in Weiß, Spieler 2 in Rot.
+
+                      Spieler 1                     Spieler 2
+  Richtung            W A S D                       Pfeiltasten
+  Feuer               F oder Strg links             Strg rechts oder Punkt
+  Akrobatik           G oder Umschalt links         Umschalt rechts oder Minus
+  Pad                 das erste, A und B            das zweite, A und B
+
+
+ZUM TESTEN
+
+  In den Leveln: Bild auf / Bild ab springt zum nächsten oder vorigen Level.
+  Taste O lässt dort nach jedem entschiedenen Kampf einen Streich folgen.
 
 
 SPIELSTÄNDE

@@ -35,6 +35,10 @@ var live := false
 var tame := false
 ## the computer controls the player as well (demo)
 var auto_player := false
+## how many of them have a player of their own, the first ones; the rest is the computer
+var humans := 1
+## voice of the player's figure (data/sounds.json)
+var voice := "hero"
 ## everything per fighter: 0 = player, then the opponents
 var fighters: Array[Karateka] = []
 var points: Array[int] = [0, 0]
@@ -98,18 +102,21 @@ func set_motion(variant: String) -> void:
 	reach.merge(HitTest.reach_table(player, techniques))
 
 
-## Who fights: entries of data/opponents.json (colour, look and behaviour), from left
-## to right. brain: behaviour that replaces the one of the entries.
+## Who fights: entries of data/opponents.json (colour, look and behaviour) or such an
+## entry itself, from left to right. An opponent with the head the player has chosen
+## gets the one of the player's own figure. brain: behaviour that replaces the one of the entries.
 func set_opponents(ids: Array, brain := {}) -> void:
 	assert(ids.size() < _all.size())
 	fighters = _all.slice(0, ids.size() + 1)
 	brains = _all_brains.slice(0, fighters.size())
 	profiles.clear()
 	for i in ids.size():
-		var profile: Dictionary = _book[ids[i]]
+		var profile: Dictionary = ids[i] if ids[i] is Dictionary else _book[ids[i]]
 		profiles.append(profile)
 		var c: Array = profile["gi"]
-		fighters[i + 1].look = profile.get("look", {})
+		var head: Dictionary = profile.get("look", {})
+		var twin: bool = i + 1 >= humans and player.look.get("face", "") == head.get("face", "-")
+		fighters[i + 1].look = {} if twin else head
 		fighters[i + 1].gi = Color(c[0], c[1], c[2])
 		brains[i + 1].setup((profile["brain"] as Dictionary).merged(brain, true))
 	for i in fighters.size():
@@ -118,11 +125,17 @@ func set_opponents(ids: Array, brain := {}) -> void:
 	_show()
 
 
+## Entry of data/opponents.json.
+func entry(id: String) -> Dictionary:
+	return _book[id]
+
+
 func set_active(on: bool) -> void:
 	active = on
 	live = false
 	tame = false
 	auto_player = false
+	humans = 1
 	_show()
 
 
@@ -233,7 +246,7 @@ func _process(delta: float) -> void:
 		return
 	if tame:
 		return
-	for i in range(0 if auto_player else 1, fighters.size()):
+	for i in range(0 if auto_player else humans, fighters.size()):
 		brains[i].think(delta * fighters[i].time_scale)
 
 

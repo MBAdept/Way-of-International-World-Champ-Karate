@@ -8,6 +8,11 @@ static var path := "user://settings.cfg"
 static var fullscreen := false
 static var music := true
 static var shake := true
+## the chosen figures of both players (data/fighters.json)
+static var figures: Array = ["naoki", "minji"]
+## 1 or 2 players, and which match they play (data/versus.json). Not kept in the file.
+static var players := 1
+static var contest := "points"
 
 static var _open := false
 
@@ -21,6 +26,8 @@ static func open() -> void:
 		fullscreen = bool(file.get_value("game", "fullscreen", fullscreen))
 		music = bool(file.get_value("game", "music", music))
 		shake = bool(file.get_value("game", "shake", shake))
+		for i in figures.size():
+			figures[i] = str(file.get_value("game", "figure_%d" % (i + 1), figures[i]))
 	elif OS.get_environment("SteamDeck") == "1":
 		fullscreen = true      # the first start on a Steam Deck
 
@@ -32,6 +39,8 @@ static func save() -> void:
 	file.set_value("game", "fullscreen", fullscreen)
 	file.set_value("game", "music", music)
 	file.set_value("game", "shake", shake)
+	for i in figures.size():
+		file.set_value("game", "figure_%d" % (i + 1), figures[i])
 	file.save(path)
 
 

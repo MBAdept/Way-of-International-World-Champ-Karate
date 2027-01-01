@@ -22,15 +22,9 @@ extends Node2D
 
 const MOVES_PATH := "res://data/moves.json"
 const TITLE := "res://scenes/title.tscn"
-## a direction has to be held this long before a move *without* fire starts,
-## so that diagonals and direction + fire can be entered cleanly
-const INPUT_SETTLE := 0.07
-## Two buttons: if the button is down before the direction, a straight direction
-## may take this long to become a diagonal. Everything else starts at once.
-const DIAGONAL_SETTLE := 0.04
-## On the way from one lower corner to the other the stick comes through the
-## middle. Only if it stays there for so long, the middle is meant.
-const STICK_PASSING := 0.15
+## Two players share the keyboard: of the other keys only these do something, the
+## letters between their hands are too easily hit.
+const MATCH_KEYS := ["kk_list", "kk_music", "kk_fullscreen", "kk_title"]
 ## how long the demo keeps a punch or kick in its hit pose
 const DEMO_HOLD := 0.4
 const HOME_X := 1280.0
@@ -48,9 +42,10 @@ const SOLO_MAX_X := 1780.0
 @onready var hud: Control = $HudLayer/Hud
 @onready var markers: Node2D = $Markers
 
-## "levels", "free", "solo" or "timing"
+## "levels", "free", "solo", "timing" or "match" (two players)
 var play := "levels"
 var drill := TimingDrill.new()
+var versus := Versus.new()
 var sounds := Sounds.new()
 var grading := Grading.new()
 var page := ScorePage.new()
@@ -68,27 +63,25 @@ var call_out: Dictionary = {}
 ## short message about a setting that has just been changed: {text, left}
 var note: Dictionary = {}
 
-## stick and button ("", "fire" or "acro"): last frame, and those that started the
-## running technique
-var _last_input: Array = [Vector2i.ZERO, ""]
-var _held_input: Array = [Vector2i.ZERO, ""]
-var _stable := 0.0             # seconds since the last change
-var _button_first := false     # that change was the stick's, with the button already down
-var _newest := "fire"          # the button that was pressed last
+## the player's hand on his fighter; in a match there is another one
+var pilot: Pilot
+var pilots: Array[Pilot] = []
 var _demo_list: Array = []
 var _demo_wait := 0.0
 var _demo_round := 0
 var _demo_hold := 0.0
 var _demo_turns := 0
 var _popup_done := false
-var _current: Dictionary = {}
 
 
 func _ready() -> void:
 	Controls.register()
+	Input.joy_connection_changed.connect(_on_pad)
 	stage.music.muted = not Settings.music
 	campaign.referee.prank.running.connect(stage.music.hush)
 	moves = JSON.parse_string(FileAccess.get_file_as_string(MOVES_PATH))
+	pilot = Pilot.new(fighter)
+	pilots = [pilot]
 	_select_set(set_id)
 	fighter.move_started.connect(_on_move_started)
 	fighter.move_finished.connect(_on_move_finished)
@@ -96,6 +89,11 @@ func _ready() -> void:
 	fight.setup(moves)
 	fight.scored.connect(_on_scored)
 	add_child(drill)
+	versus.fight = fight
+	versus.referee = campaign.referee
+	versus.stage = stage
+	versus.campaign = campaign
+	add_child(versus)
 	add_child(sounds)
 	var all: Array[Karateka] = [fighter, opponent, opponent_2]
 	sounds.setup(fight, all)
@@ -128,6 +126,16 @@ func _ready() -> void:
 			play = "timing"
 			if "=" in arg:
 				drill.plan = Array(arg.get_slice("=", 1).split(",")).map(func(v: String) -> int: return int(v))
+	for arg in args:
+		if arg.begins_with("--figure="):
+			Settings.figures[0] = arg.get_slice("=", 1)
+		elif arg.begins_with("--figure2="):
+			Settings.figures[1] = arg.get_slice("=", 1)
+		elif arg.begins_with("--match="):
+			Settings.players = 2
+			Settings.contest = arg.get_slice("=", 1)
+	if Settings.players == 2:
+		play = "match"
 	if args.has("--solo") or args.has("--demo"):
 		play = "solo"
 	elif args.has("--free"):
@@ -146,11 +154,20 @@ func set_play(id: String, level := 0) -> void:
 	demo = false
 	show_list = id == "solo"
 	call_out = {}
-	_current = {}
+	pilot.current = {}
 	campaign.stop()
 	drill.stop()
+	versus.stop()
 	fight.set_active(id != "solo")
+	pilots = [pilot]
+	pilot.prefix = "kk"
+	_wear_figure()
 	match id:
+		"match":
+			pilot.prefix = "p1"
+			pilots.append(Pilot.new(opponent, "p2"))
+			_select_set("two")
+			versus.begin(Settings.contest)
 		"levels":
 			campaign.here = ""
 			campaign.go(level)
@@ -168,6 +185,13 @@ func set_play(id: String, level := 0) -> void:
 			fighter.min_x = SOLO_MIN_X
 			fighter.max_x = SOLO_MAX_X
 			fighter.reset_to(HOME_X, 1)
+
+
+## The player's figure is the one he has chosen.
+func _wear_figure() -> void:
+	fighter.look = Roster.look(Settings.figures[0])
+	fight.voice = Roster.voice(Settings.figures[0])
+	journey.look = fighter.look
 
 
 ## Dust in front of the fighters and behind them, and the picture shakes.
@@ -201,53 +225,39 @@ func _set_look(drawn: bool) -> void:
 
 
 # ---------------------------------------------------------------- input ----
+func _on_pad(_pad: int, _there: bool) -> void:
+	Controls.share_pads()
+
+
 func stick() -> Vector2i:
-	return Vector2i(
-		int(Input.is_action_pressed("kk_right")) - int(Input.is_action_pressed("kk_left")),
-		int(Input.is_action_pressed("kk_down")) - int(Input.is_action_pressed("kk_up")))
+	return pilot.stick()
 
 
 func has_acro() -> bool:
 	return moves["sets"][set_id].has("take")
 
 
-## The button that counts: "", "fire" or "acro". If both are down, the later one.
 func button() -> String:
-	var fire := Input.is_action_pressed("kk_fire")
-	var acro := has_acro() and Input.is_action_pressed("kk_acro")
-	if fire and acro:
-		return _newest
-	return "fire" if fire else ("acro" if acro else "")
+	return pilot.button()
 
 
-## Stick + button -> key of data/moves.json, relative to where the fighter looks.
-## Where there is nothing for the second button, it does not matter.
 func input_key(looks: int) -> String:
-	var s := stick()
-	var fwd := s.x * looks
-	var dir := ""
-	if s.y < 0:
-		dir = "up"
-	elif s.y > 0:
-		dir = "down"
-	if fwd != 0:
-		dir = ("" if dir == "" else dir + "_") + ("forward" if fwd > 0 else "back")
-	match button():
-		"fire":
-			return "fire" if dir == "" else dir + "+fire"
-		"acro" when table.has(dir + "+acro"):
-			return dir + "+acro"
-	return dir
+	return pilot.input_key(looks)
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if journey.waiting():
 		if event.is_action_pressed("kk_fire") or event.is_action_pressed("kk_enter"):
 			journey.fire()
+	elif play == "match":
+		if Controls.is_fire(event) or event.is_action_pressed("kk_enter"):
+			versus.fire()
 	elif event.is_action_pressed("kk_fire") and play == "levels":
 		campaign.fire()
 	var key := event as InputEventKey
-	if key != null and key.pressed and not key.echo and play != "levels":
+	if play == "match" and not MATCH_KEYS.any(func(a: String) -> bool: return event.is_action_pressed(a)):
+		return
+	if key != null and key.pressed and not key.echo and play not in ["levels", "match"]:
 		var n := int(key.physical_keycode) - KEY_1
 		if n >= 0 and n < (moves["reactions"] as Array).size():
 			_hit(moves["reactions"][n])
@@ -310,7 +320,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_tree().change_scene_to_file(TITLE)
 	elif event.is_action_pressed("kk_demo") and fight.active:
 		fight.auto_player = not fight.auto_player
-		_current = {}
+		pilot.current = {}
 		fighter.hold = false
 		fighter.walk(0)
 	elif event.is_action_pressed("kk_demo"):
@@ -332,6 +342,14 @@ func _select_set(id: String) -> void:
 	for key: String in s.get("take", {}):
 		var from: Array = s["take"][key]
 		table[key] = moves["sets"][from[0]]["moves"][from[1]]
+	for p in pilots:
+		_teach(p)
+
+
+func _teach(p: Pilot) -> void:
+	p.table = table
+	p.links = moves["linked"]
+	p.acro = has_acro()
 
 
 func _note(text: String) -> void:
@@ -377,98 +395,24 @@ func _process(delta: float) -> void:
 	if demo:
 		_demo_step(delta)
 		return
-	for b: String in ["fire", "acro"]:
-		if Input.is_action_just_pressed("kk_" + b):
-			_newest = b
-	var input := [stick(), button()]
-	if input != _last_input:
-		_button_first = input[1] != "" and input[1] == _last_input[1]
-		_last_input = input
-		_stable = 0.0
-	else:
-		_stable += delta
-	if fighter.busy:
-		# a punch, kick or headbutt stays out as long as its input is held
-		if input == _held_input:
-			fighter.hold = input != [Vector2i.ZERO, ""]
-			return
-		var turning: bool = input[1] == "fire" and _held_input[1] == "fire" and _can_link()
-		fighter.hold = turning and _stable < STICK_PASSING
-		if _stable >= (STICK_PASSING if turning and input[0].x == 0 else INPUT_SETTLE):
-			_change_technique()
-		return
-	var key := input_key(fighter.facing)
-	if key == "" or key == "fire":
-		fighter.walk(0)
-		return
-	if "+" in key:
-		if has_acro() and _button_first and input[0].x * input[0].y == 0 and _stable < DIAGONAL_SETTLE:
-			return
-	elif _stable < INPUT_SETTLE:
-		return
-	_execute(key)
-
-
-## The input has changed: from the end pose straight into the technique that
-## belongs to the new one. Without a technique, or if it is a jump, the fighter
-## goes back to the stance first.
-func _change_technique() -> void:
-	if not fighter.can_change():
-		return
-	var key := input_key(fighter.looks())
-	var mv := _linked(key)
-	if not mv.is_empty():
-		key = _current.get("key", "")      # stays the same technique in the list
-	else:
-		mv = table.get(key, {})
-	if fighter.change_to(StringName(mv.get("anim", ""))):
-		_current = mv.duplicate()
-		_current["key"] = key
-		_held_input = _last_input
-
-
-## Technique that this input leads to only from the one that is being held.
-func _linked(key: String) -> Dictionary:
-	for mv: Dictionary in moves["linked"]:
-		if mv["key"] == key and String(fighter.current) in mv["from"]:
-			return mv
-	return {}
-
-
-func _can_link() -> bool:
-	return moves["linked"].any(func(mv: Dictionary) -> bool: return String(fighter.current) in mv["from"])
-
-
-func _execute(key: String) -> void:
-	var mv: Dictionary = table.get(key, {})
-	var anim: String = mv.get("anim", "")
-	if anim == "walk_forward":
-		fighter.walk(1)
-	elif anim == "walk_backward":
-		fighter.walk(-1)
-	elif anim != "":
-		_current = mv.duplicate()
-		_current["key"] = key
-		_held_input = _last_input
-		fighter.play_move(anim)
-	else:
-		fighter.walk(0)
+	for p in pilots:
+		p.step(delta)
 
 
 ## Number keys and demo: be hit without an opponent.
 func _hit(reaction: Dictionary) -> void:
 	if fighter.take_hit(StringName(reaction["anim"])):
 		# in the air a stagger turns into a fall: show what is really played
-		_current = _reaction(String(fighter.current)).duplicate()
+		pilot.current = _reaction(String(fighter.current)).duplicate()
 
 
 func current_move() -> Dictionary:
-	return _current if fighter.busy else {}
+	return pilot.current if fighter.busy else {}
 
 
 func current_key() -> String:
 	if fighter.busy:
-		return _current.get("key", "")
+		return pilot.current.get("key", "")
 	if fighter.walking > 0:
 		return "forward"
 	if fighter.walking < 0:
@@ -508,7 +452,7 @@ func _on_scored(who: int, score: int, full: bool, technique: Dictionary, at: Vec
 ## Training: floating score values at the striking limb show where and when the
 ## move would score.
 func _score_popup() -> void:
-	var mv := _current
+	var mv := pilot.current
 	if not (mv.has("half") or mv.has("full")):
 		return
 	var pts := fighter.strike_points()
@@ -574,9 +518,9 @@ func _demo_step(delta: float) -> void:
 			if _demo_hold <= 0.0 and _demo_turns > 0:
 				_demo_turns -= 1
 				_demo_hold = DEMO_HOLD
-				_current = _linked("down_back+fire").duplicate()
-				_current["key"] = "down_forward+fire"
-				fighter.change_to(StringName(_current["anim"]))
+				pilot.current = pilot.linked("down_back+fire").duplicate()
+				pilot.current["key"] = "down_forward+fire"
+				fighter.change_to(StringName(pilot.current["anim"]))
 		fighter.hold = _demo_hold > 0.0
 		return
 	_demo_wait -= delta
@@ -612,7 +556,7 @@ func _demo_step(delta: float) -> void:
 	var off := fighter.position.x - HOME_X
 	var target := off + fighter.facing * dx
 	if absf(target) > 330.0 and absf(target) > absf(off):
-		_execute("up_back")
+		pilot.execute("up_back")
 		_demo_wait = 0.3
 		return
 	_demo_list.pop_front()
@@ -622,7 +566,7 @@ func _demo_step(delta: float) -> void:
 		return
 	_demo_hold = DEMO_HOLD
 	_demo_turns = 2 if anim == "high_kick" else 0
-	_execute(key)
+	pilot.execute(key)
 	_demo_wait = 1.0 if anim.begins_with("walk") else 0.45
 
 
@@ -658,7 +602,7 @@ func _run_shots(dir: String) -> void:
 			if shot[3].begins_with("hit:"):
 				_hit(_reaction(shot[3].trim_prefix("hit:")))
 			else:
-				_execute(shot[3])
+				pilot.execute(shot[3])
 			while fighter.busy and (fighter.current != StringName(shot[0]) or fighter.sprite.frame < int(shot[1])):
 				await get_tree().process_frame
 			fighter.time_scale = 0.0

@@ -73,8 +73,8 @@ func _process(delta: float) -> void:
 				_calls.pop_front()
 				if not _calls.is_empty():
 					_enter(Phase.CALL)
-				elif maxf(tally[0], tally[1]) >= float(cfg["win_at"]) - 0.001:
-					winner = _better()
+				elif _decided() >= 0 or maxf(tally[0], tally[1]) >= float(cfg["win_at"]) - 0.001:
+					winner = _decided() if _decided() >= 0 else _better()
 					_enter(_verdict())
 				else:
 					_enter(Phase.BACK)
@@ -95,10 +95,14 @@ func _process(delta: float) -> void:
 				_enter(Phase.RESULT)
 		Phase.RESULT:
 			if _done("result"):
-				if winner == 2:
+				if winner == 2 and versus != null:
+					_enter(Phase.OVER)
+					finished.emit(false)
+				elif winner == 2:
 					_enter(Phase.BACK)
 				else:
-					_enter(Phase.BONUS if seconds() > 0 else _exit())
+					var bonus: bool = seconds() > 0 and cfg["bonus_per_second"] > 0 and _decided() < 0
+					_enter(Phase.BONUS if bonus else _exit())
 		Phase.BONUS:
 			if _done("bonus"):
 				_enter(_exit())
@@ -140,6 +144,8 @@ func _enter(next: Phase) -> void:
 			else:
 				banner = {"title": texts["winner"] % names[winner], "text": "%s : %s" % [count(tally[winner]), count(tally[1 - winner])],
 						"note": note, "who": winner}
+				if versus != null:
+					_add_match()
 				if not pranked:
 					_point(winner, true)
 		Phase.BONUS:
@@ -147,6 +153,17 @@ func _enter(next: Phase) -> void:
 			fight.points[winner] += bonus
 			banner = {"title": "+%d" % bonus, "text": texts["bonus"] % [seconds(), int(cfg["bonus_per_second"])],
 					"note": texts["winner"] % names[winner], "who": winner}
+
+
+## Two players: the referee also says how the match stands.
+func _add_match() -> void:
+	var texts: Dictionary = cfg["texts"]
+	if _decided() >= 0:
+		banner["title"] = texts["match"].format({"winner": names[winner]})
+		banner["text"] = versus.standing(winner)
+	else:
+		banner["title"] = texts["round"].format({"first": names[winner]})
+		banner["text"] += "   ·   Gesamt %s" % versus.standing(winner)
 
 
 func _point(who: int, full: bool) -> void:

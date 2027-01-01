@@ -49,9 +49,28 @@ func _ready() -> void:
 ## All values of a level: those of its mode, overridden by its own.
 func level(i: int) -> Dictionary:
 	var own: Dictionary = levels[i]
-	var cfg: Dictionary = (_data["modes"][own.get("mode", _data["default_mode"])] as Dictionary).duplicate(true)
+	var cfg := rules(own.get("mode", _data["default_mode"]))
 	cfg.merge(own, true)
 	return cfg
+
+
+## The values of a mode, before a level changes any of them.
+func rules(name_of_mode: String) -> Dictionary:
+	return (_data["modes"][name_of_mode] as Dictionary).duplicate(true)
+
+
+## How the computer fights in a melee: 0 = like in the first level with two
+## opponents, then harder and harder up to the last of them.
+func brain(step: int) -> Dictionary:
+	return _melees()[mini(step, brains() - 1)]["brain"]
+
+
+func brains() -> int:
+	return _melees().size()
+
+
+func _melees() -> Array:
+	return levels.filter(func(l: Dictionary) -> bool: return l.get("mode", "") == "melee")
 
 
 func place(i: int) -> String:

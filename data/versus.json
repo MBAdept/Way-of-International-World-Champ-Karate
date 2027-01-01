@@ -1,0 +1,21 @@
+{
+ "_comment": "Spiele für 2 Spieler, in der Reihenfolge der Auswahl. Gekämpft wird in Runden nach den Regeln eines Modus aus levels.json (mode), jede an einem anderen Platz der Level-Liste; was ein Spieler gesammelt hat, nimmt er in die nächste Runde mit. count = was zählt: points = Punkte (halber und voller Treffer), score = Scorepunkte, last = wer zuerst allein Letzter ist, verliert. goal = damit ist das Spiel gewonnen, auch mitten in einer Runde. short = kleine Zeile unter der Tafel. second = Farbe und Name des zweiten Spielers, rivals = Gegner aus opponents.json, von denen einer das ganze Spiel über mitkämpft (Farben, die Weiß und Rot nicht ähneln), texts ersetzen die der Modi.",
+ "second": {"name": "Rot", "gi": [0.74, 0.09, 0.09], "brain": {"pause": [0.3, 0.75], "nerve": 0.55, "caution": 0.35, "flip": 0.25}},
+ "rivals": ["gruen", "gold", "blau", "tuerkis", "oliv", "schwarz", "violett", "nachtblau"],
+ "texts": {
+  "again": "Weiter in der nächsten Runde",
+  "match": "{winner} gewinnt das Spiel!",
+  "round": "{first} gewinnt die Runde.",
+  "shared": "{first} und {second} sind gleichauf.",
+  "level": "Alle drei sind gleichauf.",
+  "stays": "{last} ist Letzter. Weiter geht es!",
+  "nobody": "Niemand ist allein Letzter. Weiter geht es!",
+  "loses": "{last} ist Letzter und verliert."
+ },
+ "kinds": [
+  {"id": "points", "name": "12 Punkte", "who": "1 gegen 1", "text": "Wer zuerst 12 Punkte hat, gewinnt.", "mode": "duel", "count": "points", "goal": 12, "round": {"bonus_per_second": 0}},
+  {"id": "score", "name": "50.000 Score", "who": "1 gegen 1", "text": "Wer zuerst 50.000 Scorepunkte hat, gewinnt.", "mode": "duel", "count": "score", "goal": 50000, "round": {}},
+  {"id": "last", "name": "Bloß nicht Letzter", "who": "1 gegen 1 gegen Computer", "text": "Wer als Erster Letzter wird, verliert.", "mode": "melee", "count": "last", "goal": 0, "round": {}},
+  {"id": "race", "name": "100.000 Score", "who": "1 gegen 1 gegen Computer", "text": "Wer zuerst 100.000 Scorepunkte hat, gewinnt.", "mode": "melee", "count": "score", "goal": 100000, "round": {}}
+ ]
+}

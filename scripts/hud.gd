@@ -52,6 +52,8 @@ func _draw() -> void:
 	var fighter: Karateka = main.fighter
 	if main.play == "levels":
 		_draw_level()
+	elif main.play == "match":
+		_draw_match()
 	elif main.play == "free":
 		_draw_fight()
 	elif main.play == "timing":
@@ -60,7 +62,8 @@ func _draw() -> void:
 		_draw_title(fighter)
 	if main.show_list:
 		_draw_list(fighter)
-		_draw_stick()
+		if main.play != "match":
+			_draw_stick()
 	if not main.fight.active:
 		_draw_current()
 	if not main.note.is_empty():
@@ -84,8 +87,9 @@ func _draw_list(fighter: Karateka) -> void:
 	draw_rect(panel, COL_PANEL)
 	draw_rect(panel, Color(1, 1, 1, 0.10), false, 2.0)
 	_text(panel.position + Vector2(18, 38), main.set_label(), 28, COL_HOT)
-	_text(panel.position + Vector2(panel.size.x - 18 - 300, 36), "Tab: bisherige Steuerung" if main.set_id == "two" else "Tab: wechseln", 20, COL_DIM,
-			HORIZONTAL_ALIGNMENT_RIGHT, 300)
+	if main.play != "match":
+		_text(panel.position + Vector2(panel.size.x - 18 - 300, 36), "Tab: bisherige Steuerung" if main.set_id == "two" else "Tab: wechseln", 20, COL_DIM,
+				HORIZONTAL_ALIGNMENT_RIGHT, 300)
 	var active: String = main.current_key()
 	var y := panel.position.y + 58.0
 	for key: String in order:
@@ -168,6 +172,8 @@ func _draw_help() -> void:
 		help = help.replace("Strg: Feuer", "Strg: Feuer   Umschalt: Akrobatik")
 	if main.play == "timing":
 		help = "Hoch + Feuer: Sprungtritt   B: neue / bisherige Bewegung   N: neuer / bisheriger Startabstand   T: Zeitlupe   H: Trefferzonen   R: von vorn   U: zurück zum freien Kampf"
+	if main.play == "match":
+		help = "Weiß: W A S D, F Feuer, G Akrobatik   Rot: Pfeile, Strg rechts Feuer, Umschalt rechts Akrobatik   L: Techniktafel   M: Musik   F11: Vollbild   Esc: Titel"
 	if main.demo or main.fight.auto_player:
 		help = "DEMO läuft – P beendet"
 	var letters := 19
@@ -188,7 +194,7 @@ func _draw_fight() -> void:
 	var size := get_size()
 	var names := ["Spieler" if not main.fight.auto_player else "Spieler (Computer)", main.fight.profiles[0]["name"]]
 	for i in 2:
-		_board(i, names[i], main.fight.points[i])
+		_board(i, names[i], str(main.fight.points[i]))
 	var c: Dictionary = main.call_out
 	if not c.is_empty():
 		var fade := clampf(c["left"] / 0.3, 0.0, 1.0)
@@ -245,7 +251,7 @@ func _gi(who: int) -> Color:
 
 ## Name and score of a fighter, player on the left, the opponents on the right
 ## in the order in which they start. Returns the panel.
-func _board(who: int, title: String, score: int) -> Rect2:
+func _board(who: int, title: String, score: String) -> Rect2:
 	var w := 420.0 if main.fight.fighters.size() < 3 else 400.0
 	var from_right: int = main.fight.fighters.size() - 1 - who
 	var box := Rect2(30.0 if who == 0 else get_size().x - 30.0 - w - from_right * (w + 20.0), 26.0, w, 104.0)
@@ -254,8 +260,8 @@ func _board(who: int, title: String, score: int) -> Rect2:
 	draw_rect(Rect2(box.position.x if who == 0 else box.end.x - 10.0, box.position.y, 10.0, box.size.y), _gi(who))
 	var align := HORIZONTAL_ALIGNMENT_LEFT if who == 0 else HORIZONTAL_ALIGNMENT_RIGHT
 	_text(box.position + Vector2(26, 36), title, 24, COL_DIM, align, w - 52)
-	_text(box.position + Vector2(26, 86), str(score), 46, COL_TEXT, align, w - 52)
-	if who == 0:
+	_text(box.position + Vector2(26, 86), score, 46, COL_TEXT, align, w - 52)
+	if who == 0 and main.play != "match":
 		_draw_rank(box)
 	return box
 
@@ -305,29 +311,95 @@ func _draw_level() -> void:
 		var title := mode.names[who]
 		if who == 0 and main.fight.auto_player:
 			title += " (Computer)"
-		var box := _board(who, title, camp.score() if who == 0 else main.fight.points[who])
-		var need := ceili(maxf(float(mode.cfg.get("win_at", 0.0)), mode.tally[who]))
-		var r := 17.0 if need < 4 else 11.0
-		var in_row := need if need < 9 else ceili(need / 2.0)      # many points: two rows
-		var top := 68.0 if in_row == need else 42.0
-		for k in need:
-			var dx := r * 2.0 + r * 2.6 * (in_row - 1 - k % in_row)
-			var c := Vector2(box.end.x - dx if who == 0 else box.position.x + dx, box.position.y + top + (k / in_row) * 32.0)
-			_pip(c, clampf(mode.tally[who] - k, 0.0, 1.0), r, COL_FIRE if mode.is_full(who) and who > 0 else COL_HOT)
+		var box := _board(who, title, str(camp.score() if who == 0 else main.fight.points[who]))
+		_draw_pips(box, who, mode)
 		if mode.loss.get("who", -1) == who:
 			_draw_loss(box, mode.loss)
-	var clock := Rect2(size.x * 0.5 - 90.0, 26.0, 180.0, 104.0)
-	draw_rect(clock, COL_PANEL)
-	draw_rect(clock, Color(1, 1, 1, 0.10), false, 2.0)
-	var left := mode.seconds()
-	_text(clock.position + Vector2(0, 32), "Level %d / %d" % [camp.index + 1, camp.levels.size()], 22, COL_DIM, HORIZONTAL_ALIGNMENT_CENTER, clock.size.x)
-	_text(clock.position + Vector2(0, 90), str(left), 58, COL_FIRE if left <= 5 else COL_TEXT, HORIZONTAL_ALIGNMENT_CENTER, clock.size.x)
+	_draw_clock("Level %d / %d" % [camp.index + 1, camp.levels.size()], mode.seconds())
 	if camp.state == Campaign.State.LOST:
 		_announce({"title": "Level %d verloren" % (camp.index + 1), "text": _result(camp.score()), "note": "Feuer: Highscores" if camp.back_to_start() else "Feuer: noch einmal", "who": 1 if mode.names.size() == 2 else -1})
 	elif camp.state == Campaign.State.DONE:
 		_announce({"title": "Alle %d Level geschafft" % camp.levels.size(), "text": _result(camp.score()), "note": "Feuer: Highscores", "who": 0})
 	elif not mode.banner.is_empty():
 		_announce(mode.banner)
+
+
+## The points that count for winning the level or the round, in the board.
+func _draw_pips(box: Rect2, who: int, mode: GameMode) -> void:
+	var need := ceili(maxf(float(mode.cfg.get("win_at", 0.0)), mode.tally[who]))
+	var r := 17.0 if need < 4 else 11.0
+	var in_row := need if need < 9 else ceili(need / 2.0)      # many points: two rows
+	var top := 68.0 if in_row == need else 42.0
+	for k in need:
+		var dx := r * 2.0 + r * 2.6 * (in_row - 1 - k % in_row)
+		var c := Vector2(box.end.x - dx if who == 0 else box.position.x + dx, box.position.y + top + (k / in_row) * 32.0)
+		_pip(c, clampf(mode.tally[who] - k, 0.0, 1.0), r, COL_FIRE if mode.is_full(who) and who > 0 else COL_HOT)
+
+
+func _draw_clock(title: String, left: int) -> void:
+	var clock := Rect2(get_size().x * 0.5 - 90.0, 26.0, 180.0, 104.0)
+	draw_rect(clock, COL_PANEL)
+	draw_rect(clock, Color(1, 1, 1, 0.10), false, 2.0)
+	_text(clock.position + Vector2(0, 32), title, 22, COL_DIM, HORIZONTAL_ALIGNMENT_CENTER, clock.size.x)
+	_text(clock.position + Vector2(0, 90), str(left), 58, COL_FIRE if left <= 5 else COL_TEXT, HORIZONTAL_ALIGNMENT_CENTER, clock.size.x)
+
+
+## Match between two players: the boards show what has been collected since the
+## first round, the strip below how far it is to the goal.
+func _draw_match() -> void:
+	var v: Versus = main.versus
+	var mode := v.mode
+	if mode == null:
+		return
+	if mode.veil > 0.0:
+		draw_rect(Rect2(Vector2.ZERO, get_size()), Color(0.03, 0.03, 0.05, mode.veil))
+	for who in mode.names.size():
+		var title := "%s · %s" % [mode.names[who], Roster.figure(Settings.figures[who])["name"] if who < main.fight.humans else "Computer"]
+		var shown := ""
+		match v.rule["count"]:
+			"points": shown = GameMode.count(v.sum_points(who))
+			"score": shown = Versus.number_text(v.sum_score(who))
+			"last": shown = Versus.number_text(main.fight.points[who])
+		var box := _board(who, title, shown)
+		_draw_pips(box, who, mode)
+		_draw_goal(box, who, v)
+	_draw_clock("Runde %d" % v.number, mode.seconds())
+	if v.state == Versus.State.DONE:
+		var rounds := "nach %d Runden" % v.number if v.number > 1 else "in der ersten Runde"
+		var text: String = "%s %s" % [v.standing(v.winner), rounds]
+		if v.rule["count"] == "last":
+			text = "%s war %s Letzter" % [mode.names[1 - v.winner], rounds]
+		_announce({"title": v.texts["match"].format({"winner": mode.names[v.winner]}), "text": text,
+				"note": "Feuer: Revanche · Esc: Titel", "who": v.winner}, 196.0)
+	elif not mode.banner.is_empty():
+		_announce(mode.banner, 196.0)
+
+
+## Under a board in a match: a bar up to the goal, or his place in this round.
+func _draw_goal(board: Rect2, who: int, v: Versus) -> void:
+	var box := Rect2(board.position.x, board.end.y, board.size.x, 44.0)
+	draw_rect(box, COL_PANEL)
+	var goal: float = v.rule["goal"]
+	if goal <= 0.0:
+		var ahead := 0
+		var level := 0
+		for i in v.mode.names.size():
+			if i != who:
+				var c := v.mode._compare(who, i)
+				ahead += int(c < 0)
+				level += int(c == 0)
+		var said: String = "gleichauf" if level > 0 else ["Erster", "Zweiter", "Letzter!"][ahead]
+		_text(box.position + Vector2(0, 30), said, 24, COL_FIRE if ahead == 2 else (COL_HOT if ahead == 0 and level == 0 else COL_DIM),
+				HORIZONTAL_ALIGNMENT_CENTER, box.size.x)
+		return
+	var done := clampf(v.value(who) / goal, 0.0, 1.0)
+	var bar := Rect2(box.position + Vector2(18, 10), Vector2(box.size.x - 36, 24))
+	draw_rect(bar, Color(0, 0, 0, 0.45))
+	draw_rect(Rect2(bar.position, Vector2(bar.size.x * done, bar.size.y)), Color(COL_HOT, 0.75))
+	draw_rect(bar, Color(1, 1, 1, 0.35), false, 2.0)
+	var score: bool = v.rule["count"] == "score"
+	var left := "noch %s" % (Versus.number_text(int(goal - v.value(who))) if score else GameMode.count(goal - v.value(who)))
+	_text(bar.position + Vector2(0, 20), left if done < 1.0 else "geschafft!", 19, COL_TEXT, HORIZONTAL_ALIGNMENT_CENTER, bar.size.x)
 
 
 func _result(score: int) -> String:
@@ -361,9 +433,9 @@ func _pip(c: Vector2, value: float, r: float, color := COL_HOT) -> void:
 
 ## Paper strip with what the referee calls out, edged in the colour of the
 ## fighter, or of the two he has named.
-func _announce(b: Dictionary) -> void:
+func _announce(b: Dictionary, top := 158.0) -> void:
 	var w := 860.0
-	var box := Rect2(get_size().x * 0.5 - w * 0.5, 158.0, w, 178.0)
+	var box := Rect2(get_size().x * 0.5 - w * 0.5, top, w, 178.0)
 	draw_rect(Rect2(box.position + Vector2(6, 8), box.size), Color(0, 0, 0, 0.35))
 	draw_rect(box, COL_PAPER)
 	draw_rect(box.grow(-7.0), Color(COL_INK, 0.35), false, 2.0)

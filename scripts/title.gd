@@ -3,7 +3,8 @@ extends Node2D
 ## Title screen: a sunset at the sea, the name of the game, the menu, and the
 ## fighters, who come along the beach one after the other.
 ##
-## Arrows / WASD / pad / mouse choose, fire or Enter starts the game. With
+## Arrows / WASD / pad / mouse choose, fire or Enter goes on to the choice of the
+## figures (select_page.gd), and then the game starts. With
 ## arguments for the game on the command line (see main.gd) it is skipped.
 
 const GAME := "res://scenes/main.tscn"
@@ -26,9 +27,9 @@ const COL_DIM := Color(0.90, 0.87, 0.88)
 const COL_HOT := Color(1.0, 0.84, 0.38)
 const COL_EDGE := Color(0.07, 0.03, 0.08, 0.80)
 const COL_PANEL := Color(0.07, 0.035, 0.09, 0.40)
-## [name, choices, choices that do not exist yet]
-const ROWS := [["Spieler", ["1", "2"], [1]], ["Anzeige", ["Fenster", "Vollbild"], []], ["Musik", ["An", "Aus"], []],
-		["Highscores", [], []], ["Spiel starten", [], []], ["Beenden", [], []]]
+## [name, choices]
+const ROWS := [["Spieler", ["1", "2"]], ["Anzeige", ["Fenster", "Vollbild"]], ["Musik", ["An", "Aus"]],
+		["Highscores", []], ["Spiel starten", []], ["Beenden", []]]
 const SCORES := 3
 const START := 4
 const QUIT := 5
@@ -50,22 +51,23 @@ var sunset := Sunset.new()
 var logo := Logo.new()
 var menu := Control.new()
 var page := ScorePage.new()
+var select := SelectPage.new()
 var music := Music.new()
 var font: Font
 ## the row the cursor is on
 var row := START
-var players := 1
+var players := Settings.players
 var leaving := false
 var seconds := 0.0
 ## who is on the beach right now (null = nobody)
 var fighter: BeachFighter = null
 
 var _veil := ColorRect.new()
+var _top := ColorRect.new()    # the same over the pages
 var _stage := CanvasGroup.new()
 var _shown := 0                # how many have been here
 var _wait := FIRST_AFTER
 var _quiet := false            # the key that closed the high scores is still down
-var _note := 0.0               # seconds for which the hint about two players stays lit
 var _book: Dictionary = {}
 var _panel := StyleBoxFlat.new()
 var _boxes: Array = []         # [rectangle, row, choice] for the mouse
@@ -73,6 +75,7 @@ var _boxes: Array = []         # [rectangle, row, choice] for the mouse
 
 func _ready() -> void:
 	Controls.register()
+	Input.joy_connection_changed.connect(_on_pad)
 	Settings.open()
 	Highscores.open()
 	var args := OS.get_cmdline_user_args()
@@ -107,15 +110,26 @@ func _ready() -> void:
 	_veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_veil)
 	create_tween().tween_property(_veil, "color:a", 0.0, FADE)
+	_top.color = Color(0, 0, 0, 0)
+	_top.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_top.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	layer.add_child(page)
 	page.closed.connect(func() -> void: _quiet = true)
+	layer.add_child(select)
+	select.closed.connect(func() -> void: _quiet = true)
+	select.chosen.connect(start)
+	layer.add_child(_top)
 	add_child(music)
 	music.muted = not Settings.music
 	music.change(THEME)
 	get_viewport().size_changed.connect(_fit)
 	_fit()
+
+
+func _on_pad(_pad: int, _there: bool) -> void:
+	Controls.share_pads()
 
 
 ## The picture is made for 16:9. In a window of another shape it stays in the
@@ -127,17 +141,17 @@ func _fit() -> void:
 
 func _process(delta: float) -> void:
 	seconds += delta
-	_note = maxf(_note - delta, 0.0)
 	_steer()
 	_parade(delta)
-	logo.visible = not page.visible
-	menu.visible = not page.visible
+	logo.visible = not page.visible and not select.visible
+	menu.visible = logo.visible
+	_stage.visible = not select.visible
 	menu.queue_redraw()
 
 
 # ----------------------------------------------------------------- menu ----
 func _steer() -> void:
-	if leaving or page.visible:
+	if leaving or page.visible or select.visible:
 		return
 	if _quiet:
 		_quiet = Input.is_action_pressed("kk_enter") or Input.is_action_pressed("kk_fire")
@@ -162,6 +176,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		choose(1, 1 - chosen(1))
 	elif event.is_action_pressed("kk_music"):
 		choose(2, 1 - chosen(2))
+	if select.visible:
+		select.event(event)
+		return
 	var mouse := event as InputEventMouse
 	if mouse == null:
 		return
@@ -189,9 +206,6 @@ func chosen(r: int) -> int:
 
 
 func choose(r: int, n: int) -> void:
-	if n in ROWS[r][2]:
-		_note = 2.5
-		return
 	match r:
 		0: players = n + 1
 		1: Settings.set_fullscreen(get_window(), n == 1)
@@ -205,7 +219,7 @@ func choose(r: int, n: int) -> void:
 func go() -> void:
 	match row:
 		SCORES: page.show_list()
-		START: start()
+		START: select.open(players)
 		QUIT: leave(get_tree().quit)
 
 
@@ -221,6 +235,7 @@ func leave(then: Callable) -> void:
 	music.change("")
 	var tween := create_tween()
 	tween.tween_property(_veil, "color:a", 1.0, FADE)
+	tween.parallel().tween_property(_top, "color:a", 1.0, FADE)
 	tween.tween_callback(then)
 
 
@@ -254,13 +269,10 @@ func _draw_menu() -> void:
 		var names: Array = ROWS[r][1]
 		for n in names.size():
 			var on := chosen(r) == n
-			var later: bool = n in ROWS[r][2]
 			var wide := font.get_string_size(names[n], HORIZONTAL_ALIGNMENT_LEFT, -1, 36).x
-			_text(Vector2(x, y), names[n], 36, Color(COL_DIM, 0.50) if later else (COL_HOT if on else COL_DIM))
+			_text(Vector2(x, y), names[n], 36, COL_HOT if on else COL_DIM)
 			if on:
 				menu.draw_line(Vector2(x, y + 11), Vector2(x + wide, y + 11), COL_HOT, 3.0, true)
-			if later:
-				_text(Vector2(x + wide + 16, y - 2), "(folgt noch)", 24, COL_HOT if _note > 0.0 else Color(COL_DIM, 0.55), HORIZONTAL_ALIGNMENT_LEFT, -1, 8)
 			_boxes.append([Rect2(x - 14, y - 44, wide + 28, 60), r, n])
 			x += wide + 54
 		_boxes.append([Rect2(LABEL_X - 50, y - 44, 620, 60), r, -1])
