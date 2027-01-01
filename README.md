@@ -839,8 +839,8 @@ führt Feuer zu Level 1 und Esc zum Titelscreen.
   später einsteigt, kommt derzeit noch auf die Liste.
 - **Größenordnung:** Ein gewonnener Zwei- oder Dreikampf bringt etwa 3500 Punkte, ein Level
   im Endurance-Modus 10000 bis 14000, alle 33 Level zusammen also etwa 140000 (4. Kyu, violett).
-  Das reicht derzeit für Platz 5; die Plätze darüber warten auf weitere Level und Bonusrunden.
-  Gemessen an Computerkämpfen.
+  Gemessen an Computerkämpfen. Wer gut spielt, schafft deutlich mehr: Der beste bekannte Lauf
+  durch alle 33 Level brachte 193300 Punkte (2. Kyu, braun, Platz 3), gespielt an der Tastatur.
 
 Gespeichert wird sofort nach dem Eintragen in `highscores.json` im Benutzerordner des
 Spiels, neben `settings.cfg`. Löscht man die Datei, steht wieder die Liste vom Anfang da.
@@ -1701,9 +1701,9 @@ godot --path . --rendering-driver opengl3 -s tools/release/artwork.gd -- art/ste
   Zweikampf nach etwa 4 bis 5 Sekunden auf der Uhr und bekommt dafür rund 3850 Punkte, davon
   2600 als Bonus für die Restzeit. Die Gürtelstufen sind deshalb dreimal so hoch wie am Anfang:
   So jemand trägt gelb etwa ab Level 6, orange ab 12, grün ab 18, blau ab 24 und violett ab 31.
-  Braun und schwarz (ab 150000) sind für weitere Level und Bonusrunden gedacht, in einem Lauf
-  durch die 33 Level sind sie kaum zu erreichen. Gemessen mit 315 Computerkämpfen. Stellschrauben: `win_at` und
-  `bonus_per_second` in [`data/levels.json`](data/levels.json), die Stufen in
+  Das ist mit 315 Computerkämpfen gemessen. Ein Mensch kann mehr: Ein Lauf durch alle 33 Level
+  kam auf 193300 Punkte und damit auf den 2. Kyu (braun). Schwarz (ab 240000) ist für weitere
+  Level und Bonusrunden gedacht. Stellschrauben: `win_at` und `bonus_per_second` in [`data/levels.json`](data/levels.json), die Stufen in
   [`data/belts.json`](data/belts.json).
 - Die [Spiele für zwei](#zwei-spieler) sind mit simulierten Eingaben und mit Computerkämpfen geprüft,
   aber noch nicht von zwei Menschen gespielt. Ob das mit zwei echten Pads klappt, ist offen. Manche

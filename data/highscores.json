@@ -1,5 +1,5 @@
 {
- "_comment": "Die Highscoreliste beim ersten Start. house = Hausliste: zehn Gegner, für jede Gürtelfarbe eine Marke, an der man sich messen kann; level = so weit sind sie gekommen (ein gewonnener Level bringt rund 3500 Punkte; über 140000 kommt man mit 33 Leveln noch nicht, da ist Platz für weitere). Eigene Einträge schieben sie nach und nach hinaus und liegen nicht hier, sondern in user://highscores.json. Leere Liste ([]) = die Plätze sind am Anfang frei. nobody = Name, wenn keiner eingegeben wird. Mehr dazu: scripts/highscores.gd.",
+ "_comment": "Die Highscoreliste beim ersten Start. house = Hausliste: zehn Gegner, für jede Gürtelfarbe eine Marke, an der man sich messen kann; level = so weit sind sie gekommen (ein gewonnener Level bringt rund 3500 Punkte; der beste bekannte Lauf durch alle 33 Level kam auf 193300). Eigene Einträge schieben sie nach und nach hinaus und liegen nicht hier, sondern in user://highscores.json. Leere Liste ([]) = die Plätze sind am Anfang frei. nobody = Name, wenn keiner eingegeben wird. Mehr dazu: scripts/highscores.gd.",
  "nobody": "KARATEKA",
  "house": [
   {"name": "SCHWARZ", "score": 240000, "level": 33},
