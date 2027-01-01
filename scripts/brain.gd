@@ -27,6 +27,14 @@ const PUNISHED := 1.2
 const LESSON := 0.3
 ## Evading a jump kick: from here on (px) a step back is enough.
 const STEP_BACK := 385.0
+## Walking towards someone who jumps, he comes this much closer (px) until the
+## foot arrives. So he also heeds kicks that only reach him because of that.
+const WALK_IN := 60.0
+## The foot is past him after so long (s), until then he keeps stepping back.
+const PASSING := 0.28
+## Jumps are easy to see: he reacts to them more often than to other techniques,
+## so much of the way from his caution to "always".
+const SEEN := 0.25
 
 var me: Karateka
 ## all the others; foe = the one he is fighting right now
@@ -202,7 +210,7 @@ func _evade_jump(from: Karateka) -> void:
 	_next = pause.x * rng.randf_range(0.0, 0.5)
 	if ahead and absf(gap) >= STEP_BACK and rng.randf() < 0.5:
 		_dir = -1
-		_next = pause.x
+		_next = maxf(pause.x, PASSING)
 	else:
 		me.play_move(&"leg_sweep")
 
@@ -290,9 +298,18 @@ func _danger() -> Karateka:
 		_seen[f] = f.current
 		if not reach.has(String(f.current)):
 			continue
-		var gap := me.ground_x() - f.ground_x()
-		var i := roundi(absf(gap) / HitTest.STEP)
-		var side := "front" if gap * f.facing >= 0.0 else "back"
-		if i < HitTest.STEPS and reach[String(f.current)][side][i] != HitTest.MISS and rng.randf() < caution:
+		var dist := absf(me.ground_x() - f.ground_x())
+		var near := _reaches(f, dist)
+		var jump: bool = f.info(f.current).has("flight")
+		if jump and not near and _dir > 0 and (f.ground_x() - me.ground_x()) * me.facing >= 0.0:
+			near = _reaches(f, dist - WALK_IN)
+		if near and rng.randf() < (lerpf(caution, 1.0, SEEN) if jump and caution > 0.0 else caution):
 			return f
 	return null
+
+
+## Does the technique of that one reach him from so far away?
+func _reaches(from: Karateka, dist: float) -> bool:
+	var i := roundi(dist / HitTest.STEP)
+	var side := "front" if (me.ground_x() - from.ground_x()) * from.facing >= 0.0 else "back"
+	return i >= 0 and i < HitTest.STEPS and reach[String(from.current)][side][i] != HitTest.MISS

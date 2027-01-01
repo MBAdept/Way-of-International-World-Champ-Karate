@@ -17,7 +17,7 @@
     "scrape": {"puffs": 2.5, "grains": 5, "speed": 100, "size": 58, "shake": 0.0}
   },
   "scrape": {
-    "leg_sweep": {"point": "ball_R", "frames": [2, 3, 4, 5]}
+    "leg_sweep": {"point": "ball_L", "frames": [1, 2, 3, 4, 5]}
   },
   "hits": {
     "half": {"size": 50,  "time": 0.18, "spikes": 8,  "sparks": 4,  "dust": 0, "shake": 3.5},

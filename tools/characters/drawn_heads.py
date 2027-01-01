@@ -53,6 +53,7 @@ HB = 44                                         # half the box around the head i
 BEHIND = 88                                     # so many pixels hidden by cloth: the head is behind a shoulder
 HAND_IN_FRONT = {("fall_back", 2)}
 OVER_SHOULDER = {("pivot_kick", i) for i in range(3, 11)}       # looks back at the target: profile, not back of the head
+BEFORE_TRUNK = {("leg_sweep", i) for i in range(3, 9)}          # bent forward: behind the head is the jacket, not the scenery
 # colours of loose hair and of the cloth next to it
 HAIR = {"opp05": lambda f: (lum(f) < 70) & (f[..., 2] - f[..., 0] < 38),
         "opp03": lambda f: (lum(f) < 52) & (f[..., 2] - f[..., 0] < 20),
@@ -363,6 +364,19 @@ def behead(job):
         tone[lab[skin]] = f[skin]
         w = blur(fill, 0.5)[..., None]
         c[..., :3] = (f * (1 - w) + cv2.GaussianBlur(tone[lab], (0, 0), 2) * w).clip(0, 255)
+    # a head in front of the trunk: on the side of the face goes on what is next to it
+    if (anim, i) in BEFORE_TRUNK:
+        hull = np.zeros((n, n), np.uint8)
+        cv2.fillConvexPoly(hull, cv2.convexHull(np.argwhere(cloth & ~gone)[:, ::-1].astype(np.int32)), 1)
+        hull[:, :HB - 4] = 0
+        under, known = gone & (hull > 0), (a > 0.8) & ~gone & (v > 95)
+        lab = cv2.distanceTransformWithLabels((~known).astype(np.uint8), cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL)[1]
+        tone = np.zeros((lab.max() + 1, 3), np.float32)
+        tone[lab[known]] = c[..., :3][known]
+        w = blur(under, 0.5)[..., None]
+        c[..., :3] = (c[..., :3] * (1 - w) + cv2.GaussianBlur(tone[lab], (0, 0), 2) * w).clip(0, 255)
+        c[..., 3] = np.maximum(c[..., 3], under * 255)
+        gone &= ~under
     body, over = c, c.copy()
     over[..., 3] = c[..., 3] * np.clip(blur(front, 0.6) * 1.3, 0, 1)
     body[..., 3] = c[..., 3] * (1 - np.clip(blur(gone, 0.6) * 1.4, 0, 1))

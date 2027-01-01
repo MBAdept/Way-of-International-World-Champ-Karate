@@ -73,6 +73,22 @@ func _initialize() -> void:
 		_check(caught[0] >= 36, "%s: whoever does not watch out is hit: %d of 40" % [anim, caught[0]])
 		_check(caught[1] <= 2, "%s: whoever does gets away: hit %d of 40, with %s" % [anim, caught[1], ways])
 
+	# ... and does not walk into a kick that would fall short
+	var ran := [0, 0]
+	for careful in 2:
+		for n in 20:
+			fight.place([700.0, 700.0 + 430.0 + 2.0 * n])
+			_start(float(careful))
+			brain._dir = 1
+			await _wait(1)
+			me.play_move(JUMP)
+			for t in 26:
+				await process_frame
+				if careful == 0:
+					brain._dir = 1
+			ran[careful] += int(hits.any(func(h: Dictionary) -> bool: return h["who"] == 0))
+	_check(ran[0] >= 15 and ran[1] <= 1, "walking in: hit %d of 20, whoever watches out: %d of 20" % [ran[0], ran[1]])
+
 	# a miss is punished
 	var paid := [0, 0]
 	for eager in 2:
