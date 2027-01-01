@@ -42,10 +42,10 @@ var _wedges: Array[PackedVector2Array] = []      # broad end left, broad end rig
 var _drawn := -1.0
 
 
-func _init() -> void:
+func _init(text := TEXT) -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var x := 0.0
-	for letter in TEXT:
+	for letter in text:
 		var strokes: Array = LETTERS[letter]
 		for stroke: Array in strokes.slice(1):
 			_wedges.append(_wedge(stroke, x))

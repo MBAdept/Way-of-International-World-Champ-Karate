@@ -105,7 +105,9 @@ func _initialize() -> void:
 	await _tap("kk_right")
 	_check(title.players == 1 and title._note > 0.0, "two players are still to come")
 	await _tap("kk_up")
-	_check(title.row == Title.START, "round to the start button")
+	_check(title.row == Title.QUIT, "round to the last row: leave the game")
+	await _tap("kk_up")
+	_check(title.row == Title.START, "the start button again")
 	Settings.music = true
 	Settings._open = false
 	Settings.open()

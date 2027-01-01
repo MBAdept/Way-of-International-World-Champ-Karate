@@ -1,0 +1,66 @@
+WOIWCHAK – The Way Of International World Champ Karate
+Version @VERSION@ für Linux (x86_64) und Steam Deck
+
+
+STARTEN
+
+  Archiv auspacken und WOIWCHAK.x86_64 doppelklicken, oder im Terminal:
+
+      tar xzf WOIWCHAK-v@VERSION@-linux-x86_64.tar.gz
+      cd WOIWCHAK
+      ./WOIWCHAK.x86_64
+
+  Es muss nichts installiert werden. Gebraucht werden ein 64-Bit-Linux mit
+  glibc 2.28 oder neuer und eine Grafikkarte mit OpenGL 3.3.
+
+
+STEAM DECK
+
+  1. In den Desktop-Modus wechseln, das Archiv herunterladen und auspacken,
+     zum Beispiel nach /home/deck/Games.
+  2. Steam öffnen: Spiele > Steam-fremdes Spiel zu meiner Bibliothek
+     hinzufügen > Durchsuchen > WOIWCHAK.x86_64 auswählen. Wird die Datei
+     nicht angezeigt, den Dateifilter auf alle Dateien stellen.
+  3. Rechtsklick auf das Spiel > Eigenschaften: Name auf WOIWCHAK ändern und
+     als Symbol steam-deck/icon.png wählen. Proton wird nicht gebraucht.
+  4. Zurück in den Spielmodus. Als Controller-Layout "Gamepad" wählen.
+
+  Die Bilder liegen im Ordner steam-deck:
+
+      cover.png    600 x 900     Kachel in der Bibliothek
+                                 Rechtsklick auf die Kachel > Verwalten
+      header.png   920 x 430     breite Kachel bei "Zuletzt gespielt"
+                                 Rechtsklick auf die Kachel > Verwalten
+      hero.png     3840 x 1240   Hintergrund der Spielseite
+                                 Rechtsklick auf den Hintergrund
+      logo.png     1280 x 290    Schriftzug auf der Spielseite
+                                 Rechtsklick auf den Hintergrund
+      icon.png     512 x 512     Symbol, siehe Schritt 3
+
+
+STEUERUNG
+
+                      Pad / Steam Deck              Tastatur
+  Richtung            Steuerkreuz, linker Stick     Pfeile oder WASD
+  Feuer               A                             Leertaste oder Strg
+  Moveset A / B       Y                             Tab
+  Aussehen            X                             G
+  Bestätigen          Menü (Start)                  Enter
+  Titelscreen         Ansicht (Zurück)              Esc
+
+  Technik = Richtung, oder Richtung und Feuer. L zeigt alle Techniken an.
+  Weitere Tasten stehen im Spiel am unteren Bildrand.
+
+  Zum Testen: Bild auf / Bild ab springt zum nächsten oder vorigen Level.
+  Taste O lässt nach jedem entschiedenen Kampf einen Streich folgen.
+
+
+SPIELSTÄNDE
+
+  Einstellungen und Highscores liegen in
+  ~/.local/share/godot/app_userdata/WOIWCHAK
+
+
+LIZENZEN
+
+  Siehe Ordner lizenzen.

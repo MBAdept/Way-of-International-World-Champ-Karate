@@ -28,9 +28,10 @@ const COL_EDGE := Color(0.07, 0.03, 0.08, 0.80)
 const COL_PANEL := Color(0.07, 0.035, 0.09, 0.40)
 ## [name, choices, choices that do not exist yet]
 const ROWS := [["Spieler", ["1", "2"], [1]], ["Anzeige", ["Fenster", "Vollbild"], []], ["Musik", ["An", "Aus"], []],
-		["Highscores", [], []], ["Spiel starten", [], []]]
+		["Highscores", [], []], ["Spiel starten", [], []], ["Beenden", [], []]]
 const SCORES := 3
 const START := 4
+const QUIT := 5
 ## Who shows what: entries of data/opponents.json ("" = the player's own figure).
 ## More than one technique: one after the other.
 const PARADE := [["", ["high_kick"]], ["ocker", ["somersault_forward"]], ["weinrot", ["jump_kick"]], ["tuerkis", ["spin_side_kick"]],
@@ -202,20 +203,25 @@ func choose(r: int, n: int) -> void:
 
 ## The rows without choices.
 func go() -> void:
-	if row == SCORES:
-		page.show_list()
-	else:
-		start()
+	match row:
+		SCORES: page.show_list()
+		START: start()
+		QUIT: leave(get_tree().quit)
 
 
 func start() -> void:
+	leave(func() -> void: get_tree().change_scene_to_file(GAME))
+
+
+## The picture goes dark, then something else comes.
+func leave(then: Callable) -> void:
 	if leaving:
 		return
 	leaving = true
 	music.change("")
 	var tween := create_tween()
 	tween.tween_property(_veil, "color:a", 1.0, FADE)
-	tween.tween_callback(func() -> void: get_tree().change_scene_to_file(GAME))
+	tween.tween_callback(then)
 
 
 func _text(at: Vector2, text: String, font_size: int, color: Color, align := HORIZONTAL_ALIGNMENT_LEFT, width := -1.0, edge := 10) -> void:
@@ -229,9 +235,10 @@ func _draw_menu() -> void:
 	menu.draw_string_outline(font, Vector2(0, SUB_Y), SUBTITLE, HORIZONTAL_ALIGNMENT_CENTER, CANVAS.x, 50, 8, Color(0.10, 0.015, 0.04, 0.80 * shown))
 	menu.draw_string(font, Vector2(0, SUB_Y), SUBTITLE, HORIZONTAL_ALIGNMENT_CENTER, CANVAS.x, 50, Color(COL_SUB, shown))
 	_boxes.clear()
-	menu.draw_style_box(_panel, Rect2(620, MENU_Y - 62, 680, 5 * ROW + 46))
+	menu.draw_style_box(_panel, Rect2(620, MENU_Y - 62, 680, 6 * ROW + 52))
+	_text(Vector2(CANVAS.x - 420.0, CANVAS.y - 22.0), "v" + str(ProjectSettings.get_setting("application/config/version")), 22, Color(COL_DIM, 0.60), HORIZONTAL_ALIGNMENT_RIGHT, 396.0, 6)
 	for r in ROWS.size():
-		var y := MENU_Y + r * ROW + (14.0 if r == START else 0.0)
+		var y := MENU_Y + r * ROW + (14.0 if r == START else (20.0 if r == QUIT else 0.0))
 		var here := r == row
 		if r == START:
 			var box := Rect2(CANVAS.x * 0.5 - 220, y - 46, 440, 64)

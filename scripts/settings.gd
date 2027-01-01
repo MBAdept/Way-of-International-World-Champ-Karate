@@ -21,6 +21,8 @@ static func open() -> void:
 		fullscreen = bool(file.get_value("game", "fullscreen", fullscreen))
 		music = bool(file.get_value("game", "music", music))
 		shake = bool(file.get_value("game", "shake", shake))
+	elif OS.get_environment("SteamDeck") == "1":
+		fullscreen = true      # the first start on a Steam Deck
 
 
 static func save() -> void:

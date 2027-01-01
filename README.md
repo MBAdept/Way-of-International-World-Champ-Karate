@@ -1,5 +1,7 @@
 # WOIWCHAK – The Way Of International World Champ Karate
 
+![WOIWCHAK](art/steam_deck/header.png)
+
 Proof of Concept: ein vorgerendertes Spielersprite für ein Karate-Kampfspiel mit klassischer
 Joystick-Steuerung (8 Richtungen + Feuer): Karateka im weißen Keikogi mit
 einem [Gürtel, der mit den Punkten die Farbe wechselt](#gürtel-und-ränge), 38 Animationen, 428 Einzelbilder. Dazu ein
@@ -134,6 +136,14 @@ Gegner mit demselben Kopf, die früheren Schultern und die früheren Tritte. Kl�
 und die neue Bewegung sind nur in den Videos im ersten Absatz zu hören und zu
 sehen.
 
+## Herunterladen
+
+Fertige Pakete für Linux und Steam Deck liegen unter
+[Releases](https://github.com/MBAdept/Way-of-International-World-Champ-Karate/releases): auspacken,
+`WOIWCHAK.x86_64` starten. Wie das Spiel mit Bildern in die Steam-Bibliothek kommt, steht in der
+[`LIESMICH.txt`](tools/release/LIESMICH.txt) des Pakets. Was neu ist, steht in den
+[Notizen](docs/releases/v0.1.0-beta.1.md) zur Version.
+
 ## Ausprobieren
 
 Projekt in **Godot 4** öffnen (`project.godot`) und mit F5 starten. Getestet
@@ -227,6 +237,7 @@ Sechzehnteln der Musik.
 | Musik | an oder aus (auch M) |
 | Highscores | zeigt die [Highscoreliste](#highscoreliste) |
 | Spiel starten | beginnt mit Level 1 |
+| Beenden | schließt das Spiel |
 
 Gewählt wird mit Pfeiltasten oder WASD, bestätigt mit Enter oder Feuer. Steuerkreuz,
 Stick und Maus gehen auch. Anzeige und Musik merkt sich das Spiel
@@ -1551,6 +1562,35 @@ gezeichnete Köpfe aus ihren Charakterblättern. Den Stand je Animation zeigt di
 [Abnahme](docs/abnahme/README.md).
 
 ![Kampf im gezeichneten Aussehen](docs/screenshot_drawn.jpg)
+
+## Release bauen
+
+```bash
+tools/release/build.sh GODOT GODOT_QUELLEN
+```
+
+`GODOT` ist der offizielle Editor 4.7.2 mit installierten Exportvorlagen, `GODOT_QUELLEN` der Ordner
+mit `LICENSE.txt` und `COPYRIGHT.txt` von Godot, beide müssen ins Paket. Heraus kommen in `build/release` das
+Archiv für Linux, die Bilder für die Steam-Bibliothek als ZIP und die Prüfsummen. Die Versionsnummer
+steht in `project.godot` (`config/version`) und erscheint im Titelscreen unten rechts.
+
+Ein Editor, der ohne Vulkan gebaut ist, taugt dafür nicht: Er hält „Compatibility“ für die Voreinstellung
+und schreibt den Renderer nicht ins Paket. Das Spiel liefe dann mit einem anderen.
+
+Die Bilder in [`art/steam_deck`](art/steam_deck) entstehen aus dem Spiel selbst, aus Sonnenuntergang,
+Schriftzug und gezeichneten Kämpfern:
+
+```bash
+godot --path . --rendering-driver opengl3 -s tools/release/artwork.gd -- art/steam_deck
+```
+
+| Bild | Größe | Platz in Steam |
+|---|---|---|
+| [`cover.png`](art/steam_deck/cover.png) | 600 × 900 | Kachel in der Bibliothek |
+| [`header.png`](art/steam_deck/header.png) | 920 × 430 | breite Kachel bei „Zuletzt gespielt“ |
+| [`hero.png`](art/steam_deck/hero.png) | 3840 × 1240 | Hintergrund der Spielseite |
+| [`logo.png`](art/steam_deck/logo.png) | 1280 × 290 | Schriftzug auf der Spielseite |
+| [`icon.png`](art/steam_deck/icon.png) | 512 × 512 | Symbol |
 
 ## Stand und offene Punkte
 
