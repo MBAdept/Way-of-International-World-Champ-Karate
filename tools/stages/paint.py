@@ -2,9 +2,10 @@
 
     /opt/bl/bin/python tools/stages/paint.py sevilla|krakau|machu_picchu|madagaskar day|night [small]
     /opt/bl/bin/python tools/stages/paint.py dojo morning|noon|evening|night [small]
+    /opt/bl/bin/python tools/stages/paint.py memphis day|evening|night [small]
 
 Reads build/stages/<place>_<time>.png, writes assets/stages/<place>_<tag|abend>.jpg,
-for the dojo _morgen, _mittag, _abend, _nacht, for Madagaskar _tag, _nacht (with
+for the dojo _morgen, _mittag, _abend, _nacht, for Madagaskar _tag, _nacht, for Memphis _tag, _abend, _nacht (with
 "small" only a preview next to the input).
 """
 import math
@@ -22,6 +23,7 @@ DARK = ("evening", "night")
 # (0 = top, 1 = horizon), moon (column, height, radius of the full size picture).
 # "stars": times with stars and moon, if not every dark one
 # "names": endings of the files, if not NAME
+# "sun": a setting sun (time, column, height, radius)
 # "nebula": instead of moon and simple stars a Milky Way: two points of its middle line,
 # its width and the bright cloud on it (column, height, size), all in the full picture
 SKY = {
@@ -54,6 +56,13 @@ SKY = {
         "day": [(0, (52, 104, 172)), (0.35, (104, 156, 204)), (0.65, (188, 204, 206)), (0.85, (248, 214, 164)), (1.0, (255, 200, 132))],
         "night": [(0, (6, 9, 30)), (0.4, (10, 19, 56)), (0.75, (20, 40, 92)), (0.92, (42, 66, 118)), (1.0, (74, 84, 126))],
         "glow": [(0, (14, 20, 50)), (0.7, (30, 44, 88)), (1, (70, 72, 112))]},
+    "memphis": {
+        "seed": (83, 29), "cover": 0.45, "stars": ("night",), "moon": (905, 215, 34), "sun": ("evening", 1085, 578, 42), "names": {"day": "_tag", "evening": "_abend", "night": "_nacht"},
+        "day": [(0, (52, 116, 190)), (0.45, (104, 164, 216)), (0.8, (176, 208, 228)), (1.0, (226, 230, 222))],
+        "evening": [(0, (46, 38, 98)), (0.30, (98, 58, 126)), (0.52, (196, 84, 112)), (0.72, (250, 132, 84)), (0.88, (255, 182, 98)), (1.0, (255, 214, 140))],
+        "night": [(0, (8, 10, 34)), (0.45, (14, 20, 62)), (0.75, (34, 38, 96)), (0.92, (74, 58, 116)), (1.0, (110, 78, 120))],
+        "glow": [(0, (92, 50, 108)), (0.4, (206, 84, 112)), (0.65, (255, 134, 92)), (1, (255, 204, 130))],
+        "night_glow": [(0, (20, 26, 62)), (0.6, (52, 50, 106)), (1, (112, 80, 122))]},
 }
 
 
@@ -170,6 +179,13 @@ def sky(h, w, time, look):
         lit = smooth(n - np.pad(n, ((dy, 0), (dx, 0)), mode="edge")[:h, :w], -0.05, 0.05)[..., None]
         col = np.array([206, 208, 222]) * (1 - lit) + np.array([255, 244, 224]) * lit
     s = s * (1 - a[..., None]) + col * a[..., None]
+    if look.get("sun", ("",))[0] == time:
+        cx, cy, q = (c * w / 2880 for c in look["sun"][1:])
+        Y, X = np.mgrid[:h, :w]
+        d = np.hypot(X - cx, Y - cy)
+        s += (np.exp(-d / (q * 6)) * 80 + np.exp(-d / (q * 1.6)) * 60)[..., None] * np.array([1.0, 0.72, 0.40])
+        m = np.clip(q - d + 0.5, 0, 1)[..., None]
+        s = s * (1 - m) + np.array([255, 240, 196]) * m
     if night and "nebula" in look:
         s += nebula(h, w, look["nebula"])[0]
     if stars:                                            # moon

@@ -19,6 +19,9 @@ extends Node2D
 ##   meteors  = [[x, y, x, y], ...] paths of shooting stars, one now and then
 ##   sparks   = [[x, y, height, number], ...] rising from a camp fire
 ##   fireflies = [[x, y, width, height, number], ...]
+##   leds     = {"colors": [[r, g, b], ...], "speed": 0.12, "waves": 2.0,
+##               "points": [[x, y, radius, place], ...]}
+##              chain of lamps, the colours run along it; place = 0 to 1 from end to end
 
 ## how far the backdrop reaches beyond the 1920 x 1080 canvas, for other
 ## window shapes; there the picture is continued mirrored
@@ -156,6 +159,25 @@ func _draw_night() -> void:
 			_moving.draw_circle(p, 1.5, Color(0.94, 1.0, 0.62, a))
 
 
+## Chain of lamps whose colours run from one end to the other, with a bright
+## spot racing along now and then.
+func _draw_leds() -> void:
+	if not _look.has("leds"):
+		return
+	var q: Dictionary = _look["leds"]
+	var colors: Array = q["colors"]
+	var spot := fposmod(_t * 0.22, 2.0) - 0.2
+	for l: Array in q["points"]:
+		var u := fposmod(l[3] * float(q["waves"]) - _t * float(q["speed"]), 1.0) * colors.size()
+		var a: Array = colors[int(u) % colors.size()]
+		var b: Array = colors[(int(u) + 1) % colors.size()]
+		var c := Color(a[0], a[1], a[2]).lerp(Color(b[0], b[1], b[2]), smoothstep(0.0, 1.0, fposmod(u, 1.0)))
+		var flash := exp(-pow((l[3] - spot) * 16.0, 2.0))
+		var r: float = l[2] * (1.0 + 0.7 * flash)
+		_moving.draw_texture_rect(_glow, Rect2(l[0] - r, l[1] - r, 2.0 * r, 2.0 * r), false, Color(c.lerp(Color.WHITE, 0.6 * flash), 0.85))
+		_moving.draw_circle(Vector2(l[0], l[1]), maxf(1.2, l[2] * 0.16), c.lerp(Color.WHITE, 0.55 + 0.45 * flash))
+
+
 ## Clouds drifting past, condors: far away, behind the lamps and birds.
 func _draw_far() -> void:
 	var mist: Dictionary = _look.get("mist", {})
@@ -183,6 +205,7 @@ func _draw_details() -> void:
 	_draw_far()
 	_draw_garden()
 	_draw_night()
+	_draw_leds()
 	for i in (_look.get("lamps", []) as Array).size():
 		var l: Array = _look["lamps"][i]
 		var a := 0.30 + 0.035 * sin(_t * 2.3 + i * 1.7) + 0.02 * sin(_t * 9.1 + i * 2.9)

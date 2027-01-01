@@ -37,6 +37,12 @@ werden nicht verwendet.
 
 ![Level 12: dieselbe Allee nachts unter der Milchstraße](docs/screenshot_madagaskar_nacht.jpg)
 
+![Level 13: Memphis, am Ufer vor der Hernando-de-Soto-Brücke](docs/screenshot_memphis_tag.jpg)
+
+![Level 14: dasselbe Ufer bei Sonnenuntergang](docs/screenshot_memphis_abend.jpg)
+
+![Level 15: nachts auf der Brücke](docs/screenshot_memphis_nacht.jpg)
+
 ![Dreikampf](docs/screenshot_dreikampf.jpg)
 
 ![Alle Gegner im gezeichneten Aussehen](docs/gegner_gezeichnet.jpg)
@@ -44,7 +50,8 @@ werden nicht verwendet.
 [Dieselben Gegner im Blender-Aussehen](docs/gegner.jpg).
 
 Level 1 bis 4 im Dojo mit Gartenblick, mit Musik und Klängen (vom Computer gespielt):
-[docs/dojo.mp4](docs/dojo.mp4). Level 11 und 12 in Madagaskar:
+[docs/dojo.mp4](docs/dojo.mp4). Level 13 bis 15 in Memphis:
+[docs/memphis.mp4](docs/memphis.mp4). Level 11 und 12 in Madagaskar:
 [docs/madagaskar.mp4](docs/madagaskar.mp4). Level 9 und 10 in Machu Picchu:
 [docs/machu_picchu.mp4](docs/machu_picchu.mp4). Level 7 und 8 in Krakau:
 [docs/krakau.mp4](docs/krakau.mp4). Bisherige und neue Bewegung übereinander, in
@@ -391,7 +398,10 @@ Reihenfolge und Anzahl der Level ergeben sich aus der Liste.
 | 10 | dieselbe Terrasse am Abend | läuft aus Level 9 weiter |
 | 11 | Madagaskar: Allee der Baobabs am späten Nachmittag | Salegy mit Djemben |
 | 12 | dieselbe Allee nachts unter der Milchstraße | läuft aus Level 11 weiter |
-| 13 – 30 | bisher wieder das Dojo, zu allen vier Zeiten | – |
+| 13 | Memphis: Ufer des Mississippi vor der Hernando-de-Soto-Brücke | Bluegrass |
+| 14 | dasselbe Ufer bei Sonnenuntergang | läuft aus Level 13 weiter |
+| 15 | nachts oben auf der Brücke | läuft aus Level 14 weiter |
+| 16 – 30 | bisher wieder das Dojo, zu allen vier Zeiten | – |
 
 Ein Schauplatz ist ein Eintrag in `stages.json`. Es gibt zwei Arten:
 
@@ -423,6 +433,7 @@ Ein Eintrag sieht so aus:
 | `meteors` | Bahnen für Sternschnuppen: x, y am Anfang und am Ende. Alle neun Sekunden fliegt eine |
 | `sparks` | aufsteigende Funken über einem Lagerfeuer: x, y, Höhe, Anzahl |
 | `fireflies` | Glühwürmchen: x, y, Breite, Höhe, Anzahl |
+| `leds` | Lichterkette, durch die Farben laufen: Farben, Tempo (`speed`), Zahl der Farbwellen (`waves`) und die Lampen (`points`: x, y, Radius, Stelle in der Kette von 0 bis 1). `memphis.py` schreibt die Lampen der Brücke nach `build/stages/` |
 | `dim` | Färbung des Hintergrunds, nicht der Figuren |
 
 Die Füße der Kämpfer stehen auf y = 900, ein Meter sind dort 200 Pixel.
@@ -441,8 +452,9 @@ godot --headless --path . --fixed-fps 60 -s tools/tests/stages.gd
 [`dojo.py`](tools/stages/dojo.py),
 [`sevilla.py`](tools/stages/sevilla.py),
 [`krakau.py`](tools/stages/krakau.py),
-[`machu_picchu.py`](tools/stages/machu_picchu.py) und
-[`madagaskar.py`](tools/stages/madagaskar.py) in Blender aufbauen;
+[`machu_picchu.py`](tools/stages/machu_picchu.py),
+[`madagaskar.py`](tools/stages/madagaskar.py) und
+[`memphis.py`](tools/stages/memphis.py) in Blender aufbauen;
 [`paint.py`](tools/stages/paint.py) malt Himmel und Pinselstrich dazu. Es sind
 keine maßstäblichen Nachbauten, sie sind für die Spielansicht zusammengerückt.
 Das Dojo ist frei erfunden: eine Holzhalle mit Papiertüren, Waffenständer,
@@ -458,7 +470,12 @@ dazu Teiche mit Seerosen und Reihern, Zebus, einen Ochsenkarren und einen
 Verkaufsstand. Rechts spielt eine Band mit Djemben, Akkordeon, Kabosy (einer
 kleinen Kastengitarre) und Rassel. Nachts brennen Fackeln und ein Lagerfeuer, und
 `paint.py` malt über das Ende der Allee die Milchstraße mit farbigen Nebeln und
-dunklen Staubbändern.
+dunklen Staubbändern. Memphis hat zwei Standorte. Vom Ufer aus sieht man die
+beiden Stahlbögen der Hernando-de-Soto-Brücke, die zusammen ein großes M bilden,
+dazu die Pyramide, die Hochhäuser, einen Raddampfer und einen Schubverband. In
+Level 15 steht man auf der gesperrten Fahrbahn zwischen den Tragseilen, und über
+die Bögen laufen Lichter. An beiden Orten spielt eine Bluegrass-Band mit Geige,
+Banjo, Kontrabass, Gitarre und Mandoline.
 
 ```bash
 python tools/stages/krakau.py day      # oder night; --scale 0.45 --samples 12 für eine Vorschau
@@ -468,7 +485,8 @@ python tools/stages/krakau.py day      # oder night; --scale 0.45 --samples 12 f
 python tools/stages/paint.py krakau day
 ```
 
-Das Dojo hat vier Zeiten: `morning`, `noon`, `evening` und `night`.
+Das Dojo hat vier Zeiten: `morning`, `noon`, `evening` und `night`. Memphis hat
+drei: `day`, `evening` und `night`.
 
 **Musik neu abmischen.** [`flamenco_mix.py`](tools/music/flamenco_mix.py) löst
 die Drums aus der Aufnahme (160 Schläge pro Minute), schärft ihre Anschläge und
@@ -508,15 +526,17 @@ Tempo dieser Aufnahme schwankt leicht. Deshalb sucht das Skript zuerst jedes
 Achtel in der Aufnahme und setzt die eigenen Schläge genau darauf, statt die
 Aufnahme zu dehnen. Die Schleife ist 88 Takte lang (126,3 s) und liegt in `assets/music/madagaskar.ogg`.
 
-[`dojo_mix.py`](tools/music/dojo_mix.py) bereitet die beiden Dojo-Stücke vor.
+[`dojo_mix.py`](tools/music/dojo_mix.py) bereitet die beiden Dojo-Stücke und den
+Bluegrass für Memphis vor.
 Hier kommt nichts dazu und nichts weg: Sie werden nur so laut wie die anderen
-Stücke, in den Höhen etwas klarer und bekommen eine Schleife. Ihr Anfang läuft
+Stücke (der Bluegrass bleibt als Untermalung etwas leiser), in den Höhen etwas klarer und bekommen eine Schleife. Ihr Anfang läuft
 genau einmal, danach wiederholt sich nur der Hauptteil:
 
 | Datei | Level | Anfang | Schleife |
 |---|---|---|---|
 | `assets/music/dojo_2.ogg` | 1 – 2 | 33,0 s | 120,0 s |
 | `assets/music/dojo_1.ogg` | 3 – 4 | 44,8 s | 89,6 s |
+| `assets/music/memphis.ogg` | 13 – 15 | 27,7 s | 104,7 s |
 
 Der Beginn der Schleife steht in den Importeinstellungen der Datei
 (`loop_offset`, im Godot-Editor unter „Import“).
@@ -980,8 +1000,8 @@ gezeichnete Köpfe aus ihren Charakterblättern. Den Stand je Animation zeigt di
 
 - Die Highscoreliste ist nur ein Platzhalter.
 - Eigene Orte gibt es bisher für Level 1 – 4 (Dojo), 5 – 6 (Sevilla), 7 – 8
-  (Krakau), 9 – 10 (Machu Picchu) und 11 – 12 (Madagaskar). Ab Level 13 wird
-  wieder im Dojo gekämpft, dort läuft noch keine Musik, auch im Training nicht.
+  (Krakau), 9 – 10 (Machu Picchu), 11 – 12 (Madagaskar) und 13 – 15 (Memphis).
+  Ab Level 16 wird wieder im Dojo gekämpft, dort läuft noch keine Musik, auch im Training nicht.
 - Gegner unterscheiden sich in Gi-Farbe, Frisur, Bart und Hautton. Körperbau
   und Kleidung sind bei allen gleich.
 - Die gezeichneten Köpfe kennen vier Ansichten und einen Gesichtsausdruck. Die
