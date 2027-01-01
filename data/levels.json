@@ -77,9 +77,9 @@
     {"mode": "melee", "opponents": ["gold", "nachtblau"],   "stage": "sakkara_tag",  "brain": {"pause": [0.41, 0.96], "nerve": 0.52, "caution": 0.28, "flip": 0.24}},
     {"mode": "melee", "opponents": ["gruen", "kupfer"],     "stage": "sakkara_abend", "brain": {"pause": [0.38, 0.89], "nerve": 0.56, "caution": 0.31, "flip": 0.26}},
     {"mode": "melee", "opponents": ["violett", "sand"],     "stage": "sakkara_nacht", "brain": {"pause": [0.35, 0.82], "nerve": 0.60, "caution": 0.34, "flip": 0.27}},
-    {"mode": "melee", "opponents": ["petrol", "rosa"],      "stage": "dojo_morgen",  "brain": {"pause": [0.32, 0.74], "nerve": 0.63, "caution": 0.37, "flip": 0.29}},
-    {"mode": "melee", "opponents": ["tuerkis", "weinrot"],  "stage": "dojo_mittag",  "brain": {"pause": [0.29, 0.67], "nerve": 0.67, "caution": 0.40, "flip": 0.30}},
-    {"mode": "melee", "opponents": ["blau", "ocker"],       "stage": "dojo_abend",   "brain": {"pause": [0.25, 0.60], "nerve": 0.71, "caution": 0.43, "flip": 0.32}},
+    {"mode": "melee", "opponents": ["petrol", "rosa"],      "stage": "bryggen_tag",  "brain": {"pause": [0.32, 0.74], "nerve": 0.63, "caution": 0.37, "flip": 0.29}},
+    {"mode": "melee", "opponents": ["tuerkis", "weinrot"],  "stage": "bryggen_abend","brain": {"pause": [0.29, 0.67], "nerve": 0.67, "caution": 0.40, "flip": 0.30}},
+    {"mode": "melee", "opponents": ["blau", "ocker"],       "stage": "bryggen_nacht","brain": {"pause": [0.25, 0.60], "nerve": 0.71, "caution": 0.43, "flip": 0.32}},
     {"mode": "melee", "opponents": ["flieder", "braun"],    "stage": "dojo_nacht",   "brain": {"pause": [0.22, 0.53], "nerve": 0.75, "caution": 0.46, "flip": 0.33}},
     {"mode": "melee", "opponents": ["nachtblau", "kupfer"], "stage": "dojo_morgen",  "brain": {"pause": [0.19, 0.45], "nerve": 0.78, "caution": 0.49, "flip": 0.34}},
     {"mode": "melee", "opponents": ["schwarz", "gold"],     "stage": "dojo_nacht",   "brain": {"pause": [0.16, 0.38], "nerve": 0.82, "caution": 0.52, "flip": 0.36}}

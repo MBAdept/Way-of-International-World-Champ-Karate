@@ -28,6 +28,7 @@ DARK = ("evening", "night")
 # (0 = top, 1 = horizon), moon (column, height, radius of the full size picture).
 # "stars": times with stars and moon, if not every dark one
 # "names": endings of the files, if not NAME
+# "rain": the time with low, heavy clouds
 # "covers": other amount of clouds for a time (lower = more of them)
 # "sun": a setting sun (time, column, height, radius)
 # "clear": boxes in the full picture without brushwork (left, top, right, bottom)
@@ -92,9 +93,9 @@ SKY = {
         "glow": [(0, (98, 56, 122)), (0.4, (222, 96, 112)), (0.65, (255, 148, 92)), (1, (255, 210, 136))],
         "night_glow": [(0, (18, 28, 64)), (0.6, (44, 54, 106)), (1, (98, 82, 112))]},
     "bryggen": {
-        "seed": (151, 91), "cover": 0.45, "stars": ("night",), "moon": (262, 196, 30), "clear": ((1006, 626, 1156, 696),), "names": {"day": "_tag", "evening": "_abend", "night": "_nacht"}, "covers": {"evening": 0.30, "night": 0.60},
+        "seed": (151, 91), "cover": 0.45, "stars": ("night",), "moon": (262, 196, 30), "clear": ((1006, 626, 1156, 696),), "names": {"day": "_tag", "evening": "_abend", "night": "_nacht"}, "covers": {"night": 0.60}, "rain": "evening",
         "day": [(0, (44, 108, 184)), (0.40, (92, 156, 214)), (0.72, (158, 202, 228)), (1.0, (224, 234, 234))],
-        "evening": [(0, (46, 54, 84)), (0.35, (66, 76, 108)), (0.65, (98, 106, 136)), (0.88, (140, 136, 154)), (1.0, (172, 156, 160))],
+        "evening": [(0, (66, 76, 108)), (0.30, (98, 108, 140)), (0.60, (134, 142, 170)), (0.88, (162, 160, 178)), (1.0, (182, 168, 174))],
         "night": [(0, (6, 14, 38)), (0.40, (8, 30, 58)), (0.70, (14, 62, 78)), (0.90, (26, 92, 92)), (1.0, (44, 104, 100))],
         "glow": [(0, (72, 78, 106)), (0.5, (104, 108, 136)), (1, (164, 152, 164))],
         "night_glow": [(0, (16, 34, 62)), (0.6, (26, 66, 84)), (1, (50, 96, 100))]},
@@ -214,6 +215,13 @@ def sky(h, w, time, look):
         dy, dx = int(v * 0.02), int(v * 0.03)
         lit = smooth(n - np.pad(n, ((dy, 0), (dx, 0)), mode="edge")[:h, :w], -0.05, 0.05)[..., None]
         col = np.array([206, 208, 222]) * (1 - lit) + np.array([255, 244, 224]) * lit
+    if look.get("rain") == time:                         # torn banks, one over the other, lit from below by the town
+        wide = np.asarray(Image.fromarray(fbm(h // 2, w // 5, v * 0.20, 6, look["seed"][1] + 3, 1.0).astype(np.float32)).resize((w, h), Image.BICUBIC))
+        bank = wide * 0.62 + n * 0.20 + wisp * 0.18
+        dy = int(v * 0.018)
+        rim = smooth(bank - np.pad(bank, ((0, dy), (0, 0)), mode="edge")[dy:], -0.06, 0.06)[..., None]
+        a = smooth(bank, 0.34, 0.60) * 0.92
+        col = (s * 0.72 + np.array([6, 8, 18])) * (1 - rim) + (s * 1.20 + np.array([12, 10, 8])) * rim
     s = s * (1 - a[..., None]) + col * a[..., None]
     if look.get("sun", ("",))[0] == time:
         cx, cy, q = (c * w / 2880 for c in look["sun"][1:])

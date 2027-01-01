@@ -225,8 +225,8 @@ func _draw_rain(on: Node2D, close: bool) -> void:
 		var fall := _t * lerpf(900.0, 1900.0, near) + i * 211.0
 		var y := RAIN_TOP + fposmod(fall, way)
 		var x := lerpf(-420.0, 2460.0, _chance(i, int(fall / way), 11)) + slant * (y - 540.0)
-		var long := lerpf(13.0, 58.0, near * near)
-		on.draw_line(Vector2(x, y), Vector2(x - slant * long, y - long), Color(0.78, 0.86, 1.0, lerpf(0.16, 0.34, near)), lerpf(1.0, 1.9, near), true)
+		var long := lerpf(16.0, 64.0, near * near)
+		on.draw_line(Vector2(x, y), Vector2(x - slant * long, y - long), Color(0.78, 0.86, 1.0, lerpf(0.24, 0.50, near)), lerpf(1.2, 2.6, near), true)
 	if close:
 		return
 	for i in int(q.get("splashes", 0)):      # rings where the drops hit the wet ground
