@@ -43,14 +43,19 @@ werden nicht verwendet.
 
 ![Level 15: die Brücke bei Nacht](docs/screenshot_memphis_nacht.jpg)
 
-![Dreikampf](docs/screenshot_dreikampf.jpg)
+![Level 16: Dreikampf auf einem Bergpfad im Bukhansan, am Morgen](docs/screenshot_bukhansan_morgen.jpg)
+
+![Level 17: derselbe Pfad im Abendrot](docs/screenshot_bukhansan_abend.jpg)
+
+![Level 18: derselbe Pfad bei Nacht über den Lichtern von Seoul](docs/screenshot_bukhansan_nacht.jpg)
 
 ![Alle Gegner im gezeichneten Aussehen](docs/gegner_gezeichnet.jpg)
 
 [Dieselben Gegner im Blender-Aussehen](docs/gegner.jpg).
 
 Level 1 bis 4 im Dojo mit Gartenblick, mit Musik und Klängen (vom Computer gespielt):
-[docs/dojo.mp4](docs/dojo.mp4). Level 13 bis 15 in Memphis:
+[docs/dojo.mp4](docs/dojo.mp4). Level 16 bis 18, Dreikampf im Bukhansan:
+[docs/bukhansan.mp4](docs/bukhansan.mp4). Level 13 bis 15 in Memphis:
 [docs/memphis.mp4](docs/memphis.mp4). Level 11 und 12 in Madagaskar:
 [docs/madagaskar.mp4](docs/madagaskar.mp4). Level 9 und 10 in Machu Picchu:
 [docs/machu_picchu.mp4](docs/machu_picchu.mp4). Level 7 und 8 in Krakau:
@@ -401,7 +406,10 @@ Reihenfolge und Anzahl der Level ergeben sich aus der Liste.
 | 13 | Memphis: auf der Hernando-de-Soto-Brücke am Tag, Blick auf die Stadt | Bluegrass |
 | 14 | die Brücke bei Sonnenuntergang, Blick nach Westen | läuft aus Level 13 weiter |
 | 15 | die Brücke bei Nacht, wieder mit Blick auf die Stadt | läuft aus Level 14 weiter |
-| 16 – 30 | bisher wieder das Dojo, zu allen vier Zeiten | – |
+| 16 | Korea: Bergpfad im Bukhansan am Morgen, Nebel in den Tälern | koreanisches Stück |
+| 17 | derselbe Pfad im Abendrot | läuft aus Level 16 weiter |
+| 18 | derselbe Pfad bei Nacht, unten die Lichter von Seoul | läuft aus Level 17 weiter |
+| 19 – 30 | bisher wieder das Dojo, zu allen vier Zeiten | – |
 
 Ein Schauplatz ist ein Eintrag in `stages.json`. Es gibt zwei Arten:
 
@@ -453,8 +461,9 @@ godot --headless --path . --fixed-fps 60 -s tools/tests/stages.gd
 [`sevilla.py`](tools/stages/sevilla.py),
 [`krakau.py`](tools/stages/krakau.py),
 [`machu_picchu.py`](tools/stages/machu_picchu.py),
-[`madagaskar.py`](tools/stages/madagaskar.py) und
-[`memphis.py`](tools/stages/memphis.py) in Blender aufbauen;
+[`madagaskar.py`](tools/stages/madagaskar.py),
+[`memphis.py`](tools/stages/memphis.py) und
+[`bukhansan.py`](tools/stages/bukhansan.py) in Blender aufbauen;
 [`paint.py`](tools/stages/paint.py) malt Himmel und Pinselstrich dazu. Es sind
 keine maßstäblichen Nachbauten, sie sind für die Spielansicht zusammengerückt.
 Das Dojo ist frei erfunden: eine Holzhalle mit Papiertüren, Waffenständer,
@@ -476,7 +485,14 @@ mit einem Raddampfer. Am Tag und nachts schaut man hinüber zur Stadt mit
 Pyramide und Hochhäusern, bei Sonnenuntergang in die Gegenrichtung nach
 Arkansas. Abends und nachts laufen Lichter über die Stahlbögen. Auf einem
 Anhänger spielt eine Bluegrass-Band mit Geige, Banjo, Kontrabass, Gitarre und
-Mandoline.
+Mandoline. Im Bukhansan steht man auf einem Bergpfad über Seoul. In der Mitte
+ragen die drei Granitgipfel auf, nach denen der Berg früher Samgaksan hieß, „Berg
+mit den drei Hörnern“. Links liegen ein Pavillon und die Bergfestung mit Mauer
+und Tor, rechts sieht man über das Seilgeländer hinunter auf die Stadt. Auf einem
+flachen Felsen spielen fünf Musiker im Hanbok: Fasstrommel Buk, Wölbbrettzither
+Gayageum, Sanduhrtrommel Janggu, zweisaitige Geige Haegeum und Bambusflöte
+Daegeum. Morgens füllt Nebel die Täler, abends und nachts leuchten bunte Laternen
+am Pfad bis hinauf zum Tor.
 
 ```bash
 python tools/stages/krakau.py day      # oder night; --scale 0.45 --samples 12 für eine Vorschau
@@ -487,7 +503,8 @@ python tools/stages/paint.py krakau day
 ```
 
 Das Dojo hat vier Zeiten: `morning`, `noon`, `evening` und `night`. Memphis hat
-drei: `day`, `evening` und `night`.
+drei: `day`, `evening` und `night`, der Bukhansan ebenfalls: `morning`, `evening`
+und `night`.
 
 **Musik neu abmischen.** [`flamenco_mix.py`](tools/music/flamenco_mix.py) löst
 die Drums aus der Aufnahme (160 Schläge pro Minute), schärft ihre Anschläge und
@@ -527,8 +544,8 @@ Tempo dieser Aufnahme schwankt leicht. Deshalb sucht das Skript zuerst jedes
 Achtel in der Aufnahme und setzt die eigenen Schläge genau darauf, statt die
 Aufnahme zu dehnen. Die Schleife ist 88 Takte lang (126,3 s) und liegt in `assets/music/madagaskar.ogg`.
 
-[`dojo_mix.py`](tools/music/dojo_mix.py) bereitet die beiden Dojo-Stücke und den
-Bluegrass für Memphis vor.
+[`dojo_mix.py`](tools/music/dojo_mix.py) bereitet die beiden Dojo-Stücke, den
+Bluegrass für Memphis und das koreanische Stück vor.
 Hier kommt nichts dazu und nichts weg: Sie werden nur so laut wie die anderen
 Stücke (der Bluegrass bleibt als Untermalung etwas leiser), in den Höhen etwas klarer und bekommen eine Schleife. Ihr Anfang läuft
 genau einmal, danach wiederholt sich nur der Hauptteil:
@@ -538,6 +555,7 @@ genau einmal, danach wiederholt sich nur der Hauptteil:
 | `assets/music/dojo_2.ogg` | 1 – 2 | 33,0 s | 120,0 s |
 | `assets/music/dojo_1.ogg` | 3 – 4 | 44,8 s | 89,6 s |
 | `assets/music/memphis.ogg` | 13 – 15 | 27,7 s | 104,7 s |
+| `assets/music/korea.ogg` | 16 – 18 | 7,3 s | 146,9 s |
 
 Der Beginn der Schleife steht in den Importeinstellungen der Datei
 (`loop_offset`, im Godot-Editor unter „Import“).
@@ -1001,8 +1019,9 @@ gezeichnete Köpfe aus ihren Charakterblättern. Den Stand je Animation zeigt di
 
 - Die Highscoreliste ist nur ein Platzhalter.
 - Eigene Orte gibt es bisher für Level 1 – 4 (Dojo), 5 – 6 (Sevilla), 7 – 8
-  (Krakau), 9 – 10 (Machu Picchu), 11 – 12 (Madagaskar) und 13 – 15 (Memphis).
-  Ab Level 16 wird wieder im Dojo gekämpft, dort läuft noch keine Musik, auch im Training nicht.
+  (Krakau), 9 – 10 (Machu Picchu), 11 – 12 (Madagaskar), 13 – 15 (Memphis) und
+  16 – 18 (Bukhansan). Ab Level 19 wird wieder im Dojo gekämpft, dort läuft noch
+  keine Musik, auch im Training nicht.
 - Gegner unterscheiden sich in Gi-Farbe, Frisur, Bart und Hautton. Körperbau
   und Kleidung sind bei allen gleich.
 - Die gezeichneten Köpfe kennen vier Ansichten und einen Gesichtsausdruck. Die

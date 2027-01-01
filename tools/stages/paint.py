@@ -3,9 +3,11 @@
     /opt/bl/bin/python tools/stages/paint.py sevilla|krakau|machu_picchu|madagaskar day|night [small]
     /opt/bl/bin/python tools/stages/paint.py dojo morning|noon|evening|night [small]
     /opt/bl/bin/python tools/stages/paint.py memphis day|evening|night [small]
+    /opt/bl/bin/python tools/stages/paint.py bukhansan morning|evening|night [small]
 
 Reads build/stages/<place>_<time>.png, writes assets/stages/<place>_<tag|abend>.jpg,
-for the dojo _morgen, _mittag, _abend, _nacht, for Madagaskar _tag, _nacht, for Memphis _tag, _abend, _nacht (with
+for the dojo _morgen, _mittag, _abend, _nacht, for Madagaskar _tag, _nacht, for Memphis _tag, _abend, _nacht,
+for Bukhansan _morgen, _abend, _nacht (with
 "small" only a preview next to the input).
 """
 import math
@@ -24,6 +26,7 @@ DARK = ("evening", "night")
 # "stars": times with stars and moon, if not every dark one
 # "names": endings of the files, if not NAME
 # "sun": a setting sun (time, column, height, radius)
+# "clear": boxes in the full picture without brushwork (left, top, right, bottom)
 # "nebula": instead of moon and simple stars a Milky Way: two points of its middle line,
 # its width and the bright cloud on it (column, height, size), all in the full picture
 SKY = {
@@ -63,6 +66,13 @@ SKY = {
         "night": [(0, (8, 10, 34)), (0.45, (14, 20, 62)), (0.75, (34, 38, 96)), (0.92, (74, 58, 116)), (1.0, (110, 78, 120))],
         "glow": [(0, (92, 50, 108)), (0.4, (206, 84, 112)), (0.65, (255, 134, 92)), (1, (255, 204, 130))],
         "night_glow": [(0, (20, 26, 62)), (0.6, (52, 50, 106)), (1, (112, 80, 122))]},
+    "bukhansan": {
+        "seed": (97, 35), "cover": 0.47, "stars": ("night",), "moon": (905, 215, 36), "clear": ((1030, 545, 1242, 648),), "names": {"morning": "_morgen", "evening": "_abend", "night": "_nacht"},
+        "morning": [(0, (74, 132, 200)), (0.40, (128, 176, 218)), (0.66, (206, 212, 220)), (0.84, (252, 216, 184)), (1.0, (255, 222, 180))],
+        "evening": [(0, (54, 44, 108)), (0.28, (104, 64, 134)), (0.52, (200, 92, 122)), (0.74, (248, 142, 104)), (0.90, (255, 186, 120)), (1.0, (255, 210, 150))],
+        "night": [(0, (8, 11, 36)), (0.45, (14, 22, 66)), (0.75, (30, 40, 98)), (0.92, (66, 58, 112)), (1.0, (104, 78, 112))],
+        "glow": [(0, (104, 56, 116)), (0.4, (214, 92, 122)), (0.65, (255, 142, 108)), (1, (255, 204, 140))],
+        "night_glow": [(0, (20, 28, 64)), (0.6, (46, 52, 104)), (1, (98, 76, 112))]},
 }
 
 
@@ -240,7 +250,14 @@ def main():
         g = np.asarray(Image.fromarray(hot.clip(0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(w / 160)), np.float32)
         out = 255 - (255 - out.clip(0, 255)) * (1 - g / 255 * 0.5)
     r = max(1, round(w / 960))
-    out = brush(out, r) * 0.75 + out * 0.25
+    clear = np.zeros((h, w, 1), np.float32)              # writing stays readable
+    for box in SKY[place].get("clear", ()):
+        x0, y0, x1, y1 = (round(c * w / 2880) for c in box)
+        clear[y0:y1, x0:x1] = 1
+    if clear.any():
+        clear = np.asarray(Image.fromarray((clear[..., 0] * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(w / 720)), np.float32)[..., None] / 255
+    k = 0.25 + 0.75 * clear
+    out = brush(out, r) * (1 - k) + out * k
     if night and "nebula" in SKY[place]:                 # on top of the brushwork, it would wipe them away
         stars, bright = starfield(h, w, SKY[place]["nebula"], 1 - al[..., 0])
         out = out + stars

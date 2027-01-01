@@ -121,11 +121,15 @@ def mountains(mats):
                    (1900, 1880, 490, 420, 500, 240, 1.1)], 210, 330, 44))
 
 
-def clouds(night):
-    """Banks of mist between the ridge and the mountains: thin sheets, one behind the other."""
-    for k, (dist, x0, x1, top, seed, dense, size) in enumerate((
-            (300, -400, 2650, 26, 3.0, 0.95, 60.0), (345, 300, 1500, 52, 9.0, 0.62, 48.0), (380, 1150, 2650, 74, 15.0, 0.62, 60.0), (640, -420, 2700, 105, 21.0, 1.0, 130.0),
-            (1060, -420, 2700, 190, 27.0, 0.9, 210.0), (1560, -420, 2700, 290, 33.0, 0.8, 300.0))):
+BANKS = ((300, -400, 2650, 26, 3.0, 0.95, 60.0), (345, 300, 1500, 52, 9.0, 0.62, 48.0), (380, 1150, 2650, 74, 15.0, 0.62, 60.0), (640, -420, 2700, 105, 21.0, 1.0, 130.0),
+         (1060, -420, 2700, 190, 27.0, 0.9, 210.0), (1560, -420, 2700, 290, 33.0, 0.8, 300.0))
+TONES = {False: ((0.62, 0.71, 0.82), (0.97, 0.97, 0.96)), True: ((0.105, 0.095, 0.20), (0.40, 0.25, 0.32))}
+
+
+def clouds(lo, hi, banks=BANKS, foot=-30):
+    """Banks of mist between the ridge and the mountains: thin sheets, one behind the other.
+    lo, hi: colours in the hollows and where it billows up; banks: (distance, columns from, to, top, seed, density, size)."""
+    for k, (dist, x0, x1, top, seed, dense, size) in enumerate(banks):
         m = bpy.data.materials.new("mist%d" % k)
         m.use_nodes = True
         N, L = m.node_tree.nodes, m.node_tree.links
@@ -161,7 +165,6 @@ def clouds(night):
         fac = calc("MULTIPLY", ramp.outputs["Color"], dense)
         em = N.new("ShaderNodeEmission")
         tone = N.new("ShaderNodeValToRGB")                                      # brighter where it billows up
-        lo, hi = ((0.105, 0.095, 0.20), (0.40, 0.25, 0.32)) if night else ((0.62, 0.71, 0.82), (0.97, 0.97, 0.96))
         tone.color_ramp.elements[0].color, tone.color_ramp.elements[1].color = (*lo, 1), (*hi, 1)
         tone.color_ramp.elements[0].position, tone.color_ramp.elements[1].position = 0.30, 0.66
         L.new(noise.outputs["Fac"], tone.inputs["Fac"])
@@ -174,7 +177,7 @@ def clouds(night):
         L.new(mix.outputs[0], N["Material Output"].inputs["Surface"])
         me = bpy.data.meshes.new("mist%d" % k)
         a, c = at(x0, dist), at(x1, dist)
-        me.from_pydata([(a, dist, -30), (c, dist, -30), (c, dist, top * 1.9), (a, dist, top * 1.9)], [], [(0, 1, 2, 3)])
+        me.from_pydata([(a, dist, foot), (c, dist, foot), (c, dist, top * 1.9), (a, dist, top * 1.9)], [], [(0, 1, 2, 3)])
         me.materials.append(m)
         ob = bpy.data.objects.new("mist%d" % k, me)
         ob.visible_shadow = ob.visible_diffuse = ob.visible_glossy = False
@@ -848,7 +851,7 @@ def main():
             SPOTS.extend((p[0] + (q[0] - p[0]) * f + 0.8, p[1] + (q[1] - p[1]) * f + 0.7, z) for f in (0.1, 0.3, 0.5, 0.7, 0.9))
     plants(mats)
     mountains(mats)
-    clouds(night)
+    clouds(*TONES[night])
     lights(night, rows)
     if "--part" in opt:                                                         # only this piece of the canvas: x0,x1,y0,y1
         x0, x1, y0, y1 = (float(v) for v in opt["--part"].split(","))
