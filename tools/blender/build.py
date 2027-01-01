@@ -275,6 +275,9 @@ def cmd_pack(args):
                 # but it only hits when it gets there, not while it is left out
                 a["strike"]["hold"] = True
                 a["strike"]["until"] = _strike_end(a)
+            else:
+                # a jump kick hits when the leg is out, not all the way he flies on
+                a["strike"]["until"] = min(a["strike"]["from"] + 1, a["strike"]["to"])
             if mv.strike.get("whole"):
                 # only makes sense with its whole wind-up, also when changed into
                 a["strike"]["whole"] = True

@@ -20,6 +20,8 @@ const MAX_X := 1740.0
 ## two standing fighters do not get closer than this (body to body: headbutt range)
 const GAP := 76.0
 const PUSH := 900.0
+## from this height (px) on someone is in the air and not just lifting off or landing
+const AIRBORNE := 20.0
 
 @export var player: Karateka
 @export var opponent: Karateka
@@ -256,14 +258,14 @@ func _process(delta: float) -> void:
 func _judge(i: int) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var a := fighters[i]
-	if not a.is_striking() or not techniques.has(String(a.current)):
+	if not a.is_striking(true) or not techniques.has(String(a.current)):
 		return out
 	var mv: Dictionary = techniques[String(a.current)]
 	var free: int = (2 if mv.has("double") else 1) - _struck[i].size()
 	if free <= 0:
 		return out
 	for v in fighters.size():
-		if v == i or v in _struck[i] or fighters[v].is_down():
+		if v == i or v in _struck[i] or fighters[v].is_down() or not a.is_striking(_airborne(fighters[v])):
 			continue
 		var hit := _judge_pair(a, fighters[v], mv)
 		if not hit.is_empty():
@@ -273,14 +275,20 @@ func _judge(i: int) -> Array[Dictionary]:
 	return out.slice(0, free)
 
 
+func _airborne(f: Karateka) -> bool:
+	return f.height() > AIRBORNE
+
+
 func _judge_pair(a: Karateka, d: Karateka, mv: Dictionary) -> Dictionary:
 	var sweep: bool = mv.get("sweep", false)
-	var hit := HitTest.check(a.pose(), a.strike_points(), d.pose(), sweep)
+	# whoever is in the air himself cannot dodge: there the usual share is enough
+	var clean: float = HitTest.CLEAN if _airborne(d) else mv.get("clean", HitTest.CLEAN)
+	var hit := HitTest.check(a.pose(), a.strike_points(), d.pose(), sweep, clean)
 	if hit.is_empty():
 		return {}
 	if hit["quality"] == HitTest.HALF:
 		# the first touch can be a graze although the technique is still coming in
-		if _full_to_come(a, d, sweep):
+		if _full_to_come(a, d, sweep, clean):
 			return {}
 		if _behind_him(a, d, hit["at"]):
 			return {}
@@ -289,18 +297,18 @@ func _judge_pair(a: Karateka, d: Karateka, mv: Dictionary) -> Dictionary:
 
 ## Will this technique still land cleanly? Both go on with what they are doing:
 ## a kick in flight and a somersault close in on each other at 2000 px/s.
-func _full_to_come(a: Karateka, d: Karateka, sweep: bool) -> bool:
+func _full_to_come(a: Karateka, d: Karateka, sweep: bool, clean: float) -> bool:
 	if not a.info(a.current).has("ticks"):      # moves without own timing: picture by picture
 		for next in a.strikes_to_come():
-			if HitTest.check(next, a.strike_points(), d.pose(), sweep).get("quality", HitTest.MISS) == HitTest.FULL:
+			if HitTest.check(next, a.strike_points(), d.pose(), sweep, clean).get("quality", HitTest.MISS) == HitTest.FULL:
 				return true
 		return false
 	var ticks := 1.0
 	while true:
-		var next := a.pose_after(ticks, true)
+		var next := a.pose_after(ticks, true, _airborne(d))
 		if next.is_empty():
 			return false
-		if HitTest.check(next, a.strike_points(), d.pose_after(ticks), sweep).get("quality", HitTest.MISS) == HitTest.FULL:
+		if HitTest.check(next, a.strike_points(), d.pose_after(ticks), sweep, clean).get("quality", HitTest.MISS) == HitTest.FULL:
 			return true
 		ticks += 1.0
 	return false

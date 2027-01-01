@@ -30,9 +30,10 @@ const STEPS := 28
 
 ## attacker, defender: poses; strike: names of the striking points.
 ## sweep: only the legs count, any contact with the sweeping lower leg is a
-## full hit.
+## full hit. clean: share of the radius that is a full hit, for techniques that
+## have to land more exactly than others (data/moves.json).
 ## Returns {} or {zone, quality, at, rank (higher = better hit)}.
-static func check(attacker: Dictionary, strike: Array, defender: Dictionary, sweep := false) -> Dictionary:
+static func check(attacker: Dictionary, strike: Array, defender: Dictionary, sweep := false, clean := CLEAN) -> Dictionary:
 	var best := {}
 	var best_rank := -INF
 	var zones := shapes(defender)
@@ -55,7 +56,7 @@ static func check(attacker: Dictionary, strike: Array, defender: Dictionary, swe
 				var miss := maxf(d - extra, 0.0) / r
 				if miss > 1.0:
 					continue
-				var quality := FULL if sweep or miss <= CLEAN else HALF
+				var quality := FULL if sweep or miss <= clean else HALF
 				if quality == HALF and (tip.x - middle.x) * ahead > THROUGH * r:
 					continue
 				var rank := quality * 10.0 - miss
@@ -106,7 +107,7 @@ static func reach_table(f: Karateka, techniques: Dictionary) -> Dictionary:
 					var me := f.pose_of(anim, frame, Vector2.ZERO, 1, part)
 					for i in STEPS:
 						if row[i] < FULL:
-							var hit := check(me, st["points"], targets[side][i], techniques[anim].get("sweep", false))
+							var hit := check(me, st["points"], targets[side][i], techniques[anim].get("sweep", false), techniques[anim].get("clean", CLEAN))
 							row[i] = maxi(row[i], hit.get("quality", MISS))
 			entry[side] = row
 		table[anim] = entry

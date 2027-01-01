@@ -2,7 +2,8 @@ extends SceneTree
 ## Test of the computer opponent's somersaults: does he open the fight with one
 ## (and not always at the same moment), can the player punish it with a jump
 ## kick, does he get over the player and out of the way of a technique, and
-## does he leave it when there is no room or when "flip" is 0?
+## does he leave it when there is no room or when "flip" is 0? And: he seldom
+## leaps at someone who just stands there and waits, and learns from a hit.
 ##
 ## Run:  godot --headless --path . --fixed-fps 60 -s tools/tests/computer_somersaults.gd
 
@@ -10,7 +11,7 @@ const FORWARD := &"somersault_forward"
 const BACKWARD := &"somersault_backward"
 ## ticks between his jump and the player's answer, middle of the window
 ## measured in docs/salto_sprungtritt.md
-const ANSWER := 15
+const ANSWER := 13
 
 var fight: Fight
 var me: Karateka
@@ -39,7 +40,9 @@ func _initialize() -> void:
 	fight.scored.connect(func(who: int, points: int, _full: bool, _mv: Dictionary, _at: Vector2) -> void:
 		if who == 0 and points >= 1000: hits[0] += 1)
 	brain.flip = 1.0
+	brain.surprise = 1.0
 	for n in 20:
+		brain.setup({})      # forget the last hit
 		var t := await _wait_for(FORWARD, 480.0, 1440.0, 40)
 		starts[t] = true
 		if t < 0:
@@ -55,12 +58,30 @@ func _initialize() -> void:
 	_check(full == 20, "a jump kick %d ticks later is a full hit: %d of 20" % [ANSWER, full])
 
 	var over := 0
+	brain.setup({})
 	for n in 20:
 		if await _wait_for(FORWARD, 700.0, 700.0 + 340.0, 60) >= 0:
 			while foe.busy:
 				await process_frame
 			over += int(foe.ground_x() < me.ground_x())
 	_check(over == 20, "from 1.70 m he lands behind the player: %d of 20" % over)
+
+	var seldom := [0, 0]
+	for waiting in 2:      # 0 = as the opponents are, 1 = after two hits
+		brain.setup({"flip": 0.45, "surprise": Brain.new(foe, brain.reach, brain.techniques).surprise})
+		brain._lessons = 2 * waiting
+		for n in 40:
+			seldom[waiting] += int(await _wait_for(FORWARD, 480.0, 1440.0, 90) >= 0)
+	_check(seldom[0] >= 1 and seldom[0] <= 12, "he seldom leaps at someone who waits for him: %d of 40" % seldom[0])
+	_check(seldom[1] <= 2, "... and hardly ever after two hits: %d of 40" % seldom[1])
+	brain.setup({"flip": 1.0, "surprise": 1.0})
+	await _wait_for(FORWARD, 480.0, 1440.0, 40)
+	for i in ANSWER:
+		await process_frame
+	me.play_move(&"jump_kick")
+	for i in 40:
+		await process_frame
+	_check(brain._lessons == 1, "a hit out of the air is a lesson")
 
 	brain.caution = 1.0
 	_check(await _escapes(900.0) == 20, "backwards out of the way of a kick")

@@ -355,6 +355,11 @@ func is_down() -> bool:
 	return _reaction != &"" and (anims[String(_reaction)] as Dictionary).has("next")
 
 
+## Staggering from a hit, falling, lying or getting up.
+func is_hurt() -> bool:
+	return _reaction != &""
+
+
 ## Stop the running technique where it is. Returns the height above the ground.
 func _break_off() -> float:
 	walking = 0
@@ -584,17 +589,31 @@ func pose_of(anim: StringName, frame: int, at: Vector2, face: int, progress := 0
 
 
 ## Last frame in which a technique can hit. One that can be held hits only when
-## it gets to its end pose, after that fist or foot is just standing there.
-static func strike_end(a: Dictionary) -> int:
-	return int(a["strike"].get("until", a["strike"]["to"]))
+## it gets to its end pose, after that fist or foot is just standing there. So
+## does a jump kick, but someone who is in the air himself (airborne) runs into
+## the foot as long as it is stretched out.
+static func strike_end(a: Dictionary, airborne := false) -> int:
+	var st: Dictionary = a["strike"]
+	if airborne and not st.get("hold", false):
+		return int(st["to"])
+	return int(st.get("until", st["to"]))
 
 
-## True while the current frame lies inside the move's hit window.
-func is_striking() -> bool:
+## True while the current frame lies inside the move's hit window (airborne: the
+## one against an opponent in the air).
+func is_striking(airborne := false) -> bool:
 	var a: Dictionary = anims[String(current)]
 	if not busy or not a.has("strike"):
 		return false
-	return sprite.frame >= int(a["strike"]["from"]) and sprite.frame <= strike_end(a)
+	return sprite.frame >= int(a["strike"]["from"]) and sprite.frame <= strike_end(a, airborne)
+
+
+## Ticks (1/60 s) until the running move is over, 0 = he can act.
+func ticks_left() -> float:
+	var a: Dictionary = anims[String(current)]
+	if not busy or a["loop"] or not a.has("ticks"):
+		return 0.0
+	return a["since"][int(a["frames"])] - Motion.elapsed(a, sprite.frame, sprite.frame_progress)
 
 
 ## Poses of the rest of the hit window, as if he went on from where he is now.
@@ -611,7 +630,7 @@ func strikes_to_come() -> Array[Dictionary]:
 ## The pose `ticks` (1/60 s) from now if he goes on with what he is doing. striking:
 ## only if the technique can still hit by then, otherwise {}. For moves whose
 ## pictures have durations (see Motion); anyone else is taken to stand still.
-func pose_after(ticks: float, striking := false) -> Dictionary:
+func pose_after(ticks: float, striking := false, airborne := false) -> Dictionary:
 	var a: Dictionary = anims[String(current)]
 	if not busy or a["loop"] or not a.has("ticks"):
 		return {} if striking else pose()
@@ -619,7 +638,7 @@ func pose_after(ticks: float, striking := false) -> Dictionary:
 	var t := Motion.elapsed(a, frame, sprite.frame_progress) + ticks
 	while frame < int(a["frames"]) - 1 and t >= float(a["since"][frame + 1]):
 		frame += 1
-	if striking and frame > strike_end(a):
+	if striking and frame > strike_end(a, airborne):
 		return {}
 	var part := clampf((t - float(a["since"][frame])) / float(a["ticks"][frame]), 0.0, 1.0)
 	var now := pose_of(current, sprite.frame, Vector2.ZERO, facing, sprite.frame_progress)

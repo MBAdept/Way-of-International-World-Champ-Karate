@@ -120,7 +120,10 @@ Level 1 bis 4 im Dojo mit Gartenblick, mit Musik und Klängen (vom Computer gesp
 [docs/machu_picchu.mp4](docs/machu_picchu.mp4). Level 7 und 8 in Krakau:
 [docs/krakau.mp4](docs/krakau.mp4). Bisherige und neue Bewegung übereinander, in
 Echtzeit und Zeitlupe: [docs/bewegung_vergleich.mp4](docs/bewegung_vergleich.mp4).
-Sprungtritt gegen Salto mit fünf verschiedenen Startzeitpunkten:
+Wie man Sprungtritten entgeht, in Echtzeit und Zeitlupe:
+[docs/sprungtritte.mp4](docs/sprungtritte.mp4).
+Sprungtritt gegen Salto mit fünf verschiedenen Startzeitpunkten (noch mit dem früheren, längeren
+Trefferfenster):
 [docs/salto_sprungtritt.mp4](docs/salto_sprungtritt.mp4).
 
 Level 5 und 6 in Sevilla, mit Musik (vom Computer gespielt):
@@ -148,7 +151,7 @@ Fertige Pakete für Linux und Steam Deck liegen unter
 [Releases](https://github.com/MBAdept/Way-of-International-World-Champ-Karate/releases): auspacken,
 `WOIWCHAK.x86_64` starten. Wie das Spiel mit Bildern in die Steam-Bibliothek kommt, steht in der
 [`LIESMICH.txt`](tools/release/LIESMICH.txt) des Pakets. Was neu ist, steht in den
-[Notizen](docs/releases/v0.2.0.md) zur Version.
+[Notizen](docs/releases/v0.2.1.md) zur Version.
 
 ## Ausprobieren
 
@@ -435,9 +438,9 @@ zusammen: Aus 4,80 m Entfernung treffen sich Salto und Sprungtritt mit den
 früheren Werten nicht mehr.
 
 **Sprungtritt gegen Vorwärtssalto.** Springt der Gegner im Moment des Gongs
-einen Salto, trifft der Sprungtritt voll im Flug, wenn er 10 bis 20 Bilder
-danach beginnt (167 bis 333 ms, also ein Fenster von 11 Bildern oder 183 ms).
-Bis zum Ende der Landung sind es 22 Bilder oder 367 ms. Die ganze Messung mit
+einen Salto, trifft der Sprungtritt voll im Flug, wenn er 10 bis 16 Bilder
+danach beginnt (167 bis 267 ms, also ein Fenster von 7 Bildern oder 117 ms).
+Bei der Landung (21 bis 28 Bilder) gibt es noch einen halben Punkt. Die ganze Messung mit
 allen Varianten: [docs/salto_sprungtritt.md](docs/salto_sprungtritt.md). Taste
 **U** macht daraus eine Übung mit wechselnder Wartezeit bis zum Gong.
 
@@ -1298,7 +1301,9 @@ für zwei Kämpfer beschrieben ist, gilt im Dreikampf für jedes Paar.
 [`scripts/hit_test.gd`](scripts/hit_test.gd) vergleicht im Trefferfenster den
 schlagenden Körperpunkt mit Kopf, Rumpf und Beinen des Gegners. Jede Technik
 trifft höchstens einmal. Bei Techniken am Boden ist das Fenster nur 0,1 s lang
-(Fußfeger 0,15 s): vom Erreichen der Endstellung bis ein Bild danach.
+(Fußfeger 0,15 s): vom Erreichen der Endstellung bis ein Bild danach. Für die beiden
+Sprungtritte gilt dasselbe, auch wenn das Bein im Flug noch ausgestreckt bleibt. Nur wer
+selbst in der Luft ist, läuft bis zum Ende des Flugs in den Fuß hinein.
 
 Es zählt nur, was Faust oder Fuß selbst sichtbar berührt:
 
@@ -1307,6 +1312,9 @@ Es zählt nur, was Faust oder Fuß selbst sichtbar berührt:
   Gegner taumelt.
 - **Kein Treffer:** Der Angreifer steht zu weit weg, oder so nah, dass Faust oder
   Fuß am Gegner vorbeigehen. Arm und Schienbein zählen nicht.
+- **Sprungtritte müssen genauer sitzen:** Voll zählt nur, was die inneren 60 % der
+  Trefferzone erreicht (sonst 80 %, `clean` in [`data/moves.json`](data/moves.json)).
+  Gegen jemanden in der Luft gilt das nicht.
 - Der Grätsch-Sprungtritt kennt keinen halben Punkt. Beim Fußfeger zählt auch
   der Unterschenkel, und jede Berührung der Beine ist ein voller Punkt.
 - Treffen beide im selben Moment, punkten auch beide.
@@ -1333,7 +1341,7 @@ Drehungen steht der Gegner hinter dem Angreifer:
 
 | Technik | voll | halb |
 |---|---|---|
-| Sprungtritt | 1,26–2,42 | 2,44–2,46 |
+| Sprungtritt | 1,26–1,82 | 1,84–1,92 |
 | Fauststoß zum Kopf | 0,62–0,88 | 0,90 |
 | Fußstoß vorwärts | 0,88–1,16 | 1,18–1,20 |
 | Tiefer Fußstoß | 0,80–1,32 | 1,34 |
@@ -1346,7 +1354,7 @@ Drehungen steht der Gegner hinter dem Angreifer:
 | Drehung + Fauststoß zum Kopf | 0,62–0,88 | 0,90 |
 | Kopfstoß | 0,38 | 0,40–0,42 |
 | Drehung + hoher Fußstoß | 1,14–1,26 | 1,28–1,32 |
-| Grätsch-Sprungtritt | 0,86–1,16 | – |
+| Grätsch-Sprungtritt | 0,90–1,10 | – |
 
 Näher als hier angegeben geht der Schlag oder Tritt vorbei. Auf Tuchfühlung
 helfen nur Kopfstoß und Fußfeger, sonst ein Schritt zurück.
@@ -1371,21 +1379,36 @@ weicht öfter aus. Name, Gi-Farbe und Verhalten (`pause`, `nerve` = Angriffslust
 Von Level 16 bis 30 steigt die Stärke noch einmal von vorn an, dort steht das
 Verhalten beim Level.
 
-Salti setzt er in vier Lagen ein:
+**Gegen Sprungtritte** weiß er sich zu helfen, je nach `caution` mal öfter, mal seltener: Er
+duckt sich in den Fußfeger und lässt den Springer über sich hinwegfliegen, oder er tritt zurück,
+wenn der Tritt ohnehin knapp wird. Wer mit einem Sprungtritt danebenspringt, kann bei der Landung
+getroffen werden (`nerve`).
 
-- **Auftakt:** Salto vorwärts gleich nach dem Gong, mal sofort, mal bis zu 0,35 s
-  später. Ein Sprungtritt 10 bis 20 Bilder (0,17 bis 0,33 s) nach Beginn seines
-  Saltos trifft ihn voll in der Luft.
-- **Entfernung überbrücken:** von weit weg direkt vor den Gegner.
-- **Darüber hinweg:** aus 1,40 bis 2,25 m über ihn hinweg, dann greift er von
-  hinten an.
+**Salti** setzt er so ein:
+
+- **Herankommen:** mit einem Salto vorwärts vor den anderen oder über ihn hinweg in seinen
+  Rücken, meist nur, während der andere gerade mit einer Technik beschäftigt ist.
+- **Überraschung:** gleich nach dem Gong oder gegen jemanden, der nur wartet, springt er selten
+  (`surprise`, 12 % der sonstigen Neigung). Ein Sprungtritt 10 bis 16 Bilder (0,17 bis 0,27 s) nach
+  Beginn seines Saltos trifft ihn voll in der Luft.
+- **Er lernt:** Wird er nach einem Salto getroffen, springt er für den Rest des Levels nur noch
+  mit 30 % der Neigung, nach jedem weiteren Mal wieder 30 % davon.
 - **Ausweichen:** rückwärts aus der Reichweite einer Technik oder aus dem
   Nahkampf, wenn hinter ihm Platz ist.
 
-In Level 1 springt er etwa einmal je Kampf, in Level 2 bis 5 anderthalbmal, in
-Level 6 bis 10 zwei- bis dreimal und danach dreimal. Der Test dazu:
+Gemessen mit einem Testspieler, der immer nur dieselbe Technik benutzt (je 60 bis 70 Anläufe in
+Level 1, 8 und 15):
+
+| | früher | jetzt |
+|---|---|---|
+| Sprungtritt trifft | 96 / 93 / 84 % | 44 / 35 / 32 % |
+| Grätsch-Sprungtritt trifft | 62 / 69 / 56 % | 69 / 34 / 13 % |
+| Salti vorwärts je Anlauf | 0,4 / 0,5 / 0,8 | unter 0,1 |
+
+Die Tests dazu:
 
 ```bash
+godot --headless --path . --fixed-fps 60 -s tools/tests/jump_kicks.gd
 godot --headless --path . --fixed-fps 60 -s tools/tests/computer_somersaults.gd
 ```
 
@@ -1422,7 +1445,7 @@ Dateien in `assets/karateka/`:
   "points": {"fist_R": [[x, y], …], "ball_L": …, "head": …},   // Körperpunkte relativ zum Anker
   "strike": {"points": ["ball_L"], "from": 4, "to": 7,         // in der Endstellung (Bildnummern)
              "hold": true,        // bleibt auf Bild "to" stehen, solange die Eingabe gehalten wird
-             "until": 5}          // letztes Bild, das trifft; fehlt es, gilt "to" (Sprungtritte)
+             "until": 5}          // letztes Bild, das trifft; fehlt es, gilt "to"; bei Sprungtritten gilt "to" gegen Gegner in der Luft
 }
 ```
 

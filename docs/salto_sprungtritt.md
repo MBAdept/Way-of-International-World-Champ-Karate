@@ -17,15 +17,18 @@ Spiel (Taste U) sie abliest. Eigene Werte: `--motion=<Variante aus data/motion.j
 
 | Bewegung | Startpositionen | Treffer im Flug: Start des Tritts nach dem Gong | Breite | bis zum Ende der Landung |
 |---|---|---|---|---|
-| bisher | 35 % / 65 % (680 / 1240 px) | Bild 7–11 = 117–183 ms | **5 Bilder = 83 ms** | nichts zusätzlich |
+| bisher | 35 % / 65 % (680 / 1240 px) | Bild 7–9 = 117–150 ms | **3 Bilder = 50 ms** | nichts zusätzlich |
 | bisher | 25 % / 75 % (480 / 1440 px) | nicht möglich | – | – |
 | neu | 35 % / 65 % (680 / 1240 px) | Bild 0–5 = 0–83 ms | 6 Bilder = 100 ms | nichts zusätzlich |
-| **neu** | **25 % / 75 % (480 / 1440 px)** | **Bild 10–20 = 167–333 ms** | **11 Bilder = 183 ms** | Bild 21–31 = 350–517 ms, zusammen 22 Bilder = 367 ms |
+| **neu** | **25 % / 75 % (480 / 1440 px)** | **Bild 10–16 = 167–267 ms** | **7 Bilder = 117 ms** | nur halbe Treffer, Bild 21–28 = 350–467 ms |
 
 - Ein Bild ist hier immer 1/60 s = 16,7 ms.
 - „Treffer im Flug“: Der Gegner ist noch in der Luft, wenn der Fuß ihn trifft. „Landung“: Er steht
   schon wieder auf dem Boden, kann aber noch nichts tun.
-- Wer später als Bild 31 tritt, trifft nur noch jemanden, der nach dem Salto einfach stehen bleibt.
+- Bis Version 0.2.0 traf der Sprungtritt während des ganzen Flugs, auch stehende Gegner. Das Fenster
+  war 11 Bilder = 183 ms breit (Bild 10–20), mit Landung 22 Bilder. Seit 0.2.1 trifft er Stehende nur
+  noch, wenn das Bein gerade ankommt. Das Video [salto_sprungtritt.mp4](salto_sprungtritt.mp4) zeigt
+  noch die früheren Werte.
 - Mit den bisherigen Werten kommen sich beide bei 25 % / 75 % nicht nahe genug (Salto 220 px, Tritt
   120 px plus Beinlänge, Abstand 960 px).
 - Bei der neuen Bewegung aus dem alten Abstand müsste man fast im selben Moment losspringen wie der
