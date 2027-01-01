@@ -1,0 +1,52 @@
+class_name Settings
+## What has been chosen on the title screen (or with F11 and M in a fight). It is
+## kept in a file, so that the game starts the same way next time. Only the title
+## screen opens that file: a test that loads the fight directly starts with the
+## values below and leaves the player's choice alone.
+
+static var path := "user://settings.cfg"
+static var fullscreen := false
+static var music := true
+
+static var _open := false
+
+
+static func open() -> void:
+	if _open:
+		return
+	_open = true
+	var file := ConfigFile.new()
+	if file.load(path) == OK:
+		fullscreen = bool(file.get_value("game", "fullscreen", fullscreen))
+		music = bool(file.get_value("game", "music", music))
+
+
+static func save() -> void:
+	if not _open:
+		return
+	var file := ConfigFile.new()
+	file.set_value("game", "fullscreen", fullscreen)
+	file.set_value("game", "music", music)
+	file.save(path)
+
+
+static func set_music(on: bool) -> void:
+	music = on
+	save()
+
+
+static func is_full(win: Window) -> bool:
+	return win.mode == Window.MODE_FULLSCREEN or win.mode == Window.MODE_EXCLUSIVE_FULLSCREEN
+
+
+static func set_fullscreen(win: Window, on: bool) -> void:
+	fullscreen = on
+	save()
+	show_window(win)
+
+
+## Bring the window into the chosen state. A window that already is one keeps
+## its size.
+static func show_window(win: Window) -> void:
+	if is_full(win) != fullscreen:
+		win.mode = Window.MODE_FULLSCREEN if fullscreen else Window.MODE_MAXIMIZED

@@ -1,9 +1,9 @@
-# Karate – Proof of Concept: Karateka-Sprite
+# WOIWCHAK – The Way Of International World Champ Karate
 
-Ein vorgerendertes Spielersprite für ein Karate-Kampfspiel mit klassischer
+Proof of Concept: ein vorgerendertes Spielersprite für ein Karate-Kampfspiel mit klassischer
 Joystick-Steuerung (8 Richtungen + Feuer): Karateka im weißen Keikogi mit
-weißem Gürtel, 38 Animationen, 428 Einzelbilder. Dazu ein erster Spielablauf mit
-33 Leveln: 15 Zweikämpfe, 15 Dreikämpfe und drei im
+weißem Gürtel, 38 Animationen, 428 Einzelbilder. Dazu ein
+[Titelscreen](#titelscreen) und ein erster Spielablauf mit 33 Leveln: 15 Zweikämpfe, 15 Dreikämpfe und drei im
 [Endurance-Modus](#level-31-bis-33-endurance-modus).
 
 Figur, Animationen und Kulisse sind Eigenentwicklungen. Übernommen ist die
@@ -11,6 +11,10 @@ Spielmechanik – die Belegung „Richtung (+ Feuer) → Technik“ samt Punkten
 der Move-Tabelle – und der Bewegungsstil klassischer Karatespiele (siehe
 [Bewegungsstil](#bewegungsstil)). Namen, Grafik und Musik bestehender Spiele
 werden nicht verwendet.
+
+![Titelscreen: Sonnenuntergang am Meer](docs/screenshot_titel.jpg)
+
+![Derselbe Titelscreen knapp zwei Minuten später](docs/screenshot_titel_abend.jpg)
 
 ![Alle Animationen](docs/karateka_moves.jpg)
 
@@ -84,6 +88,7 @@ werden nicht verwendet.
 
 [Dieselben Gegner im Blender-Aussehen](docs/gegner.jpg).
 
+Titelscreen mit Musik: [docs/titel.mp4](docs/titel.mp4).
 Level 1 bis 4 im Dojo mit Gartenblick, mit Musik und Klängen (vom Computer gespielt):
 [docs/dojo.mp4](docs/dojo.mp4). Level 31 bis 33, Endurance-Modus in Istanbul:
 [docs/istanbul.mp4](docs/istanbul.mp4). Level 28 bis 30, Dreikampf in Rio de Janeiro:
@@ -123,8 +128,9 @@ sehen.
 
 Projekt in **Godot 4** öffnen (`project.godot`) und mit F5 starten. Getestet
 mit Godot 4.7.2 und dem Renderer „Compatibility“; die Skripte nutzen nichts,
-was neuer als 4.3 ist. Das Spiel startet mit [Level 1](#level); K wechselt
-zum [freien Kampf](#kampf) und weiter zum Training ohne Gegner.
+was neuer als 4.3 ist. Zuerst kommt der [Titelscreen](#titelscreen), „Spiel
+starten“ beginnt mit [Level 1](#level); K wechselt dort zum
+[freien Kampf](#kampf) und weiter zum Training ohne Gegner.
 
 | Taste | Funktion |
 |---|---|
@@ -146,13 +152,14 @@ zum [freien Kampf](#kampf) und weiter zum Training ohne Gegner.
 | N | Startabstand: 25 % / 75 % ↔ bisherige 35 % / 65 % der Bildbreite (gilt ab der nächsten Aufstellung) |
 | U | Übung: Sprungtritt gegen Salto, mit Anzeige des Zeitpunkts |
 | F11 | Vollbild |
+| Esc, Pad-Taste „Zurück“ | zum Titelscreen |
 
 Die Eingaben gelten relativ zur Blickrichtung: „vorwärts“ ist dort, wohin die
 Figur schaut. Nach einer Drehung sind links und rechts also vertauscht.
 Techniken ohne Feuer starten erst, wenn die Richtung 70 ms stabil anliegt,
 damit sich Diagonalen und Richtung + Feuer sauber eingeben lassen.
 
-Startparameter hinter `--`: `--level=7`, `--free` (freier Kampf), `--solo`
+Startparameter hinter `--` überspringen den Titelscreen: `--level=7`, `--free` (freier Kampf), `--solo`
 (Training), `--watch` (Computer gegen Computer), `--demo`, `--blender`
 (Blender-Aussehen), `--motion=bisher` (frühere Bewegung), `--near` (früherer
 Startabstand), `--timing` (Übung Sprungtritt gegen Salto; mit
@@ -192,6 +199,65 @@ Gegenrichtung, eine Grundstellungsbreite (0,84 m) weiter. Distanz überwinden
 nur Gehen (0,42 m pro Schrittzyklus), Salto vorwärts (2,70 m), Salto
 rückwärts (1,50 m) und Flick-Flack (1,33 m), der Sprung ohne Tritt nur
 minimal (0,15 m).
+
+## Titelscreen
+
+Ein Strand am Abend: Die Sonne sinkt langsam auf das Meer zu, am Anfang schneller,
+dann immer langsamer. Nach knapp zwei Minuten berührt sie den Horizont, ganz
+verschwindet sie nie. Strich für Strich schlagen dazu die Buchstaben ein, auf den
+Sechzehnteln der Musik.
+
+| Auswahl | |
+|---|---|
+| Spieler | 1. Der Modus für 2 Spieler folgt noch und lässt sich nicht wählen |
+| Anzeige | Fenster oder Vollbild (auch F11) |
+| Musik | an oder aus (auch M) |
+| Spiel starten | beginnt mit Level 1 |
+
+Gewählt wird mit Pfeiltasten oder WASD, bestätigt mit Enter oder Feuer. Steuerkreuz,
+Stick und Maus gehen auch. Anzeige und Musik merkt sich das Spiel
+([`settings.gd`](scripts/settings.gd), Datei `settings.cfg` im Benutzerordner des
+Spiels), auch wenn sie erst im Kampf mit F11 oder M geändert werden.
+
+Nacheinander kommen die Kämpfer vorbei: Sie laufen am Strand herein, zeigen eine
+Technik und laufen wieder hinaus. Wer kommt und was er zeigt, steht in `PARADE` in
+[`title.gd`](scripts/title.gd).
+
+**Schriftzug.** Jeder Strich eines Buchstabens ist ein einziges Dreieck, breit am
+Anfang und spitz am Ende, mit einem Grat in der Mitte. Die Formen sind selbst
+entworfen und stehen als Zahlen in `LETTERS` in [`logo.gd`](scripts/logo.gd).
+
+**Bild.** Nichts davon ist ein Foto oder ein erzeugtes Bild, alles ist berechnet:
+
+- Der Himmel ist physikalisch gerechnet: Streuung des Sonnenlichts an Luft, Dunst
+  und Ozon über einer runden Erde, dazu drei Wolkenschichten
+  ([`sky.c`](tools/title/sky.c)). Er liegt für sechs Sonnenstände als Bild vor
+  (`assets/title/sky_0.jpg` bis `sky_5.jpg`), [`sunset.gd`](scripts/sunset.gd)
+  blendet dazwischen über.
+- Der Sand ist ein Relief mit Windrippeln, Fußspuren, Muscheln und dem Spülsaum
+  der letzten Flut, beschienen von der tiefen Sonne ([`shore.c`](tools/title/shore.c)).
+- Das Meer rechnet der Shader
+  [`sunset.gdshader`](assets/title/sunset.gdshader) in jedem Bild neu: Dünung, die
+  zum Strand hin steiler wird und bricht, Gischt, auslaufende Wellen, nasser Sand
+  und die Spiegelung von Himmel und Sonne. Kleine Wellen und Schaum kommen aus zwei
+  kachelbaren Texturen ([`waves.py`](tools/title/waves.py)).
+- Die Kämpfer stehen im Gegenlicht
+  ([`backlight.gdshader`](assets/title/backlight.gdshader)), ihr Schatten fällt auf
+  den Betrachter zu ([`beach_fighter.gd`](scripts/beach_fighter.gd)).
+
+Neu erzeugen (der Himmel braucht je Sonnenstand einige Minuten):
+
+```bash
+gcc -O3 -march=native -ffast-math -fopenmp tools/title/sky.c -o sky -lm
+gcc -O3 -march=native -ffast-math -fopenmp tools/title/shore.c -o shore -lm
+mkdir -p build/title
+i=0; for e in 5.0 3.6 2.4 1.4 0.6 0.0; do ./sky build/title/sky_$i.f32 $e 1 31.7; i=$((i+1)); done
+./shore build/title/shore.u8
+python3 tools/title/sky.py build/title
+python3 tools/title/waves.py
+```
+
+Test: `godot --headless --path . --fixed-fps 60 -s tools/tests/title.gd`
 
 ## Movesets
 
@@ -730,6 +796,16 @@ die Bateria einen Takt für sich. Die Aufnahme war aus zwei Teilen zusammengeset
 an der Stelle fehlten 42 ms, die füllt das Skript auf. Die Schleife ist 93 Takte
 lang (136,1 s) und liegt in `assets/music/copacabana.ogg`.
 
+[`theme_mix.py`](tools/music/theme_mix.py) gibt dem Titelthema (143 Schläge pro
+Minute) härtere Drums. Zur Aufnahme spielt ein hartes Schlagzeug mit: Bassdrum mit
+Doppelschlägen, fette Snare, Toms und Becken. Um es herum stehen die Trommeln eines
+Dojos, eine große Fasstrommel, eine kleine, straff geschnürte und deren Holzrand.
+Alle neuen Klänge sind synthetisch. Neun Takte Einleitung laufen einmal, danach
+wiederholen sich 88 Takte (147,7 s) ab Sekunde 15,105. Der zweite Teil der
+Aufnahme ab 2:43 fehlt: Er schwankt im Tempo zwischen 143 und 155 Schlägen pro
+Minute, und die Drums stünden dort neben der Musik. Das Ergebnis liegt in
+`assets/music/theme.ogg`.
+
 [`istanbul_mix.py`](tools/music/istanbul_mix.py) gibt dem türkischen Stück (156
 Schläge pro Minute) etwas mehr Bass und lässt sonst alles, wie es ist. Der Bass der
 Aufnahme wird herausgelöst, in der Lautstärke geglättet und 4 dB stärker wieder
@@ -1213,6 +1289,8 @@ gezeichnete Köpfe aus ihren Charakterblättern. Den Stand je Animation zeigt di
 
 ## Stand und offene Punkte
 
+- Der Modus für 2 Spieler steht schon im Menü des Titelscreens, ist aber noch nicht
+  gebaut.
 - Die Highscoreliste ist nur ein Platzhalter.
 - Eigene Orte gibt es für Level 1 – 4 (Dojo), 5 – 6 (Sevilla), 7 – 8
   (Krakau), 9 – 10 (Machu Picchu), 11 – 12 (Madagaskar), 13 – 15 (Memphis),

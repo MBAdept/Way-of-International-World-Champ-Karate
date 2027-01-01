@@ -149,16 +149,19 @@ func _draw_current() -> void:
 
 func _draw_help() -> void:
 	var size := get_size()
-	var help := "Pfeile/WASD: Richtung   Leertaste/Strg: Feuer   K: Level spielen   G: Aussehen   T: Zeitlupe   H: Trefferpunkte   1–5: Treffer einstecken   P: Demo   M: Musik   V: Klänge   F11: Vollbild"
+	var help := "Pfeile/WASD: Richtung   Leertaste/Strg: Feuer   K: Level spielen   G: Aussehen   T: Zeitlupe   H: Trefferpunkte   1–5: Treffer einstecken   P: Demo   M: Musik   V: Klänge   F11: Vollbild   Esc: Titel"
 	if main.fight.active:
-		help = "Pfeile/WASD: Richtung   Leertaste/Strg: Feuer   Tab: %s   L: Techniktafel   R: neuer Kampf   K: Training   U: Übung   B: Bewegung   N: Abstand   G: Aussehen   T: Zeitlupe   P: Computer   M/V: Ton" % main.set_label()
+		help = "Pfeile/WASD: Richtung   Leertaste/Strg: Feuer   Tab: %s   L: Techniktafel   R: neuer Kampf   K: Training   U: Übung   B: Bewegung   N: Abstand   G: Aussehen   T: Zeitlupe   P: Computer   M/V: Ton   Esc: Titel" % main.set_label()
 	if main.play == "levels":
-		help = "Pfeile/WASD: Richtung   Leertaste/Strg: Feuer   Tab: %s   L: Techniktafel   R: Level neu   Bild↑/↓: Level   K: freier Kampf   B: Bewegung   N: Abstand   G: Aussehen   T: Zeitlupe   P: Computer   M/V: Ton" % main.set_label()
+		help = "Pfeile/WASD: Richtung   Leertaste/Strg: Feuer   Tab: %s   L: Techniktafel   R: Level neu   Bild↑/↓: Level   K: freier Kampf   B: Bewegung   N: Abstand   G: Aussehen   T: Zeitlupe   P: Computer   M/V: Ton   Esc: Titel" % main.set_label()
 	if main.play == "timing":
 		help = "Hoch + Feuer: Sprungtritt   B: neue / bisherige Bewegung   N: neuer / bisheriger Startabstand   T: Zeitlupe   H: Trefferzonen   R: von vorn   U: zurück zum freien Kampf"
 	if main.demo or main.fight.auto_player:
 		help = "DEMO läuft – P beendet"
-	_text(Vector2(0, size.y - 14), help, 19, COL_DIM, HORIZONTAL_ALIGNMENT_RIGHT, size.x - 30)
+	var letters := 19
+	while letters > 12 and font.get_string_size(help, HORIZONTAL_ALIGNMENT_LEFT, -1, letters).x > size.x - 50.0:
+		letters -= 1
+	_text(Vector2(0, size.y - 14), help, letters, COL_DIM, HORIZONTAL_ALIGNMENT_RIGHT, size.x - 30)
 
 
 const COL_WHITE := Color(0.93, 0.93, 0.95)

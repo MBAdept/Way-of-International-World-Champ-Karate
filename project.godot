@@ -10,9 +10,9 @@ config_version=5
 
 [application]
 
-config/name="Karate – Proof of Concept"
-config/description="Karateka-Sprite (weißer Gi, weißer Gürtel) mit zwei Movesets."
-run/main_scene="res://scenes/main.tscn"
+config/name="WOIWCHAK"
+config/description="The Way Of International World Champ Karate"
+run/main_scene="res://scenes/title.tscn"
 config/features=PackedStringArray("4.3", "GL Compatibility")
 config/icon="res://icon.svg"
 

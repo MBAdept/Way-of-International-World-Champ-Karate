@@ -10,7 +10,7 @@ extends Node2D
 ##        High kick: keep fire pressed and go to the other lower corner for a
 ##        half turn on the standing foot and a high kick that way, and so on)
 ##        Tab = switch moveset, G = drawn / Blender look, T = slow motion,
-##        H = hit points, 1-5 = the fighter is hit, F11 = fullscreen
+##        H = hit points, 1-5 = the fighter is hit, F11 = fullscreen, Esc = title screen
 ##        K = levels / free fight / training, R = start again, L = move list,
 ##        PageUp / PageDown = other level, M = music on / off, V = sounds on / off,
 ##        P = demo (in a fight the computer takes over the player)
@@ -20,6 +20,7 @@ extends Node2D
 ##        --blender   --shots=<directory>   --motion=<variant>   --near   --timing[=<delays>]
 
 const MOVES_PATH := "res://data/moves.json"
+const TITLE := "res://scenes/title.tscn"
 ## a direction has to be held this long before a move *without* fire starts,
 ## so that diagonals and direction + fire can be entered cleanly
 const INPUT_SETTLE := 0.07
@@ -74,7 +75,8 @@ var _bursts: Array[Dictionary] = []
 
 
 func _ready() -> void:
-	_register_inputs()
+	Controls.register()
+	stage.music.muted = not Settings.music
 	moves = JSON.parse_string(FileAccess.get_file_as_string(MOVES_PATH))
 	_select_set("a")
 	fighter.move_started.connect(_on_move_started)
@@ -148,40 +150,6 @@ func _set_look(drawn: bool) -> void:
 
 
 # ---------------------------------------------------------------- input ----
-func _register_inputs() -> void:
-	var keys := {
-		"kk_left": [KEY_LEFT, KEY_A], "kk_right": [KEY_RIGHT, KEY_D],
-		"kk_up": [KEY_UP, KEY_W], "kk_down": [KEY_DOWN, KEY_S],
-		"kk_fire": [KEY_SPACE, KEY_CTRL, KEY_J, KEY_X],
-		"kk_set": [KEY_TAB], "kk_look": [KEY_G], "kk_slow": [KEY_T], "kk_points": [KEY_H], "kk_demo": [KEY_P],
-		"kk_fullscreen": [KEY_F11], "kk_fight": [KEY_K], "kk_restart": [KEY_R], "kk_list": [KEY_L],
-		"kk_music": [KEY_M], "kk_sounds": [KEY_V], "kk_motion": [KEY_B], "kk_near": [KEY_N], "kk_timing": [KEY_U],
-		"kk_level_up": [KEY_PAGEUP], "kk_level_down": [KEY_PAGEDOWN],
-	}
-	for action: String in keys:
-		if not InputMap.has_action(action):
-			InputMap.add_action(action, 0.4)
-		for code: Key in keys[action]:
-			var ev := InputEventKey.new()
-			ev.physical_keycode = code
-			InputMap.action_add_event(action, ev)
-	var pad := {
-		"kk_left": JOY_BUTTON_DPAD_LEFT, "kk_right": JOY_BUTTON_DPAD_RIGHT,
-		"kk_up": JOY_BUTTON_DPAD_UP, "kk_down": JOY_BUTTON_DPAD_DOWN,
-		"kk_fire": JOY_BUTTON_A, "kk_set": JOY_BUTTON_Y, "kk_look": JOY_BUTTON_X,
-	}
-	for action: String in pad:
-		var ev := InputEventJoypadButton.new()
-		ev.button_index = pad[action]
-		InputMap.action_add_event(action, ev)
-	for spec in [["kk_left", JOY_AXIS_LEFT_X, -1.0], ["kk_right", JOY_AXIS_LEFT_X, 1.0],
-			["kk_up", JOY_AXIS_LEFT_Y, -1.0], ["kk_down", JOY_AXIS_LEFT_Y, 1.0]]:
-		var ev := InputEventJoypadMotion.new()
-		ev.axis = spec[1]
-		ev.axis_value = spec[2]
-		InputMap.action_add_event(spec[0], ev)
-
-
 func stick() -> Vector2i:
 	return Vector2i(
 		int(Input.is_action_pressed("kk_right")) - int(Input.is_action_pressed("kk_left")),
@@ -253,6 +221,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		campaign.begin(campaign.index - 1, campaign.total)
 	elif event.is_action_pressed("kk_music"):
 		stage.music.toggle()
+		Settings.set_music(not stage.music.muted)
 	elif event.is_action_pressed("kk_sounds"):
 		sounds.toggle()
 		_note("Klänge aus" if sounds.muted else "Klänge an")
@@ -261,9 +230,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("kk_points"):
 		show_points = not show_points
 	elif event.is_action_pressed("kk_fullscreen"):
-		var win := get_window()
-		var full := win.mode == Window.MODE_FULLSCREEN or win.mode == Window.MODE_EXCLUSIVE_FULLSCREEN
-		win.mode = Window.MODE_MAXIMIZED if full else Window.MODE_FULLSCREEN
+		Settings.set_fullscreen(get_window(), not Settings.is_full(get_window()))
+	elif event.is_action_pressed("kk_title"):
+		get_tree().change_scene_to_file(TITLE)
 	elif event.is_action_pressed("kk_demo") and fight.active:
 		fight.auto_player = not fight.auto_player
 		_current = {}
