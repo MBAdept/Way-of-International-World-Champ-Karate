@@ -55,12 +55,19 @@ werden nicht verwendet.
 
 ![Level 21: derselbe Platz bei Nacht, mit Lichtbildern auf den Dachsegeln und Feuerwerk](docs/screenshot_sydney_nacht.jpg)
 
+![Level 22: Dreikampf in Sakkara, vor der Stufenpyramide des Djoser](docs/screenshot_sakkara_tag.jpg)
+
+![Level 23: derselbe Platz im letzten Licht](docs/screenshot_sakkara_abend.jpg)
+
+![Level 24: derselbe Platz bei Nacht, mit Feuerschalen unter dem Vollmond](docs/screenshot_sakkara_nacht.jpg)
+
 ![Alle Gegner im gezeichneten Aussehen](docs/gegner_gezeichnet.jpg)
 
 [Dieselben Gegner im Blender-Aussehen](docs/gegner.jpg).
 
 Level 1 bis 4 im Dojo mit Gartenblick, mit Musik und Klängen (vom Computer gespielt):
-[docs/dojo.mp4](docs/dojo.mp4). Level 19 bis 21, Dreikampf in Sydney:
+[docs/dojo.mp4](docs/dojo.mp4). Level 22 bis 24, Dreikampf in Sakkara:
+[docs/sakkara.mp4](docs/sakkara.mp4). Level 19 bis 21, Dreikampf in Sydney:
 [docs/sydney.mp4](docs/sydney.mp4). Level 16 bis 18, Dreikampf im Bukhansan:
 [docs/bukhansan.mp4](docs/bukhansan.mp4). Level 13 bis 15 in Memphis:
 [docs/memphis.mp4](docs/memphis.mp4). Level 11 und 12 in Madagaskar:
@@ -419,7 +426,10 @@ Reihenfolge und Anzahl der Level ergeben sich aus der Liste.
 | 19 | Sydney: Vorplatz des Opera House am Tag, Blick zur Harbour Bridge | Rock mit eigenem Schlagzeug und Bass |
 | 20 | derselbe Platz im Abendrot | läuft aus Level 19 weiter |
 | 21 | derselbe Platz bei Nacht, mit Lichtbildern auf den Dachsegeln und Feuerwerk | läuft aus Level 20 weiter |
-| 22 – 30 | bisher wieder das Dojo, zu allen vier Zeiten | – |
+| 22 | Sakkara: Hof vor der Stufenpyramide des Djoser am Tag | ägyptisches Stück mit eigenem Bass |
+| 23 | derselbe Platz im letzten Licht | läuft aus Level 22 weiter |
+| 24 | derselbe Platz bei Nacht, mit Feuerschalen unter dem Vollmond | läuft aus Level 23 weiter |
+| 25 – 30 | bisher wieder das Dojo, zu allen vier Zeiten | – |
 
 Ein Schauplatz ist ein Eintrag in `stages.json`. Es gibt zwei Arten:
 
@@ -474,8 +484,9 @@ godot --headless --path . --fixed-fps 60 -s tools/tests/stages.gd
 [`machu_picchu.py`](tools/stages/machu_picchu.py),
 [`madagaskar.py`](tools/stages/madagaskar.py),
 [`memphis.py`](tools/stages/memphis.py),
-[`bukhansan.py`](tools/stages/bukhansan.py) und
-[`sydney.py`](tools/stages/sydney.py) in Blender aufbauen;
+[`bukhansan.py`](tools/stages/bukhansan.py),
+[`sydney.py`](tools/stages/sydney.py) und
+[`sakkara.py`](tools/stages/sakkara.py) in Blender aufbauen;
 [`paint.py`](tools/stages/paint.py) malt Himmel und Pinselstrich dazu. Es sind
 keine maßstäblichen Nachbauten, sie sind für die Spielansicht zusammengerückt.
 Das Dojo ist frei erfunden: eine Holzhalle mit Papiertüren, Waffenständer,
@@ -510,7 +521,16 @@ davor sitzen Hunderte Zuschauer. Links liegt der Hafen mit Fähren und Segelboot
 dahinter spannt sich die Harbour Bridge vor der Skyline. Rechts spielt eine
 Rockband neben einer großen Feige, und ein Ibis plündert den Mülleimer. Nachts
 laufen Farben über die Segel und die Lampen der Brücke, und über dem Hafen steigt
-ein Feuerwerk auf.
+ein Feuerwerk auf. In Sakkara steht man im großen Hof vor der Stufenpyramide des
+Djoser. Ihre sechs Stufen sind Stein für Stein gelegt und verwittert. Links läuft
+die Kalksteinmauer mit ihren Nischen und der Reihe aufgerichteter Kobras auf die
+Pyramide zu, rechts stehen Kapellen mit schlanken, gerillten Säulen. Ein Händler
+verkauft Gewürze, Tücher und Laternen, Kamele ruhen im Sand, und weiter hinten
+zieht eine Karawane vorbei. In einem offenen Zelt mit genähten Wandbehängen
+spielen fünf Musiker: Rohrflöte Ney, Rahmentrommel Riq, Bechertrommel Darbuka,
+Laute Oud und ein E-Bass. Tags kreisen Milane am Himmel, und feiner Sand weht
+über den Platz. Abends und nachts brennen Feuerschalen auf dem Weg zur Pyramide,
+nachts wird sie von unten angestrahlt.
 
 ```bash
 python tools/stages/krakau.py day      # oder night; --scale 0.45 --samples 12 für eine Vorschau
@@ -521,7 +541,7 @@ python tools/stages/paint.py krakau day
 ```
 
 Das Dojo hat vier Zeiten: `morning`, `noon`, `evening` und `night`. Memphis hat
-drei: `day`, `evening` und `night`, Sydney ebenso. Auch der Bukhansan hat drei:
+drei: `day`, `evening` und `night`, Sydney und Sakkara ebenso. Auch der Bukhansan hat drei:
 `morning`, `evening` und `night`.
 
 **Musik neu abmischen.** [`flamenco_mix.py`](tools/music/flamenco_mix.py) löst
@@ -572,6 +592,15 @@ tritt dafür zurück. Nach 71 Takten hatte die Aufnahme einen halben Takt zu vie
 den schneidet das Skript heraus. Die Schleife ist 112 Takte lang (162,9 s) und
 liegt in `assets/music/sydney.ogg`.
 
+[`djoser_mix.py`](tools/music/djoser_mix.py) gibt dem Stück für Sakkara (158 Schläge
+pro Minute) einen klaren Bass. Die Drums der Aufnahme bleiben, wie sie sind. Ihr
+Bass war kaum mehr als ein verwischtes Dröhnen um 84 Hz ohne bestimmte Töne. Alles
+unter 150 Hz klingt deshalb jetzt kurz und fest aus, und an seine Stelle tritt ein
+gezupfter E-Bass. Er spielt genau auf den Schlägen der Trommeln, mit einer kleinen
+Lücke vor jedem neuen Ton, und seine Grundtöne folgen der Melodie. Der Auftakt läuft
+einmal, danach wiederholen sich 104 Takte (158,0 s) ab Sekunde 13,335. Das Ergebnis
+liegt in `assets/music/djoser.ogg`.
+
 [`dojo_mix.py`](tools/music/dojo_mix.py) bereitet die beiden Dojo-Stücke, den
 Bluegrass für Memphis und das koreanische Stück vor.
 Hier kommt nichts dazu und nichts weg: Sie werden nur so laut wie die anderen
@@ -584,6 +613,7 @@ genau einmal, danach wiederholt sich nur der Hauptteil:
 | `assets/music/dojo_1.ogg` | 3 – 4 | 44,8 s | 89,6 s |
 | `assets/music/memphis.ogg` | 13 – 15 | 27,7 s | 104,7 s |
 | `assets/music/korea.ogg` | 16 – 18 | 7,3 s | 146,9 s |
+| `assets/music/djoser.ogg` | 22 – 24 | 13,3 s | 158,0 s |
 
 Der Beginn der Schleife steht in den Importeinstellungen der Datei
 (`loop_offset`, im Godot-Editor unter „Import“).
@@ -1048,8 +1078,8 @@ gezeichnete Köpfe aus ihren Charakterblättern. Den Stand je Animation zeigt di
 - Die Highscoreliste ist nur ein Platzhalter.
 - Eigene Orte gibt es bisher für Level 1 – 4 (Dojo), 5 – 6 (Sevilla), 7 – 8
   (Krakau), 9 – 10 (Machu Picchu), 11 – 12 (Madagaskar), 13 – 15 (Memphis),
-  16 – 18 (Bukhansan) und 19 – 21 (Sydney). Ab Level 22 wird wieder im Dojo
-  gekämpft, dort läuft noch keine Musik, auch im Training nicht.
+  16 – 18 (Bukhansan), 19 – 21 (Sydney) und 22 – 24 (Sakkara). Ab Level 25 wird
+  wieder im Dojo gekämpft, dort läuft noch keine Musik, auch im Training nicht.
 - Gegner unterscheiden sich in Gi-Farbe, Frisur, Bart und Hautton. Körperbau
   und Kleidung sind bei allen gleich.
 - Die gezeichneten Köpfe kennen vier Ansichten und einen Gesichtsausdruck. Die
