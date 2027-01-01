@@ -61,12 +61,19 @@ werden nicht verwendet.
 
 ![Level 24: derselbe Platz bei Nacht, mit Feuerschalen unter dem Vollmond](docs/screenshot_sakkara_nacht.jpg)
 
+![Level 25: Dreikampf in Bergen, vor den Holzhäusern von Bryggen](docs/screenshot_bryggen_tag.jpg)
+
+![Level 26: derselbe Kai an einem Regenabend](docs/screenshot_bryggen_abend.jpg)
+
+![Level 27: derselbe Kai bei Nacht, unter dem Nordlicht](docs/screenshot_bryggen_nacht.jpg)
+
 ![Alle Gegner im gezeichneten Aussehen](docs/gegner_gezeichnet.jpg)
 
 [Dieselben Gegner im Blender-Aussehen](docs/gegner.jpg).
 
 Level 1 bis 4 im Dojo mit Gartenblick, mit Musik und Klängen (vom Computer gespielt):
-[docs/dojo.mp4](docs/dojo.mp4). Level 22 bis 24, Dreikampf in Sakkara:
+[docs/dojo.mp4](docs/dojo.mp4). Level 25 bis 27, Dreikampf in Bergen:
+[docs/bryggen.mp4](docs/bryggen.mp4). Level 22 bis 24, Dreikampf in Sakkara:
 [docs/sakkara.mp4](docs/sakkara.mp4). Level 19 bis 21, Dreikampf in Sydney:
 [docs/sydney.mp4](docs/sydney.mp4). Level 16 bis 18, Dreikampf im Bukhansan:
 [docs/bukhansan.mp4](docs/bukhansan.mp4). Level 13 bis 15 in Memphis:
@@ -429,7 +436,10 @@ Reihenfolge und Anzahl der Level ergeben sich aus der Liste.
 | 22 | Sakkara: Hof vor der Stufenpyramide des Djoser am Tag | ägyptisches Stück mit eigenem Bass |
 | 23 | derselbe Platz im letzten Licht | läuft aus Level 22 weiter |
 | 24 | derselbe Platz bei Nacht, mit Feuerschalen unter dem Vollmond | läuft aus Level 23 weiter |
-| 25 – 30 | bisher wieder das Dojo, zu allen vier Zeiten | – |
+| 25 | Bergen: der Kai vor den Holzhäusern von Bryggen, nach dem Regen | norwegisches Stück |
+| 26 | derselbe Kai an einem Regenabend | läuft aus Level 25 weiter |
+| 27 | derselbe Kai bei Nacht, unter dem Nordlicht | läuft aus Level 26 weiter |
+| 28 – 30 | bisher wieder das Dojo | – |
 
 Ein Schauplatz ist ein Eintrag in `stages.json`. Es gibt zwei Arten:
 
@@ -463,6 +473,10 @@ Ein Eintrag sieht so aus:
 | `fireflies` | Glühwürmchen: x, y, Breite, Höhe, Anzahl |
 | `leds` | Lichterkette, durch die Farben laufen: Farben, Tempo (`speed`), Zahl der Farbwellen (`waves`) und die Lampen (`points`: x, y, Radius, Stelle in der Kette von 0 bis 1). `memphis.py` schreibt die Lampen der Brücke nach `build/stages/` |
 | `fireworks` | Raketen, die aufsteigen und platzen: Farben, das Feld der Explosionen (`area`: x, y, Breite, Höhe), Starthöhe (`from`), Größe von und bis, Zahl der Batterien (`rockets`), Schein auf dem Boden (`floor`: y, Höhe). `edge` ist der untere Rand des freien Himmels alle `step` Pixel, darunter wird nichts gezeichnet. `sydney.py` schreibt ihn nach `build/stages/` |
+| `rain` | Regen: Anzahl der Tropfen, Schräge (`slant`), der Boden, auf den sie fallen (`floor`: y, Höhe), und die Zahl der Ringe darauf (`splashes`). Die nächsten Tropfen fallen vor den Kämpfern |
+| `aurora` | Nordlicht: das Feld (`area`: x, y, Breite, Höhe), die Stärke (`strength`) und ein graues Bild davon (`sky`), weiß, wo der Himmel frei ist. `bryggen.py` schreibt es nach `assets/stages/`. Gezeichnet wird es von [`aurora.gdshader`](assets/aurora.gdshader) |
+| `steam` | aufsteigender Dampf: x, y, Höhe, Breite |
+| `eyes` | Augenpaare, die der Reihe nach kurz aufleuchten, blinzeln und wieder verlöschen: je Paar zweimal x, y |
 | `dim` | Färbung des Hintergrunds, nicht der Figuren |
 
 Die Füße der Kämpfer stehen auf y = 900, ein Meter sind dort 200 Pixel.
@@ -485,8 +499,9 @@ godot --headless --path . --fixed-fps 60 -s tools/tests/stages.gd
 [`madagaskar.py`](tools/stages/madagaskar.py),
 [`memphis.py`](tools/stages/memphis.py),
 [`bukhansan.py`](tools/stages/bukhansan.py),
-[`sydney.py`](tools/stages/sydney.py) und
-[`sakkara.py`](tools/stages/sakkara.py) in Blender aufbauen;
+[`sydney.py`](tools/stages/sydney.py),
+[`sakkara.py`](tools/stages/sakkara.py) und
+[`bryggen.py`](tools/stages/bryggen.py) in Blender aufbauen;
 [`paint.py`](tools/stages/paint.py) malt Himmel und Pinselstrich dazu. Es sind
 keine maßstäblichen Nachbauten, sie sind für die Spielansicht zusammengerückt.
 Das Dojo ist frei erfunden: eine Holzhalle mit Papiertüren, Waffenständer,
@@ -530,7 +545,17 @@ zieht eine Karawane vorbei. In einem offenen Zelt mit genähten Wandbehängen
 spielen fünf Musiker: Rohrflöte Ney, Rahmentrommel Riq, Bechertrommel Darbuka,
 Laute Oud und ein E-Bass. Tags kreisen Milane am Himmel, und feiner Sand weht
 über den Platz. Abends und nachts brennen Feuerschalen auf dem Weg zur Pyramide,
-nachts wird sie von unten angestrahlt.
+nachts wird sie von unten angestrahlt. In Bergen steht man auf dem nassen Pflaster
+am Hafen vor den Holzhäusern von Bryggen: schiefe, bunte Giebel mit Seilwinden,
+schmale Gänge dazwischen, dahinter ein Waldhang mit Häuschen und Standseilbahn. An
+den Wänden hängt allerlei: ein Hirschkopf, ein Elchkopf, ein Einhorn, ein Schild mit
+gekröntem Stockfisch, ein Meereskönig mit Krone und Bart, ein Gestell voller
+Stockfisch, und auf den Firsten sitzen Drachenköpfe. Die Schnitzereien sind frei
+erfunden. Unten stehen ein mannshoher Troll aus Holz und ein Fischstand mit
+dampfender Suppe, am Kai liegen ein Großsegler und zwei Fischerboote, und fünf
+Musiker in Tracht spielen Akkordeon, zwei Fiedeln, Trommel und Kontrabass. Am zweiten
+Abend regnet es, in der Nacht zieht das Nordlicht über den Hafen, und die Augen der
+Tiere an den Wänden leuchten manchmal kurz auf.
 
 ```bash
 python tools/stages/krakau.py day      # oder night; --scale 0.45 --samples 12 für eine Vorschau
@@ -541,7 +566,7 @@ python tools/stages/paint.py krakau day
 ```
 
 Das Dojo hat vier Zeiten: `morning`, `noon`, `evening` und `night`. Memphis hat
-drei: `day`, `evening` und `night`, Sydney und Sakkara ebenso. Auch der Bukhansan hat drei:
+drei: `day`, `evening` und `night`, Sydney, Sakkara und Bryggen ebenso. Auch der Bukhansan hat drei:
 `morning`, `evening` und `night`.
 
 **Musik neu abmischen.** [`flamenco_mix.py`](tools/music/flamenco_mix.py) löst
@@ -602,7 +627,7 @@ einmal, danach wiederholen sich 104 Takte (158,0 s) ab Sekunde 13,335. Das Ergeb
 liegt in `assets/music/djoser.ogg`.
 
 [`dojo_mix.py`](tools/music/dojo_mix.py) bereitet die beiden Dojo-Stücke, den
-Bluegrass für Memphis und das koreanische Stück vor.
+Bluegrass für Memphis, das koreanische und das norwegische Stück vor.
 Hier kommt nichts dazu und nichts weg: Sie werden nur so laut wie die anderen
 Stücke (der Bluegrass bleibt als Untermalung etwas leiser), in den Höhen etwas klarer und bekommen eine Schleife. Ihr Anfang läuft
 genau einmal, danach wiederholt sich nur der Hauptteil:
@@ -614,6 +639,7 @@ genau einmal, danach wiederholt sich nur der Hauptteil:
 | `assets/music/memphis.ogg` | 13 – 15 | 27,7 s | 104,7 s |
 | `assets/music/korea.ogg` | 16 – 18 | 7,3 s | 146,9 s |
 | `assets/music/djoser.ogg` | 22 – 24 | 13,3 s | 158,0 s |
+| `assets/music/bryggen.ogg` | 25 – 27 | 10,1 s | 144,7 s |
 
 Der Beginn der Schleife steht in den Importeinstellungen der Datei
 (`loop_offset`, im Godot-Editor unter „Import“).
@@ -1078,8 +1104,9 @@ gezeichnete Köpfe aus ihren Charakterblättern. Den Stand je Animation zeigt di
 - Die Highscoreliste ist nur ein Platzhalter.
 - Eigene Orte gibt es bisher für Level 1 – 4 (Dojo), 5 – 6 (Sevilla), 7 – 8
   (Krakau), 9 – 10 (Machu Picchu), 11 – 12 (Madagaskar), 13 – 15 (Memphis),
-  16 – 18 (Bukhansan), 19 – 21 (Sydney) und 22 – 24 (Sakkara). Ab Level 25 wird
-  wieder im Dojo gekämpft, dort läuft noch keine Musik, auch im Training nicht.
+  16 – 18 (Bukhansan), 19 – 21 (Sydney), 22 – 24 (Sakkara) und 25 – 27 (Bergen).
+  Ab Level 28 wird wieder im Dojo gekämpft, dort läuft noch keine Musik, auch im
+  Training nicht.
 - Gegner unterscheiden sich in Gi-Farbe, Frisur, Bart und Hautton. Körperbau
   und Kleidung sind bei allen gleich.
 - Die gezeichneten Köpfe kennen vier Ansichten und einen Gesichtsausdruck. Die
