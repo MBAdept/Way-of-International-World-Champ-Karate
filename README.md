@@ -121,7 +121,8 @@ Level 1 bis 4 im Dojo mit Gartenblick, mit Musik und Klängen (vom Computer gesp
 [docs/krakau.mp4](docs/krakau.mp4). Bisherige und neue Bewegung übereinander, in
 Echtzeit und Zeitlupe: [docs/bewegung_vergleich.mp4](docs/bewegung_vergleich.mp4).
 Wie man Sprungtritten entgeht, in Echtzeit und Zeitlupe:
-[docs/sprungtritte.mp4](docs/sprungtritte.mp4).
+[docs/sprungtritte.mp4](docs/sprungtritte.mp4). Der Fußfeger, naher und hinterer Fuß:
+[docs/fussfeger.mp4](docs/fussfeger.mp4).
 Sprungtritt gegen Salto mit fünf verschiedenen Startzeitpunkten (noch mit dem früheren, längeren
 Trefferfenster):
 [docs/salto_sprungtritt.mp4](docs/salto_sprungtritt.mp4).
@@ -151,7 +152,7 @@ Fertige Pakete für Linux und Steam Deck liegen unter
 [Releases](https://github.com/MBAdept/Way-of-International-World-Champ-Karate/releases): auspacken,
 `WOIWCHAK.x86_64` starten. Wie das Spiel mit Bildern in die Steam-Bibliothek kommt, steht in der
 [`LIESMICH.txt`](tools/release/LIESMICH.txt) des Pakets. Was neu ist, steht in den
-[Notizen](docs/releases/v0.2.1.md) zur Version.
+[Notizen](docs/releases/v0.2.2.md) zur Version.
 
 ## Ausprobieren
 
@@ -440,7 +441,7 @@ früheren Werten nicht mehr.
 **Sprungtritt gegen Vorwärtssalto.** Springt der Gegner im Moment des Gongs
 einen Salto, trifft der Sprungtritt voll im Flug, wenn er 10 bis 16 Bilder
 danach beginnt (167 bis 267 ms, also ein Fenster von 7 Bildern oder 117 ms).
-Bei der Landung (21 bis 28 Bilder) gibt es noch einen halben Punkt. Die ganze Messung mit
+Bei der Landung (21 bis 32 Bilder) gibt es noch einen halben Punkt. Die ganze Messung mit
 allen Varianten: [docs/salto_sprungtritt.md](docs/salto_sprungtritt.md). Taste
 **U** macht daraus eine Übung mit wechselnder Wartezeit bis zum Gong.
 
@@ -455,6 +456,9 @@ Die Bewegungen sind bewusst steif und posenbetont gehalten:
   Schlüsselposen liegen 0,05 bis 0,10 s auseinander.
 - **Trefferpose:** schlagender Arm oder tretendes Bein sind durchgestreckt, der
   Rumpf bleibt in sich starr und lehnt sich als Ganzes zurück oder vor.
+- **Fußfeger** ([Video](docs/fussfeger.mp4)): Das vordere Bein rutscht flach über den Boden
+  lang nach vorn, das hintere bleibt tief angewinkelt. Der Oberkörper geht bis fast auf den
+  Boden hinunter, der Kopf ist gesenkt, beide Fäuste stützen. Nach 0,18 s ist das Bein am Ziel.
 - **Tritte** ([Video](docs/tritte.mp4)): mit dem vorderen (linken) Bein. Der hintere Fuß rückt als
   Standbein nach vorn, das Becken öffnet sich zur Kamera, das Knie kommt
   hoch, das Bein streckt durch, der Oberkörper geht weit in die Rücklage. Der
@@ -1312,11 +1316,16 @@ Es zählt nur, was Faust oder Fuß selbst sichtbar berührt:
   Gegner taumelt.
 - **Kein Treffer:** Der Angreifer steht zu weit weg, oder so nah, dass Faust oder
   Fuß am Gegner vorbeigehen. Arm und Schienbein zählen nicht.
-- **Sprungtritte müssen genauer sitzen:** Voll zählt nur, was die inneren 60 % der
-  Trefferzone erreicht (sonst 80 %, `clean` in [`data/moves.json`](data/moves.json)).
-  Gegen jemanden in der Luft gilt das nicht.
-- Der Grätsch-Sprungtritt kennt keinen halben Punkt. Beim Fußfeger zählt auch
-  der Unterschenkel, und jede Berührung der Beine ist ein voller Punkt.
+- **Der Fußfeger geht Fuß gegen Fuß** (`sweep` in [`data/moves.json`](data/moves.json)): Wer den
+  Fuß trifft, der ihm näher steht, bekommt den vollen Punkt, auch von hinten. Für den hinteren
+  Fuß gibt es einen halben, ebenso, wenn nur noch die Zehen herankommen. Zwischen den Füßen geht
+  das Bein ins Leere. Steht der andere gerade auf einem Bein, etwa mitten in einem Tritt, zählt
+  dieses voll.
+- **Der Sprungtritt** kommt auf Kinnhöhe an, 1,47 bis 1,50 m über dem Boden. Unter ihm kann man
+  sich wegducken.
+- **Der Grätsch-Sprungtritt** muss genauer sitzen: Voll zählt nur, was die inneren 60 % der
+  Trefferzone erreicht (sonst 80 %, `clean` in `data/moves.json`). Gegen jemanden in der Luft
+  gilt das nicht. Einen halben Punkt kennt er nicht.
 - Treffen beide im selben Moment, punkten auch beide.
 
 | Getroffen | halb | voll |
@@ -1341,13 +1350,14 @@ Drehungen steht der Gegner hinter dem Angreifer:
 
 | Technik | voll | halb |
 |---|---|---|
-| Sprungtritt | 1,26–1,82 | 1,84–1,92 |
+| Sprungtritt | 1,59–2,01 | 1,53–1,58 und 2,02–2,05 |
 | Fauststoß zum Kopf | 0,62–0,88 | 0,90 |
 | Fußstoß vorwärts | 0,88–1,16 | 1,18–1,20 |
 | Tiefer Fußstoß | 0,80–1,32 | 1,34 |
 | Hoher Fußstoß | 0,74–0,84 | 0,86–0,90 |
 | Halbe Drehung + hoher Fußstoß | 0,76–0,86 | 0,88–0,92 |
-| Fußfeger vorwärts | 0,38–1,56 | – |
+| Fußfeger, näherer Fuß | 1,17–1,51 | 1,13–1,16 und 1,52–1,76 |
+| Fußfeger, hinterer Fuß | – | 0,38–0,83 |
 | Kniestand + Fauststoß zum Bauch | 0,64–0,90 | 0,92–0,94 |
 | Drehung + Fauststoß zum Bauch | 0,64–0,90 | 0,92–0,94 |
 | Gedrehter Seitstoß zum Kopf | 1,00–1,10 | 1,12–1,16 |
@@ -1357,7 +1367,7 @@ Drehungen steht der Gegner hinter dem Angreifer:
 | Grätsch-Sprungtritt | 0,90–1,10 | – |
 
 Näher als hier angegeben geht der Schlag oder Tritt vorbei. Auf Tuchfühlung
-helfen nur Kopfstoß und Fußfeger, sonst ein Schritt zurück.
+helfen nur der Kopfstoß und, mit einem halben Punkt, der Fußfeger, sonst ein Schritt zurück.
 
 ### Abstand
 
@@ -1381,7 +1391,8 @@ Verhalten beim Level.
 
 **Gegen Sprungtritte** weiß er sich zu helfen, je nach `caution` mal öfter, mal seltener: Er
 duckt sich in den Fußfeger und lässt den Springer über sich hinwegfliegen, oder er tritt zurück,
-wenn der Tritt ohnehin knapp wird. Wer mit einem Sprungtritt danebenspringt, kann bei der Landung
+wenn der Tritt ohnehin knapp wird. Auch beim Herangehen achtet er darauf und läuft nicht blind in
+einen weiten Sprung. Wer mit einem Sprungtritt danebenspringt, kann bei der Landung
 getroffen werden (`nerve`).
 
 **Salti** setzt er so ein:
@@ -1396,19 +1407,21 @@ getroffen werden (`nerve`).
 - **Ausweichen:** rückwärts aus der Reichweite einer Technik oder aus dem
   Nahkampf, wenn hinter ihm Platz ist.
 
-Gemessen mit einem Testspieler, der immer nur dieselbe Technik benutzt (je 60 bis 70 Anläufe in
-Level 1, 8 und 15):
+Gemessen mit einem Testspieler, der immer nur dieselbe Technik benutzt (je 60 Anläufe in
+Level 1, 8 und 15). „Auch von weitem“ heißt: bis 2,50 m, während der andere noch herankommt.
 
-| | früher | jetzt |
+| Es trifft | Version 0.2.1 | jetzt |
 |---|---|---|
-| Sprungtritt trifft | 96 / 93 / 84 % | 44 / 35 / 32 % |
-| Grätsch-Sprungtritt trifft | 62 / 69 / 56 % | 69 / 34 / 13 % |
-| Salti vorwärts je Anlauf | 0,4 / 0,5 / 0,8 | unter 0,1 |
+| Sprungtritt aus seiner Reichweite | 83 / 53 / 40 % | 79 / 39 / 32 % |
+| Sprungtritt, auch von weitem | 80 / 89 / 90 % | 61 / 41 / 25 % |
+| Grätsch-Sprungtritt | – | 43 / 30 / 21 % |
+| Fußfeger aus seiner besten Entfernung | 96 / 90 / 79 % | 81 / 43 / 48 % |
 
 Die Tests dazu:
 
 ```bash
 godot --headless --path . --fixed-fps 60 -s tools/tests/jump_kicks.gd
+godot --headless --path . --fixed-fps 60 -s tools/tests/leg_sweep.gd
 godot --headless --path . --fixed-fps 60 -s tools/tests/computer_somersaults.gd
 ```
 

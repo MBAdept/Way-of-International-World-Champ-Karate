@@ -2,7 +2,8 @@ extends SceneTree
 ## Test of the two jump kicks (data/moves.json, data/motion.json, scripts/brain.gd):
 ## they hit only when the leg is out, not all along the flight, they have to land
 ## more exactly than a standing kick, a somersault can still be countered in the
-## air, and the computer ducks or steps back and punishes a miss.
+## air, and the computer ducks or steps back, does not walk into a long jump,
+## and punishes a miss.
 ##
 ## Run:  godot --headless --path . --fixed-fps 60 -s tools/tests/jump_kicks.gd
 

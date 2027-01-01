@@ -20,7 +20,8 @@ Jeder Clip ist ein eigener Auftrag bei Kling 3.0 Motion Control über
 Higgsfield (720p, Hintergrund aus dem Figurenbild). Die Clips a bis d brachten
 die ersten 20 Animationen, e und f waren Nachversuche. g bis j übertragen die
 fünf Tritte mit ihrer neuen Haltung und die 15 später gebauten Bewegungen, k
-und l schließen die Lücken daraus.
+und l schließen die Lücken daraus. m bringt den neuen Fußfeger mit dem vorderen
+Bein, seine Bilder ersetzen die aus Clip b.
 
 | Clip | Inhalt | Länge | Credits | Job |
 | --- | --- | --- | --- | --- |
@@ -36,9 +37,10 @@ und l schließen die Lücken daraus.
 | j | Verbeugung, Stehen, in die und aus der Grundstellung, Treffer am Bauch, Sturz nach vorn, Liegen | 8,8 s | 16, davon 3 erstattet | `d765d490-4268-432a-8c21-b24c949fef58` |
 | k | Aufstehen vom Bauch, rückwärts gezeigt | 3,0 s | 7 | `fcae9155-e20f-426e-a7d6-ae14414304bd` |
 | l | Einzelne Bilder aus gedrehtem Seitstoß, zweiter halber Drehung und Sturz nach vorn | 5,9 s | 11 | `3bd86afe-766c-40b7-a18f-e1ea9cf6ebac` |
+| m | Fußfeger mit dem vorderen Bein | 3,4 s | 8 | `880583dc-e400-4468-b08f-867ca1bfb9da` |
 
-Bezahlt sind nach Abzug der Erstattungen 81 Credits für a bis f und 74 Credits
-für g bis l.
+Bezahlt sind nach Abzug der Erstattungen 81 Credits für a bis f, 74 Credits
+für g bis l und 8 für m.
 
 Die Überschläge macht das Modell nicht zuverlässig mit:
 
