@@ -13,6 +13,11 @@ const ROOM := 90.0
 const EDGE := 130.0
 const WIDTH := 1920.0
 
+## something happens to him, now and then
+var prank := Prank.new()
+## the place from which he still wears something, until the next fight begins
+var keeps := ""
+
 var _tween: Tween
 var _leaving := false
 ## the dye of the Blender render while the drawn figure is shown
@@ -29,6 +34,7 @@ func _ready() -> void:
 	visible = false
 	min_x = 0.0
 	max_x = WIDTH
+	add_child(prank)
 
 
 ## In the drawn look he is a figure of his own, with his own head and gi: nothing
@@ -48,6 +54,7 @@ func _fit_dye() -> void:
 
 ## Appear at `x`, arms down.
 func step_in(x := WIDTH * 0.5) -> void:
+	_end_prank()
 	var moved := absf(x - position.x) > 1.0
 	reset_to(x, facing, &"ref_stand")
 	if visible and not _leaving and not moved:
@@ -97,12 +104,37 @@ static func _gap(x: float, body: Vector2) -> float:
 	return maxf(body.x - x, x - body.y)
 
 
+## He stands in the middle, and things take their course (see Prank): the mode calls
+## prank.advance() until prank.done. looks = the side of the arm he raises at the end.
+func suffer(place: String, looks: int, lines: Array = []) -> void:
+	leave(true)
+	step_in()
+	if _tween != null:
+		_tween.kill()
+	modulate.a = 1.0
+	visual.visible = false
+	prank.start(place, looks, lines)
+
+
+## The next fight begins, and he still has it on.
+func show_off(everyone: Array[Vector2]) -> void:
+	if keeps == "" or not drawn:
+		return
+	call_all(everyone)
+	visual.visible = false
+	prank.still(keeps)
+
+
+func _end_prank() -> void:
+	prank.close()
+	visual.visible = true
+
+
 func leave(at_once := false) -> void:
 	if at_once:
 		if _tween != null:
 			_tween.kill()
-		visible = false
-		_leaving = false
+		_gone()
 	elif visible and not _leaving:
 		_leaving = true
 		_fade(0.0)
@@ -114,4 +146,10 @@ func _fade(to: float) -> void:
 	_tween = create_tween()
 	_tween.tween_property(self, "modulate:a", to, FADE)
 	if to <= 0.0:
-		_tween.tween_callback(hide)
+		_tween.tween_callback(_gone)
+
+
+func _gone() -> void:
+	visible = false
+	_leaving = false
+	_end_prank()

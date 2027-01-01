@@ -13,6 +13,8 @@ signal finished(won: bool)
 
 ## a key press this soon after a new announcement belongs to the fight before
 const SKIP_AFTER := 0.35
+## seconds to black and back while the fighters change places
+const VEIL := 0.16
 
 var fight: Fight
 var referee: Referee
@@ -33,9 +35,16 @@ var veil := 0.0
 ## points just taken from a fighter: {who, text, at, t (seconds ago)}, {} = none
 var loss: Dictionary = {}
 
+## where the level takes place (data/places.json), and is it the last one there?
+var place := ""
+var last_here := false
+## something has happened to the referee, his arm is up already
+var pranked := false
+
 ## seconds since the current phase began
 var _t := 0.0
 var _skip := false
+var _scene := 0
 
 
 func start() -> void:
@@ -76,7 +85,52 @@ func _done(pace: String) -> bool:
 	return _skip or _t >= float(cfg["pace"][pace])
 
 
+## Before the names are called: he may still wear something from the last place.
+func _welcome() -> void:
+	referee.show_off(fight.others(-1))
+
+
+## ---- something happens to the referee ----
+
+## Does it happen now, before he names the winner? Only he knows.
+func _prank_due() -> bool:
+	return not pranked and referee.drawn and referee.prank.due(place, last_here)
+
+
+func _begin_prank() -> void:
+	pranked = true
+	_scene = 0
+	referee.prank.prepare(place)
+
+
+## One step of it; true = over, he stands there with his arm raised. The fighters
+## step aside while the picture is black. who = the winner.
+func _play_prank(who: int, dt: float) -> bool:
+	var prank := referee.prank
+	match _scene:
+		0:
+			veil = minf(_t / VEIL, 1.0)
+			if veil >= 1.0 and prank.prepared():
+				fight.place(prank.rules["marks"][str(fight.fighters.size())], &"stand")
+				referee.suffer(place, -1 if who == 0 else 1, prank.pick_lines(place))
+				_scene = 1
+				_t = 0.0
+		1:
+			veil = maxf(1.0 - _t / VEIL, 0.0)
+			if veil <= 0.0:
+				_scene = 2
+		2:
+			if _skip:
+				prank.finish()
+			prank.advance(dt)
+			if prank.done:
+				referee.keeps = place if prank.rules["places"][place].has("keeps") else ""
+				return true
+	return false
+
+
 func _all_bow() -> void:
+	referee.keeps = ""
 	referee.leave()
 	for f in fight.fighters:
 		f.play_move(&"bow")

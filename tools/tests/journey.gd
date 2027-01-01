@@ -45,6 +45,7 @@ func _key(code: Key) -> void:
 
 
 func _initialize() -> void:
+	Prank.when = Prank.NEVER
 	Highscores.path = FILE
 	if FileAccess.file_exists(FILE):
 		DirAccess.remove_absolute(FILE)

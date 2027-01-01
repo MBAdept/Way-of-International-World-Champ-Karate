@@ -74,6 +74,7 @@ func _key(code: Key) -> void:
 
 
 func _initialize() -> void:
+	Prank.when = Prank.NEVER
 	Highscores.path = "user://test_effects.json"
 	main = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)

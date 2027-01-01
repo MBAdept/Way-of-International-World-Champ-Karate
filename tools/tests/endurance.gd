@@ -75,6 +75,7 @@ func start(i := FIRST) -> void:
 
 
 func _initialize() -> void:
+	Prank.when = Prank.NEVER
 	main = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	await wait(2)

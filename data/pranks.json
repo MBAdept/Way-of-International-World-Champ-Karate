@@ -1,0 +1,23 @@
+{
+  "_comment": "Streiche, die dem Schiedsrichter passieren, bevor er den Sieger des letzten Kampfes an einem Ort nennt (scripts/prank.gd; Bilder und Klänge in assets/pranks, geschnitten mit tools/pranks/cut.py). Sie haben auf nichts Einfluss. chance = Wahrscheinlichkeit, volume = Lautstärke der Geräusche in dB (die Musik tritt solange zurück), marks = wohin die Kämpfer solange treten (zwei, drei Kämpfer). talk: chance = so oft sagt er etwas dazu, own = davon so oft die Zeilen des Ortes statt der allgemeinen lines, show = Sekunden je Sprechblase (bei langem Text etwas mehr), pause = Sekunden dazwischen. mouth = sein Mund von den Füßen aus, side = Seite der Sprechblase (-1 links). places: clip = Name in clips.json, mouth und side wie oben, flip = darf gespiegelt werden, damit der Arm auf der Seite des Siegers oben ist, keeps = er trägt es noch, wenn der nächste Kampf beginnt.",
+  "chance": 0.125,
+  "volume": 0,
+  "marks": {"2": [420, 1500], "3": [420, 1480, 1670]},
+  "talk": {"chance": 0.4, "own": 0.5, "lines": ["Geduld ist eine Tugend.", "Oder so."], "show": 1.5, "pause": 2.0},
+  "mouth": [0, -312],
+  "side": -1,
+  "places": {
+    "dojo": {"clip": "dojo", "side": 1, "lines": ["Danke. Ich hatte schon."]},
+    "sevilla": {"clip": "sevilla", "lines": ["Das war kein Drehtritt."]},
+    "krakau": {"clip": "krakau", "lines": ["Niemand bewegt sich.", "Auch ihr zwei nicht."]},
+    "machu_picchu": {"clip": "machu_picchu", "lines": ["Treffer.", "Halber Punkt."]},
+    "madagaskar": {"clip": "madagaskar", "lines": ["Der Bart ist echt.", "Noch."]},
+    "memphis": {"clip": "memphis", "flip": false, "side": 1, "lines": ["Ich sehe alles.", "Fast alles."]},
+    "bukhansan": {"clip": "bukhansan", "lines": ["Alle haben gelächelt.", "Ich auch."]},
+    "sydney": {"clip": "sydney", "mouth": [-318, -150], "side": 1, "lines": ["Ich habe ihn kommen sehen.", "Zweimal."]},
+    "sakkara": {"clip": "sakkara", "lines": ["Ich bin nicht befangen.", "Nur verbunden."]},
+    "bergen": {"clip": "bergen", "lines": ["Ein sauberer Fang.", "Kein Punkt."]},
+    "rio": {"clip": "rio", "keeps": true, "lines": ["Kein Kommentar."]},
+    "istanbul": {"clip": "istanbul", "lines": ["Wir warten, bis sie schläft.", "Sie schläft."]}
+  }
+}

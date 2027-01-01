@@ -15,6 +15,7 @@ var fails := 0
 
 
 func _initialize() -> void:
+	Prank.when = Prank.NEVER
 	Highscores.path = FILE
 	_forget()
 	_places()

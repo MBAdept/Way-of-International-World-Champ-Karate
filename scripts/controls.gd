@@ -7,7 +7,7 @@ const KEYS := {
 	"kk_fire": [KEY_SPACE, KEY_CTRL, KEY_J, KEY_X],
 	"kk_set": [KEY_TAB], "kk_look": [KEY_G], "kk_slow": [KEY_T], "kk_points": [KEY_H], "kk_demo": [KEY_P],
 	"kk_fullscreen": [KEY_F11], "kk_fight": [KEY_K], "kk_restart": [KEY_R], "kk_list": [KEY_L],
-	"kk_music": [KEY_M], "kk_sounds": [KEY_V], "kk_motion": [KEY_B], "kk_near": [KEY_N], "kk_timing": [KEY_U], "kk_shake": [KEY_C],
+	"kk_music": [KEY_M], "kk_sounds": [KEY_V], "kk_motion": [KEY_B], "kk_near": [KEY_N], "kk_timing": [KEY_U], "kk_shake": [KEY_C], "kk_prank": [KEY_O],
 	"kk_level_up": [KEY_PAGEUP], "kk_level_down": [KEY_PAGEDOWN],
 	"kk_enter": [KEY_ENTER, KEY_KP_ENTER], "kk_title": [KEY_ESCAPE],
 	# writing a name (score_page.gd): the letter keys are letters there

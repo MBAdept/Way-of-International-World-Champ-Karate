@@ -9,6 +9,9 @@ extends AudioStreamPlayer
 const VOLUME := -4.0
 const BUS := &"Music"
 const FADE := 1.2
+## it steps back while something is going on that wants to be heard (Prank)
+const HUSHED := -11.0
+const HUSH := 0.35
 
 var piece := ""
 var muted := false
@@ -33,6 +36,15 @@ func change(path: String) -> void:
 		_tween = create_tween()
 		_tween.tween_property(self, "volume_db", -50.0, FADE).set_ease(Tween.EASE_IN)
 		_tween.tween_callback(stop)
+
+
+func hush(on: bool) -> void:
+	if piece == "" or not playing:
+		return
+	if _tween != null:
+		_tween.kill()
+	_tween = create_tween()
+	_tween.tween_property(self, "volume_db", VOLUME + (HUSHED if on else 0.0), HUSH if on else 2.0 * HUSH)
 
 
 func toggle() -> void:

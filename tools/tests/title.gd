@@ -51,6 +51,7 @@ func _click(at: Vector2) -> void:
 
 
 func _initialize() -> void:
+	Prank.when = Prank.NEVER
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(KEPT))
 	Settings.path = KEPT
 	Highscores.path = SCORES

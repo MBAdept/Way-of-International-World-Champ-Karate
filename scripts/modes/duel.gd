@@ -7,10 +7,7 @@ extends GameMode
 ## If the time runs out, the better tally wins, then the higher score; if both
 ## are equal the level is repeated.
 
-enum Phase { INTRO, BOW, READY, FIGHT, HIT, CALL, BACK, RESULT, BONUS, LEAVE, OVER }
-
-## seconds to black and back while the fighters return to their places
-const VEIL := 0.16
+enum Phase { INTRO, BOW, READY, FIGHT, HIT, CALL, BACK, PRANK, RESULT, BONUS, LEAVE, OVER }
 
 var phase := Phase.OVER
 ## 0 / 1 = winner, -1 = still open, 2 = draw
@@ -35,7 +32,7 @@ func _restart() -> void:
 
 
 func skip() -> void:
-	if _t >= SKIP_AFTER and phase in [Phase.INTRO, Phase.CALL, Phase.RESULT, Phase.BONUS]:
+	if _t >= SKIP_AFTER and phase in [Phase.INTRO, Phase.CALL, Phase.PRANK, Phase.RESULT, Phase.BONUS]:
 		_skip = true
 
 
@@ -70,7 +67,7 @@ func _process(delta: float) -> void:
 				_enter(Phase.HIT)
 		Phase.HIT:      # let the techniques and falls come to their end
 			if _t >= float(cfg["pace"]["hit"]) and fight.all_settled():
-				_enter(Phase.CALL if not _calls.is_empty() else Phase.RESULT)
+				_enter(Phase.CALL if not _calls.is_empty() else _verdict())
 		Phase.CALL:
 			if _done("call"):
 				_calls.pop_front()
@@ -78,7 +75,7 @@ func _process(delta: float) -> void:
 					_enter(Phase.CALL)
 				elif maxf(tally[0], tally[1]) >= float(cfg["win_at"]) - 0.001:
 					winner = _better()
-					_enter(Phase.RESULT)
+					_enter(_verdict())
 				else:
 					_enter(Phase.BACK)
 		Phase.BACK:
@@ -93,6 +90,9 @@ func _process(delta: float) -> void:
 					_restart()
 				else:
 					_enter(Phase.BOW if winner < 0 else Phase.LEAVE)
+		Phase.PRANK:
+			if _play_prank(winner, dt):
+				_enter(Phase.RESULT)
 		Phase.RESULT:
 			if _done("result"):
 				if winner == 2:
@@ -117,6 +117,7 @@ func _enter(next: Phase) -> void:
 	match next:
 		Phase.INTRO:
 			banner = {"title": cfg["title"], "text": texts["versus"] % names, "note": cfg["place"], "who": -1}
+			_welcome()
 		Phase.BOW:
 			_all_bow()
 		Phase.READY:
@@ -129,6 +130,8 @@ func _enter(next: Phase) -> void:
 			tally[c["who"]] += float(cfg[kind])
 			banner = {"title": names[c["who"]], "text": "%s · +%d" % [texts[kind], c["points"]], "note": c["name"], "who": c["who"]}
 			_point(c["who"], c["full"])
+		Phase.PRANK:
+			_begin_prank()
 		Phase.RESULT:
 			var note: String = texts["time_up"] if time_left <= 0.0 else ""
 			if winner == 2:
@@ -137,7 +140,8 @@ func _enter(next: Phase) -> void:
 			else:
 				banner = {"title": texts["winner"] % names[winner], "text": "%s : %s" % [count(tally[winner]), count(tally[1 - winner])],
 						"note": note, "who": winner}
-				_point(winner, true)
+				if not pranked:
+					_point(winner, true)
 		Phase.BONUS:
 			var bonus := seconds() * int(cfg["bonus_per_second"])
 			fight.points[winner] += bonus
@@ -149,6 +153,11 @@ func _point(who: int, full: bool) -> void:
 	referee.call_point(full, fight.extent(who), fight.others(who))
 
 
+## The winner is named, but something may come in between.
+func _verdict() -> Phase:
+	return Phase.PRANK if winner != 2 and _prank_due() else Phase.RESULT
+
+
 ## Better tally, then higher score, else draw.
 func _better() -> int:
 	return [1, 2, 0][_compare(0, 1) + 1]
@@ -157,7 +166,7 @@ func _better() -> int:
 ## If the loser is still on his feet, the two may stand body to body: back to the
 ## marks first, so that the winner has room to bow.
 func _exit() -> Phase:
-	return Phase.LEAVE if fight.fighters[1 - winner].is_down() else Phase.BACK
+	return Phase.LEAVE if pranked or fight.fighters[1 - winner].is_down() else Phase.BACK
 
 
 ## The winner gets up if he has to, steps out of the stance and bows.

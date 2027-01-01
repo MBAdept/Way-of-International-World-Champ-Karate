@@ -97,7 +97,8 @@ werden nicht verwendet.
 
 Titelscreen mit Musik: [docs/titel.mp4](docs/titel.mp4). Alle Gürtel im Kampf, mit
 Meldung und Klang: [docs/guertel.mp4](docs/guertel.mp4). Staub, Spritzer und Bildwackeln auf sechs
-Böden: [docs/effekte.mp4](docs/effekte.mp4).
+Böden: [docs/effekte.mp4](docs/effekte.mp4). Was dem Schiedsrichter so alles passiert:
+[docs/streiche.mp4](docs/streiche.mp4).
 Level 1 bis 4 im Dojo mit Gartenblick, mit Musik und Klängen (vom Computer gespielt):
 [docs/dojo.mp4](docs/dojo.mp4). Level 31 bis 33, Endurance-Modus in Istanbul:
 [docs/istanbul.mp4](docs/istanbul.mp4). Level 28 bis 30, Dreikampf in Rio de Janeiro:
@@ -158,6 +159,7 @@ starten“ zeigt die [Weltkarte](#weltkarte) und beginnt dann mit [Level 1](#lev
 | M | Musik aus / ein |
 | V | Klänge aus / ein |
 | C | Bildwackeln aus / ein (wird gemerkt, siehe [Effekte](#effekte)) |
+| O | Streiche: nach jedem Kampf ↔ ab und zu (zum Ansehen, siehe [Streiche](#streiche)) |
 | B | Bewegung: neue ↔ bisherige (siehe [Bewegungsgefühl](#bewegungsgefühl)) |
 | N | Startabstand: 25 % / 75 % ↔ bisherige 35 % / 65 % der Bildbreite (gilt ab der nächsten Aufstellung) |
 | U | Übung: Sprungtritt gegen Salto, mit Anzeige des Zeitpunkts |
@@ -173,7 +175,8 @@ Startparameter hinter `--` überspringen den Titelscreen: `--level=7`, `--free` 
 (Training), `--watch` (Computer gegen Computer), `--demo`, `--blender`
 (Blender-Aussehen), `--motion=bisher` (frühere Bewegung), `--near` (früherer
 Startabstand), `--timing` (Übung Sprungtritt gegen Salto; mit
-`--timing=5,10,15` tritt die Figur von selbst so viele Bilder nach dem Gong).
+`--timing=5,10,15` tritt die Figur von selbst so viele Bilder nach dem Gong), `--prank`
+(nach jedem Kampf ein [Streich](#streiche)).
 
 Schläge, Tritte am Boden und der Kopfstoß bleiben in der Endstellung stehen,
 solange die Eingabe gedrückt bleibt. Erst beim Loslassen geht die Figur zurück
@@ -464,7 +467,7 @@ Einer gegen einen über 30 Sekunden:
    Sieger und den Bonus: Restsekunden × 100.
 5. Der Sieger verbeugt sich, der nächste Level beginnt.
 
-Ergänzt sind vier Fälle:
+Ergänzt sind fünf Fälle:
 
 - **Zeit abgelaufen:** Es gewinnt, wer mehr Punkte hat, bei Gleichstand der
   höhere Score. Ist auch der gleich, wird der Level wiederholt.
@@ -472,6 +475,8 @@ Ergänzt sind vier Fälle:
   angesagt.
 - **Anderer Ort:** Liegt der nächste Level woanders, kommt vorher die
   [Weltkarte](#weltkarte).
+- **Letzter Kampf an einem Ort:** Ab und zu kommt dem Schiedsrichter etwas
+  [dazwischen](#streiche).
 - **Verloren:** Feuer führt zur [Highscoreliste](#highscoreliste), danach geht es
   bei Level 1 mit Score 0 wieder los.
 
@@ -552,6 +557,54 @@ Die Regeln stehen in [`endurance.gd`](scripts/modes/endurance.gd), der Test dazu
 
 ```bash
 godot --headless --path . --fixed-fps 60 -s tools/tests/endurance.gd
+```
+
+### Streiche
+
+Im letzten Kampf an einem Ort kann dem Schiedsrichter etwas dazwischenkommen, bevor er
+den Sieger nennt ([Video mit allen zwölf](docs/streiche.mp4)). Er trägt es mit Würde und
+hebt danach den Arm, als wäre nichts gewesen.
+
+![Die zwölf Streiche](docs/streiche.jpg)
+
+| Ort | Level | Das Schicksal des Schiedsrichters | Was er dazu sagt |
+|---|---|---|---|
+| Dojo | 4 | Ein Schüler serviert ihm Tee, genau unter dem Arm, den er gerade hebt. | „Danke. Ich hatte schon.“ |
+| Sevilla | 6 | Eine Flamencotänzerin schnappt sich seinen Arm und dreht ihn einmal um sich selbst. | „Das war kein Drehtritt.“ |
+| Krakau | 8 | Eine Taube landet auf seinem Kopf. Dann eine zweite. | „Niemand bewegt sich.“ – „Auch ihr zwei nicht.“ |
+| Machu Picchu | 10 | Ein Lama schaut ihn an. Er schaut zurück. Es spuckt. | „Treffer.“ – „Halber Punkt.“ |
+| Madagaskar | 12 | Zwei Lemuren klettern auf ihm herum, einer zieht am Bart. | „Der Bart ist echt.“ – „Noch.“ |
+| Memphis | 15 | Ein Elvis-Fan hält ihm sein Schild vors Gesicht. | „Ich sehe alles.“ – „Fast alles.“ |
+| Bukhansan | 18 | Ein Wanderer bittet ihn um ein Erinnerungsfoto. | „Alle haben gelächelt.“ – „Ich auch.“ |
+| Sydney | 21 | Ein Surfer dreht sich mit seinem Brett um. Er duckt sich zweimal. Beim dritten Mal nicht. | „Ich habe ihn kommen sehen.“ – „Zweimal.“ |
+| Sakkara | 24 | Eine Mumie wickelt ihn im Vorbeigehen mit ein. | „Ich bin nicht befangen.“ – „Nur verbunden.“ |
+| Bergen | 27 | Ein Fisch fliegt durchs Bild. Er fängt ihn und verkündet das Urteil mit dem Fisch in der Hand. | „Ein sauberer Fang.“ – „Kein Punkt.“ |
+| Copacabana | 30 | Eine Sambatänzerin setzt ihm einen gigantischen Federschmuck auf. Er trägt ihn noch, wenn der nächste Kampf angesagt wird. | „Kein Kommentar.“ |
+| Istanbul | 33 | Eine Katze rollt sich auf seinem Arm ein. Er wertet mit dem anderen. | „Wir warten, bis sie schläft.“ – „Sie schläft.“ |
+
+- **Wie oft:** mit 12,5 % Wahrscheinlichkeit, also etwa jedes achte Mal, und nur wenn es
+  einen Sieger gibt. Auch wer verliert, bekommt ihn zu sehen.
+- **Ablauf:** Das Bild wird kurz schwarz, die Kämpfer treten zur Seite, der
+  Schiedsrichter steht in der Mitte. Der Streich dauert knapp 4 bis 7,5 Sekunden, dann bleibt
+  der Arm auf der Seite des Siegers oben, und die gewohnte Ansage folgt.
+- **Sprechblasen:** In vier von zehn Fällen hält er vor dem Urteil inne und sagt etwas: zur
+  Hälfte den Satz des Ortes, zur Hälfte „Geduld ist eine Tugend.“ und nach zwei Sekunden
+  Pause „Oder so.“
+- **Keine Auswirkungen:** Sieger, Punkte, Bonus und Uhr bleiben gleich. Feuer überspringt
+  den Streich.
+- **Zum Ansehen:** Taste O (oder der Startparameter `--prank`) lässt ihn nach jedem Kampf
+  passieren, auch in den übrigen Leveln eines Ortes. Mit Bild ↑ kommt man schnell zum
+  nächsten Ort.
+- Es gibt die Streiche nur im gezeichneten Aussehen.
+
+Wahrscheinlichkeit, Lautstärke, Sätze und Plätze stehen in
+[`data/pranks.json`](data/pranks.json), gezeigt wird alles von [`prank.gd`](scripts/prank.gd),
+wann es so weit ist, entscheidet [`game_mode.gd`](scripts/modes/game_mode.gd). Woher die
+Filme stammen und wie daraus die Bilder und Klänge in [`assets/pranks`](assets/pranks)
+werden, steht in [`art/pranks`](art/pranks/README.md). Der Test dazu:
+
+```bash
+godot --headless --path . --fixed-fps 60 -s tools/tests/pranks.gd
 ```
 
 ### Weltkarte
@@ -692,7 +745,7 @@ godot --headless --path . --fixed-fps 60 -s tools/tests/highscores.gd
 
 ### Level ändern
 
-Alles Veränderliche steht in fünf Dateien:
+Alles Veränderliche steht in sechs Dateien:
 
 | Datei | Inhalt |
 |---|---|
@@ -701,6 +754,7 @@ Alles Veränderliche steht in fünf Dateien:
 | [`data/stages.json`](data/stages.json) | Schauplätze: Szene, Farben oder Bild, Musik, Ort auf der Weltkarte, [Boden](#effekte) mit der Farbe seines Staubs |
 | [`data/places.json`](data/places.json) | die zwölf Orte der [Weltkarte](#weltkarte) mit ihrer Info |
 | [`data/effects.json`](data/effects.json) | Bodenarten, Staub, Treffer und Bildwackeln, siehe [Effekte](#effekte) |
+| [`data/pranks.json`](data/pranks.json) | was dem Schiedsrichter an welchem Ort passiert, wie oft und was er dazu sagt, siehe [Streiche](#streiche) |
 
 Ein Level übernimmt alle Werte seines Modus und kann jeden davon überschreiben:
 
@@ -1115,6 +1169,7 @@ in `levels.json`. Er bestimmt den Ablauf eines Levels und meldet am Ende
 - [`fight.gd`](scripts/fight.gd): Treffer, Abstand, Computergegner für zwei
   oder drei Kämpfer
 - [`referee.gd`](scripts/referee.gd): Schiedsrichter
+- [`prank.gd`](scripts/prank.gd): was ihm ab und zu passiert, mit Sprechblasen
 - [`stage.gd`](scripts/stage.gd): Schauplatz
 - [`hud.gd`](scripts/hud.gd): Anzeige von Uhr, Punkten und Ansagen
 

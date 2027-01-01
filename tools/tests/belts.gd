@@ -22,6 +22,7 @@ var fails := 0
 
 
 func _initialize() -> void:
+	Prank.when = Prank.NEVER
 	_table()
 	main = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)

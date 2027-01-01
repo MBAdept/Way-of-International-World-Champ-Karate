@@ -103,11 +103,7 @@ func _judge() -> void:
 	var said: Array = []
 	for line: String in cfg["texts"][key]:
 		said.append(line.format({"player": names[0], "a": names[1], "b": names[2], "better": names[better], "worse": names[worse]}))
-	banner = {"title": said[0], "text": said[1], "note": _reason(), "who": who, "and": also}
-	if who >= 0 and also < 0:
-		referee.call_point(true, fight.extent(who), fight.others(who))
-	else:
-		referee.call_all(fight.others(-1))
+	_verdict = {"title": said[0], "text": said[1], "note": _reason(), "who": who, "and": also}
 
 
 func _reason() -> String:

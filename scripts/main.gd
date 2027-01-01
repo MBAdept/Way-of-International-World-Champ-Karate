@@ -79,6 +79,7 @@ var _current: Dictionary = {}
 func _ready() -> void:
 	Controls.register()
 	stage.music.muted = not Settings.music
+	campaign.referee.prank.running.connect(stage.music.hush)
 	moves = JSON.parse_string(FileAccess.get_file_as_string(MOVES_PATH))
 	_select_set("a")
 	fighter.move_started.connect(_on_move_started)
@@ -125,6 +126,8 @@ func _ready() -> void:
 		play = "free"
 	set_play(play, first)
 	demo = args.has("--demo")
+	if args.has("--prank"):
+		Prank.when = Prank.ALWAYS
 	fight.auto_player = args.has("--watch")
 
 
@@ -272,6 +275,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		effects.shaking = not effects.shaking
 		Settings.set_shake(effects.shaking)
 		_note("Bildwackeln an" if effects.shaking else "Bildwackeln aus")
+	elif event.is_action_pressed("kk_prank"):
+		Prank.when = Prank.BY_CHANCE if Prank.when == Prank.ALWAYS else Prank.ALWAYS
+		_note("Streiche: nach jedem Kampf" if Prank.when == Prank.ALWAYS else "Streiche: ab und zu")
 	elif event.is_action_pressed("kk_list"):
 		show_list = not show_list
 	elif event.is_action_pressed("kk_points"):

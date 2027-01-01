@@ -8,12 +8,14 @@ extends GameMode
 ## The player is out if both opponents are ahead of him (fewer points, then the
 ## lower score). If he is level with one of them he stays in.
 
-enum Phase { INTRO, BOW, READY, FIGHT, END, RESULT, LEAVE, OVER }
+enum Phase { INTRO, BOW, READY, FIGHT, END, PRANK, RESULT, LEAVE, OVER }
 
 var phase := Phase.OVER
 ## the player has been eliminated in this round
 var out := false
 
+## what the referee has to say: the banner of the result
+var _verdict: Dictionary = {}
 ## who has won, as the referee has just said
 var _first: Array[Karateka] = []
 var _bowed := false
@@ -27,7 +29,7 @@ func start() -> void:
 
 
 func skip() -> void:
-	if _t >= SKIP_AFTER and phase in [Phase.INTRO, Phase.RESULT]:
+	if _t >= SKIP_AFTER and phase in [Phase.INTRO, Phase.PRANK, Phase.RESULT]:
 		_skip = true
 
 
@@ -55,6 +57,10 @@ func _process(delta: float) -> void:
 				_enter(Phase.END)
 		Phase.END:      # all come to their end and stand again
 			if _t >= float(cfg["pace"]["hit"]) and fight.all_ready():
+				_judge()
+				_enter(Phase.PRANK if _alone() and _prank_due() else Phase.RESULT)
+		Phase.PRANK:
+			if _play_prank(_verdict["who"], dt):
 				_enter(Phase.RESULT)
 		Phase.RESULT:
 			if _done("result"):
@@ -73,6 +79,7 @@ func _enter(next: Phase) -> void:
 	match next:
 		Phase.INTRO:
 			banner = {"title": cfg["title"], "text": cfg["texts"]["versus"] % names, "note": cfg["place"], "who": -1}
+			_welcome()
 		Phase.BOW:
 			_all_bow()
 		Phase.READY:
@@ -81,8 +88,16 @@ func _enter(next: Phase) -> void:
 			fight.go()
 		Phase.END:
 			fight.time_over(false)
+		Phase.PRANK:
+			_begin_prank()
 		Phase.RESULT:
-			_judge()
+			banner = _verdict
+			if pranked:
+				pass      # his arm is up
+			elif _alone():
+				referee.call_point(true, fight.extent(banner["who"]), fight.others(banner["who"]))
+			else:
+				referee.call_all(fight.others(-1))
 
 
 func _winners() -> Array[Karateka]:
@@ -119,6 +134,11 @@ func _leader() -> int:
 	return -1
 
 
+## One has won, and nobody is level with him.
+func _alone() -> bool:
+	return _verdict["who"] >= 0 and _verdict["and"] < 0
+
+
 ## The referee's words depend on where the player has ended up.
 func _judge() -> void:
 	var rivals := [1, 2]
@@ -151,11 +171,7 @@ func _judge() -> void:
 	var said: Array = []
 	for line: String in cfg["texts"][key]:
 		said.append(line.format({"player": names[0], "a": names[1], "b": names[2], "better": names[better], "worse": names[worse]}))
-	banner = {"title": said[0], "text": said[1], "note": _reason(), "who": first, "and": also}
-	if first >= 0 and also < 0:
-		referee.call_point(true, fight.extent(first), fight.others(first))
-	else:
-		referee.call_all(fight.others(-1))
+	_verdict = {"title": said[0], "text": said[1], "note": _reason(), "who": first, "and": also}
 
 
 func _reason() -> String:

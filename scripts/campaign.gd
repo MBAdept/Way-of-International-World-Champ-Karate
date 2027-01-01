@@ -114,6 +114,8 @@ func begin(i: int, score := 0) -> void:
 	mode.cfg = cfg
 	mode.fight = fight
 	mode.referee = referee
+	mode.place = here
+	mode.last_here = index + 1 >= levels.size() or place(index + 1) != here
 	add_child(mode)
 	mode.finished.connect(_on_finished)
 	state = State.PLAY
