@@ -89,6 +89,9 @@ CLIPS = {
         ("idle", 3), ("spin_side_kick", [0, 1, 2, 3, 4, 4, 5, 5, 6, 6, 7, 7, 7, 8, 8, 13, 14, 15, 16]),
         ("idle", 2), ("pivot_kick_2", [12, 12, 11, 11, 10, 9, 5, 5, 4, 4, 9, 10, 11, 12]),
         ("idle", 2), ("fall_front", [0, 1, 3, 4, 5, 6, 7, 7, 8, 8, 8, 9])]),
+    # the leg sweep with the lead leg, down into half a split
+    "m": dict(scale=1.5, ground=(560, 660), seq=[
+        ("idle", 4), ("leg_sweep", [0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 6, 7, 7, 8, 8, 9, 9, 10, 11, 12]), ("idle", 3)]),
 }
 
 

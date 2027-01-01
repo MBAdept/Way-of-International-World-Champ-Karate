@@ -387,24 +387,32 @@ SQUAT = P(S, hips=dict(x=0.16, y=0.02, z=0.42, yaw=-30.0, pitch=4.0), chest=dict
           hand_L=dict(x=0.44, y=0.14, z=0.80), hand_R=dict(x=0.22, y=-0.26, z=0.62))
 
 
-def _sweep(azim, hips_yaw, chest_yaw, foot_yaw, hand_rx):
-    p = P(SQUAT, hips=dict(x=0.15, z=0.315, yaw=hips_yaw, pitch=20.0), chest=dict(yaw=chest_yaw, pitch=44.0),
-          head=dict(yaw=-10.0, pitch=4.0),
-          foot_L=dict(pitch=44.0),
-          foot_R=dict(pitch=-16.0, yaw=foot_yaw, pole=(0.2, -0.4, 1.0)))
-    arm_at(p, "L", 0.24, -0.06, -0.22, pole=(-0.4, 0.6, -1.0))
-    arm_at(p, "R", 0.20 + hand_rx, -0.04, -0.30, pole=(-0.6, -0.8, -0.6))
-    return leg_to(p, "R", elev=-11.3, azim=azim)
+def _sweep(hips, chest, head, hand_L, hand_R, foot_L, foot_R):
+    p = P(SQUAT, hips=hips, chest=chest, head=head, hand_L=hand_L, hand_R=hand_R,
+          foot_L=dict(dict(y=0.06, yaw=-14.0, roll=0.0, toe=0.0, pole=(0.1, -0.5, 1.0)), **foot_L),
+          foot_R=dict(dict(pole=(-0.8, -0.6, -0.05)), **foot_R))
+    p["hand_L"].update(pole=(0.9, 0.2, 0.5), twist=0.0)
+    p["hand_R"].update(pole=(-0.9, 0.2, 0.5), twist=0.0)
+    return p
 
 
-SW_ARC = [_sweep(-86.0, -38.0, -40.0, -80.0, 0.10), _sweep(-58.0, -30.0, -33.0, -56.0, 0.07),
-          _sweep(-30.0, -20.0, -25.0, -30.0, 0.04), _sweep(-3.0, -10.0, -16.0, -8.0, 0.0),
-          _sweep(6.0, -4.0, -12.0, 4.0, -0.02)]
-SW_RET = P(SQUAT, hips=dict(x=0.15, z=0.44), foot_R=dict(x=0.34, y=-0.16, z=0.20, pitch=5.0, yaw=-30.0, pole=(0.6, -0.5, 0.6)))
+# The lead leg shoots out flat along the ground.  Meanwhile the fighter drops
+# onto both fists, chest towards the camera and head down, the rear leg folded
+# to the side under him: half a split.
+SW_DROP = _sweep(dict(x=0.10, y=0.0, z=0.34, yaw=-46.0, pitch=16.0, roll=8.0), dict(yaw=-58.0, pitch=44.0, roll=18.0),
+                 dict(yaw=-34.0, pitch=28.0, roll=8.0), dict(x=0.16, y=-0.40, z=0.36), dict(x=-0.38, y=-0.40, z=0.38),
+                 dict(x=0.58, z=0.07, pitch=0.0), dict(x=-0.22, y=-0.08, pitch=52.0, yaw=-80.0))
+SW_OUT = _sweep(dict(x=0.07, y=0.0, z=0.235, yaw=-57.0, pitch=27.0, roll=18.0), dict(yaw=-71.0, pitch=63.0, roll=44.0),
+                dict(yaw=-45.0, pitch=45.0, roll=20.0), dict(x=0.05, y=-0.47, z=0.14), dict(x=-0.57, y=-0.42, z=0.14),
+                dict(x=0.88, z=0.075, pitch=-20.0), dict(x=-0.24, y=0.02, pitch=59.0, yaw=-106.0))
+SW_SPLIT = _sweep(dict(x=0.05, y=0.0, z=0.185, yaw=-64.0, pitch=34.0, roll=26.0), dict(yaw=-80.0, pitch=76.0, roll=62.0),
+                  dict(yaw=-52.0, pitch=56.0, roll=30.0), dict(x=-0.02, y=-0.50, z=0.085), dict(x=-0.66, y=-0.42, z=0.085),
+                  dict(x=1.10, z=0.075, pitch=-28.0), dict(x=-0.24, y=0.06, pitch=62.0, yaw=-120.0))
+SW_SPLIT2 = P(SW_SPLIT, hips=dict(z=0.18), chest=dict(pitch=78.0), head=dict(pitch=58.0))
 move("leg_sweep",
-     [K(0.0, S), K(0.10, SQUAT), K(0.15, SW_ARC[0]), K(0.185, SW_ARC[1]), K(0.22, SW_ARC[2]), K(0.25, SW_ARC[3]),
-      K(0.40, SW_ARC[4]), K(0.47, SW_RET), K(0.55, SQUAT), K(0.70, S)],
-     strike=dict(limb="ball_R", t=(0.20, 0.40)), label="Fußfeger")
+     [K(0.0, S), K(0.10, SQUAT), K(0.15, SW_DROP), K(0.20, SW_OUT), K(0.25, SW_SPLIT), K(0.40, SW_SPLIT2),
+      K(0.45, SW_OUT), K(0.50, SW_DROP), K(0.57, SQUAT), K(0.70, S)],
+     strike=dict(limb="ball_L", t=(0.20, 0.40)), belt="floor", label="Fußfeger")
 
 # ---------------------------------------------------------------------------
 # turning moves: one frontal pose, then the technique in the new direction.

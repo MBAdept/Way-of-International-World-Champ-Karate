@@ -1,5 +1,5 @@
 {
-  "_comment": "Eingaben relativ zur Blickrichtung (forward = Blickrichtung). Punkte: half = halber Punkt, full = voller Punkt, double = Doppeltreffer. reactions = Reaktionen auf Treffer, zum Ausprobieren auf den Tasten 1 bis 5. hits = Reaktion je getroffener Körperzone (halber Treffer taumelt, voller stürzt), behind = Treffer in den Rücken; eine Technik kann mit fall einen eigenen Sturz festlegen, sweep = jede Berührung zählt voll, clean = so genau muss Faust oder Fuß für einen vollen Punkt sitzen (Anteil der Trefferzone, ohne Angabe 0.8; kleiner = genauer). linked = Techniken, die es nur aus einer gehaltenen anderen gibt (from), solange Feuer gedrückt bleibt; key ist auch hier relativ zur Blickrichtung. sets = Belegungen: two (Standard) kennt neben fire die zweite Taste acro und holt sich mit take Techniken aus den beiden alten Movesets a und b; Richtungen, die acro nicht belegt, wirken wie ohne Taste. Quelle: eine aus dem Gedächtnis notierte Tabelle, unrecherchiert.",
+  "_comment": "Eingaben relativ zur Blickrichtung (forward = Blickrichtung). Punkte: half = halber Punkt, full = voller Punkt, double = Doppeltreffer. reactions = Reaktionen auf Treffer, zum Ausprobieren auf den Tasten 1 bis 5. hits = Reaktion je getroffener Körperzone (halber Treffer taumelt, voller stürzt), behind = Treffer in den Rücken; eine Technik kann mit fall einen eigenen Sturz festlegen, sweep = Fuß gegen Fuß: der nähere Fuß des Gegners zählt voll, der hintere halb, clean = so genau muss Faust oder Fuß für einen vollen Punkt sitzen (Anteil der Trefferzone, ohne Angabe 0.8; kleiner = genauer). linked = Techniken, die es nur aus einer gehaltenen anderen gibt (from), solange Feuer gedrückt bleibt; key ist auch hier relativ zur Blickrichtung. sets = Belegungen: two (Standard) kennt neben fire die zweite Taste acro und holt sich mit take Techniken aus den beiden alten Movesets a und b; Richtungen, die acro nicht belegt, wirken wie ohne Taste. Quelle: eine aus dem Gedächtnis notierte Tabelle, unrecherchiert.",
   "order": ["up", "up+fire", "up_forward", "up_forward+fire", "up_forward+acro", "forward", "forward+fire", "down_forward", "down_forward+fire",
             "down", "down_back", "down_back+fire", "down_back+acro", "back", "back+fire", "back+acro", "up_back", "up_back+fire", "up_back+acro"],
   "hits": {
@@ -37,14 +37,14 @@
       "label": "Moveset A",
       "moves": {
         "up":                {"anim": "jump",                "name": "Sprung"},
-        "up+fire":           {"anim": "jump_kick",           "name": "Sprungtritt",                              "half": 500, "full": 1000, "clean": 0.6},
+        "up+fire":           {"anim": "jump_kick",           "name": "Sprungtritt",                              "half": 500, "full": 1000},
         "up_forward":        {"anim": "punch_head",          "name": "Fauststoß zum Kopf",                       "half": 400, "full": 800},
         "up_forward+fire":   {"anim": "somersault_forward",  "name": "Salto vorwärts"},
         "forward":           {"anim": "walk_forward",        "name": "Vorwärts gehen"},
         "forward+fire":      {"anim": "front_kick",          "name": "Fußstoß vorwärts",                         "half": 200, "full": 400},
         "down_forward":      {"anim": "low_kick",            "name": "Tiefer Fußstoß",                           "half": 100, "full": 200},
         "down_forward+fire": {"anim": "high_kick",           "name": "Hoher Fußstoß",                            "half": 400, "full": 800},
-        "down":              {"anim": "leg_sweep",           "name": "Fußfeger vorwärts",                        "half": 100, "full": 200, "fall": "fall_sweep", "sweep": true},
+        "down":              {"anim": "leg_sweep",           "name": "Fußfeger vorwärts",                        "half": 100, "full": 200, "fall": "fall_sweep", "sweep": true, "clean": 0.6},
         "down_back":         {"anim": "kneel_punch",         "name": "Kniestand + Fauststoß zum Bauch",          "half": 200, "full": 400, "fall": "fall_front"},
         "down_back+fire":    {"anim": "turn_punch_body",     "name": "Drehung + Fauststoß zum Bauch",            "half": 200, "full": 400, "fall": "fall_front"},
         "back":              {"anim": "walk_backward",       "name": "Rückwärts gehen"},

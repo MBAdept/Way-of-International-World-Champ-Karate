@@ -290,7 +290,7 @@ func _judge_pair(a: Karateka, d: Karateka, mv: Dictionary) -> Dictionary:
 		# the first touch can be a graze although the technique is still coming in
 		if _full_to_come(a, d, sweep, clean):
 			return {}
-		if _behind_him(a, d, hit["at"]):
+		if not sweep and _behind_him(a, d, hit["at"]):
 			return {}
 	return hit
 

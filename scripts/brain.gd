@@ -26,7 +26,7 @@ const OPENING := 18.0
 const PUNISHED := 1.2
 const LESSON := 0.3
 ## Evading a jump kick: from here on (px) a step back is enough.
-const STEP_BACK := 345.0
+const STEP_BACK := 385.0
 
 var me: Karateka
 ## all the others; foe = the one he is fighting right now

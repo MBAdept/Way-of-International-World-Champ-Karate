@@ -8,8 +8,8 @@ class_name HitTest
 ## Only the fist or the foot itself counts, and it has to touch the body: a
 ## *full* hit lands cleanly, a *half* hit just catches the near edge. Whoever
 ## stands too far away, or so close that fist or foot go past the target, does
-## not score, even if arm or shin touch it. Only a sweep takes the legs away
-## with the shin as well.
+## not score, even if arm or shin touch it. A sweep has its own rule: what counts
+## is which foot of the other one it catches.
 
 enum { MISS, HALF, FULL }
 
@@ -22,6 +22,9 @@ const CLEAN := 0.8
 const THROUGH := 0.35
 ## a headbutt lands with the whole skull, not with a point
 const SKULL := 20.0
+## Sweep: a foot higher above the ground than the other one by this much (px)
+## does not carry him, taking away the one he stands on is always a full hit.
+const LIFTED := 30.0
 
 ## reach table: distances from 0 in steps of STEP px
 const STEP := 20
@@ -29,11 +32,13 @@ const STEPS := 28
 
 
 ## attacker, defender: poses; strike: names of the striking points.
-## sweep: only the legs count, any contact with the sweeping lower leg is a
-## full hit. clean: share of the radius that is a full hit, for techniques that
+## sweep: only the feet count, see _swept().
+## clean: share of the radius that is a full hit, for techniques that
 ## have to land more exactly than others (data/moves.json).
 ## Returns {} or {zone, quality, at, rank (higher = better hit)}.
 static func check(attacker: Dictionary, strike: Array, defender: Dictionary, sweep := false, clean := CLEAN) -> Dictionary:
+	if sweep:
+		return _swept(attacker, strike[0], defender, clean)
 	var best := {}
 	var best_rank := -INF
 	var zones := shapes(defender)
@@ -42,30 +47,55 @@ static func check(attacker: Dictionary, strike: Array, defender: Dictionary, swe
 		var extra := SKULL if p == "head" else 0.0
 		var ahead := signf(tip.x - attacker["hips"].x)
 		for zone: String in zones:
-			if sweep and zone != "legs":
-				continue
 			var r: float = RADIUS[zone]
 			for seg: Array in zones[zone]:
-				var at := tip
 				var middle := Geometry2D.get_closest_point_to_segment(tip, seg[0], seg[1])
-				var d := tip.distance_to(middle)
-				if sweep:
-					var near := Geometry2D.get_closest_points_between_segments(attacker["knee_" + p.right(1)], tip, seg[0], seg[1])
-					at = near[0]
-					d = near[0].distance_to(near[1])
-				var miss := maxf(d - extra, 0.0) / r
+				var miss := maxf(tip.distance_to(middle) - extra, 0.0) / r
 				if miss > 1.0:
 					continue
-				var quality := FULL if sweep or miss <= clean else HALF
+				var quality := FULL if miss <= clean else HALF
 				if quality == HALF and (tip.x - middle.x) * ahead > THROUGH * r:
 					continue
 				var rank := quality * 10.0 - miss
 				if rank > best_rank:
 					best_rank = rank
 					# neck and collar: he reacts as if hit on the head
-					var high: bool = zone == "body" and at.y < defender["chest"].y
-					best = {"zone": "head" if high else zone, "quality": quality, "at": at, "rank": rank}
+					var high: bool = zone == "body" and tip.y < defender["chest"].y
+					best = {"zone": "head" if high else zone, "quality": quality, "at": tip, "rank": rank}
 	return best
+
+
+## A sweep: foot against foot. Whoever catches the nearer one at the ankle takes
+## the other fighter off his legs (full). The toes, or the foot behind, only make
+## him stumble (half), and between the two the leg goes through without a touch.
+## tip: name of the sweeping foot.
+static func _swept(attacker: Dictionary, tip: String, defender: Dictionary, clean: float) -> Dictionary:
+	var side := tip.right(1)
+	var best := {}
+	var lowest := maxf(_sole(defender, "L"), _sole(defender, "R"))
+	var gap := {}
+	for s: String in ["L", "R"]:
+		gap[s] = absf((defender["heel_" + s] + defender["ball_" + s]).x * 0.5 - attacker["hips"].x)
+	for s: String in ["L", "R"]:
+		if lowest - _sole(defender, s) > LIFTED:
+			continue
+		var other := "R" if s == "L" else "L"
+		var nearer: bool = gap[s] <= gap[other] or lowest - _sole(defender, other) > LIFTED
+		var ankle: Vector2 = defender["heel_" + s]
+		var touch := Geometry2D.get_closest_points_between_segments(attacker["heel_" + side], attacker[tip], ankle, defender["ball_" + s])
+		var at_ankle := ankle.distance_to(Geometry2D.get_closest_point_to_segment(ankle, attacker["heel_" + side], attacker[tip]))
+		var miss: float = touch[0].distance_to(touch[1]) / RADIUS["legs"]
+		if miss > 1.0:
+			continue
+		var quality := FULL if nearer and at_ankle <= clean * RADIUS["legs"] else HALF
+		var rank := quality * 10.0 - miss
+		if rank > best.get("rank", -INF):
+			best = {"zone": "legs", "quality": quality, "at": touch[0], "rank": rank}
+	return best
+
+
+static func _sole(d: Dictionary, s: String) -> float:
+	return maxf(d["heel_" + s].y, d["ball_" + s].y)
 
 
 ## Head, trunk and legs as line segments (each with its RADIUS around it).
