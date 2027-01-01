@@ -3,7 +3,8 @@
 Ein vorgerendertes Spielersprite für ein Karate-Kampfspiel mit klassischer
 Joystick-Steuerung (8 Richtungen + Feuer): Karateka im weißen Keikogi mit
 weißem Gürtel, 38 Animationen, 428 Einzelbilder. Dazu ein erster Spielablauf mit
-30 Leveln: 15 Zweikämpfe und 15 Dreikämpfe.
+33 Leveln: 15 Zweikämpfe, 15 Dreikämpfe und drei im
+[Endurance-Modus](#level-31-bis-33-endurance-modus).
 
 Figur, Animationen und Kulisse sind Eigenentwicklungen. Übernommen ist die
 Spielmechanik – die Belegung „Richtung (+ Feuer) → Technik“ samt Punkten aus
@@ -73,12 +74,19 @@ werden nicht verwendet.
 
 ![Level 30: dieselbe Promenade in der Silvesternacht](docs/screenshot_copacabana_nacht.jpg)
 
+![Level 31: Endurance-Modus in Istanbul, vor der Hagia Sophia](docs/screenshot_istanbul_tag.jpg)
+
+![Level 32: derselbe Platz an einem Maiabend](docs/screenshot_istanbul_abend.jpg)
+
+![Level 33: derselbe Platz in einer Winternacht im Schnee](docs/screenshot_istanbul_nacht.jpg)
+
 ![Alle Gegner im gezeichneten Aussehen](docs/gegner_gezeichnet.jpg)
 
 [Dieselben Gegner im Blender-Aussehen](docs/gegner.jpg).
 
 Level 1 bis 4 im Dojo mit Gartenblick, mit Musik und Klängen (vom Computer gespielt):
-[docs/dojo.mp4](docs/dojo.mp4). Level 28 bis 30, Dreikampf in Rio de Janeiro:
+[docs/dojo.mp4](docs/dojo.mp4). Level 31 bis 33, Endurance-Modus in Istanbul:
+[docs/istanbul.mp4](docs/istanbul.mp4). Level 28 bis 30, Dreikampf in Rio de Janeiro:
 [docs/copacabana.mp4](docs/copacabana.mp4). Level 25 bis 27, Dreikampf in Bergen:
 [docs/bryggen.mp4](docs/bryggen.mp4). Level 22 bis 24, Dreikampf in Sakkara:
 [docs/sakkara.mp4](docs/sakkara.mp4). Level 19 bis 21, Dreikampf in Sydney:
@@ -374,6 +382,51 @@ Eine Technik trifft immer nur einen Gegner. Die Ausnahme ist der
 Grätsch-Sprungtritt: Steht auf jeder Seite einer, trifft er beide und bringt
 zweimal 1000. Einen Zeitbonus gibt es im Dreikampf nicht.
 
+### Level 31 bis 33: Endurance-Modus
+
+Aufstellung und Kampf wie im Dreikampf, aber mit anderen Regeln. Nach den Namen
+zeigt eine Tafel sie kurz an, Feuer überspringt sie.
+
+1. Der Spieler braucht 10 Punkte in 120 Sekunden. Hat er sie, ist der Level
+   sofort gewonnen, egal wie viele die Gegner haben.
+2. Trifft ihn ein Gegner, bekommt der den halben oder vollen Punkt, und der
+   Spieler verliert ihn. Unter null geht es nicht. Treffer der Gegner
+   untereinander kosten niemanden etwas.
+3. Der Score für die Highscoreliste bleibt davon unberührt.
+4. Ein Gegner mit 10 Punkten kämpft weiter, sammelt aber weder Punkte noch Score.
+   Er kann dem Spieler nur noch Punkte abnehmen.
+5. Ist die Zeit um, muss der Spieler mehr Punkte haben als jeder der beiden
+   Gegner. Gleichstand oder der zweite Platz reichen nicht, und der Score
+   entscheidet hier nichts.
+6. Wer verliert, kommt wie sonst zur Highscoreliste und fängt bei Level 1 an.
+
+Verliert der Spieler Punkte, leuchtet seine Tafel rot auf, und über ihm steht
+„−1“ oder „−½“. Bei einem Gegner mit 10 Punkten sind die Punkte rot. Treffen sich
+beide im selben Moment, während dem Spieler noch ein Punkt fehlt, zählt sein
+Treffer zuerst.
+
+| Am Ende | Ansage (Beispiel) |
+|---|---|
+| gewonnen | „Weiß hält durch! Türkis und Ocker sind geschlagen.“ |
+| gleichauf mit dem Ersten | „Weiß und Türkis sind gleichauf. Gleichstand reicht hier nicht. Weiß ist raus.“ |
+| Zweiter | „Türkis gewinnt. Der zweite Platz reicht hier nicht. Weiß ist raus.“ |
+| Letzter | „Türkis gewinnt. Ocker ist Zweiter. Weiß ist raus.“ |
+
+Gegen zwei gleich starke Gegner tritt man in diesem Modus auf der Stelle: Was man
+gewinnt, nehmen sie wieder ab. Deshalb reagieren die Gegner hier etwas langsamer
+als in Level 30, in Level 31 etwa wie in Level 22, in Level 33 wie in Level 28.
+In 120 simulierten Kämpfen gewann ein weißer Computerkämpfer, der so stark ist wie
+die Gegner in Level 30, die drei Level in 95, 80 und 60 % der Fälle; einer von
+mittlerer Stärke (etwa Level 26) in 45, 25 und 0 %. Lief die Zeit ab, hatte dabei
+immer schon mindestens ein Gegner seine 10 Punkte: Praktisch führt der Weg also
+über die eigenen zehn.
+
+Die Regeln stehen in [`endurance.gd`](scripts/modes/endurance.gd), der Test dazu:
+
+```bash
+godot --headless --path . --fixed-fps 60 -s tools/tests/endurance.gd
+```
+
 ### Highscoreliste
 
 Bisher nur ein Platzhalter: Sie erscheint nach einer Niederlage und nach dem
@@ -402,8 +455,8 @@ Ein Level übernimmt alle Werte seines Modus und kann jeden davon überschreiben
 
 | Wert | Bedeutung |
 |---|---|
-| `mode` | `duel` = Zweikampf (wenn nichts angegeben ist), `melee` = Dreikampf |
-| `opponent`, `opponents` | der Gegner, im Dreikampf die beiden von links nach rechts |
+| `mode` | `duel` = Zweikampf (wenn nichts angegeben ist), `melee` = Dreikampf, `endurance` = Endurance-Modus |
+| `opponent`, `opponents` | der Gegner, im Dreikampf und im Endurance-Modus die beiden von links nach rechts |
 | `music` | Musik in diesem Level, statt der des Schauplatzes; so klingt dasselbe Dojo in Level 1 anders als in Level 3 |
 | `brain` | Verhalten der Gegner in diesem Level, statt der Werte aus `opponents.json` |
 | `time` | Sekunden auf der Uhr |
@@ -413,7 +466,7 @@ Ein Level übernimmt alle Werte seines Modus und kann jeden davon überschreiben
 | `start_x` | Plätze der Kämpfer |
 | `after_loss` | `restart` = Highscoreliste, dann zurück zu Level 1 mit Score 0, `retry` = derselbe Level noch einmal mit dem Score von dessen Beginn |
 | `pace` | Dauer der Ansagen in Sekunden |
-| `texts` | Wortlaut der Ansagen; im Dreikampf setzt das Spiel für `{player}`, `{a}`, `{b}`, `{better}` und `{worse}` die Gi-Farben ein |
+| `texts` | Wortlaut der Ansagen; in Dreikampf und Endurance-Modus setzt das Spiel für `{player}`, `{a}`, `{b}`, `{better}` und `{worse}` die Gi-Farben ein |
 
 Reihenfolge und Anzahl der Level ergeben sich aus der Liste.
 
@@ -449,6 +502,9 @@ Reihenfolge und Anzahl der Level ergeben sich aus der Liste.
 | 28 | Rio de Janeiro: Promenade der Copacabana am Vormittag, Blick aufs Meer | Samba mit eigener Bateria |
 | 29 | dieselbe Promenade im Abendrot | läuft aus Level 28 weiter |
 | 30 | dieselbe Promenade in der Silvesternacht, mit Feuerwerk über dem Meer | läuft aus Level 29 weiter |
+| 31 | Istanbul: der Platz vor der Hagia Sophia, zur Zeit der Tulpen und Judasbäume | türkisches Stück |
+| 32 | derselbe Platz an einem Maiabend | läuft aus Level 31 weiter |
+| 33 | derselbe Platz in einer Winternacht, es schneit | läuft aus Level 32 weiter |
 
 Ein Schauplatz ist ein Eintrag in `stages.json`. Es gibt zwei Arten:
 
@@ -483,6 +539,8 @@ Ein Eintrag sieht so aus:
 | `leds` | Lichterkette, durch die Farben laufen: Farben, Tempo (`speed`), Zahl der Farbwellen (`waves`) und die Lampen (`points`: x, y, Radius, Stelle in der Kette von 0 bis 1). `memphis.py` schreibt die Lampen der Brücke nach `build/stages/` |
 | `fireworks` | Raketen, die aufsteigen und platzen: Farben, das Feld der Explosionen (`area`: x, y, Breite, Höhe), Starthöhe (`from`), Größe von und bis, Zahl der Batterien (`rockets`), Schein auf dem Boden (`floor`: y, Höhe). `edge` ist der untere Rand des freien Himmels alle `step` Pixel, darunter wird nichts gezeichnet. `sydney.py` schreibt ihn nach `build/stages/` |
 | `rain` | Regen: Anzahl der Tropfen, Schräge (`slant`), der Boden, auf den sie fallen (`floor`: y, Höhe), und die Zahl der Ringe darauf (`splashes`). Die nächsten Tropfen fallen vor den Kämpfern |
+| `snow` | Schnee: Anzahl der Flocken, Wind, der Boden, auf den sie sinken (`floor`: y, Höhe). Jede schaukelt für sich, die nächsten schweben unscharf vor den Kämpfern |
+| `jets` | Tropfen in den Bögen eines Springbrunnens: x, y der Düse, x, y der Stelle, wo das Wasser ins Becken fällt, Höhe des Bogens. `istanbul.py` schreibt sie nach `build/stages/` |
 | `aurora` | Nordlicht: das Feld (`area`: x, y, Breite, Höhe), die Stärke (`strength`) und ein graues Bild davon (`sky`), weiß, wo der Himmel frei ist. `bryggen.py` schreibt es nach `assets/stages/`. Gezeichnet wird es von [`aurora.gdshader`](assets/aurora.gdshader) |
 | `surf` | Brandung: Wellen, die heranrollen, brechen und im Sand auslaufen. Das Feld (`area`: x, y, Breite, Höhe), die Farbe des Schaums mit Deckkraft (`foam`) und eine Karte (`map`): rot, wo man Wasser oder nassen Sand sieht, grün, wie weit es bis zum Ufer ist. `copacabana.py` schreibt sie nach `assets/stages/`. Gezeichnet wird sie von [`surf.gdshader`](assets/surf.gdshader) |
 | `steam` | aufsteigender Dampf: x, y, Höhe, Breite |
@@ -511,8 +569,9 @@ godot --headless --path . --fixed-fps 60 -s tools/tests/stages.gd
 [`bukhansan.py`](tools/stages/bukhansan.py),
 [`sydney.py`](tools/stages/sydney.py),
 [`sakkara.py`](tools/stages/sakkara.py),
-[`bryggen.py`](tools/stages/bryggen.py) und
-[`copacabana.py`](tools/stages/copacabana.py) in Blender aufbauen;
+[`bryggen.py`](tools/stages/bryggen.py),
+[`copacabana.py`](tools/stages/copacabana.py) und
+[`istanbul.py`](tools/stages/istanbul.py) in Blender aufbauen;
 [`paint.py`](tools/stages/paint.py) malt Himmel und Pinselstrich dazu. Es sind
 keine maßstäblichen Nachbauten, sie sind für die Spielansicht zusammengerückt.
 Das Dojo ist frei erfunden: eine Holzhalle mit Papiertüren, Waffenständer,
@@ -577,7 +636,19 @@ Footvolley-Netz. Rechts spielen sieben Musiker Samba mit Surdo, Cavaquinho,
 Pandeiro, Ganzá, Tamborim und Repinique, eine Sängerin steht in der Mitte. Abends
 gehen die Lichterketten an. In Level 30 ist Silvester: Die meisten tragen Weiß, am
 Rand der Promenade stehen Kerzen und Blumen, beleuchtete Kreuzfahrtschiffe liegen
-vor der Küste, und über dem Meer steigt das Feuerwerk auf.
+vor der Küste, und über dem Meer steigt das Feuerwerk auf. In Istanbul steht man auf
+dem Platz vor der Hagia Sophia: die große Kuppel über ihrem Fensterkranz, die
+Halbkuppeln, die schweren Strebepfeiler, davor die Grabbauten mit ihren eigenen
+Kuppeln und vier Minarette, eines davon aus Ziegeln. Im Pflaster liegt ein Kreis aus
+farbigem Marmor. Dahinter sprudelt der Brunnen zwischen Tulpenbeeten, links steht
+eine Zeile alter Holzhäuser mit Erkern, rechts das Brunnenhaus eines Sultans mit
+weitem Dach. Auf dem Platz gibt es einen Stand voller Lampen aus buntem Glas, einen
+Simit-Wagen, einen Baum voller blauer Glasaugen und fünf Musiker mit Kanun, Saz,
+Rahmentrommel, Klarinette und Darbuka. Und überall sind Katzen: Die graue auf dem
+Marmorkapitell ist die Hausherrin. Am Maiabend brennen die Lampen und eine
+Lichterkette, in der Winternacht liegt Schnee auf Kuppeln, Dächern und Markisen, der
+Brunnen ist zugefroren, der Wagen verkauft heiße Maronen, und die Kinder haben statt
+eines Schneemanns eine Katze gebaut.
 
 ```bash
 python tools/stages/krakau.py day      # oder night; --scale 0.45 --samples 12 für eine Vorschau
@@ -588,7 +659,8 @@ python tools/stages/paint.py krakau day
 ```
 
 Das Dojo hat vier Zeiten: `morning`, `noon`, `evening` und `night`. Memphis hat
-drei: `day`, `evening` und `night`, Sydney, Sakkara, Bryggen und die Copacabana ebenso. Auch der Bukhansan hat drei:
+drei: `day`, `evening` und `night`, Sydney, Sakkara, Bryggen, die Copacabana und
+Istanbul ebenso. Auch der Bukhansan hat drei:
 `morning`, `evening` und `night`.
 
 **Musik neu abmischen.** [`flamenco_mix.py`](tools/music/flamenco_mix.py) löst
@@ -657,6 +729,14 @@ Wirbeln, Agogô-Glocken, Ganzá, Klatschen und eine leichte Surdo. In der Mitte 
 die Bateria einen Takt für sich. Die Aufnahme war aus zwei Teilen zusammengesetzt,
 an der Stelle fehlten 42 ms, die füllt das Skript auf. Die Schleife ist 93 Takte
 lang (136,1 s) und liegt in `assets/music/copacabana.ogg`.
+
+[`istanbul_mix.py`](tools/music/istanbul_mix.py) gibt dem türkischen Stück (156
+Schläge pro Minute) etwas mehr Bass und lässt sonst alles, wie es ist. Der Bass der
+Aufnahme wird herausgelöst, in der Lautstärke geglättet und 4 dB stärker wieder
+zugemischt, mit etwas Oberton, damit man ihn auch auf kleinen Lautsprechern hört.
+Gemessen liegt er danach rund 3,5 dB weiter vorn als in der Aufnahme. Der Anfang
+läuft einmal, danach wiederholen sich 84 Takte (129,2 s) ab Sekunde 30,769. Das
+Ergebnis liegt in `assets/music/istanbul.ogg`.
 
 [`dojo_mix.py`](tools/music/dojo_mix.py) bereitet die beiden Dojo-Stücke, den
 Bluegrass für Memphis, das koreanische und das norwegische Stück vor.
@@ -1136,9 +1216,11 @@ gezeichnete Köpfe aus ihren Charakterblättern. Den Stand je Animation zeigt di
 - Die Highscoreliste ist nur ein Platzhalter.
 - Eigene Orte gibt es für Level 1 – 4 (Dojo), 5 – 6 (Sevilla), 7 – 8
   (Krakau), 9 – 10 (Machu Picchu), 11 – 12 (Madagaskar), 13 – 15 (Memphis),
-  16 – 18 (Bukhansan), 19 – 21 (Sydney), 22 – 24 (Sakkara), 25 – 27 (Bergen) und
-  28 – 30 (Rio de Janeiro). Damit hat jeder der 30 Level seinen Ort und seine
-  Musik. Im Training läuft keine.
+  16 – 18 (Bukhansan), 19 – 21 (Sydney), 22 – 24 (Sakkara), 25 – 27 (Bergen),
+  28 – 30 (Rio de Janeiro) und 31 – 33 (Istanbul). Damit hat jeder der 33 Level
+  seinen Ort und seine Musik. Im Training läuft keine.
+- Wie schwer der Endurance-Modus ist, ist bisher nur mit Computerkämpfen
+  abgeschätzt, nicht mit Menschen erprobt.
 - Gegner unterscheiden sich in Gi-Farbe, Frisur, Bart und Hautton. Körperbau
   und Kleidung sind bei allen gleich.
 - Die gezeichneten Köpfe kennen vier Ansichten und einen Gesichtsausdruck. Die

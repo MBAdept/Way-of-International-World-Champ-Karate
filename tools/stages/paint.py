@@ -8,9 +8,10 @@
     /opt/bl/bin/python tools/stages/paint.py sakkara day|evening|night [small]
     /opt/bl/bin/python tools/stages/paint.py bryggen day|evening|night [small]
     /opt/bl/bin/python tools/stages/paint.py copacabana day|evening|night [small]
+    /opt/bl/bin/python tools/stages/paint.py istanbul day|evening|night [small]
 
 Reads build/stages/<place>_<time>.png, writes assets/stages/<place>_<tag|abend>.jpg,
-for the dojo _morgen, _mittag, _abend, _nacht, for Madagaskar _tag, _nacht, for Memphis, Sydney, Sakkara, Bryggen and Copacabana _tag, _abend, _nacht,
+for the dojo _morgen, _mittag, _abend, _nacht, for Madagaskar _tag, _nacht, for Memphis, Sydney, Sakkara, Bryggen, Copacabana and Istanbul _tag, _abend, _nacht,
 for Bukhansan _morgen, _abend, _nacht (with
 "small" only a preview next to the input).
 """
@@ -107,6 +108,13 @@ SKY = {
         "night": [(0, (8, 8, 34)), (0.42, (16, 20, 66)), (0.72, (36, 34, 100)), (0.90, (72, 50, 118)), (1.0, (112, 70, 122))],
         "glow": [(0, (112, 78, 150)), (0.4, (232, 118, 152)), (0.65, (255, 158, 130)), (1, (255, 212, 168))],
         "night_glow": [(0, (22, 24, 66)), (0.6, (56, 46, 108)), (1, (110, 72, 122))]},
+    "istanbul": {
+        "seed": (191, 43), "cover": 0.47, "stars": (), "clear": ((955, 618, 1168, 702), (715, 680, 838, 724), (1535, 575, 1880, 705), (1195, 625, 1255, 680)), "names": {"day": "_tag", "evening": "_abend", "night": "_nacht"}, "rain": "night",
+        "day": [(0, (40, 110, 196)), (0.40, (86, 160, 222)), (0.72, (158, 206, 234)), (1.0, (228, 236, 230))],
+        "evening": [(0, (58, 48, 120)), (0.28, (118, 72, 148)), (0.52, (214, 100, 132)), (0.74, (252, 150, 104)), (0.90, (255, 196, 118)), (1.0, (255, 220, 158))],
+        "night": [(0, (30, 32, 72)), (0.30, (44, 46, 92)), (0.60, (70, 66, 112)), (0.88, (104, 88, 124)), (1.0, (130, 104, 128))],
+        "glow": [(0, (112, 62, 128)), (0.4, (232, 104, 128)), (0.65, (255, 152, 108)), (1, (255, 212, 148))],
+        "night_glow": [(0, (54, 52, 92)), (0.6, (92, 78, 116)), (1, (134, 106, 126))]},
 }
 
 

@@ -30,6 +30,8 @@ var tally: Array[float] = []
 var banner: Dictionary = {}
 ## 0 = picture visible, 1 = black (while the fighters change places)
 var veil := 0.0
+## points just taken from a fighter: {who, text, at, t (seconds ago)}, {} = none
+var loss: Dictionary = {}
 
 ## seconds since the current phase began
 var _t := 0.0
@@ -43,6 +45,11 @@ func start() -> void:
 ## Fire was pressed: go on with whatever is being shown.
 func skip() -> void:
 	pass
+
+
+## This fighter collects no more points.
+func is_full(_who: int) -> bool:
+	return false
 
 
 ## ---- for the modes ----

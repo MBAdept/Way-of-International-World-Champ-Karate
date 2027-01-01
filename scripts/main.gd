@@ -434,7 +434,8 @@ func _on_scored(who: int, score: int, full: bool, technique: Dictionary, at: Vec
 	call_out = {"who": who, "text": "%s · %s" % ["Voller Punkt" if full else "Halber Punkt", technique["name"]],
 			"points": score, "left": CALL_TIME}
 	_bursts.append({"at": at, "t": 0.0, "full": full})
-	_popup("+%d" % score, at)
+	if score > 0:
+		_popup("+%d" % score, at)
 
 
 ## Training: floating score values at the striking limb show where and when the

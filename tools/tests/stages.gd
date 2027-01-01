@@ -182,11 +182,23 @@ func _initialize() -> void:
 	await tap(KEY_PAGEUP)
 	check(st.current == "copacabana_nacht" and mu.stream == s and mu.playing, "music changed between 29 and 30")
 	await wait(260)                             # a few rockets
+	await tap(KEY_PAGEUP)
+	check(st.current == "istanbul_tag" and mu.playing and mu.stream != s and mu.volume_db == Music.VOLUME, "level 31: own music")
+	print("length %.3f s, title '%s'" % [mu.stream.get_length(), st.title()])
+	check((mu.stream as AudioStreamOggVorbis).loop and absf((mu.stream as AudioStreamOggVorbis).loop_offset - 30.769) < 0.01, "no loop in level 31")
+	s = mu.stream
+	await wait(60)                              # petals and the fountain
+	await tap(KEY_PAGEUP)
+	check(st.current == "istanbul_abend" and mu.stream == s and mu.playing, "music changed between 31 and 32")
+	await tap(KEY_PAGEUP)
+	check(st.current == "istanbul_nacht" and mu.stream == s and mu.playing, "music changed between 32 and 33")
+	check(main.campaign.index == main.campaign.levels.size() - 1, "level 33 is not the last one")
+	await wait(130)                             # snow on both layers
 	# into a place without music: fade out, and on again after a return during the fade
 	st.show_stage("dojo_nacht")
 	await wait(20)
 	check(mu.playing, "the music should fade, not cut")
-	st.show_stage("copacabana_nacht")
+	st.show_stage("istanbul_nacht")
 	await wait(100)
 	check(mu.playing and is_equal_approx(mu.volume_db, Music.VOLUME), "music after a return during the fade: %s %.1f" % [mu.playing, mu.volume_db])
 	st.show_stage("dojo_nacht")

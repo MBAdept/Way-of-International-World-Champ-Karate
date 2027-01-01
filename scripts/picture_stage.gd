@@ -34,6 +34,10 @@ extends Node2D
 ##              and how far from the shore (see assets/surf.gdshader)
 ##   rain     = {"count": 200, "slant": -0.12, "floor": [y, height], "splashes": 50}
 ##              falling behind and, a little, in front of the fighters; rings on the wet ground
+##   snow     = {"count": 260, "wind": 16, "floor": [y, height]}
+##              flakes sailing down to the ground, the nearest ones in front of the fighters
+##   jets     = [[x, y, x, y, height], ...] drops running along the arcs of a fountain,
+##              from the nozzle to where they fall back into the basin
 ##   steam    = [[x, y, height, width], ...] rising from a pot
 ##   eyes     = [[[x, y], [x, y]], ...] pairs of eyes that light up one after the other,
 ##              look for a moment, blink and are gone
@@ -60,7 +64,7 @@ var _veils: Array[ColorRect] = []      # aurora and surf: a shader over a part o
 
 ## Only the details are drawn again every frame.
 @onready var _moving := Node2D.new()
-## The nearest rain, in front of the fighters.
+## The nearest rain or snow, in front of the fighters.
 @onready var _front := Node2D.new()
 
 
@@ -70,7 +74,9 @@ func _ready() -> void:
 	_moving.draw.connect(_draw_details)
 	add_child(_front)
 	_front.z_index = 5
-	_front.draw.connect(func() -> void: _draw_rain(_front, true))
+	_front.draw.connect(func() -> void:
+		_draw_rain(_front, true)
+		_draw_snow(_front, true))
 	var g := Gradient.new()
 	g.colors = PackedColorArray([Color(1, 1, 1, 1), Color(1, 1, 1, 0.28), Color(1, 1, 1, 0)])
 	g.offsets = PackedFloat32Array([0.0, 0.35, 1.0])
@@ -109,7 +115,7 @@ func apply(look: Dictionary) -> void:
 func _process(delta: float) -> void:
 	_t += delta
 	_moving.queue_redraw()
-	if _look.has("rain"):
+	if _look.has("rain") or _look.has("snow"):
 		_front.queue_redraw()
 	for v in _veils:
 		(v.material as ShaderMaterial).set_shader_parameter("time", _t)
@@ -248,6 +254,45 @@ func _draw_rain(on: Node2D, close: bool) -> void:
 		on.draw_polyline(ring, Color(0.86, 0.92, 1.0, 0.42 * (1.0 - u)), 1.2, true)
 		if u < 0.35:      # the drop jumps up once more
 			on.draw_line(p, p - Vector2(0.0, (26.0 * u - 74.0 * u * u) * lerpf(0.6, 1.9, deep) + 1.0), Color(0.90, 0.95, 1.0, 0.55), 1.4, true)
+
+
+## Snow: small and slow far away, larger and quicker near by, every flake swings
+## on its own. The nearest are out of focus.
+func _draw_snow(on: Node2D, close: bool) -> void:
+	if not _look.has("snow"):
+		return
+	var q: Dictionary = _look["snow"]
+	for i in int(q["count"]):
+		var near := fposmod(i * 0.6180, 1.0)
+		if (near > 0.93) != close:
+			continue
+		var ground: float = float(q["floor"][0]) + float(q["floor"][1]) * near
+		var way := ground - RAIN_TOP
+		var speed := lerpf(34.0, 150.0, near * near) * (0.85 + 0.05 * (i % 7))
+		var fall := _t * speed + i * 211.0
+		var done := fposmod(fall, way)
+		var swing := sin(_t * (0.55 + 0.08 * (i % 7)) + i * 1.9) * lerpf(7.0, 30.0, near)
+		var x := lerpf(-700.0, 2620.0, _chance(i, int(fall / way), 17)) + float(q["wind"]) * lerpf(0.8, 2.4, near) * (done - way * 0.5) / speed + swing
+		var p := Vector2(x, RAIN_TOP + done)
+		var a := clampf((way - done) / 24.0, 0.0, 1.0)      # lies down and is gone
+		if close:
+			var r := 9.0 + 5.0 * (i % 3)
+			on.draw_texture_rect(_glow, Rect2(p - Vector2(r, r), Vector2(2.0 * r, 2.0 * r)), false, Color(0.96, 0.98, 1.0, 0.80 * a))
+		else:
+			on.draw_circle(p, lerpf(1.0, 3.3, near * near), Color(0.95, 0.97, 1.0, lerpf(0.60, 0.92, near) * a), true, -1.0, true)
+
+
+## Drops in the arcs of a fountain.
+func _draw_jets() -> void:
+	var jets: Array = _look.get("jets", [])
+	for k in jets.size():
+		var j: Array = jets[k]
+		for i in 9:
+			var u := fposmod(_t * 0.72 + i / 9.0 + k * 0.37, 1.0)
+			var p := Vector2(lerpf(j[0], j[2], u), lerpf(j[1], j[3], u) - 4.0 * float(j[4]) * u * (1.0 - u))
+			_moving.draw_circle(p, 0.9 + 0.8 * u, Color(1.0, 1.0, 1.0, 0.70), true, -1.0, true)
+		if fposmod(_t * 3.1 + k * 0.61, 1.0) < 0.5:      # a splash where it comes down
+			_moving.draw_circle(Vector2(j[2] + 3.0 * sin(_t * 13.0 + k), float(j[3]) - 2.0), 1.3, Color(1.0, 1.0, 1.0, 0.75), true, -1.0, true)
 
 
 ## Steam over a pot, and the trophies that are not quite as dead as they look.
@@ -393,6 +438,7 @@ func _draw_details() -> void:
 	_draw_fireworks()
 	_draw_leds()
 	_draw_odds()
+	_draw_jets()
 	for i in (_look.get("lamps", []) as Array).size():
 		var l: Array = _look["lamps"][i]
 		var a := 0.30 + 0.035 * sin(_t * 2.3 + i * 1.7) + 0.02 * sin(_t * 9.1 + i * 2.9)
@@ -414,3 +460,4 @@ func _draw_details() -> void:
 				Vector2(x, y), Vector2(x + s * 0.4, y - s * 0.28 * absf(beat)), Vector2(x + s, y - s * 0.55 * beat)]),
 				Color(0.16, 0.17, 0.24, 0.85), 2.0, true)
 	_draw_rain(_moving, false)
+	_draw_snow(_moving, false)

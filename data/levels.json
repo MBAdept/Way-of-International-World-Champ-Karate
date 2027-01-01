@@ -49,6 +49,31 @@
         "time_up": "Die Zeit ist um",
         "reached": "%s hat %s Punkte"
       }
+    },
+    "endurance": {
+      "name": "Endurance",
+      "script": "res://scripts/modes/endurance.gd",
+      "time": 120,
+      "win_at": 10.0,
+      "half": 0.5,
+      "full": 1.0,
+      "start_x": [420, 980, 1500],
+      "after_loss": "restart",
+      "player": "Weiß",
+      "pace": {"intro": 1.8, "rules": 4.5, "hit": 0.9, "result": 5.0},
+      "texts": {
+        "_comment": "rules = Regeltafel vor der Verbeugung (Überschrift, Zeile mit Punkten und Sekunden, Kleingedrucktes). Ansagen am Ende wie beim Dreikampf: first = Spieler gewinnt, level = Spieler und ein Gegner gleich vorn, second = Spieler Zweiter (auch geteilt), last = Spieler Letzter, last_shared = Spieler Letzter und beide Gegner gleich, all_level = alle gleich.",
+        "versus": "%s gegen %s gegen %s",
+        "rules": ["Endurance-Modus", "%s Punkte in %d Sekunden", "Wer {player} trifft, nimmt ihm die Punkte wieder ab. Nur der erste Platz zählt."],
+        "first": ["{player} hält durch!", "{a} und {b} sind geschlagen."],
+        "level": ["{player} und {better} sind gleichauf.", "Gleichstand reicht hier nicht. {player} ist raus."],
+        "second": ["{better} gewinnt.", "Der zweite Platz reicht hier nicht. {player} ist raus."],
+        "last": ["{better} gewinnt.", "{worse} ist Zweiter. {player} ist raus."],
+        "last_shared": ["{a} und {b} sind beide Erste.", "{player} ist raus."],
+        "all_level": ["Alle drei sind gleichauf.", "Gleichstand reicht hier nicht. {player} ist raus."],
+        "time_up": "Die Zeit ist um · %s : %s : %s",
+        "reached": "%s hat %s Punkte"
+      }
     }
   },
   "default_mode": "duel",
@@ -82,6 +107,10 @@
     {"mode": "melee", "opponents": ["blau", "ocker"],       "stage": "bryggen_nacht","brain": {"pause": [0.25, 0.60], "nerve": 0.71, "caution": 0.43, "flip": 0.32}},
     {"mode": "melee", "opponents": ["flieder", "braun"],    "stage": "copacabana_tag", "brain": {"pause": [0.22, 0.53], "nerve": 0.75, "caution": 0.46, "flip": 0.33}},
     {"mode": "melee", "opponents": ["nachtblau", "kupfer"], "stage": "copacabana_abend", "brain": {"pause": [0.19, 0.45], "nerve": 0.78, "caution": 0.49, "flip": 0.34}},
-    {"mode": "melee", "opponents": ["schwarz", "gold"],     "stage": "copacabana_nacht", "brain": {"pause": [0.16, 0.38], "nerve": 0.82, "caution": 0.52, "flip": 0.36}}
+    {"mode": "melee", "opponents": ["schwarz", "gold"],     "stage": "copacabana_nacht", "brain": {"pause": [0.16, 0.38], "nerve": 0.82, "caution": 0.52, "flip": 0.36}},
+
+    {"mode": "endurance", "opponents": ["tuerkis", "ocker"],    "stage": "istanbul_tag",   "brain": {"pause": [0.39, 0.91], "nerve": 0.55, "caution": 0.30, "flip": 0.25}},
+    {"mode": "endurance", "opponents": ["violett", "gold"],     "stage": "istanbul_abend", "brain": {"pause": [0.31, 0.74], "nerve": 0.64, "caution": 0.37, "flip": 0.29}},
+    {"mode": "endurance", "opponents": ["schwarz", "weinrot"],  "stage": "istanbul_nacht", "brain": {"pause": [0.23, 0.53], "nerve": 0.74, "caution": 0.46, "flip": 0.33}}
   ]
 }

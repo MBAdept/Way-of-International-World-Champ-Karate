@@ -5,6 +5,8 @@ extends Node
 
 ## who: 0 = player, 1, 2 = opponents; at: where the hit landed
 signal scored(who: int, points: int, full: bool, technique: Dictionary, at: Vector2)
+## The same hit, seen from the other side: who has been struck (before `scored`).
+signal struck(who: int, victim: int, full: bool, at: Vector2)
 ## The fight begins or its time is up. soft = it goes on after a point.
 signal gong(soft: bool)
 
@@ -36,6 +38,8 @@ var auto_player := false
 ## everything per fighter: 0 = player, then the opponents
 var fighters: Array[Karateka] = []
 var points: Array[int] = [0, 0]
+## who gets nothing any more for his hits (set by the mode, cleared with the points)
+var closed: Array[int] = []
 var brains: Array[Brain] = []
 ## the opponents' entries of data/opponents.json
 var profiles: Array[Dictionary] = []
@@ -132,6 +136,7 @@ func _show() -> void:
 
 func reset_points() -> void:
 	points.clear()
+	closed.clear()
 	for f in fighters:
 		points.append(0)
 
@@ -313,7 +318,8 @@ func _apply(hit: Dictionary, down: Dictionary) -> void:
 	if stop > 0.0:
 		a.freeze(stop)
 		d.freeze(stop)
-	var score := int(mv["full"] if full else mv["half"])
+	var score := 0 if i in closed else int(mv["full"] if full else mv["half"])
+	struck.emit(i, hit["victim"], full, hit["at"])
 	points[i] += score
 	scored.emit(i, score, full, mv, hit["at"])
 

@@ -260,10 +260,14 @@ func _draw_level() -> void:
 		var box := _board(who, title, camp.score() if who == 0 else main.fight.points[who])
 		var need := ceili(maxf(float(mode.cfg.get("win_at", 0.0)), mode.tally[who]))
 		var r := 17.0 if need < 4 else 11.0
+		var in_row := need if need < 9 else ceili(need / 2.0)      # many points: two rows
+		var top := 68.0 if in_row == need else 42.0
 		for k in need:
-			var dx := r * 2.0 + r * 2.6 * (need - 1 - k)
-			var c := Vector2(box.end.x - dx if who == 0 else box.position.x + dx, box.position.y + 68.0)
-			_pip(c, clampf(mode.tally[who] - k, 0.0, 1.0), r)
+			var dx := r * 2.0 + r * 2.6 * (in_row - 1 - k % in_row)
+			var c := Vector2(box.end.x - dx if who == 0 else box.position.x + dx, box.position.y + top + (k / in_row) * 32.0)
+			_pip(c, clampf(mode.tally[who] - k, 0.0, 1.0), r, COL_FIRE if mode.is_full(who) and who > 0 else COL_HOT)
+		if mode.loss.get("who", -1) == who:
+			_draw_loss(box, mode.loss)
 	var clock := Rect2(size.x * 0.5 - 90.0, 26.0, 180.0, 104.0)
 	draw_rect(clock, COL_PANEL)
 	draw_rect(clock, Color(1, 1, 1, 0.10), false, 2.0)
@@ -296,16 +300,28 @@ func _draw_scores(score: int) -> void:
 	_ink(box, 764.0, "Feuer: neues Spiel ab Level 1", 25, Color(COL_INK, 0.72))
 
 
+## Points have been taken from a fighter: his board flashes, the loss rises
+## above him.
+func _draw_loss(box: Rect2, loss: Dictionary) -> void:
+	var t: float = loss["t"]
+	var fade := clampf(1.0 - t / Endurance.LOSS_TIME, 0.0, 1.0)
+	draw_rect(box, Color(COL_FIRE, 0.45 * fade * fade))
+	draw_rect(box, Color(COL_FIRE, fade), false, 5.0)
+	var at: Vector2 = loss["at"] + Vector2(-100, -70.0 - 50.0 * t)
+	draw_string_outline(font, at, loss["text"], HORIZONTAL_ALIGNMENT_CENTER, 200, 76, 16, Color(0.10, 0.02, 0.03, 0.9 * minf(1.0, fade * 2.0)))
+	draw_string(font, at, loss["text"], HORIZONTAL_ALIGNMENT_CENTER, 200, 76, Color(COL_FIRE, minf(1.0, fade * 2.0)))
+
+
 ## A point as a disc: empty, half or full.
-func _pip(c: Vector2, value: float, r: float) -> void:
+func _pip(c: Vector2, value: float, r: float, color := COL_HOT) -> void:
 	draw_circle(c, r, Color(0, 0, 0, 0.45))
 	if value > 0.75:
-		draw_circle(c, r - 3.0, COL_HOT)
+		draw_circle(c, r - 3.0, color)
 	elif value > 0.25:
 		var pts := PackedVector2Array()
 		for i in 17:
 			pts.append(c + Vector2.from_angle(PI * 0.5 + PI * i / 16.0) * (r - 3.0))
-		draw_colored_polygon(pts, COL_HOT)
+		draw_colored_polygon(pts, color)
 	draw_arc(c, r, 0, TAU, 32, Color(1, 1, 1, 0.45), 2.0, true)
 
 
