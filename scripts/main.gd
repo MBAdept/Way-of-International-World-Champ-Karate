@@ -1,15 +1,15 @@
 extends Node2D
-## Proof of concept stage: joystick style input (8 directions + fire) mapped
-## through data/moves.json, two switchable movesets. Three ways to play: the
+## Proof of concept stage: joystick style input (8 directions, fire and a second
+## button for acrobatics) mapped through data/moves.json. Three ways to play: the
 ## levels (scripts/campaign.gd), a free fight against the computer and training
 ## alone.
 ##
-## Keys:  arrows / WASD = direction, Space / Ctrl / J = fire
+## Keys:  arrows / WASD = direction, Space / Ctrl / J = fire, Shift = acrobatics
 ##        (a punch, kick or headbutt stays in its end pose while the input is
 ##        held; another input changes straight into the other technique.
 ##        High kick: keep fire pressed and go to the other lower corner for a
 ##        half turn on the standing foot and a high kick that way, and so on)
-##        Tab = switch moveset, G = drawn / Blender look, T = slow motion,
+##        Tab = two buttons / the former movesets A and B, G = drawn / Blender look, T = slow motion,
 ##        H = hit points, 1-5 = the fighter is hit, F11 = fullscreen, Esc = title screen
 ##        K = levels / free fight / training, R = start again, L = move list,
 ##        PageUp / PageDown = other level, M = music on / off, V = sounds on / off,
@@ -25,6 +25,9 @@ const TITLE := "res://scenes/title.tscn"
 ## a direction has to be held this long before a move *without* fire starts,
 ## so that diagonals and direction + fire can be entered cleanly
 const INPUT_SETTLE := 0.07
+## Two buttons: if the button is down before the direction, a straight direction
+## may take this long to become a diagonal. Everything else starts at once.
+const DIAGONAL_SETTLE := 0.04
 ## On the way from one lower corner to the other the stick comes through the
 ## middle. Only if it stays there for so long, the middle is meant.
 const STICK_PASSING := 0.15
@@ -54,7 +57,8 @@ var page := ScorePage.new()
 var journey := Journey.new()
 var effects := Effects.new()
 var moves: Dictionary = {}
-var set_id := "a"
+## "two", or "a" and "b": one button only, and a key to switch over
+var set_id := "two"
 var table: Dictionary = {}
 var show_points := false
 var show_list := true
@@ -64,10 +68,13 @@ var call_out: Dictionary = {}
 ## short message about a setting that has just been changed: {text, left}
 var note: Dictionary = {}
 
-## stick and fire: last frame, and those that started the running technique
-var _last_input: Array = [Vector2i.ZERO, false]
-var _held_input: Array = [Vector2i.ZERO, false]
-var _stable := 0.0
+## stick and button ("", "fire" or "acro"): last frame, and those that started the
+## running technique
+var _last_input: Array = [Vector2i.ZERO, ""]
+var _held_input: Array = [Vector2i.ZERO, ""]
+var _stable := 0.0             # seconds since the last change
+var _button_first := false     # that change was the stick's, with the button already down
+var _newest := "fire"          # the button that was pressed last
 var _demo_list: Array = []
 var _demo_wait := 0.0
 var _demo_round := 0
@@ -82,7 +89,7 @@ func _ready() -> void:
 	stage.music.muted = not Settings.music
 	campaign.referee.prank.running.connect(stage.music.hush)
 	moves = JSON.parse_string(FileAccess.get_file_as_string(MOVES_PATH))
-	_select_set("a")
+	_select_set(set_id)
 	fighter.move_started.connect(_on_move_started)
 	fighter.move_finished.connect(_on_move_finished)
 	markers.draw.connect(_draw_markers)
@@ -200,11 +207,21 @@ func stick() -> Vector2i:
 		int(Input.is_action_pressed("kk_down")) - int(Input.is_action_pressed("kk_up")))
 
 
-func fire_pressed() -> bool:
-	return Input.is_action_pressed("kk_fire")
+func has_acro() -> bool:
+	return moves["sets"][set_id].has("take")
 
 
-## Stick + fire -> key of data/moves.json, relative to where the fighter looks.
+## The button that counts: "", "fire" or "acro". If both are down, the later one.
+func button() -> String:
+	var fire := Input.is_action_pressed("kk_fire")
+	var acro := has_acro() and Input.is_action_pressed("kk_acro")
+	if fire and acro:
+		return _newest
+	return "fire" if fire else ("acro" if acro else "")
+
+
+## Stick + button -> key of data/moves.json, relative to where the fighter looks.
+## Where there is nothing for the second button, it does not matter.
 func input_key(looks: int) -> String:
 	var s := stick()
 	var fwd := s.x * looks
@@ -215,8 +232,11 @@ func input_key(looks: int) -> String:
 		dir = "down"
 	if fwd != 0:
 		dir = ("" if dir == "" else dir + "_") + ("forward" if fwd > 0 else "back")
-	if fire_pressed():
-		return "fire" if dir == "" else dir + "+fire"
+	match button():
+		"fire":
+			return "fire" if dir == "" else dir + "+fire"
+		"acro" when table.has(dir + "+acro"):
+			return dir + "+acro"
 	return dir
 
 
@@ -232,7 +252,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		if n >= 0 and n < (moves["reactions"] as Array).size():
 			_hit(moves["reactions"][n])
 	if event.is_action_pressed("kk_set"):
-		_select_set("b" if set_id == "a" else "a")
+		_select_set({"two": "a", "a": "b"}.get(set_id, "two"))
+		_note("Steuerung: " + ("Feuer und Akrobatik" if has_acro() else "bisher, " + set_label()))
 	elif event.is_action_pressed("kk_look"):
 		_set_look(not fighter.drawn)
 	elif event.is_action_pressed("kk_slow"):
@@ -308,6 +329,9 @@ func _select_set(id: String) -> void:
 		table = (moves["sets"][s["inherits"]]["moves"] as Dictionary).duplicate()
 	for key: String in s["moves"]:
 		table[key] = s["moves"][key]
+	for key: String in s.get("take", {}):
+		var from: Array = s["take"][key]
+		table[key] = moves["sets"][from[0]]["moves"][from[1]]
 
 
 func _note(text: String) -> void:
@@ -353,8 +377,12 @@ func _process(delta: float) -> void:
 	if demo:
 		_demo_step(delta)
 		return
-	var input := [stick(), fire_pressed()]
+	for b: String in ["fire", "acro"]:
+		if Input.is_action_just_pressed("kk_" + b):
+			_newest = b
+	var input := [stick(), button()]
 	if input != _last_input:
+		_button_first = input[1] != "" and input[1] == _last_input[1]
 		_last_input = input
 		_stable = 0.0
 	else:
@@ -362,9 +390,9 @@ func _process(delta: float) -> void:
 	if fighter.busy:
 		# a punch, kick or headbutt stays out as long as its input is held
 		if input == _held_input:
-			fighter.hold = input != [Vector2i.ZERO, false]
+			fighter.hold = input != [Vector2i.ZERO, ""]
 			return
-		var turning: bool = input[1] and _held_input[1] and _can_link()
+		var turning: bool = input[1] == "fire" and _held_input[1] == "fire" and _can_link()
 		fighter.hold = turning and _stable < STICK_PASSING
 		if _stable >= (STICK_PASSING if turning and input[0].x == 0 else INPUT_SETTLE):
 			_change_technique()
@@ -373,7 +401,10 @@ func _process(delta: float) -> void:
 	if key == "" or key == "fire":
 		fighter.walk(0)
 		return
-	if not key.ends_with("fire") and _stable < INPUT_SETTLE:
+	if "+" in key:
+		if has_acro() and _button_first and input[0].x * input[0].y == 0 and _stable < DIAGONAL_SETTLE:
+			return
+	elif _stable < INPUT_SETTLE:
 		return
 	_execute(key)
 
@@ -556,16 +587,16 @@ func _demo_step(delta: float) -> void:
 		_demo_wait = 0.5
 		return
 	if _demo_list.is_empty():
-		if _demo_round >= 2 and OS.has_feature("movie"):
-			get_tree().quit()      # a recorded demo ends after both movesets
+		if _demo_round >= (1 if has_acro() else 2) and OS.has_feature("movie"):
+			get_tree().quit()      # a recorded demo ends after all techniques
 			return
-		if _demo_round > 0:
+		if _demo_round > 0 and not has_acro():
 			_select_set("b" if set_id == "a" else "a")
 		_demo_round += 1
 		for k: String in moves["order"]:
 			if table.get(k, {}).get("anim", "") != "":
 				_demo_list.append(k)
-		if set_id == "a":
+		if set_id != "b":
 			for r: Dictionary in moves["reactions"]:
 				_demo_list.append("hit:" + r["anim"])
 	var key: String = _demo_list[0]

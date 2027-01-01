@@ -1,7 +1,7 @@
 {
-  "_comment": "Eingaben relativ zur Blickrichtung (forward = Blickrichtung). Punkte: half = halber Punkt, full = voller Punkt, double = Doppeltreffer. reactions = Reaktionen auf Treffer, zum Ausprobieren auf den Tasten 1 bis 5. hits = Reaktion je getroffener Körperzone (halber Treffer taumelt, voller stürzt), behind = Treffer in den Rücken; eine Technik kann mit fall einen eigenen Sturz festlegen, sweep = jede Berührung zählt voll. linked = Techniken, die es nur aus einer gehaltenen anderen gibt (from), solange Feuer gedrückt bleibt; key ist auch hier relativ zur Blickrichtung. Quelle: IK_Moves.ods (aus dem Gedächtnis, unrecherchiert).",
-  "order": ["up", "up+fire", "up_forward", "up_forward+fire", "forward", "forward+fire", "down_forward", "down_forward+fire",
-            "down", "down_back", "down_back+fire", "back", "back+fire", "up_back", "up_back+fire", "fire"],
+  "_comment": "Eingaben relativ zur Blickrichtung (forward = Blickrichtung). Punkte: half = halber Punkt, full = voller Punkt, double = Doppeltreffer. reactions = Reaktionen auf Treffer, zum Ausprobieren auf den Tasten 1 bis 5. hits = Reaktion je getroffener Körperzone (halber Treffer taumelt, voller stürzt), behind = Treffer in den Rücken; eine Technik kann mit fall einen eigenen Sturz festlegen, sweep = jede Berührung zählt voll. linked = Techniken, die es nur aus einer gehaltenen anderen gibt (from), solange Feuer gedrückt bleibt; key ist auch hier relativ zur Blickrichtung. sets = Belegungen: two (Standard) kennt neben fire die zweite Taste acro und holt sich mit take Techniken aus den beiden alten Movesets a und b; Richtungen, die acro nicht belegt, wirken wie ohne Taste. Quelle: eine aus dem Gedächtnis notierte Tabelle, unrecherchiert.",
+  "order": ["up", "up+fire", "up_forward", "up_forward+fire", "up_forward+acro", "forward", "forward+fire", "down_forward", "down_forward+fire",
+            "down", "down_back", "down_back+fire", "down_back+acro", "back", "back+fire", "back+acro", "up_back", "up_back+fire", "up_back+acro"],
   "hits": {
     "head":   {"half": "hit_head", "full": "fall_back"},
     "body":   {"half": "hit_body", "full": "fall_back"},
@@ -22,6 +22,17 @@
      "name": "Halbe Drehung + hoher Fußstoß", "half": 400, "full": 800}
   ],
   "sets": {
+    "two": {
+      "label": "Zwei Tasten",
+      "inherits": "a",
+      "moves": {},
+      "take": {
+        "up_forward+fire": ["b", "up_forward+fire"],     "up_forward+acro": ["a", "up_forward+fire"],
+        "up_back+fire":    ["b", "up_back+fire"],        "up_back+acro":    ["a", "up_back+fire"],
+        "back+fire":       ["a", "back+fire"],           "back+acro":       ["b", "back+fire"],
+        "down_back+fire":  ["b", "down_back+fire"],      "down_back+acro":  ["a", "down_back+fire"]
+      }
+    },
     "a": {
       "label": "Moveset A",
       "moves": {
@@ -39,8 +50,7 @@
         "back":              {"anim": "walk_backward",       "name": "Rückwärts gehen"},
         "back+fire":         {"anim": "spin_side_kick",      "name": "Gedrehter Seitstoß zum Kopf",              "half": 500, "full": 1000},
         "up_back":           {"anim": "turn_punch_head",     "name": "Drehung + Fauststoß zum Kopf",             "half": 400, "full": 800},
-        "up_back+fire":      {"anim": "somersault_backward", "name": "Salto rückwärts"},
-        "fire":              {"anim": "",                    "name": "–"}
+        "up_back+fire":      {"anim": "somersault_backward", "name": "Salto rückwärts"}
       }
     },
     "b": {

@@ -3,14 +3,14 @@
 ![WOIWCHAK](art/steam_deck/header.png)
 
 Proof of Concept: ein vorgerendertes Spielersprite für ein Karate-Kampfspiel mit klassischer
-Joystick-Steuerung (8 Richtungen + Feuer): Karateka im weißen Keikogi mit
+Joystick-Steuerung (8 Richtungen und [zwei Tasten](#steuerung-mit-zwei-tasten)): Karateka im weißen Keikogi mit
 einem [Gürtel, der mit den Punkten die Farbe wechselt](#gürtel-und-ränge), 38 Animationen, 428 Einzelbilder. Dazu ein
 [Titelscreen](#titelscreen) und ein erster Spielablauf mit 33 Leveln: 15 Zweikämpfe, 15 Dreikämpfe und drei im
 [Endurance-Modus](#level-31-bis-33-endurance-modus). Zwischen den zwölf Orten führt die
 Reise über eine [Weltkarte](#weltkarte).
 
 Figur, Animationen und Kulisse sind Eigenentwicklungen. Übernommen ist die
-Spielmechanik – die Belegung „Richtung (+ Feuer) → Technik“ samt Punkten aus
+Spielmechanik – die Belegung „Richtung (+ Taste) → Technik“ samt Punkten aus
 der Move-Tabelle – und der Bewegungsstil klassischer Karatespiele (siehe
 [Bewegungsstil](#bewegungsstil)). Namen, Grafik und Musik bestehender Spiele
 werden nicht verwendet.
@@ -156,16 +156,17 @@ starten“ zeigt die [Weltkarte](#weltkarte) und beginnt dann mit [Level 1](#lev
 |---|---|
 | Pfeiltasten / WASD, Steuerkreuz, linker Stick | Richtung |
 | Leertaste, Strg, J, X, Pad-Taste A | Feuer, bei Ansagen und auf der Weltkarte: weiter |
-| Tab, Pad-Taste Y | Moveset A ↔ B |
+| Umschalt, Pad-Taste B (auch die Taste links neben X) | Akrobatik: Salti, Flick-Flack, Ausweichschlag (siehe [Steuerung](#steuerung-mit-zwei-tasten)) |
+| Tab, Pad-Taste Y | Vergleich: zwei Tasten → bisheriges Moveset A → B |
 | G, Pad-Taste X | Aussehen: gezeichnet ↔ Blender (siehe [Figurenentwürfe](#figurenentwürfe)) |
 | T | Zeitlupe (25 %) |
 | H | Körper- und Trefferpunkte einblenden, im Kampf auch die Trefferzonen |
 | K | Level → freier Kampf → Training |
 | R | Level oder Kampf von vorn |
 | Bild ↑ / Bild ↓ | nächster / voriger Level (zum Testen) |
-| L | Tafel mit allen Techniken ein / aus (verdeckt den linken Teil der Matte) |
+| L, Pad-Taste LB | Tafel mit allen Techniken ein / aus (verdeckt den linken Teil der Matte) |
 | 1 – 5 | Treffer einstecken (nicht in den Leveln): Kopf, Bauch, Sturz rückwärts, Beine weggefegt, Sturz nach vorn |
-| P | Kampf: der Computer spielt auch die eigene Figur. Training: Demo aller Techniken beider Movesets und der Treffer |
+| P | Kampf: der Computer spielt auch die eigene Figur. Training: Demo aller Techniken und der Treffer |
 | M | Musik aus / ein |
 | V | Klänge aus / ein |
 | C | Bildwackeln aus / ein (wird gemerkt, siehe [Effekte](#effekte)) |
@@ -178,8 +179,8 @@ starten“ zeigt die [Weltkarte](#weltkarte) und beginnt dann mit [Level 1](#lev
 
 Die Eingaben gelten relativ zur Blickrichtung: „vorwärts“ ist dort, wohin die
 Figur schaut. Nach einer Drehung sind links und rechts also vertauscht.
-Techniken ohne Feuer starten erst, wenn die Richtung 70 ms stabil anliegt,
-damit sich Diagonalen und Richtung + Feuer sauber eingeben lassen.
+Techniken ohne Taste starten erst, wenn die Richtung 70 ms stabil anliegt,
+damit sich Diagonalen und Richtung + Taste sauber eingeben lassen.
 
 Startparameter hinter `--` überspringen den Titelscreen: `--level=7`, `--free` (freier Kampf), `--solo`
 (Training), `--watch` (Computer gegen Computer), `--demo`, `--blender`
@@ -204,8 +205,8 @@ hintereinander und auf der Stelle, jede Drehung zählt als eigener Tritt (Punkte
 wie der hohe Fußstoß). Auf dem Weg zur anderen Seite darf der Knüppel durch die
 Mitte gehen: „unten + Feuer“ gilt dabei erst, wenn er dort 0,15 s stehen bleibt.
 Ohne Feuer, aus der Grundstellung und aus allen anderen Techniken bedeutet
-rückwärts-unten dasselbe wie immer. Set B kann die Drehung auch an seine
-„Drehung + hoher Fußstoß“ anhängen.
+rückwärts-unten dasselbe wie immer. Auch an „Drehung + hoher Fußstoß“ lässt sich
+die halbe Drehung anhängen.
 
 Getroffen wird nur beim Erreichen der Endstellung. Wer danach in ein
 stehengelassenes Bein läuft, wird nicht getroffen. Nach einem Wechsel zählt die
@@ -285,30 +286,48 @@ python3 tools/title/waves.py
 
 Test: `godot --headless --path . --fixed-fps 60 -s tools/tests/title.gd`
 
-## Movesets
+## Steuerung mit zwei Tasten
 
-Quelle ist die Tabelle `IK_Moves.ods` (aus dem Gedächtnis, unrecherchiert). Die
-Zuordnung steht in [`data/moves.json`](data/moves.json) und lässt sich dort ohne
-Codeänderung anpassen. Punkte: halber / voller Punkt.
+Alle Techniken liegen gleichzeitig auf Richtung und zwei Tasten, umschalten muss man
+nicht mehr: **Feuer** greift an, **Akrobatik** ist für Salti, Flick-Flack und den
+Ausweichschlag nach hinten.
 
-| Eingabe (Blick nach rechts) | Moveset A | Punkte | Moveset B (falls abweichend) | Punkte |
-|---|---|---|---|---|
-| ↑ | Sprung | – | | |
-| ↑ + Feuer | Sprungtritt | 500 / 1000 | | |
-| ↗ | Fauststoß zum Kopf | 400 / 800 | | |
-| ↗ + Feuer | Salto vorwärts | – | Kopfstoß | 500 / 1000 |
-| → | Vorwärts gehen | – | | |
-| → + Feuer | Fußstoß vorwärts | 200 / 400 | | |
-| ↘ | Tiefer Fußstoß | 100 / 200 | | |
-| ↘ + Feuer | Hoher Fußstoß | 400 / 800 | | |
-| ↓ | Fußfeger vorwärts | 100 / 200 | | |
-| ↙ | Kniestand + Fauststoß zum Bauch | 200 / 400 | | |
-| ↙ + Feuer | Drehung + Fauststoß zum Bauch | 200 / 400 | Drehung + hoher Fußstoß | 400 / 800 |
-| ← | Rückwärts gehen | – | | |
-| ← + Feuer | Gedrehter Seitstoß zum Kopf | 500 / 1000 | Flick-Flack rückwärts | – |
-| ↖ | Drehung + Fauststoß zum Kopf | 400 / 800 | | |
-| ↖ + Feuer | Salto rückwärts | – | Grätsch-Sprungtritt | 1000, Doppeltreffer 2000 |
-| Feuer | – | | | |
+![Die Techniktafel im Training](docs/screenshot_training.jpg)
+
+| Richtung (Blick nach rechts) | ohne Taste | Feuer (Pad A) | Akrobatik (Pad B) |
+|---|---|---|---|
+| ↑ | Sprung | Sprungtritt, 500 / 1000 | |
+| ↗ | Fauststoß zum Kopf, 400 / 800 | Kopfstoß, 500 / 1000 | Salto vorwärts |
+| → | Vorwärts gehen | Fußstoß vorwärts, 200 / 400 | |
+| ↘ | Tiefer Fußstoß, 100 / 200 | Hoher Fußstoß, 400 / 800 | |
+| ↓ | Fußfeger vorwärts, 100 / 200 | *noch frei* | |
+| ↙ | Kniestand + Fauststoß zum Bauch, 200 / 400 | Drehung + hoher Fußstoß, 400 / 800 | Drehung + Fauststoß zum Bauch, 200 / 400 |
+| ← | Rückwärts gehen | Gedrehter Seitstoß zum Kopf, 500 / 1000 | Flick-Flack rückwärts |
+| ↖ | Drehung + Fauststoß zum Kopf, 400 / 800 | Grätsch-Sprungtritt, 1000, Doppeltreffer 2000 | Salto rückwärts |
+
+Punkte: halber / voller Punkt. Wo Akrobatik nichts belegt, wirkt die Richtung wie ohne
+Taste. Sind beide Tasten gedrückt, zählt die zuletzt gedrückte.
+
+**Wie schnell:** Richtung und Taste zusammen, oder die Richtung zuerst, lösen sofort
+aus. Ist die Taste zuerst unten, wartet eine gerade Richtung 0,04 s, ob daraus noch eine
+Diagonale wird. So wird aus einem Salto rückwärts kein Flick-Flack, wenn der Stick einen
+Moment später oben ankommt.
+
+**Zum Vergleich** schaltet Tab (Pad Y) auf die bisherige Steuerung mit nur einer Taste um:
+erst Moveset A, dann B, dann wieder zwei Tasten. Die vier Unterschiede:
+
+| Eingabe | Moveset A | Moveset B |
+|---|---|---|
+| ↗ + Feuer | Salto vorwärts | Kopfstoß |
+| ↙ + Feuer | Drehung + Fauststoß zum Bauch | Drehung + hoher Fußstoß |
+| ← + Feuer | Gedrehter Seitstoß zum Kopf | Flick-Flack rückwärts |
+| ↖ + Feuer | Salto rückwärts | Grätsch-Sprungtritt |
+
+Die Zuordnung steht in [`data/moves.json`](data/moves.json) und lässt sich dort ohne
+Codeänderung anpassen. Die Techniken und Punkte stammen aus einer aus dem Gedächtnis
+notierten Tabelle.
+
+Test: `godot --headless --path . --fixed-fps 60 -s tools/tests/controls.gd`
 
 ## Bewegungsgefühl
 
@@ -1594,6 +1613,8 @@ godot --path . --rendering-driver opengl3 -s tools/release/artwork.gd -- art/ste
 
 ## Stand und offene Punkte
 
+- Die [Steuerung mit zwei Tasten](#steuerung-mit-zwei-tasten) ist neu und noch nicht im
+  Alltag erprobt. „Unten + Feuer“ ist frei, für Akrobatik sind es vier Richtungen.
 - Der Modus für 2 Spieler steht schon im Menü des Titelscreens, ist aber noch nicht
   gebaut.
 - Der 6. bis 10. Dan (ab 155000 Punkten) ist in einem Lauf durch die 33 Level bisher

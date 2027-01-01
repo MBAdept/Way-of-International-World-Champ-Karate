@@ -1,5 +1,5 @@
 extends Control
-## On-screen help: move list of the active moveset with scores, the current
+## On-screen help: list of all techniques with their input and scores, the current
 ## move, a little joystick display and the key bindings.
 
 const DIRS := {
@@ -11,6 +11,8 @@ const COL_TEXT := Color(0.93, 0.94, 0.97)
 const COL_DIM := Color(0.77, 0.82, 0.90)
 const COL_HOT := Color(1.0, 0.86, 0.35)
 const COL_FIRE := Color(0.96, 0.36, 0.26)
+const COL_ACRO := Color(0.30, 0.66, 1.0)
+const LIST_ROOM := 592.0       # height of all rows of the move list
 
 var main: Node = null
 var font: Font
@@ -39,12 +41,9 @@ func _arrow(c: Vector2, dir: Vector2, r: float, color: Color) -> void:
 	draw_colored_polygon(PackedVector2Array([tip, base + n * r * 0.62, base - n * r * 0.62]), color)
 
 
-func _split_key(key: String) -> Array:
-	var fire := key.ends_with("fire")
-	var dir := key.trim_suffix("+fire")
-	if dir == "fire":
-		dir = ""
-	return [dir, fire]
+func _button(c: Vector2, r: float, color: Color) -> void:
+	draw_circle(c, r, color)
+	draw_arc(c, r, 0, TAU, 20, Color(0.1, 0.05, 0.05), 2.0, true)
 
 
 func _draw() -> void:
@@ -79,41 +78,45 @@ func _draw_title(fighter: Karateka) -> void:
 
 func _draw_list(fighter: Karateka) -> void:
 	var facing := float(fighter.facing)
-	var order: Array = main.moves["order"]
-	var row_h := 37.0
+	var order: Array = (main.moves["order"] as Array).filter(func(key: String) -> bool: return main.table.has(key))
+	var row_h := minf(37.0, LIST_ROOM / order.size())
 	var panel := Rect2(30, 144 if not main.fight.active else 200, 640, 62 + row_h * order.size())
 	draw_rect(panel, COL_PANEL)
 	draw_rect(panel, Color(1, 1, 1, 0.10), false, 2.0)
 	_text(panel.position + Vector2(18, 38), main.set_label(), 28, COL_HOT)
-	_text(panel.position + Vector2(panel.size.x - 18 - 300, 36), "Tab: Moveset wechseln", 20, COL_DIM,
+	_text(panel.position + Vector2(panel.size.x - 18 - 300, 36), "Tab: bisherige Steuerung" if main.set_id == "two" else "Tab: wechseln", 20, COL_DIM,
 			HORIZONTAL_ALIGNMENT_RIGHT, 300)
 	var active: String = main.current_key()
 	var y := panel.position.y + 58.0
 	for key: String in order:
-		var mv: Dictionary = main.table.get(key, {})
-		var parts := _split_key(key)
+		var mv: Dictionary = main.table[key]
+		var parts := key.split("+")
 		var hot := key == active
 		if hot:
 			draw_rect(Rect2(panel.position.x + 4, y + 2, panel.size.x - 8, row_h - 3), Color(1.0, 0.86, 0.35, 0.16))
 		var c := Vector2(panel.position.x + 34, y + row_h * 0.5)
-		if parts[0] != "":
-			var d: Vector2 = DIRS[parts[0]]
-			_arrow(c, Vector2(d.x * facing, d.y), 12.0, COL_HOT if hot else COL_TEXT)
-		else:
-			draw_circle(c, 4.0, COL_DIM)
-		if parts[1]:
-			draw_circle(c + Vector2(34, 0), 10.0, COL_FIRE)
-			draw_arc(c + Vector2(34, 0), 10.0, 0, TAU, 20, Color(0.1, 0.05, 0.05), 2.0, true)
-		_text(Vector2(panel.position.x + 96, y + 26), mv.get("name", ""), 21, COL_HOT if hot else COL_TEXT)
+		var d: Vector2 = DIRS[parts[0]]
+		_arrow(c, Vector2(d.x * facing, d.y), 12.0, COL_HOT if hot else COL_TEXT)
+		if parts.size() > 1:
+			_button(c + Vector2(34, 0), 10.0, COL_ACRO if parts[1] == "acro" else COL_FIRE)
+		var line := y + row_h * 0.5 + 7.5
+		_text(Vector2(panel.position.x + 96, line), mv.get("name", ""), 21, COL_HOT if hot else COL_TEXT)
 		var sc := ""
 		if mv.has("half"):
 			sc = "%d / %d" % [int(mv["half"]), int(mv["full"])]
 		elif mv.has("double"):
 			sc = "%d / 2× %d" % [int(mv["full"]), int(mv["double"])]
-		_text(Vector2(panel.position.x + panel.size.x - 18 - 200, y + 26), sc, 21, COL_HOT if hot else COL_DIM,
+		_text(Vector2(panel.position.x + panel.size.x - 18 - 200, line), sc, 21, COL_HOT if hot else COL_DIM,
 				HORIZONTAL_ALIGNMENT_RIGHT, 200)
 		y += row_h
 	_text(Vector2(panel.position.x + 18, panel.end.y + 28), "Punkte: halber / voller Punkt", 18, COL_DIM)
+	if main.has_acro():
+		var x := panel.end.x - 18.0
+		for entry: Array in [["Akrobatik", COL_ACRO], ["Feuer", COL_FIRE]]:
+			x -= font.get_string_size(entry[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
+			_text(Vector2(x, panel.end.y + 28), entry[0], 18, COL_DIM)
+			_button(Vector2(x - 16.0, panel.end.y + 22), 8.0, entry[1])
+			x -= 46.0
 	_text(Vector2(panel.position.x + 18, panel.end.y + 84), "Hoher Fußstoß: Feuer halten, unten zur anderen Seite = halbe Drehung", 18, COL_DIM)
 	if fighter.drawn:
 		var dc := fighter.drawn_count()
@@ -134,10 +137,16 @@ func _draw_stick() -> void:
 		var on := st.x == int(d.x) and st.y == int(d.y)
 		_arrow(jc + d.normalized() * 56.0, d, 11.0, COL_HOT if on else Color(1, 1, 1, 0.25))
 	draw_circle(jc + Vector2(st).normalized() * 22.0, 15.0, COL_TEXT)
-	var fc := jc + Vector2(-140, 44)
-	draw_circle(fc, 26.0, COL_FIRE if main.fire_pressed() else Color(0.36, 0.14, 0.12, 0.9))
-	draw_arc(fc, 26.0, 0, TAU, 32, Color(1, 1, 1, 0.3), 2.0, true)
-	_text(fc + Vector2(-60, 60), "Feuer", 20, COL_DIM, HORIZONTAL_ALIGNMENT_CENTER, 120)
+	var down: String = main.button()
+	var at := jc + Vector2(-140, 44)
+	var buttons := [["Feuer", "fire", COL_FIRE]]
+	if main.has_acro():
+		buttons.push_front(["Akrobatik", "acro", COL_ACRO])
+	for b: Array in buttons:
+		draw_circle(at, 26.0, b[2] if down == b[1] else Color((b[2] as Color).darkened(0.62), 0.9))
+		draw_arc(at, 26.0, 0, TAU, 32, Color(1, 1, 1, 0.3), 2.0, true)
+		_text(at + Vector2(-60, 60), b[0], 20, COL_DIM, HORIZONTAL_ALIGNMENT_CENTER, 120)
+		at.x -= 110.0
 
 
 func _draw_current() -> void:
@@ -152,9 +161,11 @@ func _draw_help() -> void:
 	var size := get_size()
 	var help := "Pfeile/WASD: Richtung   Leertaste/Strg: Feuer   K: Level spielen   G: Aussehen   T: Zeitlupe   H: Trefferpunkte   1–5: Treffer einstecken   P: Demo   M: Musik   V: Klänge   F11: Vollbild   Esc: Titel"
 	if main.fight.active:
-		help = "Pfeile/WASD: Richtung   Leertaste/Strg: Feuer   Tab: %s   L: Techniktafel   R: neuer Kampf   K: Training   U: Übung   B: Bewegung   N: Abstand   G: Aussehen   T: Zeitlupe   P: Computer   M/V: Ton   C: Wackeln   Esc: Titel" % main.set_label()
+		help = "Pfeile/WASD: Richtung   Leertaste/Strg: Feuer   Tab: Steuerung   L: Techniktafel   R: neuer Kampf   K: Training   U: Übung   B: Bewegung   N: Abstand   G: Aussehen   T: Zeitlupe   P: Computer   M/V: Ton   C: Wackeln   Esc: Titel"
 	if main.play == "levels":
-		help = "Pfeile/WASD: Richtung   Leertaste/Strg: Feuer   Tab: %s   L: Techniktafel   R: Level neu   Bild↑/↓: Level   K: freier Kampf   B: Bewegung   N: Abstand   G: Aussehen   T: Zeitlupe   P: Computer   M/V: Ton   C: Wackeln   Esc: Titel" % main.set_label()
+		help = "Pfeile/WASD: Richtung   Leertaste/Strg: Feuer   Tab: Steuerung   L: Techniktafel   R: Level neu   Bild↑/↓: Level   K: freier Kampf   B: Bewegung   N: Abstand   G: Aussehen   T: Zeitlupe   P: Computer   M/V: Ton   C: Wackeln   Esc: Titel"
+	if main.has_acro():
+		help = help.replace("Strg: Feuer", "Strg: Feuer   Umschalt: Akrobatik")
 	if main.play == "timing":
 		help = "Hoch + Feuer: Sprungtritt   B: neue / bisherige Bewegung   N: neuer / bisheriger Startabstand   T: Zeitlupe   H: Trefferzonen   R: von vorn   U: zurück zum freien Kampf"
 	if main.demo or main.fight.auto_player:

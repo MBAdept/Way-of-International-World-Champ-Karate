@@ -43,12 +43,15 @@ STEUERUNG
                       Pad / Steam Deck              Tastatur
   Richtung            Steuerkreuz, linker Stick     Pfeile oder WASD
   Feuer               A                             Leertaste oder Strg
-  Moveset A / B       Y                             Tab
+  Akrobatik           B                             Umschalt
+  Techniktafel        LB                            L
+  Alte Steuerung      Y                             Tab
   Aussehen            X                             G
   Bestätigen          Menü (Start)                  Enter
   Titelscreen         Ansicht (Zurück)              Esc
 
-  Technik = Richtung, oder Richtung und Feuer. L zeigt alle Techniken an.
+  Technik = Richtung allein, mit Feuer oder mit Akrobatik. Feuer greift an,
+  Akrobatik macht Salti, Flick-Flack und den Ausweichschlag nach hinten.
   Weitere Tasten stehen im Spiel am unteren Bildrand.
 
   Zum Testen: Bild auf / Bild ab springt zum nächsten oder vorigen Level.
