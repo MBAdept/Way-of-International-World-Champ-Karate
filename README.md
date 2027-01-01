@@ -550,8 +550,8 @@ am Hafen vor den Holzhäusern von Bryggen: schiefe, bunte Giebel mit Seilwinden,
 schmale Gänge dazwischen, dahinter ein Waldhang mit Häuschen und Standseilbahn. An
 den Wänden hängt allerlei: ein Hirschkopf, ein Elchkopf, ein Einhorn, ein Schild mit
 gekröntem Stockfisch, ein Meereskönig mit Krone und Bart, ein Gestell voller
-Stockfisch, und auf den Firsten sitzen Drachenköpfe. Die Schnitzereien sind frei
-erfunden. Unten stehen ein mannshoher Troll aus Holz und ein Fischstand mit
+Stockfisch, und auf den Firsten sitzen Drachenköpfe. Die Schnitzereien sind eigene
+Entwürfe. Unten stehen ein mannshoher Troll aus Holz und ein Fischstand mit
 dampfender Suppe, am Kai liegen ein Großsegler und zwei Fischerboote, und fünf
 Musiker in Tracht spielen Akkordeon, zwei Fiedeln, Trommel und Kontrabass. Am zweiten
 Abend regnet es, in der Nacht zieht das Nordlicht über den Hafen, und die Augen der
