@@ -1613,8 +1613,15 @@ godot --path . --rendering-driver opengl3 -s tools/release/artwork.gd -- art/ste
 
 ## Stand und offene Punkte
 
-- Die [Steuerung mit zwei Tasten](#steuerung-mit-zwei-tasten) ist neu und noch nicht im
-  Alltag erprobt. „Unten + Feuer“ ist frei, für Akrobatik sind es vier Richtungen.
+- Die [Steuerung mit zwei Tasten](#steuerung-mit-zwei-tasten) ist an der Tastatur erprobt,
+  mit Pad und auf dem Steam Deck noch nicht. „Unten + Feuer“ ist frei, für Akrobatik sind
+  es vier Richtungen.
+- **Kurze Kämpfe, schnelle Punkte (im Auge behalten):** Ein starker Spieler gewinnt einen
+  Zweikampf nach etwa 4 bis 5 Sekunden auf der Uhr und bekommt dafür rund 3850 Punkte, davon
+  2600 als Bonus für die Restzeit. Braun ist so etwa in Level 13 erreicht, der 1. Dan in
+  Level 21. Gemessen mit 315 Computerkämpfen. Stellschrauben: `win_at` und
+  `bonus_per_second` in [`data/levels.json`](data/levels.json), die Stufen in
+  [`data/belts.json`](data/belts.json).
 - Der Modus für 2 Spieler steht schon im Menü des Titelscreens, ist aber noch nicht
   gebaut.
 - Der 6. bis 10. Dan (ab 155000 Punkten) ist in einem Lauf durch die 33 Level bisher
