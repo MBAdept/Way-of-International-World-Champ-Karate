@@ -172,7 +172,7 @@ func _initialize() -> void:
 	main.page.finish()
 	await wait(40)
 	await fire()
-	check(camp.state == Campaign.State.PLAY and camp.index == 0 and fight.closed.is_empty(), "not back at level 1")
+	check(camp.state == Campaign.State.TRAVEL and camp.index == 0 and camp.score() == 0 and fight.closed.is_empty(), "not on the way to level 1")
 
 	print("endurance: %s" % ("OK" if fails == 0 else "%d errors" % fails))
 	quit(1 if fails > 0 else 0)

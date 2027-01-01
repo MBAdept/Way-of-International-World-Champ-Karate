@@ -51,6 +51,7 @@ var drill := TimingDrill.new()
 var sounds := Sounds.new()
 var grading := Grading.new()
 var page := ScorePage.new()
+var journey := Journey.new()
 var moves: Dictionary = {}
 var set_id := "a"
 var table: Dictionary = {}
@@ -63,8 +64,8 @@ var call_out: Dictionary = {}
 var note: Dictionary = {}
 
 ## stick and fire: last frame, and those that started the running technique
-var _last_input: Array = []
-var _held_input: Array = []
+var _last_input: Array = [Vector2i.ZERO, false]
+var _held_input: Array = [Vector2i.ZERO, false]
 var _stable := 0.0
 var _demo_list: Array = []
 var _demo_wait := 0.0
@@ -94,6 +95,10 @@ func _ready() -> void:
 	add_child(grading)
 	grading.promoted.connect(func(rank: int) -> void: sounds.promotion(Ranks.dan(rank) > 0))
 	$HudLayer.add_child(page)
+	$HudLayer.add_child(journey)
+	campaign.travels.connect(_on_travels)
+	journey.done.connect(campaign.arrive)
+	journey.heard.connect(sounds.journey)
 	campaign.ended.connect(page.show_run)
 	page.entered.connect(func(place: int) -> void: sounds.promotion(place == 0))
 	page.touched.connect(sounds.tick)
@@ -136,7 +141,8 @@ func set_play(id: String, level := 0) -> void:
 	fight.set_active(id != "solo")
 	match id:
 		"levels":
-			campaign.begin(level)
+			campaign.here = ""
+			campaign.go(level)
 		"free":
 			stage.show_stage("")
 			fight.set_opponents(["sparring"])
@@ -151,6 +157,16 @@ func set_play(id: String, level := 0) -> void:
 			fighter.min_x = SOLO_MIN_X
 			fighter.max_x = SOLO_MAX_X
 			fighter.reset_to(HOME_X, 1)
+
+
+func _on_travels(to: String, been: Array, levels: String) -> void:
+	var rank := Ranks.of(campaign.total)
+	journey.belt_sheen = Ranks.sheen(rank)
+	journey.belt = Ranks.color(rank)
+	journey.drawn = fighter.drawn
+	call_out = {}
+	stage.music.change(journey.music)
+	journey.show_trip(to, been, levels, stage.music.stream == null or been.is_empty())
 
 
 func _set_look(drawn: bool) -> void:
@@ -186,7 +202,10 @@ func input_key(looks: int) -> String:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("kk_fire") and play == "levels":
+	if journey.waiting():
+		if event.is_action_pressed("kk_fire") or event.is_action_pressed("kk_enter"):
+			journey.fire()
+	elif event.is_action_pressed("kk_fire") and play == "levels":
 		campaign.fire()
 	var key := event as InputEventKey
 	if key != null and key.pressed and not key.echo and play != "levels":
@@ -225,9 +244,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif play == "timing":
 			drill.start(fight)
 	elif event.is_action_pressed("kk_level_up") and play == "levels":
-		campaign.begin(campaign.index + 1, campaign.total)
+		campaign.go(campaign.index + (1 if campaign.state != Campaign.State.TRAVEL else 0), campaign.total)
 	elif event.is_action_pressed("kk_level_down") and play == "levels":
-		campaign.begin(campaign.index - 1, campaign.total)
+		campaign.go(campaign.index - 1, campaign.total)
 	elif event.is_action_pressed("kk_music"):
 		stage.music.toggle()
 		Settings.set_music(not stage.music.muted)
@@ -287,7 +306,11 @@ func _process(delta: float) -> void:
 	markers.queue_redraw()
 	if page.visible and campaign.state != Campaign.State.SCORES:
 		page.close()
-	grading.follow(score(), delta * fighter.time_scale)
+	journey.auto = fight.auto_player
+	if journey.waiting() and campaign.state != Campaign.State.TRAVEL:
+		journey.close()
+	if not journey.visible:
+		grading.follow(score(), delta * fighter.time_scale)
 	for b in _bursts:
 		b["t"] += delta * fighter.time_scale
 	_bursts = _bursts.filter(func(b: Dictionary) -> bool: return b["t"] < BURST_TIME)

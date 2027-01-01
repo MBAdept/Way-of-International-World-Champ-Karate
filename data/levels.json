@@ -35,7 +35,7 @@
       "start_x": [420, 980, 1500],
       "after_loss": "restart",
       "player": "Weiß",
-      "pace": {"intro": 1.8, "hit": 0.9, "result": 5.0},
+      "pace": {"intro": 1.8, "hit": 0.9, "result": 5.0, "leave": 0.5},
       "texts": {
         "_comment": "Ansagen am Rundenende, je zwei Zeilen. {player} = Alleinspieler, {a} und {b} = die Gegner in der Reihenfolge des Levels, {better} und {worse} = der bessere und der schlechtere von beiden. first = Spieler allein vorn, second = Spieler Zweiter, out = Spieler Letzter, out_shared = Spieler Letzter und beide Gegner gleich, first_shared = Spieler und ein Gegner gleich vorn, second_shared = Spieler und ein Gegner gleich hinten, all_level = alle gleich.",
         "versus": "%s gegen %s gegen %s",
@@ -60,7 +60,7 @@
       "start_x": [420, 980, 1500],
       "after_loss": "restart",
       "player": "Weiß",
-      "pace": {"intro": 1.8, "rules": 4.5, "hit": 0.9, "result": 5.0},
+      "pace": {"intro": 1.8, "rules": 4.5, "hit": 0.9, "result": 5.0, "leave": 0.5},
       "texts": {
         "_comment": "rules = Regeltafel vor der Verbeugung (Überschrift, Zeile mit Punkten und Sekunden, Kleingedrucktes). Ansagen am Ende wie beim Dreikampf: first = Spieler gewinnt, level = Spieler und ein Gegner gleich vorn, second = Spieler Zweiter (auch geteilt), last = Spieler Letzter, last_shared = Spieler Letzter und beide Gegner gleich, all_level = alle gleich.",
         "versus": "%s gegen %s gegen %s",

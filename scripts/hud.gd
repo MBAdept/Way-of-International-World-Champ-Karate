@@ -48,7 +48,7 @@ func _split_key(key: String) -> Array:
 
 
 func _draw() -> void:
-	if main == null or main.page.visible:      # the high scores are on the screen
+	if main == null or main.page.visible or main.journey.covers():      # the high scores are on the screen
 		return
 	var fighter: Karateka = main.fighter
 	if main.play == "levels":

@@ -1,0 +1,30 @@
+{
+  "_comment": "Die Orte der Reise, gezeigt auf der Weltkarte vor jedem Ortswechsel (scripts/journey.gd). Zu welchem Ort ein Schauplatz gehört, steht bei ihm in stages.json (place). at = geographische Länge und Breite, country = Umriss und Flagge in assets/map, flag = Mitte des sichtbaren Teils der Flagge (0 = links, 1 = rechts), side = Seite der Infotafel, info = höchstens 20 Wörter.",
+  "music": "res://assets/music/reise.ogg",
+  "places": {
+    "dojo": {"name": "Dojo", "land": "Japan", "country": "jp", "at": [138.3, 36.3], "flag": 0.5, "side": "left",
+      "info": "Dojo bedeutet „Ort des Weges“. Vor dem Kirschgarten beginnt deine Reise um die Welt."},
+    "sevilla": {"name": "Sevilla", "land": "Spanien", "country": "es", "at": [-5.99, 37.39], "flag": 0.44, "side": "left",
+      "info": "Die Kathedrale ist die größte gotische Kirche der Welt. Ihr Turm, die Giralda, war einst ein Minarett."},
+    "krakau": {"name": "Krakau", "land": "Polen", "country": "pl", "at": [19.94, 50.06], "flag": 0.5, "side": "right",
+      "info": "Der Barbakan schützte ab 1499 das Florianstor. Seine Mauern sind unten rund drei Meter dick."},
+    "machu_picchu": {"name": "Machu Picchu", "land": "Peru", "country": "pe", "at": [-72.55, -13.16], "flag": 0.5, "side": "right",
+      "info": "Die Inka bauten diese Stadt um 1450 auf 2430 Metern. Ihre feinsten Mauern halten ganz ohne Mörtel."},
+    "madagaskar": {"name": "Allee der Baobabs", "land": "Madagaskar", "country": "mg", "at": [44.42, -20.25], "flag": 0.42, "side": "left",
+      "info": "Die Baobabs bei Morondava werden bis zu 30 Meter hoch. In ihren dicken Stämmen speichern sie Wasser."},
+    "memphis": {"name": "Memphis", "land": "USA", "country": "us", "at": [-90.06, 35.15], "flag": 0.5, "side": "right",
+      "info": "Die Hernando-de-Soto-Brücke führt über den Mississippi. Wegen ihrer beiden Bögen heißt sie hier „M-Brücke“."},
+    "bukhansan": {"name": "Bukhansan", "land": "Südkorea", "country": "kr", "at": [126.98, 37.66], "flag": 0.5, "side": "left",
+      "info": "Der Nationalpark liegt am Nordrand von Seoul. Sein höchster Gipfel, der Baegundae, misst 836 Meter."},
+    "sydney": {"name": "Sydney", "land": "Australien", "country": "au", "at": [151.21, -33.86], "flag": 0.42, "side": "left",
+      "info": "Das Opera House wurde 1973 eröffnet. Über eine Million Kacheln bedecken seine Dächer."},
+    "sakkara": {"name": "Sakkara", "land": "Ägypten", "country": "eg", "at": [31.22, 29.87], "flag": 0.5, "side": "left",
+      "info": "Die Stufenpyramide des Djoser ist über 4600 Jahre alt. Sie gilt als älteste Pyramide Ägyptens."},
+    "bergen": {"name": "Bergen", "land": "Norwegen", "country": "no", "at": [5.32, 60.40], "flag": 0.42, "side": "right",
+      "info": "Bryggen war ein Kontor der Hanse. Nach dem großen Brand von 1702 wurden die Holzhäuser wieder aufgebaut."},
+    "rio": {"name": "Rio de Janeiro", "land": "Brasilien", "country": "br", "at": [-43.18, -22.97], "flag": 0.5, "side": "right",
+      "info": "Die Copacabana ist rund vier Kilometer lang. Das Wellenmuster ihrer Promenade hat sein Vorbild in Lissabon."},
+    "istanbul": {"name": "Istanbul", "land": "Türkei", "country": "tr", "at": [28.98, 41.01], "flag": 0.5, "side": "left",
+      "info": "Die Hagia Sophia von 537 war fast tausend Jahre die größte Kathedrale der Welt, bis Sevilla sie übertraf."}
+  }
+}

@@ -6,6 +6,7 @@ extends SceneTree
 ## Run:  godot --headless --path . --fixed-fps 60 -s tools/tests/stages.gd
 
 var fails := 0
+var main: Node
 
 
 func check(c: bool, m: String) -> void:
@@ -18,16 +19,24 @@ func wait(n: int) -> void:
 	for i in n: await process_frame
 
 
+## The world map before another place is not what this is about.
+func past_the_map() -> void:
+	if main.campaign.state == Campaign.State.TRAVEL:
+		main.journey.close()
+		main.campaign.arrive()
+
+
 func tap(code: Key) -> void:
 	for down in [true, false]:
 		var ev := InputEventKey.new()
 		ev.physical_keycode = code; ev.keycode = code; ev.pressed = down
 		Input.parse_input_event(ev)
 		await wait(2)
+		past_the_map()
 
 
 func _initialize() -> void:
-	var main: Node = load("res://scenes/main.tscn").instantiate()
+	main = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	await wait(2)
 	var st: Stage = main.stage
@@ -59,7 +68,7 @@ func _initialize() -> void:
 		var own: String = main.campaign.level(i).get("music", "")
 		check(own == "" or ResourceLoader.exists(own), "level %d: its music is missing" % (i + 1))
 	# levels 1 to 4: the levels bring their own music into the silent dojo
-	main.set_play("levels", 0)
+	main.set_play("levels", 0); past_the_map()
 	await wait(5)
 	check(st.current == "dojo_morgen" and mu.playing and mu.piece.ends_with("dojo_2.ogg"), "level 1: %s %s" % [st.current, mu.piece])
 	check(mu.get_playback_position() < 1.0, "level 1 does not begin with the intro")
@@ -80,7 +89,7 @@ func _initialize() -> void:
 	st.show_stage("dojo_morgen")
 	await wait(100)
 	check(st.current == "dojo_morgen" and not mu.playing, "silent dojo: %s playing=%s" % [st.current, mu.playing])
-	main.set_play("levels", 3)
+	main.set_play("levels", 3); past_the_map()
 	await wait(5)
 	await tap(KEY_PAGEUP)
 	check(st.current == "sevilla_tag" and mu.playing, "level 5: %s playing=%s" % [st.current, mu.playing])
@@ -205,7 +214,7 @@ func _initialize() -> void:
 	await wait(100)
 	check(not mu.playing, "music still on in the silent dojo")
 	await tap(KEY_M)                            # muted in silence, then level 5
-	main.set_play("levels", 4); await wait(3)
+	main.set_play("levels", 4); past_the_map(); await wait(3)
 	check(mu.stream_paused, "muted, but the music starts")
 	await tap(KEY_M)
 	check(mu.playing and not mu.stream_paused, "music does not come back")

@@ -8,11 +8,15 @@ extends GameMode
 ## The player is out if both opponents are ahead of him (fewer points, then the
 ## lower score). If he is level with one of them he stays in.
 
-enum Phase { INTRO, BOW, READY, FIGHT, END, RESULT, OVER }
+enum Phase { INTRO, BOW, READY, FIGHT, END, RESULT, LEAVE, OVER }
 
 var phase := Phase.OVER
 ## the player has been eliminated in this round
 var out := false
+
+## who has won, as the referee has just said
+var _first: Array[Karateka] = []
+var _bowed := false
 
 
 func start() -> void:
@@ -54,14 +58,17 @@ func _process(delta: float) -> void:
 				_enter(Phase.RESULT)
 		Phase.RESULT:
 			if _done("result"):
-				_enter(Phase.OVER)
-				finished.emit(not out)
+				_first = _winners()
+				_enter(Phase.LEAVE)
+		Phase.LEAVE:
+			_leave()
 
 
 func _enter(next: Phase) -> void:
 	phase = next
 	_t = 0.0
 	_skip = false
+	_bowed = false
 	banner = {}
 	match next:
 		Phase.INTRO:
@@ -76,6 +83,32 @@ func _enter(next: Phase) -> void:
 			fight.time_over(false)
 		Phase.RESULT:
 			_judge()
+
+
+func _winners() -> Array[Karateka]:
+	var all: Array[Karateka] = []
+	for i in fight.fighters.size():
+		if banner["who"] < 0 or i in [banner["who"], banner.get("and", -1)]:
+			all.append(fight.fighters[i])
+	return all
+
+
+## All step out of the stance, and the winner bows.
+func _leave() -> void:
+	referee.leave()
+	if not fight.all_ready():
+		_t = 0.0
+	elif fight.fighters.any(func(f: Karateka) -> bool: return f.rest != &"stand"):
+		for f in fight.fighters:
+			f.play_move(&"stand_up")
+			f.rest = &"stand"
+	elif not _bowed:
+		_bowed = true
+		for f in _first:
+			f.play_move(&"bow")
+	elif _t >= float(cfg["pace"]["leave"]):
+		_enter(Phase.OVER)
+		finished.emit(not out)
 
 
 ## Who has enough points to end the round, -1 = nobody.

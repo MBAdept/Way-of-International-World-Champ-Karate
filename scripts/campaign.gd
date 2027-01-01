@@ -7,12 +7,17 @@ extends Node
 ## all = every level won, counts = the computer has not fought for him.
 signal ended(score: int, level: int, all: bool, counts: bool)
 
+## On the way to another place: where he has been so far (the last one is where he
+## comes from) and the levels there, in words.
+signal travels(to: String, been: Array, levels: String)
+
 const LEVELS_PATH := "res://data/levels.json"
 ## seconds until the computer goes on by itself (demo)
 const AUTO_GO := 3.0
 
-## SCORES: the run is over, the high scores are on the screen
-enum State { OFF, PLAY, LOST, DONE, SCORES }
+## SCORES: the run is over, the high scores are on the screen; TRAVEL: the world
+## map is, before the first level of another place
+enum State { OFF, PLAY, LOST, DONE, SCORES, TRAVEL }
 
 @export var fight: Fight
 @export var referee: Referee
@@ -29,6 +34,8 @@ var final_score := 0
 var helped := false
 var mode: GameMode = null
 var levels: Array = []
+## the place of the last level (data/places.json), "" = a new run
+var here := ""
 
 var _data: Dictionary = {}
 var _t := 0.0
@@ -47,12 +54,57 @@ func level(i: int) -> Dictionary:
 	return cfg
 
 
-func begin(i: int, score := 0) -> void:
+func place(i: int) -> String:
+	return stage.place(level(i).get("stage", ""))
+
+
+## To this level, by way of the world map if it is somewhere else.
+func go(i: int, score := 0) -> void:
+	i = clampi(i, 0, levels.size() - 1)
+	var to := place(i)
+	if to == "" or to == here or state == State.TRAVEL:
+		begin(i, score)
+		return
 	stop()
+	fight.stop()
+	_set_out(i, score)
+	state = State.TRAVEL
+	_t = 0.0
+	var been: Array = []
+	for k in i:
+		if place(k) not in been and place(k) not in ["", to]:
+			been.append(place(k))
+	travels.emit(to, been, _levels_at(i))
+
+
+## He has arrived.
+func arrive() -> void:
+	if state == State.TRAVEL:
+		begin(index, total)
+
+
+## "Level 5 und 6 · Zweikampf"
+func _levels_at(i: int) -> String:
+	var last := i
+	while last + 1 < levels.size() and place(last + 1) == place(i):
+		last += 1
+	var text := "Level %d" % (i + 1)
+	if last > i:
+		text += (" und %d" if last == i + 1 else " bis %d") % (last + 1)
+	return text + " · " + level(i)["name"]
+
+
+func _set_out(i: int, score: int) -> void:
 	index = clampi(i, 0, levels.size() - 1)
 	total = score
 	if score == 0:
 		helped = false
+
+
+func begin(i: int, score := 0) -> void:
+	stop()
+	_set_out(i, score)
+	here = place(index)
 	var cfg := level(index)
 	stage.show_stage(cfg.get("stage", ""), cfg.get("music", ""))
 	cfg["title"] = "Level %d" % (index + 1)
@@ -112,7 +164,8 @@ func fire() -> void:
 				_show_scores()
 		State.SCORES:
 			if _t > 0.5:
-				begin(0)
+				here = ""
+				go(0)
 
 
 ## The score of the run is used up here: no way back into it with R or PageUp.
@@ -132,7 +185,7 @@ func _on_finished(won: bool) -> void:
 	else:
 		total += fight.points[0]
 		if index + 1 < levels.size():
-			begin(index + 1, total)
+			go(index + 1, total)
 		else:
 			state = State.DONE
 

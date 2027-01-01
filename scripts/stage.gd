@@ -40,5 +40,10 @@ func show_stage(id: String, piece := "") -> void:
 		_backdrop.apply(entry.get("look", {}))
 
 
+## Where on the world it is (data/places.json).
+func place(id: String) -> String:
+	return (_data["stages"] as Dictionary).get(id, {}).get("place", "")
+
+
 func title() -> String:
 	return _data["stages"][current]["name"]

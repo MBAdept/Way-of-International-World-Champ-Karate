@@ -184,6 +184,8 @@ func _rounds() -> void:
 	for level: int in [0, 15]:
 		log_.clear()
 		main.set_play("levels", level)
+		main.journey.close()
+		main.campaign.arrive()
 		fight.tame = true
 		var started := -1
 		for i in 900:

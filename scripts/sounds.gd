@@ -174,6 +174,12 @@ func promotion(master: bool) -> void:
 	_play(-1, null, group, _pick(group))
 
 
+## The world map: he takes off, and the flag is rammed into the ground.
+func journey(what: String) -> void:
+	var group := "swoosh" if what == "fly" else "land"
+	_play(-1, null, group, _pick(group), 0.0 if what == "fly" else 6.0)
+
+
 ## Writing a name: the cursor moves, or a letter is taken.
 func tick(taken: bool) -> void:
 	_play(-1, null, "tick", _pick("tick"), 0.0 if taken else -8.0)

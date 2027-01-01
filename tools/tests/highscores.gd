@@ -196,7 +196,7 @@ func _write_by_stick() -> void:
 	_check(camp.state == Campaign.State.SCORES, "fire right after it does not skip the list")
 	await _step(40)
 	await _press("kk_fire", 3)
-	_check(camp.state == Campaign.State.PLAY and camp.index == 0 and camp.score() == 0 and not page.visible, "fire: a new game")
+	_check(camp.state == Campaign.State.TRAVEL and camp.index == 0 and camp.score() == 0 and not page.visible, "fire: a new game, on the way to Japan")
 
 
 func _write_by_keys() -> void:
@@ -242,7 +242,7 @@ func _not_good_enough() -> void:
 	await _press("kk_fire", 3)
 	await _step(40)
 	await _press("kk_fire", 3)
-	_check(camp.state == Campaign.State.PLAY and not page.visible, "fire: a new game")
+	_check(camp.state == Campaign.State.TRAVEL and not page.visible, "fire: a new game")
 
 
 func _helped() -> void:
@@ -257,7 +257,7 @@ func _helped() -> void:
 	_check(page.visible and not page.writing and Highscores.list() == before, "that does not count")
 	await _step(40)
 	await _press("kk_fire", 3)
-	_check(not camp.helped and camp.state == Campaign.State.PLAY, "the next game does")
+	_check(not camp.helped and camp.state == Campaign.State.TRAVEL, "the next game does")
 
 
 func _all_levels() -> void:

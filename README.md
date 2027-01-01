@@ -4,7 +4,8 @@ Proof of Concept: ein vorgerendertes Spielersprite für ein Karate-Kampfspiel mi
 Joystick-Steuerung (8 Richtungen + Feuer): Karateka im weißen Keikogi mit
 einem [Gürtel, der mit den Punkten die Farbe wechselt](#gürtel-und-ränge), 38 Animationen, 428 Einzelbilder. Dazu ein
 [Titelscreen](#titelscreen) und ein erster Spielablauf mit 33 Leveln: 15 Zweikämpfe, 15 Dreikämpfe und drei im
-[Endurance-Modus](#level-31-bis-33-endurance-modus).
+[Endurance-Modus](#level-31-bis-33-endurance-modus). Zwischen den zwölf Orten führt die
+Reise über eine [Weltkarte](#weltkarte).
 
 Figur, Animationen und Kulisse sind Eigenentwicklungen. Übernommen ist die
 Spielmechanik – die Belegung „Richtung (+ Feuer) → Technik“ samt Punkten aus
@@ -17,6 +18,8 @@ werden nicht verwendet.
 ![Derselbe Titelscreen knapp zwei Minuten später](docs/screenshot_titel_abend.jpg)
 
 ![Alle Gürtel vom 9. Kyu bis zum 1. Dan](docs/guertel.jpg)
+
+![Die zwölf Stationen auf der Weltkarte](docs/weltkarte.jpg)
 
 ![Alle Animationen](docs/karateka_moves.jpg)
 
@@ -132,13 +135,13 @@ sehen.
 Projekt in **Godot 4** öffnen (`project.godot`) und mit F5 starten. Getestet
 mit Godot 4.7.2 und dem Renderer „Compatibility“; die Skripte nutzen nichts,
 was neuer als 4.3 ist. Zuerst kommt der [Titelscreen](#titelscreen), „Spiel
-starten“ beginnt mit [Level 1](#level); K wechselt dort zum
+starten“ zeigt die [Weltkarte](#weltkarte) und beginnt dann mit [Level 1](#level); K wechselt dort zum
 [freien Kampf](#kampf) und weiter zum Training ohne Gegner.
 
 | Taste | Funktion |
 |---|---|
 | Pfeiltasten / WASD, Steuerkreuz, linker Stick | Richtung |
-| Leertaste, Strg, J, X, Pad-Taste A | Feuer, bei Ansagen: weiter |
+| Leertaste, Strg, J, X, Pad-Taste A | Feuer, bei Ansagen und auf der Weltkarte: weiter |
 | Tab, Pad-Taste Y | Moveset A ↔ B |
 | G, Pad-Taste X | Aussehen: gezeichnet ↔ Blender (siehe [Figurenentwürfe](#figurenentwürfe)) |
 | T | Zeitlupe (25 %) |
@@ -412,12 +415,14 @@ Einer gegen einen über 30 Sekunden:
    Sieger und den Bonus: Restsekunden × 100.
 5. Der Sieger verbeugt sich, der nächste Level beginnt.
 
-Ergänzt sind drei Fälle:
+Ergänzt sind vier Fälle:
 
 - **Zeit abgelaufen:** Es gewinnt, wer mehr Punkte hat, bei Gleichstand der
   höhere Score. Ist auch der gleich, wird der Level wiederholt.
 - **Beide treffen gleichzeitig:** Beide Treffer zählen und werden nacheinander
   angesagt.
+- **Anderer Ort:** Liegt der nächste Level woanders, kommt vorher die
+  [Weltkarte](#weltkarte).
 - **Verloren:** Feuer führt zur [Highscoreliste](#highscoreliste), danach geht es
   bei Level 1 mit Score 0 wieder los.
 
@@ -435,7 +440,10 @@ keine Technik bis zum Nächsten.
 4. Alle stehen auf, erst dann spricht der Schiedsrichter.
 5. Der Spieler scheidet aus, wenn er die wenigsten Punkte hat, bei gleichen
    Punkten den niedrigsten Score. Ist beides gleich, bleibt er drin.
-6. Wer ausscheidet, kommt mit Feuer zur [Highscoreliste](#highscoreliste) und
+6. Nach der Ansage stellen sich alle gerade hin, und der Sieger verbeugt sich. Sind zwei
+   oder alle drei gleichauf Erste, verbeugen sie sich gemeinsam. Im
+   Endurance-Modus ist es genauso.
+7. Wer ausscheidet, kommt mit Feuer zur [Highscoreliste](#highscoreliste) und
    fängt danach bei Level 1 mit Score 0 wieder an.
 
 | Der Spieler ist | Ansage (Beispiel) |
@@ -495,6 +503,47 @@ Die Regeln stehen in [`endurance.gd`](scripts/modes/endurance.gd), der Test dazu
 
 ```bash
 godot --headless --path . --fixed-fps 60 -s tools/tests/endurance.gd
+```
+
+### Weltkarte
+
+Vor jedem neuen Ort kommt eine Zwischensequenz ([Video](docs/weltkarte.mp4)). Am Anfang
+steht sie vor Level 1, danach überall, wo der Ort wechselt, zusammen also zwölfmal.
+
+![Auf der Weltkarte: von Krakau nach Machu Picchu](docs/screenshot_weltkarte.jpg)
+
+1. Der alte Schauplatz wird dunkel, die Karte erscheint mit eigener Musik.
+2. Die Spielerfigur fliegt im Sprungtritt zum nächsten Land, auf dem kürzeren Weg um
+   die Erde und mit dem Gürtel, den sie gerade trägt. Hinter ihr entsteht eine
+   gestrichelte Route.
+3. Das Land füllt sich mit seiner Flagge, am Ort wird eine Fahne aufgestellt. Eine
+   Tafel zeigt Namen, Umriss und Lage, eine kurze Info mit höchstens 20 Wörtern und
+   die Level, die dort kommen.
+4. Feuer oder Enter geht weiter. Während des Flugs springt der erste Druck zur
+   Ankunft, der zweite beginnt den Level.
+
+Besuchte Länder bleiben golden auf der Karte, auch die früheren Routen sind noch zu
+sehen. Ein neuer Gürtel wird erst nach der Karte gemeldet. Nach der Highscoreliste
+beginnt die Reise wieder in Japan. Spielt der Computer beide Figuren (P), geht es nach
+vier Sekunden von selbst weiter. Bild ↑ und R beginnen den Level sofort.
+
+Texte und Koordinaten stehen in [`data/places.json`](data/places.json):
+
+| Wert | Bedeutung |
+|---|---|
+| `name`, `land`, `info` | Text der Tafel |
+| `country` | Land, zugleich der Name seiner Bilder in `assets/map` |
+| `at` | Länge und Breite des Ortes in Grad |
+| `flag` | der Punkt der Flagge (0 = links, 1 = rechts), der bei schmalen Ländern in der Mitte liegt |
+| `side` | Seite, auf der die Tafel steht |
+
+Welcher Level wo spielt, folgt aus `place` beim Schauplatz in `stages.json`. Karte,
+Umrisse und Flaggen baut [`make_map.py`](tools/map/make_map.py) aus freien Geodaten,
+Quellen und Nachweise stehen in [`tools/map`](tools/map/README.md). Die Sequenz ist
+[`journey.gd`](scripts/journey.gd). Der Test dazu:
+
+```bash
+godot --headless --path . --fixed-fps 60 -s tools/tests/journey.gd
 ```
 
 ### Gürtel und Ränge
@@ -594,13 +643,14 @@ godot --headless --path . --fixed-fps 60 -s tools/tests/highscores.gd
 
 ### Level ändern
 
-Alles Veränderliche steht in drei Dateien:
+Alles Veränderliche steht in vier Dateien:
 
 | Datei | Inhalt |
 |---|---|
 | [`data/levels.json`](data/levels.json) | Spielmodi mit ihren Regeln, darunter die Liste der Level |
 | [`data/opponents.json`](data/opponents.json) | Gegner: Farbname, Gi-Farbe, [Aussehen](#aussehen-der-gegner), Verhalten |
-| [`data/stages.json`](data/stages.json) | Schauplätze: Szene, Farben oder Bild, Musik |
+| [`data/stages.json`](data/stages.json) | Schauplätze: Szene, Farben oder Bild, Musik, Ort auf der Weltkarte |
+| [`data/places.json`](data/places.json) | die zwölf Orte der [Weltkarte](#weltkarte) mit ihrer Info |
 
 Ein Level übernimmt alle Werte seines Modus und kann jeden davon überschreiben:
 
@@ -673,7 +723,7 @@ Ein Schauplatz ist ein Eintrag in `stages.json`. Es gibt zwei Arten:
 Ein Eintrag sieht so aus:
 
 ```json
-"sevilla_abend": {"name": "Sevilla am Abend", "scene": "res://scenes/stages/picture.tscn",
+"sevilla_abend": {"name": "Sevilla am Abend", "place": "sevilla", "scene": "res://scenes/stages/picture.tscn",
   "music": "res://assets/music/sevilla.ogg",
   "look": {"picture": "res://assets/stages/sevilla_abend.jpg", "origin": [-320, 0], "lamps": [[585, 504, 46]]}}
 ```
@@ -923,6 +973,10 @@ genau einmal, danach wiederholt sich nur der Hauptteil:
 | `assets/music/korea.ogg` | 16 – 18 | 7,3 s | 146,9 s |
 | `assets/music/djoser.ogg` | 22 – 24 | 13,3 s | 158,0 s |
 | `assets/music/bryggen.ogg` | 25 – 27 | 10,1 s | 144,7 s |
+
+Die Musik der Weltkarte (`assets/music/reise.ogg`, 128 Schläge pro Minute) kommt aus
+[`journey_mix.py`](tools/music/journey_mix.py). Auch sie ist nur lauter als die
+Aufnahme, sonst unverändert. Der Anfang dauert 32,8 s, die Schleife 21 Takte (39,4 s).
 
 Der Beginn der Schleife steht in den Importeinstellungen der Datei
 (`loop_offset`, im Godot-Editor unter „Import“).
@@ -1412,7 +1466,8 @@ gezeichnete Köpfe aus ihren Charakterblättern. Den Stand je Animation zeigt di
 - Der Computer hält keine Technik, wechselt nicht direkt in eine andere und
   benutzt die halbe Drehung aus dem hohen Fußstoß nicht. Ein
   stehengelassenes Bein hält niemanden auf, der Gegner läuft durch es hindurch.
-- Es fehlen noch: Block, Sieg- und Niederlage-Posen, eine Stimme für die Ansagen.
+- Block sowie Sieg- und Niederlage-Posen sind vorerst zurückgestellt, der Sieger
+  verbeugt sich. Es fehlt noch eine Stimme für die Ansagen.
 - Den Flik-Flak gibt es nur als Blender-Bilder. Im gezeichneten Aussehen
   wechselt die Figur dafür kurz zum Blender-Sprite.
 - Nur die Spielerfigur trägt einen Gürtel in eigener Farbe. Die Gürtel der Gegner
