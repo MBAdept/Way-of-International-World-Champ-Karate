@@ -1,9 +1,9 @@
-"""Prepares the two dojo tracks, the bluegrass of Memphis and the song of Korea.
+"""Prepares the two dojo tracks, the bluegrass of Memphis and the songs of Korea and Norway.
 Nothing is added and nothing taken out: they only become as loud as the other
 songs (the bluegrass stays a little softer, it is meant as a background), a
 little clearer in the treble, and get a seam that cannot be heard.
 
-    python3 -I tools/music/dojo_mix.py 1|2|memphis|korea IN.wav OUT.wav
+    python3 -I tools/music/dojo_mix.py 1|2|memphis|korea|bryggen IN.wav OUT.wav
 
 IN.wav: 44.1 kHz stereo, 16 bit. Each track begins with its own intro, which
 plays once. After that only the part from FROM to TO repeats. The two places
@@ -21,10 +21,11 @@ import flamenco_mix as mix  # noqa: E402
 from flamenco_mix import SR  # noqa: E402
 
 # seconds: 150 bpm in 4/4, 56 bars / 120 bpm in 3/4, 80 bars / 165 bpm in 4/4, 72 bars /
-# 165 bpm: at 149 s the recording itself begins again with its first theme, 43 ms off the beat
-SEAMS = {"1": (44.831, 134.419), "2": (33.023, 153.025), "memphis": (27.681, 132.426), "korea": (7.291, 154.160)}
+# 165 bpm: at 149 s the recording itself begins again with its first theme, 43 ms off the beat /
+# 136 bpm in 4/4, 82 bars: at 145 s this recording, too, comes back to its first theme
+SEAMS = {"1": (44.831, 134.419), "2": (33.023, 153.025), "memphis": (27.681, 132.426), "korea": (7.291, 154.160), "bryggen": (10.050, 154.752)}
 GLIDE = 0.120
-LOUD = {"1": -14.0, "2": -13.3, "memphis": -16.0, "korea": -14.0}        # dB RMS before the limiter: -12 LUFS like the other songs, the bluegrass -13.5
+LOUD = {"1": -14.0, "2": -13.3, "memphis": -16.0, "korea": -14.0, "bryggen": -12.9}        # dB RMS before the limiter: -12 LUFS like the other songs, the bluegrass -13.5
 
 
 def main():

@@ -6,9 +6,10 @@
     /opt/bl/bin/python tools/stages/paint.py bukhansan morning|evening|night [small]
     /opt/bl/bin/python tools/stages/paint.py sydney day|evening|night [small]
     /opt/bl/bin/python tools/stages/paint.py sakkara day|evening|night [small]
+    /opt/bl/bin/python tools/stages/paint.py bryggen day|evening|night [small]
 
 Reads build/stages/<place>_<time>.png, writes assets/stages/<place>_<tag|abend>.jpg,
-for the dojo _morgen, _mittag, _abend, _nacht, for Madagaskar _tag, _nacht, for Memphis, Sydney and Sakkara _tag, _abend, _nacht,
+for the dojo _morgen, _mittag, _abend, _nacht, for Madagaskar _tag, _nacht, for Memphis, Sydney, Sakkara and Bryggen _tag, _abend, _nacht,
 for Bukhansan _morgen, _abend, _nacht (with
 "small" only a preview next to the input).
 """
@@ -27,6 +28,7 @@ DARK = ("evening", "night")
 # (0 = top, 1 = horizon), moon (column, height, radius of the full size picture).
 # "stars": times with stars and moon, if not every dark one
 # "names": endings of the files, if not NAME
+# "covers": other amount of clouds for a time (lower = more of them)
 # "sun": a setting sun (time, column, height, radius)
 # "clear": boxes in the full picture without brushwork (left, top, right, bottom)
 # "nebula": instead of moon and simple stars a Milky Way: two points of its middle line,
@@ -89,6 +91,13 @@ SKY = {
         "night": [(0, (6, 10, 36)), (0.45, (12, 22, 66)), (0.75, (28, 42, 100)), (0.92, (60, 60, 112)), (1.0, (104, 82, 108))],
         "glow": [(0, (98, 56, 122)), (0.4, (222, 96, 112)), (0.65, (255, 148, 92)), (1, (255, 210, 136))],
         "night_glow": [(0, (18, 28, 64)), (0.6, (44, 54, 106)), (1, (98, 82, 112))]},
+    "bryggen": {
+        "seed": (151, 91), "cover": 0.45, "stars": ("night",), "moon": (262, 196, 30), "clear": ((1006, 626, 1156, 696),), "names": {"day": "_tag", "evening": "_abend", "night": "_nacht"}, "covers": {"evening": 0.30, "night": 0.60},
+        "day": [(0, (44, 108, 184)), (0.40, (92, 156, 214)), (0.72, (158, 202, 228)), (1.0, (224, 234, 234))],
+        "evening": [(0, (46, 54, 84)), (0.35, (66, 76, 108)), (0.65, (98, 106, 136)), (0.88, (140, 136, 154)), (1.0, (172, 156, 160))],
+        "night": [(0, (6, 14, 38)), (0.40, (8, 30, 58)), (0.70, (14, 62, 78)), (0.90, (26, 92, 92)), (1.0, (44, 104, 100))],
+        "glow": [(0, (72, 78, 106)), (0.5, (104, 108, 136)), (1, (164, 152, 164))],
+        "night_glow": [(0, (16, 34, 62)), (0.6, (26, 66, 84)), (1, (50, 96, 100))]},
 }
 
 
@@ -188,7 +197,8 @@ def sky(h, w, time, look):
     wisp = fbm(h, w, v * 0.10, 5, 31, 7.0)
     yy = np.clip(y, 0, 1)[:, None]
     if night:
-        a = smooth(n * 0.6 + wisp * 0.4, look["cover"], look["cover"] + 0.18) * (0.15 + 0.6 * yy) * 0.75
+        cover = look.get("covers", {}).get(time, look["cover"])
+        a = smooth(n * 0.6 + wisp * 0.4, cover, cover + 0.18) * (0.15 + 0.6 * yy) * 0.75
         col = gradient(y, look.get(time + "_glow", look["glow"]))[:, None, :]
     if stars:
         r = np.random.default_rng(2)

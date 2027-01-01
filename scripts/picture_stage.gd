@@ -27,6 +27,13 @@ extends Node2D
 ##              rockets rising from the height "from" and bursting in the area; edge = lowest free
 ##              point of the sky every step px from x = 0 on, nothing is drawn below it;
 ##              floor = where they shine on the ground
+##   aurora   = {"sky": path, "area": [x, y, width, height], "strength": 1.0}
+##              northern lights; sky = grey picture of the area, white where the sky is free
+##   rain     = {"count": 200, "slant": -0.12, "floor": [y, height], "splashes": 50}
+##              falling behind and, a little, in front of the fighters; rings on the wet ground
+##   steam    = [[x, y, height, width], ...] rising from a pot
+##   eyes     = [[[x, y], [x, y]], ...] pairs of eyes that light up one after the other,
+##              look for a moment, blink and are gone
 
 ## how far the backdrop reaches beyond the 1920 x 1080 canvas, for other
 ## window shapes; there the picture is continued mirrored
@@ -37,21 +44,30 @@ const METEOR_EVERY := 9.0      # seconds
 const METEOR_TIME := 0.7
 const ROCKET_TIME := 0.95      # seconds from the ground to the burst
 const BURST_TIME := 2.1
+const EYES_EVERY := 6.5        # seconds from one pair of eyes to the next
+const EYES_TIME := 2.8
+const RAIN_TOP := -60.0
 
 var _look: Dictionary = {}
 var _picture: Texture2D
 var _birds: Array[Dictionary] = []
 var _t := 0.0
 var _glow: GradientTexture2D
+var _aurora: ColorRect
 
 ## Only the details are drawn again every frame.
 @onready var _moving := Node2D.new()
+## The nearest rain, in front of the fighters.
+@onready var _front := Node2D.new()
 
 
 func _ready() -> void:
 	texture_repeat = CanvasItem.TEXTURE_REPEAT_MIRROR
 	add_child(_moving)
 	_moving.draw.connect(_draw_details)
+	add_child(_front)
+	_front.z_index = 5
+	_front.draw.connect(func() -> void: _draw_rain(_front, true))
 	var g := Gradient.new()
 	g.colors = PackedColorArray([Color(1, 1, 1, 1), Color(1, 1, 1, 0.28), Color(1, 1, 1, 0)])
 	g.offsets = PackedFloat32Array([0.0, 0.35, 1.0])
@@ -69,6 +85,7 @@ func apply(look: Dictionary) -> void:
 	_picture = load(look["picture"])
 	var dim: Array = look.get("dim", [1.0, 1.0, 1.0])
 	modulate = Color(dim[0], dim[1], dim[2])
+	_hang_aurora()
 	_birds.clear()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
@@ -81,6 +98,32 @@ func apply(look: Dictionary) -> void:
 func _process(delta: float) -> void:
 	_t += delta
 	_moving.queue_redraw()
+	if _look.has("rain"):
+		_front.queue_redraw()
+	if _aurora != null:
+		(_aurora.material as ShaderMaterial).set_shader_parameter("time", _t)
+
+
+## The northern lights are a veil of light over the free part of the sky.
+func _hang_aurora() -> void:
+	if _aurora != null:
+		_aurora.queue_free()
+		_aurora = null
+	if not _look.has("aurora"):
+		return
+	var q: Dictionary = _look["aurora"]
+	var m := ShaderMaterial.new()
+	m.shader = preload("res://assets/aurora.gdshader")
+	m.set_shader_parameter("sky", load(q["sky"]))
+	m.set_shader_parameter("area", Vector4(q["area"][0], q["area"][1], q["area"][2], q["area"][3]))
+	m.set_shader_parameter("strength", float(q.get("strength", 1.0)))
+	_aurora = ColorRect.new()
+	_aurora.position = Vector2(q["area"][0], q["area"][1])
+	_aurora.size = Vector2(q["area"][2], q["area"][3])
+	_aurora.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_aurora.material = m
+	add_child(_aurora)
+	move_child(_aurora, 0)
 
 
 func _draw() -> void:
@@ -164,6 +207,66 @@ func _draw_night() -> void:
 			var a := pow(maxf(0.0, sin(_t * (1.0 + 0.11 * (i % 6)) + i * 1.7)), 3.0)
 			_moving.draw_texture_rect(_glow, Rect2(p - Vector2(9.0, 9.0), Vector2(18.0, 18.0)), false, Color(0.80, 1.0, 0.36, 0.55 * a))
 			_moving.draw_circle(p, 1.5, Color(0.94, 1.0, 0.62, a))
+
+
+## Streaks of rain; the near ones are longer, faster and fall further down the picture.
+func _draw_rain(on: Node2D, close: bool) -> void:
+	if not _look.has("rain"):
+		return
+	var q: Dictionary = _look["rain"]
+	var slant: float = q["slant"]
+	var many := int(q["count"])
+	for i in many:
+		var near := fposmod(i * 0.6180, 1.0)
+		if (near > 0.86) != close:
+			continue
+		var ground: float = float(q["floor"][0]) + float(q["floor"][1]) * near
+		var way := ground - RAIN_TOP
+		var fall := _t * lerpf(900.0, 1900.0, near) + i * 211.0
+		var y := RAIN_TOP + fposmod(fall, way)
+		var x := lerpf(-420.0, 2460.0, _chance(i, int(fall / way), 11)) + slant * (y - 540.0)
+		var long := lerpf(13.0, 58.0, near * near)
+		on.draw_line(Vector2(x, y), Vector2(x - slant * long, y - long), Color(0.78, 0.86, 1.0, lerpf(0.16, 0.34, near)), lerpf(1.0, 1.9, near), true)
+	if close:
+		return
+	for i in int(q.get("splashes", 0)):      # rings where the drops hit the wet ground
+		var beat := _t * 1.9 + i * 0.6180
+		var n := int(beat)
+		var u := beat - n
+		var deep := pow(_chance(i, n, 12), 0.7)
+		var p := Vector2(lerpf(-320.0, 2240.0, _chance(i, n, 13)), float(q["floor"][0]) + float(q["floor"][1]) * deep)
+		var r := (2.0 + 15.0 * u) * lerpf(0.35, 1.25, deep)
+		var ring := PackedVector2Array()
+		for k in 13:
+			ring.append(p + Vector2(cos(TAU * k / 12.0) * r, sin(TAU * k / 12.0) * r * 0.32))
+		on.draw_polyline(ring, Color(0.86, 0.92, 1.0, 0.42 * (1.0 - u)), 1.2, true)
+		if u < 0.35:      # the drop jumps up once more
+			on.draw_line(p, p - Vector2(0.0, (26.0 * u - 74.0 * u * u) * lerpf(0.6, 1.9, deep) + 1.0), Color(0.90, 0.95, 1.0, 0.55), 1.4, true)
+
+
+## Steam over a pot, and the trophies that are not quite as dead as they look.
+func _draw_odds() -> void:
+	for s: Array in _look.get("steam", []):
+		for i in 9:
+			var u := fposmod(_t * 0.17 + i / 9.0, 1.0)
+			var r: float = s[3] * (0.35 + 0.9 * u)
+			var p := Vector2(s[0] + s[3] * 0.55 * u * sin(_t * 0.8 + i * 2.1 + u * 3.0) + 10.0 * u * u, s[1] - s[2] * u)
+			_moving.draw_texture_rect(_glow, Rect2(p - Vector2(r, r), Vector2(2.0 * r, 2.0 * r)), false, Color(0.94, 0.95, 0.97, 0.26 * sin(PI * pow(u, 0.6))))
+	var pairs: Array = _look.get("eyes", [])
+	if pairs.is_empty():
+		return
+	var now := _t + 2.0
+	var u := fposmod(now, EYES_EVERY)
+	if u > EYES_TIME:
+		return
+	var a := smoothstep(0.0, 0.5, u) * (1.0 - smoothstep(EYES_TIME - 0.5, EYES_TIME, u))
+	var lid := 1.0 - maxf(0.0, 1.0 - absf(u - 1.35) / 0.11)      # the blink
+	for e: Array in pairs[int(now / EYES_EVERY) % pairs.size()]:
+		var p := Vector2(e[0], e[1])
+		_moving.draw_texture_rect(_glow, Rect2(p - Vector2(11.0, 11.0), Vector2(22.0, 22.0)), false, Color(1.0, 0.72, 0.20, 0.55 * a * lid))
+		_moving.draw_set_transform(p, 0.0, Vector2(1.0, maxf(0.12, lid)))
+		_moving.draw_circle(Vector2.ZERO, 2.7, Color(1.0, 0.86, 0.36, a), true, -1.0, true)
+		_moving.draw_set_transform(Vector2.ZERO)
 
 
 ## Chain of lamps whose colours run from one end to the other, with a bright
@@ -283,6 +386,7 @@ func _draw_details() -> void:
 	_draw_night()
 	_draw_fireworks()
 	_draw_leds()
+	_draw_odds()
 	for i in (_look.get("lamps", []) as Array).size():
 		var l: Array = _look["lamps"][i]
 		var a := 0.30 + 0.035 * sin(_t * 2.3 + i * 1.7) + 0.02 * sin(_t * 9.1 + i * 2.9)
@@ -303,3 +407,4 @@ func _draw_details() -> void:
 		_moving.draw_polyline(PackedVector2Array([Vector2(x - s, y - s * 0.55 * beat), Vector2(x - s * 0.4, y - s * 0.28 * absf(beat)),
 				Vector2(x, y), Vector2(x + s * 0.4, y - s * 0.28 * absf(beat)), Vector2(x + s, y - s * 0.55 * beat)]),
 				Color(0.16, 0.17, 0.24, 0.85), 2.0, true)
+	_draw_rain(_moving, false)
