@@ -37,11 +37,11 @@ werden nicht verwendet.
 
 ![Level 12: dieselbe Allee nachts unter der Milchstraße](docs/screenshot_madagaskar_nacht.jpg)
 
-![Level 13: Memphis, am Ufer vor der Hernando-de-Soto-Brücke](docs/screenshot_memphis_tag.jpg)
+![Level 13: Memphis, auf der Hernando-de-Soto-Brücke](docs/screenshot_memphis_tag.jpg)
 
-![Level 14: dasselbe Ufer bei Sonnenuntergang](docs/screenshot_memphis_abend.jpg)
+![Level 14: die Brücke bei Sonnenuntergang, Blick nach Westen](docs/screenshot_memphis_abend.jpg)
 
-![Level 15: nachts auf der Brücke](docs/screenshot_memphis_nacht.jpg)
+![Level 15: die Brücke bei Nacht](docs/screenshot_memphis_nacht.jpg)
 
 ![Dreikampf](docs/screenshot_dreikampf.jpg)
 
@@ -398,9 +398,9 @@ Reihenfolge und Anzahl der Level ergeben sich aus der Liste.
 | 10 | dieselbe Terrasse am Abend | läuft aus Level 9 weiter |
 | 11 | Madagaskar: Allee der Baobabs am späten Nachmittag | Salegy mit Djemben |
 | 12 | dieselbe Allee nachts unter der Milchstraße | läuft aus Level 11 weiter |
-| 13 | Memphis: Ufer des Mississippi vor der Hernando-de-Soto-Brücke | Bluegrass |
-| 14 | dasselbe Ufer bei Sonnenuntergang | läuft aus Level 13 weiter |
-| 15 | nachts oben auf der Brücke | läuft aus Level 14 weiter |
+| 13 | Memphis: auf der Hernando-de-Soto-Brücke am Tag, Blick auf die Stadt | Bluegrass |
+| 14 | die Brücke bei Sonnenuntergang, Blick nach Westen | läuft aus Level 13 weiter |
+| 15 | die Brücke bei Nacht, wieder mit Blick auf die Stadt | läuft aus Level 14 weiter |
 | 16 – 30 | bisher wieder das Dojo, zu allen vier Zeiten | – |
 
 Ein Schauplatz ist ein Eintrag in `stages.json`. Es gibt zwei Arten:
@@ -470,12 +470,18 @@ dazu Teiche mit Seerosen und Reihern, Zebus, einen Ochsenkarren und einen
 Verkaufsstand. Rechts spielt eine Band mit Djemben, Akkordeon, Kabosy (einer
 kleinen Kastengitarre) und Rassel. Nachts brennen Fackeln und ein Lagerfeuer, und
 `paint.py` malt über das Ende der Allee die Milchstraße mit farbigen Nebeln und
-dunklen Staubbändern. Memphis hat zwei Standorte. Vom Ufer aus sieht man die
-beiden Stahlbögen der Hernando-de-Soto-Brücke, die zusammen ein großes M bilden,
-dazu die Pyramide, die Hochhäuser, einen Raddampfer und einen Schubverband. In
-Level 15 steht man auf der gesperrten Fahrbahn zwischen den Tragseilen, und über
-die Bögen laufen Lichter. An beiden Orten spielt eine Bluegrass-Band mit Geige,
-Banjo, Kontrabass, Gitarre und Mandoline.
+dunklen Staubbändern. In Memphis steht man auf der gesperrten
+Hernando-de-Soto-Brücke zwischen den Tragseilen, unten fließt der Mississippi
+mit einem Raddampfer. Am Tag und nachts schaut man hinüber zur Stadt mit
+Pyramide und Hochhäusern, bei Sonnenuntergang in die Gegenrichtung nach
+Arkansas. Abends und nachts laufen Lichter über die Stahlbögen. Auf einem
+Anhänger spielt eine Bluegrass-Band mit Geige, Banjo, Kontrabass, Gitarre und
+Mandoline.
+
+Als Reserve gibt es Memphis auch vom Ufer aus, mit der ganzen Brücke, deren
+Bögen ein großes M bilden: `memphis_ufer_tag` und `memphis_ufer_abend` in
+`stages.json`. Kein Level benutzt sie zurzeit. Ihre Modelle baut
+`memphis.py day --from bank`, den Himmel malt `paint.py memphis_ufer day`.
 
 ```bash
 python tools/stages/krakau.py day      # oder night; --scale 0.45 --samples 12 für eine Vorschau

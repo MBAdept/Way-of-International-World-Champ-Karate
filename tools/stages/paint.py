@@ -3,6 +3,7 @@
     /opt/bl/bin/python tools/stages/paint.py sevilla|krakau|machu_picchu|madagaskar day|night [small]
     /opt/bl/bin/python tools/stages/paint.py dojo morning|noon|evening|night [small]
     /opt/bl/bin/python tools/stages/paint.py memphis day|evening|night [small]
+    /opt/bl/bin/python tools/stages/paint.py memphis_ufer day|evening [small]
 
 Reads build/stages/<place>_<time>.png, writes assets/stages/<place>_<tag|abend>.jpg,
 for the dojo _morgen, _mittag, _abend, _nacht, for Madagaskar _tag, _nacht, for Memphis _tag, _abend, _nacht (with
@@ -57,13 +58,14 @@ SKY = {
         "night": [(0, (6, 9, 30)), (0.4, (10, 19, 56)), (0.75, (20, 40, 92)), (0.92, (42, 66, 118)), (1.0, (74, 84, 126))],
         "glow": [(0, (14, 20, 50)), (0.7, (30, 44, 88)), (1, (70, 72, 112))]},
     "memphis": {
-        "seed": (83, 29), "cover": 0.45, "stars": ("night",), "moon": (905, 215, 34), "sun": ("evening", 1085, 578, 42), "names": {"day": "_tag", "evening": "_abend", "night": "_nacht"},
+        "seed": (83, 29), "cover": 0.45, "stars": ("night",), "moon": (905, 215, 34), "sun": ("evening", 1245, 592, 46), "names": {"day": "_tag", "evening": "_abend", "night": "_nacht"},
         "day": [(0, (52, 116, 190)), (0.45, (104, 164, 216)), (0.8, (176, 208, 228)), (1.0, (226, 230, 222))],
         "evening": [(0, (46, 38, 98)), (0.30, (98, 58, 126)), (0.52, (196, 84, 112)), (0.72, (250, 132, 84)), (0.88, (255, 182, 98)), (1.0, (255, 214, 140))],
         "night": [(0, (8, 10, 34)), (0.45, (14, 20, 62)), (0.75, (34, 38, 96)), (0.92, (74, 58, 116)), (1.0, (110, 78, 120))],
         "glow": [(0, (92, 50, 108)), (0.4, (206, 84, 112)), (0.65, (255, 134, 92)), (1, (255, 204, 130))],
         "night_glow": [(0, (20, 26, 62)), (0.6, (52, 50, 106)), (1, (112, 80, 122))]},
 }
+SKY["memphis_ufer"] = {**SKY["memphis"], "sun": ("evening", 1085, 578, 42)}                  # the same town from the river bank
 
 
 def fbm(h, w, base, octaves, seed, stretch=2.6):
