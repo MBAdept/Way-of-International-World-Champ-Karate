@@ -29,6 +29,9 @@ extends Node2D
 ##              floor = where they shine on the ground
 ##   aurora   = {"sky": path, "area": [x, y, width, height], "strength": 1.0}
 ##              northern lights; sky = grey picture of the area, white where the sky is free
+##   surf     = {"map": path, "area": [x, y, width, height], "foam": [r, g, b, a]}
+##              waves that roll in and run out on the sand; map = where the water is free
+##              and how far from the shore (see assets/surf.gdshader)
 ##   rain     = {"count": 200, "slant": -0.12, "floor": [y, height], "splashes": 50}
 ##              falling behind and, a little, in front of the fighters; rings on the wet ground
 ##   steam    = [[x, y, height, width], ...] rising from a pot
@@ -53,7 +56,7 @@ var _picture: Texture2D
 var _birds: Array[Dictionary] = []
 var _t := 0.0
 var _glow: GradientTexture2D
-var _aurora: ColorRect
+var _veils: Array[ColorRect] = []      # aurora and surf: a shader over a part of the picture
 
 ## Only the details are drawn again every frame.
 @onready var _moving := Node2D.new()
@@ -85,7 +88,15 @@ func apply(look: Dictionary) -> void:
 	_picture = load(look["picture"])
 	var dim: Array = look.get("dim", [1.0, 1.0, 1.0])
 	modulate = Color(dim[0], dim[1], dim[2])
-	_hang_aurora()
+	for v in _veils:
+		v.queue_free()
+	_veils.clear()
+	if look.has("aurora"):
+		var a: Dictionary = look["aurora"]
+		_hang(preload("res://assets/aurora.gdshader"), a["area"], {"sky": load(a["sky"]), "strength": float(a.get("strength", 1.0))})
+	if look.has("surf"):
+		var w: Dictionary = look["surf"]
+		_hang(preload("res://assets/surf.gdshader"), w["area"], {"map": load(w["map"]), "foam": Color(w["foam"][0], w["foam"][1], w["foam"][2], w["foam"][3])})
 	_birds.clear()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
@@ -100,30 +111,25 @@ func _process(delta: float) -> void:
 	_moving.queue_redraw()
 	if _look.has("rain"):
 		_front.queue_redraw()
-	if _aurora != null:
-		(_aurora.material as ShaderMaterial).set_shader_parameter("time", _t)
+	for v in _veils:
+		(v.material as ShaderMaterial).set_shader_parameter("time", _t)
 
 
-## The northern lights are a veil of light over the free part of the sky.
-func _hang_aurora() -> void:
-	if _aurora != null:
-		_aurora.queue_free()
-		_aurora = null
-	if not _look.has("aurora"):
-		return
-	var q: Dictionary = _look["aurora"]
+## A veil over a part of the picture, drawn by a shader, below all other details.
+func _hang(shader: Shader, area: Array, values: Dictionary) -> void:
 	var m := ShaderMaterial.new()
-	m.shader = preload("res://assets/aurora.gdshader")
-	m.set_shader_parameter("sky", load(q["sky"]))
-	m.set_shader_parameter("area", Vector4(q["area"][0], q["area"][1], q["area"][2], q["area"][3]))
-	m.set_shader_parameter("strength", float(q.get("strength", 1.0)))
-	_aurora = ColorRect.new()
-	_aurora.position = Vector2(q["area"][0], q["area"][1])
-	_aurora.size = Vector2(q["area"][2], q["area"][3])
-	_aurora.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_aurora.material = m
-	add_child(_aurora)
-	move_child(_aurora, 0)
+	m.shader = shader
+	m.set_shader_parameter("area", Vector4(area[0], area[1], area[2], area[3]))
+	for key: String in values:
+		m.set_shader_parameter(key, values[key])
+	var veil := ColorRect.new()
+	veil.position = Vector2(area[0], area[1])
+	veil.size = Vector2(area[2], area[3])
+	veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	veil.material = m
+	add_child(veil)
+	move_child(veil, 0)
+	_veils.append(veil)
 
 
 func _draw() -> void:

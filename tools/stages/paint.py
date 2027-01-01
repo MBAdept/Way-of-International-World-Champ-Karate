@@ -7,9 +7,10 @@
     /opt/bl/bin/python tools/stages/paint.py sydney day|evening|night [small]
     /opt/bl/bin/python tools/stages/paint.py sakkara day|evening|night [small]
     /opt/bl/bin/python tools/stages/paint.py bryggen day|evening|night [small]
+    /opt/bl/bin/python tools/stages/paint.py copacabana day|evening|night [small]
 
 Reads build/stages/<place>_<time>.png, writes assets/stages/<place>_<tag|abend>.jpg,
-for the dojo _morgen, _mittag, _abend, _nacht, for Madagaskar _tag, _nacht, for Memphis, Sydney, Sakkara and Bryggen _tag, _abend, _nacht,
+for the dojo _morgen, _mittag, _abend, _nacht, for Madagaskar _tag, _nacht, for Memphis, Sydney, Sakkara, Bryggen and Copacabana _tag, _abend, _nacht,
 for Bukhansan _morgen, _abend, _nacht (with
 "small" only a preview next to the input).
 """
@@ -99,6 +100,13 @@ SKY = {
         "night": [(0, (6, 14, 38)), (0.40, (8, 30, 58)), (0.70, (14, 62, 78)), (0.90, (26, 92, 92)), (1.0, (44, 104, 100))],
         "glow": [(0, (72, 78, 106)), (0.5, (104, 108, 136)), (1, (164, 152, 164))],
         "night_glow": [(0, (16, 34, 62)), (0.6, (26, 66, 84)), (1, (50, 96, 100))]},
+    "copacabana": {
+        "seed": (173, 29), "cover": 0.46, "stars": ("night",), "moon": (1236, 214, 30), "clear": ((700, 622, 936, 716), (336, 500, 596, 562)), "names": {"day": "_tag", "evening": "_abend", "night": "_nacht"}, "covers": {"night": 0.62},
+        "day": [(0, (20, 94, 192)), (0.38, (52, 146, 226)), (0.72, (128, 200, 240)), (1.0, (214, 238, 240))],
+        "evening": [(0, (52, 56, 132)), (0.28, (104, 82, 164)), (0.52, (190, 108, 164)), (0.74, (248, 146, 140)), (0.90, (255, 184, 142)), (1.0, (232, 172, 168))],
+        "night": [(0, (8, 8, 34)), (0.42, (16, 20, 66)), (0.72, (36, 34, 100)), (0.90, (72, 50, 118)), (1.0, (112, 70, 122))],
+        "glow": [(0, (112, 78, 150)), (0.4, (232, 118, 152)), (0.65, (255, 158, 130)), (1, (255, 212, 168))],
+        "night_glow": [(0, (22, 24, 66)), (0.6, (56, 46, 108)), (1, (110, 72, 122))]},
 }
 
 

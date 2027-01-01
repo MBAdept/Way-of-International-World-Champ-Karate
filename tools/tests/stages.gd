@@ -41,6 +41,7 @@ func _initialize() -> void:
 		if e.has("music"): check(ResourceLoader.exists(e["music"]), id + " music")
 		if e["look"].has("picture"): check(ResourceLoader.exists(e["look"]["picture"]), id + " picture")
 		if e["look"].has("aurora"): check(ResourceLoader.exists(e["look"]["aurora"]["sky"]), id + " free sky")
+		if e["look"].has("surf"): check(ResourceLoader.exists(e["look"]["surf"]["map"]), id + " map of the surf")
 	# every place can be shown, with all moving details
 	for id: String in st._data["stages"]:
 		st.show_stage(id)
@@ -74,13 +75,11 @@ func _initialize() -> void:
 	check(second.loop and second.loop_offset > 1.0, "level 3: the intro would repeat")
 	await tap(KEY_PAGEUP)
 	check(st.current == "dojo_nacht" and mu.playing and mu.stream == second, "level 4: %s playing=%s" % [st.current, mu.playing])
-	# the same place without music of its own (level 1 and 29)
-	main.set_play("levels", 0)
-	await wait(5)
-	check(mu.playing, "level 1 is silent")
-	main.set_play("levels", 28)
+	# the same place without the music of a level: silence
+	check(mu.playing, "level 4 is silent")
+	st.show_stage("dojo_morgen")
 	await wait(100)
-	check(st.current == "dojo_morgen" and not mu.playing, "level 29: %s playing=%s" % [st.current, mu.playing])
+	check(st.current == "dojo_morgen" and not mu.playing, "silent dojo: %s playing=%s" % [st.current, mu.playing])
 	main.set_play("levels", 3)
 	await wait(5)
 	await tap(KEY_PAGEUP)
@@ -172,14 +171,27 @@ func _initialize() -> void:
 	check(night.get_children().any(func(c: Node) -> bool: return c is ColorRect and c.material is ShaderMaterial), "level 27: no northern lights")
 	await wait(420)                             # the first pair of eyes
 	await tap(KEY_PAGEUP)
-	check(st.current.begins_with("dojo") and mu.playing, "level 28 should fade, not cut")
-	await wait(30)
-	await tap(KEY_PAGEDOWN)                     # back during the fade
+	check(st.current == "copacabana_tag" and mu.playing and mu.stream != s and mu.volume_db == Music.VOLUME, "level 28: own music")
+	print("length %.3f s, title '%s'" % [mu.stream.get_length(), st.title()])
+	check((mu.stream as AudioStreamOggVorbis).loop, "no loop in level 28")
+	s = mu.stream
+	var beach := st.get_child(st.get_child_count() - 1)
+	check(beach.get_children().filter(func(c: Node) -> bool: return c is ColorRect and c.material is ShaderMaterial).size() == 1, "level 28: no surf")
+	await tap(KEY_PAGEUP)
+	check(st.current == "copacabana_abend" and mu.stream == s and mu.playing, "music changed between 28 and 29")
+	await tap(KEY_PAGEUP)
+	check(st.current == "copacabana_nacht" and mu.stream == s and mu.playing, "music changed between 29 and 30")
+	await wait(260)                             # a few rockets
+	# into a place without music: fade out, and on again after a return during the fade
+	st.show_stage("dojo_nacht")
+	await wait(20)
+	check(mu.playing, "the music should fade, not cut")
+	st.show_stage("copacabana_nacht")
 	await wait(100)
 	check(mu.playing and is_equal_approx(mu.volume_db, Music.VOLUME), "music after a return during the fade: %s %.1f" % [mu.playing, mu.volume_db])
-	await tap(KEY_PAGEUP)
+	st.show_stage("dojo_nacht")
 	await wait(100)
-	check(not mu.playing, "music still on in level 28")
+	check(not mu.playing, "music still on in the silent dojo")
 	await tap(KEY_M)                            # muted in silence, then level 5
 	main.set_play("levels", 4); await wait(3)
 	check(mu.stream_paused, "muted, but the music starts")
