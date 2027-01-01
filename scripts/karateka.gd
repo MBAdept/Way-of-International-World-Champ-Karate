@@ -65,6 +65,15 @@ var look: Dictionary = {}:
 		if is_node_ready():
 			_dye()
 
+## Colour of the belt and its shine on bright folds (see Ranks); transparent =
+## as the sprite has it, or like the gi if that is dyed.
+var belt: Color = Color(1, 1, 1, 0):
+	set(value):
+		belt = value
+		if is_node_ready():
+			_dye()
+var belt_sheen := 0.05
+
 ## the pose between two moves: "idle" (stance) or "stand" (upright, for the bow)
 var rest: StringName = &"idle":
 	set(value):
@@ -181,7 +190,7 @@ func _swap_frames() -> void:
 	_sync_shadow()
 
 
-## Dye the gi with the shader (see assets/gi_tint.gdshader).
+## Dye gi and belt with the shader (see assets/gi_tint.gdshader).
 func _dye() -> void:
 	if _head != null:
 		_head.queue_free()
@@ -190,14 +199,17 @@ func _dye() -> void:
 		_drawn_head.tail_behind.queue_free()
 		_drawn_head.queue_free()
 		_drawn_head = null
-	if gi.a <= 0.0:
+	if gi.a <= 0.0 and belt.a <= 0.0:
 		sprite.material = null
 		return
 	var m := ShaderMaterial.new()
 	m.shader = TINT
 	m.set_shader_parameter("gi", Vector3(gi.r, gi.g, gi.b))
+	m.set_shader_parameter("gi_amount", 1.0 if gi.a > 0.0 else 0.0)
+	m.set_shader_parameter("belt", Vector3(belt.r, belt.g, belt.b))
+	m.set_shader_parameter("belt_sheen", belt_sheen)
 	sprite.material = m
-	if not look.is_empty():
+	if gi.a > 0.0 and not look.is_empty():
 		_head = HeadLook.new()
 		_head.wear(look)
 		visual.add_child(_head)
@@ -221,6 +233,8 @@ func _fit_dye() -> void:
 	var to := 0.28 if as_drawn else 0.17
 	m.set_shader_parameter("skin_from", from)
 	m.set_shader_parameter("skin_to", to)
+	if belt.a > 0.0:
+		BeltLook.show_frame(String(sprite.animation), sprite.frame, as_drawn, m)
 	var own := false
 	if _head != null:
 		_head.visible = false

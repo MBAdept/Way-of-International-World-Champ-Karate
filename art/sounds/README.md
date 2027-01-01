@@ -1,9 +1,10 @@
 # Klänge
 
-`raw/` enthält das Rohmaterial, daraus baut `tools/sounds/make_sounds.py` die 110 Klänge in `assets/sounds`
+`raw/` enthält das Rohmaterial, daraus baut `tools/sounds/make_sounds.py` die 112 Klänge in `assets/sounds`
 (schneiden, Schläge und Tritte mit eigenen, berechneten Knall-, Klopf- und Wuchtanteilen schichten, schmaler,
 angezerrter Klang mit kurzem Hall wie in einer alten Filmsynchronisation). Welcher Klang wann kommt, steht in
-`data/sounds.json`.
+`data/sounds.json`. Die beiden Klänge zum neuen Gürtel (`rise`, `master`) sind ganz berechnet: gezupfte Saiten,
+Glöckchen und Trommeln, beim schwarzen Gürtel kommt der Gong dazu.
 
 | Dateien | Inhalt | Quelle |
 |---|---|---|

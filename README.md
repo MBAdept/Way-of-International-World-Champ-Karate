@@ -2,7 +2,7 @@
 
 Proof of Concept: ein vorgerendertes Spielersprite für ein Karate-Kampfspiel mit klassischer
 Joystick-Steuerung (8 Richtungen + Feuer): Karateka im weißen Keikogi mit
-weißem Gürtel, 38 Animationen, 428 Einzelbilder. Dazu ein
+einem [Gürtel, der mit den Punkten die Farbe wechselt](#gürtel-und-ränge), 38 Animationen, 428 Einzelbilder. Dazu ein
 [Titelscreen](#titelscreen) und ein erster Spielablauf mit 33 Leveln: 15 Zweikämpfe, 15 Dreikämpfe und drei im
 [Endurance-Modus](#level-31-bis-33-endurance-modus).
 
@@ -15,6 +15,8 @@ werden nicht verwendet.
 ![Titelscreen: Sonnenuntergang am Meer](docs/screenshot_titel.jpg)
 
 ![Derselbe Titelscreen knapp zwei Minuten später](docs/screenshot_titel_abend.jpg)
+
+![Alle Gürtel vom 9. Kyu bis zum 1. Dan](docs/guertel.jpg)
 
 ![Alle Animationen](docs/karateka_moves.jpg)
 
@@ -88,7 +90,8 @@ werden nicht verwendet.
 
 [Dieselben Gegner im Blender-Aussehen](docs/gegner.jpg).
 
-Titelscreen mit Musik: [docs/titel.mp4](docs/titel.mp4).
+Titelscreen mit Musik: [docs/titel.mp4](docs/titel.mp4). Alle Gürtel im Kampf, mit
+Meldung und Klang: [docs/guertel.mp4](docs/guertel.mp4).
 Level 1 bis 4 im Dojo mit Gartenblick, mit Musik und Klängen (vom Computer gespielt):
 [docs/dojo.mp4](docs/dojo.mp4). Level 31 bis 33, Endurance-Modus in Istanbul:
 [docs/istanbul.mp4](docs/istanbul.mp4). Level 28 bis 30, Dreikampf in Rio de Janeiro:
@@ -493,10 +496,57 @@ Die Regeln stehen in [`endurance.gd`](scripts/modes/endurance.gd), der Test dazu
 godot --headless --path . --fixed-fps 60 -s tools/tests/endurance.gd
 ```
 
+### Gürtel und Ränge
+
+Mit den Punkten steigt die Spielerfigur auf, zu sehen an der Farbe ihres Gürtels:
+
+| Ab Punkten | Rang | Gürtel |
+|---:|---|---|
+| 0 | 9. Kyu | weiß |
+| 7000 | 8. Kyu | gelb |
+| 15000 | 7. Kyu | orange |
+| 22000 | 6. Kyu | grün |
+| 30000 | 5. Kyu | blau |
+| 40000 | 4. Kyu | violett |
+| 50000 | 3. Kyu | braun |
+| 60000 | 2. Kyu | braun |
+| 70000 | 1. Kyu | braun |
+| 80000 | 1. Dan | schwarz |
+| 95000, 110000 … 215000 | 2. bis 10. Dan, alle 15000 Punkte einer | schwarz |
+
+Über dem 10. Dan gibt es keinen Rang mehr, die Punkte zählen ohne Grenze weiter.
+
+- Unter der Punktetafel stehen Gürtel, Rang und die nächste Stufe. Der schwarze
+  Gürtel trägt dort je Dan einen goldenen Streifen.
+- Ein neuer Rang kommt 0,6 s nach den Punkten, wenn der Knall des Treffers vorbei
+  ist: Der Gürtel der Figur leuchtet kurz auf, unter der Tafel erscheint eine
+  Meldung, dazu erklingen Saiten und Trommel, beim schwarzen Gürtel länger und mit
+  Gong. Der Kampf wird dafür nicht angehalten.
+- Der Gürtel richtet sich immer nach der Punktzahl auf der Tafel. Ein neues Spiel
+  beginnt also wieder mit weiß, und wer einen Level mit R wiederholt, trägt den
+  Gürtel, mit dem er hineingegangen ist. Im Training bleibt er weiß.
+- Der erreichte Rang steht auch in der Ansage am Ende und auf der Seite der
+  Highscores.
+
+Punkte, Namen und Farben stehen in [`data/belts.json`](data/belts.json), gelesen von
+[`ranks.gd`](scripts/ranks.gd). Den Aufstieg regelt [`grading.gd`](scripts/grading.gd).
+Der Test dazu:
+
+```bash
+godot --headless --path . --fixed-fps 60 -s tools/tests/belts.gd
+```
+
+Gefärbt wird im Shader, neue Bilder braucht eine Gürtelfarbe nicht. Weil der Gürtel
+aus demselben weißen Stoff ist wie der Gi, hat jedes Einzelbild beider Figurensätze
+eine Maske, die zeigt, wo er sitzt ([`belt_look.gd`](scripts/belt_look.gd)). Die des
+Blender-Sprites rendert [`belt.py`](tools/blender/belt.py), die des gezeichneten
+liegen in [`art/belt_masks`](art/belt_masks/README.md).
+[`belts.py`](tools/characters/belts.py) packt beide nach `assets/belt`.
+
 ### Highscoreliste
 
 Bisher nur ein Platzhalter: Sie erscheint nach einer Niederlage und nach dem
-letzten Level, zeigt zehn leere Plätze und den gerade erreichten Score. Es wird
+letzten Level, zeigt zehn leere Plätze, den gerade erreichten Score und den Rang. Es wird
 noch nichts eingetragen oder gespeichert. Der Ablauf steht in
 [`campaign.gd`](scripts/campaign.gd) (`_show_scores`), das Aussehen in
 [`hud.gd`](scripts/hud.gd) (`_draw_scores`).
@@ -838,7 +888,7 @@ Der Beginn der Schleife steht in den Importeinstellungen der Datei
 
 ### Klänge
 
-110 Klänge begleiten den Kampf: Schläge und Tritte mit dem übertriebenen Knall
+112 Klänge begleiten den Kampf: Schläge und Tritte mit dem übertriebenen Knall
 alter Kung-Fu-Filme, die Luft davor, Kampfschreie, Schmerzschreie, Stürze,
 Landungen, Schritte und der Gong am Anfang und am Ende der Zeit.
 
@@ -854,6 +904,9 @@ Landungen, Schritte und der Gong am Anfang und am Ende der Zeit.
   Der Schmerz schneidet den eigenen Kampfschrei ab.
 - **Zeitpunkt:** Der lauteste Moment des Luftgeräuschs fällt mit dem Erreichen
   der Endstellung zusammen, auch wenn die Bewegung geändert wird.
+- **Neuer Gürtel:** Saiten steigen eine pentatonische Leiter hinauf, darunter große
+  Trommeln; beim schwarzen Gürtel länger, tiefer und mit Gong. Beide sind vollständig
+  berechnet, bis auf den Gong.
 - Klänge kommen von der Seite, auf der die Figur steht. Die Musik weicht bei
   jedem Treffer kurz etwas zurück (`default_bus_layout.tres`).
 
@@ -865,6 +918,8 @@ baut die Dateien aus dem Rohmaterial in [`art/sounds`](art/sounds/README.md):
 ```bash
 python3 tools/sounds/make_sounds.py --sheet=alle.wav
 ```
+
+Mit `--only=rise,master` baut es nur diese Gruppen neu.
 
 ### Aussehen der Gegner
 
@@ -1250,6 +1305,7 @@ wenn vier Teile gleichzeitig laufen (`--shard 0/4 --threads 1` bis
 | `build.py` | Kommandozeile, Cache, Atlas-Packer, Export für Godot |
 | `kk_heads.py` | Frisuren und Bärte, Schwung der langen Haare |
 | `heads.py` | Kommandozeile für die Köpfe: Render der Ebenen, Atlas |
+| `belt.py` | Masken des Gürtels für [dessen Farbe](#gürtel-und-ränge) |
 
 Anpassungen:
 
@@ -1260,10 +1316,12 @@ Anpassungen:
 - **Schultern:** Der Ärmel läuft über die Schulter bis unter den Kragen. Den
   Übergang trägt der Hilfsknochen `deltoid`, der dem Arm zur Hälfte folgt und
   sich beim Heben mit anhebt (`_deltoid` in `kk_pose.py`).
-- **Farben von Gi und Gürtel:** `make_materials()` in `kk_model.py`.
+- **Farben von Gi und Gürtel:** `make_materials()` in `kk_model.py`. Im Spiel färbt
+  sie der Shader, dafür muss nichts neu gerendert werden.
 - **Frisuren und Bärte:** `kk_heads.py`, je Stil eine kurze Funktion und ein
   Eintrag in `HAIR` oder `BEARD`. Danach `heads.py render` und `heads.py pack`.
-  Nach neuen oder geänderten Bewegungen ebenso.
+  Nach neuen oder geänderten Bewegungen ebenso, dazu `belt.py` und
+  `tools/characters/belts.py`.
 - **Auflösung:** `PX_PER_M` in `kk_render.py`.
 
 Änderungen an Modell, Pose-Löser oder Render-Einstellungen machen den Cache
@@ -1313,9 +1371,9 @@ gezeichnete Köpfe aus ihren Charakterblättern. Den Stand je Animation zeigt di
 - Es fehlen noch: Block, Sieg- und Niederlage-Posen, eine Stimme für die Ansagen.
 - Den Flik-Flak gibt es nur als Blender-Bilder. Im gezeichneten Aussehen
   wechselt die Figur dafür kurz zum Blender-Sprite.
-- Der Shader ([`assets/gi_tint.gdshader`](assets/gi_tint.gdshader)) färbt Gi und
-  Gürtel gemeinsam. Eine eigene Gürtelfarbe braucht einen neuen Render oder
-  einen Maskenkanal im Atlas. Andere Körpermaße und Kleidung aus den
-  Figurenentwürfen brauchen eigene Bilder.
+- Nur die Spielerfigur trägt einen Gürtel in eigener Farbe. Die Gürtel der Gegner
+  haben bisher die Farbe ihres Gis; der Shader
+  ([`assets/gi_tint.gdshader`](assets/gi_tint.gdshader)) kann auch sie einzeln färben.
+- Andere Körpermaße und Kleidung aus den Figurenentwürfen brauchen eigene Bilder.
 - Timing und Reichweiten der Techniken sind Schätzwerte und gehören beim Bau
   des eigentlichen Spiels abgestimmt.

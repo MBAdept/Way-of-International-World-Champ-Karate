@@ -49,6 +49,7 @@ const SOLO_MAX_X := 1780.0
 var play := "levels"
 var drill := TimingDrill.new()
 var sounds := Sounds.new()
+var grading := Grading.new()
 var moves: Dictionary = {}
 var set_id := "a"
 var table: Dictionary = {}
@@ -88,6 +89,9 @@ func _ready() -> void:
 	add_child(sounds)
 	var all: Array[Karateka] = [fighter, opponent, opponent_2]
 	sounds.setup(fight, all)
+	grading.fighter = fighter
+	add_child(grading)
+	grading.promoted.connect(func(rank: int) -> void: sounds.promotion(Ranks.dan(rank) > 0))
 	var args := OS.get_cmdline_user_args()
 	_set_look(not args.has("--blender"))
 	fight.near = args.has("--near")
@@ -260,12 +264,23 @@ func _note(text: String) -> void:
 	note = {"text": text, "left": 2.5}
 
 
+## The points on the player's board; training and practice have none.
+func score() -> int:
+	match play:
+		"levels":
+			return campaign.score()
+		"free":
+			return fight.points[0]
+	return 0
+
+
 func set_label() -> String:
 	return moves["sets"][set_id]["label"]
 
 
 func _process(delta: float) -> void:
 	markers.queue_redraw()
+	grading.follow(score(), delta * fighter.time_scale)
 	for b in _bursts:
 		b["t"] += delta * fighter.time_scale
 	_bursts = _bursts.filter(func(b: Dictionary) -> bool: return b["t"] < BURST_TIME)

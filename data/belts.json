@@ -1,0 +1,34 @@
+{
+ "_comment": "Rang der Spielerfigur nach Punkten. ranks: ab from Punkten gilt dieser Rang, die Liste steigt auf; nach dem letzten geht es ohne Grenze mit den Punkten weiter. Der Gürtel richtet sich immer nach der Punktzahl, die auf der Tafel steht, ein neues Spiel beginnt also wieder mit weiß. belts: name = Name in Meldungen, color = Stoff des Gürtels im Licht, sheen = wie viel heller die hellen Falten dazu noch werden (damit man sie auch auf Schwarz sieht), hud = Farbe des gezeichneten Gürtels auf der Anzeige. weiss hat keine color: der Gürtel bleibt, wie er gezeichnet ist. dan: so viele Streifen trägt das Gürtelende auf der Anzeige. Mehr dazu: scripts/ranks.gd, assets/gi_tint.gdshader.",
+ "ranks": [
+  {"from": 0, "grade": "9. Kyu", "belt": "weiss"},
+  {"from": 7000, "grade": "8. Kyu", "belt": "gelb"},
+  {"from": 15000, "grade": "7. Kyu", "belt": "orange"},
+  {"from": 22000, "grade": "6. Kyu", "belt": "gruen"},
+  {"from": 30000, "grade": "5. Kyu", "belt": "blau"},
+  {"from": 40000, "grade": "4. Kyu", "belt": "violett"},
+  {"from": 50000, "grade": "3. Kyu", "belt": "braun"},
+  {"from": 60000, "grade": "2. Kyu", "belt": "braun"},
+  {"from": 70000, "grade": "1. Kyu", "belt": "braun"},
+  {"from": 80000, "grade": "1. Dan", "belt": "schwarz", "dan": 1},
+  {"from": 95000, "grade": "2. Dan", "belt": "schwarz", "dan": 2},
+  {"from": 110000, "grade": "3. Dan", "belt": "schwarz", "dan": 3},
+  {"from": 125000, "grade": "4. Dan", "belt": "schwarz", "dan": 4},
+  {"from": 140000, "grade": "5. Dan", "belt": "schwarz", "dan": 5},
+  {"from": 155000, "grade": "6. Dan", "belt": "schwarz", "dan": 6},
+  {"from": 170000, "grade": "7. Dan", "belt": "schwarz", "dan": 7},
+  {"from": 185000, "grade": "8. Dan", "belt": "schwarz", "dan": 8},
+  {"from": 200000, "grade": "9. Dan", "belt": "schwarz", "dan": 9},
+  {"from": 215000, "grade": "10. Dan", "belt": "schwarz", "dan": 10}
+ ],
+ "belts": {
+  "weiss":   {"name": "Weißgurt", "hud": [0.95, 0.95, 0.96]},
+  "gelb":    {"name": "Gelbgurt", "color": [1.00, 0.80, 0.08], "sheen": 0.04, "hud": [1.00, 0.82, 0.12]},
+  "orange":  {"name": "Orangegurt", "color": [0.98, 0.46, 0.05], "sheen": 0.04, "hud": [0.98, 0.50, 0.08]},
+  "gruen":   {"name": "Grüngurt", "color": [0.10, 0.56, 0.20], "sheen": 0.05, "hud": [0.13, 0.62, 0.25]},
+  "blau":    {"name": "Blaugurt", "color": [0.08, 0.30, 0.78], "sheen": 0.06, "hud": [0.13, 0.38, 0.86]},
+  "violett": {"name": "Violettgurt", "color": [0.46, 0.17, 0.66], "sheen": 0.06, "hud": [0.53, 0.24, 0.74]},
+  "braun":   {"name": "Braungurt", "color": [0.42, 0.22, 0.10], "sheen": 0.06, "hud": [0.48, 0.27, 0.13]},
+  "schwarz": {"name": "Schwarzgurt", "color": [0.11, 0.11, 0.13], "sheen": 0.13, "hud": [0.10, 0.10, 0.12]}
+ }
+}

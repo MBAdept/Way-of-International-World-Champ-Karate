@@ -2,12 +2,13 @@
 synthesised cracks and gives everything the narrow, saturated tone and the
 short echo of an old dubbed martial arts film.
 
-    python3 tools/sounds/make_sounds.py [--sheet=FILE.wav]
+    python3 tools/sounds/make_sounds.py [--sheet=FILE.wav] [--only=rise,master]
 
 Writes assets/sounds/<group>_<n>.ogg and the list data/sound_files.json:
 group -> [[file, lead], ...]; lead = seconds from the start of the file to its
 loudest moment, for swings that have to peak when the fist arrives. --sheet
-also writes all of them one after the other, for listening.
+also writes all of them one after the other, for listening. --only makes just
+these groups and leaves the other files and their entries alone.
 The raw takes were generated for this project (see art/sounds/README.md); no
 film was sampled and no real person's voice was copied.
 """
@@ -239,6 +240,62 @@ def gongs():
         yield finish(tape(x, 1.3), 0.85, 0.002)
 
 
+# --------------------------------------------------------------- new belt ----
+def pluck(f, s=1.4, bright=0.55, seed=5):
+    """A plucked string (Karplus-Strong), tuned exactly."""
+    n = int(s * SR)
+    wait = SR / f - 0.5
+    k = int(wait)
+    part = wait - k
+    x = np.random.default_rng(seed).uniform(-1, 1, k + 2)
+    for _ in range(int(4 * (1 - bright))):
+        x = 0.5 * (x + np.roll(x, 1))
+    y = np.zeros(n + k + 2)
+    y[:k + 2] = x - x.mean()
+    keep = 0.5 ** (1.0 / (f * 0.32))
+    for a in range(k + 2, len(y), k - 1):                            # whole periods at a time
+        b = min(a + k - 1, len(y))
+        i = np.arange(a, b)
+        late = (1 - part) * y[i - k] + part * y[i - k - 1]
+        later = (1 - part) * y[i - k - 1] + part * y[np.maximum(i - k - 2, 0)]
+        y[a:b] = keep * 0.5 * (late + later)
+    return norm(y[:n])
+
+
+def chime(f, s=1.6, k=0.45):
+    t = T(s)
+    return norm(sum(a * np.sin(2 * np.pi * f * q * t) * np.exp(-t / (k / r)) for q, a, r in ((1, 1, 1), (2.0, 0.35, 1.5), (2.76, 0.45, 1.9), (5.4, 0.25, 3.5))))
+
+
+def drum(f=62.0, k=0.16, seed=9):
+    t = T(0.5)
+    skin = band(np.random.default_rng(seed).standard_normal(len(t)), 180, 1600) * np.exp(-t / 0.03)
+    return norm(add((thump(f, k, 55), 1.0, 0.0), (norm(skin), 0.22, 0.0), (tock(190, 0.05), 0.25, 0.001)))
+
+
+def climb(notes, gap, tail, beats, k=1.0):
+    """Strings climb up a scale to a chime, a big drum underneath."""
+    parts = [(pluck(f, tail, 0.6, 11 + i), 0.90 + 0.08 * i, 0.10 + gap * i) for i, f in enumerate(notes)]
+    last = 0.10 + gap * (len(notes) - 1)
+    parts += [(chime(notes[-1] * 2, tail), 0.26 * k, last), (chime(notes[-1] * 3, tail, 0.3), 0.11 * k, last + 0.05), (pluck(notes[0], tail, 0.5, 31), 0.9, last)]
+    parts += [(drum(f, 0.16 if t < last else 0.26, 9 + i), 0.6 * a, t) for i, (t, f, a) in enumerate(beats)]
+    return finish(tape(room(add(*parts), 0.16, 0.12), 1.15), 0.80, 0.003)
+
+
+def rises():
+    notes = [293.66, 329.63, 392.00, 440.00, 587.33]                 # D E G A D
+    yield climb(notes, 0.085, 1.5, ((0.0, 66, 0.9), (0.44, 58, 1.0)))
+
+
+def masters():
+    """Black belt: longer, lower, with the gong behind it."""
+    notes = [146.83, 196.00, 220.00, 293.66, 329.63, 392.00, 440.00, 587.33]
+    y = climb(notes, 0.10, 2.2, ((0.0, 54, 1.0), (0.20, 62, 0.6), (0.40, 54, 0.9), (0.60, 62, 0.7), (0.80, 48, 1.15)), 1.1)
+    gong = pitch(take("gong_0"), 0.84)
+    gong = gong * np.minimum(1, np.linspace(1, 0, len(gong)) * 2.5) ** 1.5
+    yield finish(add((y, 1.0, 0.0), (norm(gong), 0.38, 0.80)), 0.85, 0.003)
+
+
 # ----------------------------------------------------------------- voices ----
 VOICE = [(70, -36), (160, -14), (280, -2), (700, 0), (1500, 2), (3200, 3), (5200, 0), (7500, -9), (12000, -28)]
 
@@ -322,12 +379,20 @@ def groups():
         yield g, (x for name, cut in cuts for x in voice(name, [cut], 1.3))
     for g, (name, cuts, longest) in PAIN.items():
         yield g, voice(name, cuts, longest)
+    yield from (("rise", rises()), ("master", masters()))
 
 
 def main():
     os.makedirs(OUT, exist_ok=True)
     listing, sheet, jobs = {}, [], []
+    path = os.path.join(REPO, "data", "sound_files.json")
+    only = [g for arg in sys.argv[1:] if arg.startswith("--only=") for g in arg[7:].split(",")]
+    if only:
+        with open(path) as f:
+            listing = json.load(f)
     for g, sounds in groups():
+        if only and g not in only:
+            continue
         listing[g] = []
         for i, x in enumerate(sounds, 1):
             name = "%s_%d.ogg" % (g, i)
@@ -342,7 +407,7 @@ def main():
             print("%-18s %.2f s  peak at %.3f  loudness %.1f dB" % (name, len(x) / SR, listing[g][-1][1], 20 * np.log10(np.sqrt((x ** 2).mean()))))
         sheet.append(np.zeros(int(0.8 * SR)))
     assert not any(p.wait() for p in jobs)
-    with open(os.path.join(REPO, "data", "sound_files.json"), "w") as f:
+    with open(path, "w") as f:
         f.write("{\n" + ",\n".join('  "%s": %s' % (g, json.dumps(v)) for g, v in listing.items()) + "\n}\n")
     for arg in sys.argv[1:]:
         if arg.startswith("--sheet="):

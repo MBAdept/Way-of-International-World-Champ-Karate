@@ -1,14 +1,14 @@
 class_name Sounds
 extends Node2D
 ## Everything one hears of the fight: swings, hits, shouts, cries of pain,
-## landings, falls, steps and the gong. Listens to the fighters and to the
+## landings, falls, steps, the gong and the new belt. Listens to the fighters and to the
 ## fight and decides nothing in them. What belongs to which move is in
 ## data/sounds.json, the files are listed in data/sound_files.json.
 ##
 ## Swings and shouts have to begin before the hit, so they are put on a list
 ## when the technique starts and played when their time has come.
 
-## for tests: something is played (who = -1: gong)
+## for tests: something is played (who = -1: gong, new belt)
 signal played(who: int, group: String, file: String)
 
 const RULES := "res://data/sounds.json"
@@ -19,6 +19,8 @@ const BUS := &"Sounds"
 const PLAYERS := 14
 ## how far to the side a sound goes at the edge of the picture (1 = completely)
 const PANNING := 0.55
+## played as they are, without a random pitch
+const TUNED := ["gong", "rise", "master"]
 
 var rules: Dictionary = {}
 var muted := false:
@@ -166,6 +168,12 @@ func _on_gong(soft: bool) -> void:
 	_play(-1, null, "gong", _pick("gong"), -7.0 if soft else 0.0)
 
 
+## The player gets a new belt, or a black one (master).
+func promotion(master: bool) -> void:
+	var group := "master" if master else "rise"
+	_play(-1, null, group, _pick(group))
+
+
 # --------------------------------------------------------------- playing ----
 func _later(who: int, seconds: float, call: Callable) -> void:
 	if seconds <= 0.0:
@@ -187,7 +195,7 @@ func _pick(group: String) -> Array:
 func _play(who: int, f: Karateka, group: String, pick: Array, louder := 0.0) -> void:
 	var p := _free_player()
 	p.position = Vector2(f.ground_x(), 540.0) if f != null else Vector2(960.0, 540.0)
-	var vary := float(rules["vary"]) if group != "gong" else 0.0
+	var vary := 0.0 if group in TUNED else float(rules["vary"])
 	_start(p, pick, float(rules["volume"][group]) + louder, _rng.randf_range(1.0 - vary, 1.0 + vary))
 	played.emit(who, group, pick[2])
 

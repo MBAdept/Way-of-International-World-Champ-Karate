@@ -1,9 +1,11 @@
 shader_type canvas_item;
 // Dyes the white gi (jacket, trousers, belt) of a sprite. Skin is told apart
-// by its warm colour, hair and ink lines by their darkness - so no mask image
-// is needed.  skin_from / skin_to: warmth (red over blue) at which cloth ends
-// and skin begins; the drawn figure has warmer shadows than the Blender one.
+// by its warm colour, hair and ink lines by their darkness - so the gi needs no
+// mask image.
 uniform vec3 gi : source_color = vec3(0.10, 0.42, 0.46);
+uniform float gi_amount = 1.0;         // 0 = the gi stays white, only the belt is dyed
+// Warmth (red over blue) at which cloth ends and skin begins; the drawn figure
+// has warmer shadows than the Blender one.
 uniform float skin_from = 0.09;
 uniform float skin_to = 0.17;
 // Head in the pixels of the sprite: glossy hair is as bright as cloth in the
@@ -18,6 +20,14 @@ uniform sampler2D head_page : source_color, filter_linear;
 uniform vec4 head_box = vec4(0.0);      // left, top, width, height in the sprite
 uniform vec2 head_at = vec2(0.0);       // left, top on the page
 uniform vec3 skin = vec3(1.0);
+// A belt of its own colour. Where it is cannot be told from its white cloth, so
+// every frame has a mask (scripts/belt_look.gd).
+uniform float belt_amount = 0.0;      // 0 = the belt is dyed like the gi
+uniform vec3 belt : source_color = vec3(1.0);
+uniform float belt_sheen = 0.05;      // bright folds, they keep a black belt readable
+uniform sampler2D belt_page : filter_linear;
+uniform vec4 belt_box = vec4(0.0);      // left, top, width, height, like at
+uniform vec2 belt_at = vec2(0.0);       // left, top on the page
 varying vec2 at;
 
 void vertex() {
@@ -43,10 +53,17 @@ void fragment() {
 	float lum = dot(c.rgb, vec3(0.30, 0.59, 0.11));
 	float cloth = 1.0 - smoothstep(skin_from, skin_to, (c.r - c.b) / top);
 	float dark = mix(0.46, 0.16, smoothstep(radius - 6.0, radius, distance(at, head)));
-	cloth *= smoothstep(dark, dark + 0.20, lum);
+	cloth *= smoothstep(dark, dark + 0.20, lum) * gi_amount;
 	vec3 dyed = gi * lum * 1.12 + 0.10 * clamp((lum - 0.75) / 0.25, 0.0, 1.0);
 	vec3 body = c.rgb;
 	float warm = smoothstep(skin_from, skin_to, (c.r - c.b) / top);
 	body = mix(c.rgb, min(c.rgb * skin, vec3(1.0)), warm);
-	COLOR = vec4(mix(body, dyed, cloth), c.a);
+	body = mix(body, dyed, cloth);
+	vec2 b = at - belt_box.xy;
+	if (belt_amount > 0.0 && min(b.x, b.y) > 0.0 && b.x < belt_box.z && b.y < belt_box.w) {
+		float mask = texture(belt_page, (belt_at + b) / vec2(textureSize(belt_page, 0))).r;
+		vec3 tied = belt * pow(lum, 0.8) * 1.08 + belt_sheen * smoothstep(0.62, 0.95, lum);
+		body = mix(body, tied, mask * belt_amount);
+	}
+	COLOR = vec4(body, c.a);
 }

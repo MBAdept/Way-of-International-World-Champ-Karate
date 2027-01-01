@@ -80,8 +80,11 @@ func stop() -> void:
 		mode = null
 
 
-## The player's score including the running level.
+## The player's score including the running level; afterwards the one of the run
+## that has just ended.
 func score() -> int:
+	if state == State.SCORES:
+		return final_score
 	return total + (fight.points[0] if state in [State.PLAY, State.LOST] else 0)
 
 
