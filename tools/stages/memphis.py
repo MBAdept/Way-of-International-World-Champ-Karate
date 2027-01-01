@@ -5,13 +5,11 @@ the other way, west, where the sun goes down at the end of the road.
 
     /opt/bl/bin/python tools/stages/memphis.py day|evening|night [--scale 0.25] [--samples 48]
 
---from bank shows the whole bridge from the river bank instead (day, evening).
 --part x0,x1,y0,y1 renders only that piece of the canvas, to check details.
-Writes build/stages/memphis_<time>.png or memphis_ufer_<time>.png (transparent
-sky); paint.py adds the sky and the brushwork. Also writes where the lamps on the
-arches are in the picture (memphis_<time>_leds.json, for "leds" in
-data/stages.json). Not to scale: moved together for the view of the game. Same
-eye point as in sevilla.py.
+Writes build/stages/memphis_<time>.png (transparent sky); paint.py adds the sky
+and the brushwork. Also writes where the lamps on the arches are in the picture
+(memphis_<time>_leds.json, for "leds" in data/stages.json). Not to scale: moved
+together for the view of the game. Same eye point as in sevilla.py.
 """
 import json
 import math
@@ -23,10 +21,8 @@ import bpy
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import dojo  # noqa: E402
 from build3d import Builder, Materials, disc, leaves  # noqa: E402
-from dojo import big_tree, limb, put, ripples  # noqa: E402
-from machu_picchu import fitted  # noqa: E402
+from dojo import put, ripples  # noqa: E402
 from madagaskar import both, look_at_viewer, patches, tube  # noqa: E402
 from sevilla import REPO, at, light, render  # noqa: E402
 
@@ -34,12 +30,10 @@ SPAN = 160.0                                            # one arch
 PANELS = 16
 HALF = 13.0                                             # from the axis to the steel on either side
 RISE = 59.0
-EDGE = 13.0                                             # end of the promenade
-# the bridge in the world: right foot of the arches, height of the road, direction
-FROM_BANK = ((93.0, 226.0), 20.0, 180 - 12.1)
+# the bridge in the world: first foot of the arches, height of the road, direction
 ON_DECK = ((0.6, -7.0), 0.0, 90 + 7.0)                  # towards Memphis
 WESTWARD = ((-0.6, -7.0), 0.0, 90 - 7.0)                # the same place, the other way: everything mirrored
-BANK_WATER, DECK_WATER = -3.0, -11.0
+WATER = -11.0
 
 
 # ---------------------------------------------------------------------------
@@ -55,10 +49,10 @@ def chords(u):
     return foot + (RISE - (low + high) / 2) * q, -9.0 + (RISE - 0.0) * q
 
 
-def steel(b, close):
+def steel(b):
     """Both arches with their lattice, hangers and the bracing over the road."""
     n = 2 * PANELS
-    w = 1.05 if close else 1.35
+    w = 1.05
     U = [i * SPAN / PANELS for i in range(n + 1)]
     for side in (-1, 1):
         v = side * HALF
@@ -74,11 +68,10 @@ def steel(b, close):
             t, l = chords(min(U[i], 2 * SPAN - 1e-6))
             b.bar("steel", (U[i], v, l), (U[i], v, t), w * 0.60)
             if l > 1.5:
-                for d in ((-0.25, 0.25) if close else (0,)):
-                    b.bar("cable", (U[i] + d, v, 0.0), (U[i] + d, v, l), 0.10 if close else 0.42)
-            if close:                                                                          # plates over the joints
-                for z in (t, l):
-                    b.extrude("steel2", [(-1.15, -0.62), (1.15, -0.62), (1.15, 0.30), (0.62, 0.85), (-0.62, 0.85), (-1.15, 0.30)], v - 0.60, v + 0.60, U[i], z)
+                for d in (-0.25, 0.25):
+                    b.bar("cable", (U[i] + d, v, 0.0), (U[i] + d, v, l), 0.10)
+            for z in (t, l):                                                                   # plates over the joints
+                b.extrude("steel2", [(-1.15, -0.62), (1.15, -0.62), (1.15, 0.30), (0.62, 0.85), (-0.62, 0.85), (-1.15, 0.30)], v - 0.60, v + 0.60, U[i], z)
     for i in range(n + 1):                                                                     # over the road from side to side
         t, l = chords(min(U[i], 2 * SPAN - 1e-6))
         if t > 7.5:
@@ -91,31 +84,26 @@ def steel(b, close):
             b.bar("steel", (U[i], -HALF, l), (U[i], HALF, l), w * 0.50)
 
 
-def bridge(b, frame, water, close=False):
+def bridge(b, frame, water):
     """Everything between the banks. Returns the lamps on the upper chords as [world point, 0..1 along the bridge]."""
     (x, y), z, turn = frame
     lamps = []
     with b.push(x, -y, z, turn):
-        steel(b, close)
+        steel(b)
         ends = (-420.0, 2 * SPAN + 420.0)
-        b.box("deck", ends[0], ends[1], -HALF + 0.6, HALF - 0.6, -0.9, -0.02 if close else 0.0)
+        b.box("deck", ends[0], ends[1], -HALF + 0.6, HALF - 0.6, -0.9, -0.02)
         for v in (-HALF + 0.9, -4.5, 4.5, HALF - 0.9):                                         # girders below
             b.box("steel2", ends[0], ends[1], v - 0.25, v + 0.25, -3.4, -0.9)
         for i in range(2 * PANELS + 1):
             b.box("steel2", i * 10 - 0.25, i * 10 + 0.25, -HALF, HALF, -2.6, -0.9)
-        for s in (-1, 1):                                                                      # parapet with a rail on top
+        for s in (-1, 1):                                                                      # railing
             v = s * (HALF - 1.0)
             b.box("rail", ends[0], ends[1], v - 0.06, v + 0.06, 1.12, 1.22)
-            if close:                                                                          # open, so that the river can be seen
-                b.box("concrete", ends[0], ends[1], v - 0.2, v + 0.2, 0, 0.20)
-                for h in (0.42, 0.65, 0.88):
-                    b.box("rail", ends[0], ends[1], v - 0.02, v + 0.02, h - 0.018, h + 0.018)
-                for i in range(0, 130):
-                    b.box("rail", i * 2.5 - 0.05, i * 2.5 + 0.05, v - 0.06, v + 0.06, 0.2, 1.14)
-            else:
-                b.box("concrete", ends[0], ends[1], v - 0.2, v + 0.2, 0, 0.80)
-                for i in range(-42, 75):
-                    b.box("rail", i * 10.0 - 0.05, i * 10.0 + 0.05, v - 0.05, v + 0.05, 0.8, 1.14)
+            b.box("concrete", ends[0], ends[1], v - 0.2, v + 0.2, 0, 0.20)                     # open, so that the river can be seen
+            for h in (0.42, 0.65, 0.88):
+                b.box("rail", ends[0], ends[1], v - 0.02, v + 0.02, h - 0.018, h + 0.018)
+            for i in range(0, 130):
+                b.box("rail", i * 2.5 - 0.05, i * 2.5 + 0.05, v - 0.06, v + 0.06, 0.2, 1.14)
         for i, u in enumerate((0.0, SPAN, 2 * SPAN)):                                          # piers of the arches: two shafts on one foot
             for s in (-1, 1):
                 b.cyl("concrete", u, s * HALF * 0.92, water - z - 3, -9.0, 4.0, 3.2, 18)
@@ -129,9 +117,8 @@ def bridge(b, frame, water, close=False):
             t = chords(min(i * SPAN / PANELS, 2 * SPAN - 1e-6))[0]
             for s in (-1, 1):
                 p = b.m @ Vector((i * SPAN / PANELS, -s * HALF, t + 0.9))
-                lamps.append((p, i / (2.0 * PANELS), s))
-                if close or s < 0:                                                         # from the bank only the near side
-                    b.ball("led", i * SPAN / PANELS, s * HALF, t + 0.75, 0.30 if close else 0.55, 1, 8)
+                lamps.append((p, i / (2.0 * PANELS)))
+                b.ball("led", i * SPAN / PANELS, s * HALF, t + 0.75, 0.30, 1, 8)
     return lamps
 
 
@@ -142,7 +129,7 @@ def canvas(p):
 # ---------------------------------------------------------------------------
 # town and river
 # ---------------------------------------------------------------------------
-def tower(b, x, y, w, d, h, mat, r, night, base=-1.0, crown=0):
+def tower(b, x, y, w, d, h, mat, r, night, base, crown=0):
     """High-rise with rows of windows."""
     with b.push(x, -y, base, r.uniform(-9, 9)):
         b.box(mat, -w / 2, w / 2, -d / 2, d / 2, 0, h)
@@ -168,7 +155,7 @@ def tower(b, x, y, w, d, h, mat, r, night, base=-1.0, crown=0):
                 b.box(m, -w / 2 - 0.12, -w / 2 + 0.1, v - 1.1, v + 1.1, z, z + (h - 3) / nz * 0.56)
 
 
-def pyramid(b, x, y, half, h, night, base=-1.0):
+def pyramid(b, x, y, half, h, night, base):
     """The steel pyramid at the foot of the bridge."""
     with b.push(x, -y, base, 21):
         b.box("concrete", -half * 1.04, half * 1.04, -half * 1.04, half * 1.04, 0, 5)
@@ -251,22 +238,6 @@ def steamer(b, x, y, z, turn, s, night):
             b.bar("red", ((-18.8 + 2.7 * math.cos(a)) * s, -2.7 * s, (2.5 + 2.7 * math.sin(a)) * s), ((-18.8 + 2.7 * math.cos(a)) * s, 2.7 * s, (2.5 + 2.7 * math.sin(a)) * s), 0.42 * s)
         box("white", -19.2, -15, -3.3, -3.0, 2.2, 2.7)
         box("white", -19.2, -15, 3.0, 3.3, 2.2, 2.7)
-
-
-def barges(b, x, y, z, turn, night):
-    """Push boat with six lighters."""
-    r = random.Random(3)
-    with b.push(x, -y, z, turn):
-        for i in range(3):
-            for v in (-5.4, 5.4):
-                b.box("rust" if (i + (v > 0)) % 2 else "hull2", i * 27 + 0.3, i * 27 + 26, v - 5, v + 5, -1, 1.9)
-                b.roof("coal" if i != 1 else "sand", i * 27 + 2, i * 27 + 24.5, [(v - 4.3, 1.8), (v - 0.5, 3.6 + r.uniform(-0.3, 0.4)), (v + 4.3, 1.8)])
-        b.box("hull2", -26, -1.5, -5, 5, -1, 2.4)
-        for k, (u0, u1, w) in enumerate(((-23, -5, 4.2), (-21, -7, 3.6), (-17, -9, 3.0))):
-            b.box("white", u0, u1, -w, w, 2.4 + 2.9 * k, 5.2 + 2.9 * k)
-            for i in range(int((u1 - u0) / 2.4)):
-                b.box("lit" if night else "glass", u0 + 0.7 + i * 2.4, u0 + 2.0 + i * 2.4, w, w + 0.06, 3.5 + 2.9 * k, 4.6 + 2.9 * k)
-        b.cyl("black", -19, 0, 8.2, 13.5, 0.7, n=10)
 
 
 # ---------------------------------------------------------------------------
@@ -385,91 +356,7 @@ def string_lights(b, points, night, step=0.42, sag=0.45):
 
 
 # ---------------------------------------------------------------------------
-# level 13 and 14: the promenade on the bank
-# ---------------------------------------------------------------------------
-def lamp_post(b, x, y, night, h=3.3):
-    with b.push(x, -y):
-        b.cyl("iron", 0, 0, 0, 0.45, 0.16, 0.10, 10)
-        b.cyl("iron", 0, 0, 0.45, h, 0.055, 0.045, 10)
-        b.bar("iron", (-0.34, 0, h - 0.1), (0.34, 0, h - 0.1), 0.05)
-        for u in (-0.34, 0.34):
-            b.cyl("iron", u, 0, h - 0.14, h - 0.02, 0.03, 0.08, 8)
-            b.ball("globe", u, 0, h + 0.12, 0.155, 1.05, 14)
-
-
-def promenade(b, night):
-    r = random.Random(21)
-    b._add("cobble", [(-40, 8, 0), (40, 8, 0), (40, -EDGE + 0.35, 0), (-40, -EDGE + 0.35, 0)], [(0, 3, 2, 1)])
-    b.box("concrete", -40, 40, -EDGE - 0.3, -EDGE + 0.36, -4.5, 0.13)                            # edge stones and river wall
-    for x in range(-30, 31, 2):                                                                # railing
-        b.box("iron", x - 0.035, x + 0.035, -EDGE - 0.02, -EDGE + 0.05, 0.13, 1.08)
-        b.ball("iron", x, -EDGE + 0.015, 1.10, 0.055, 1, 8)
-    for z in (0.38, 0.62, 0.86):
-        b.box("iron", -30, 30, -EDGE, -EDGE + 0.03, z - 0.012, z + 0.012)
-    b.box("iron", -30, 30, -EDGE - 0.02, -EDGE + 0.05, 1.03, 1.07)
-    for px in (60, 640, 1250, 1905, 2420, -250):
-        lamp_post(b, at(px, EDGE - 0.15), EDGE - 0.15, night)
-    # the band on a wooden stage between posts with a string of lights
-    x0, x1, y0, y1 = at(1385, 11.6), at(1815, 11.6), 10.6, 12.6
-    b.box("plank", x0, x1, -y1, -y0, 0.0, 0.30)
-    for i in range(int((x1 - x0) / 0.5) + 1):
-        b.box("wood", x0 + i * 0.5, x0 + i * 0.5 + 0.012, -y0, -y0 + 0.012, 0.0, 0.30)
-    posts = [(x0 + 0.08, -y0 - 0.1), (x0 + 0.08, -y1 + 0.1), (x1 - 0.08, -y1 + 0.1), (x1 - 0.08, -y0 - 0.1)]
-    for u, v in posts:
-        b.box("wood", u - 0.045, u + 0.045, v - 0.045, v + 0.045, 0.3, 2.95)
-    string_lights(b, [(u, v, 2.92) for u, v in posts] + [(posts[0][0], posts[0][1], 2.92)], night)
-    for k, what in enumerate(BAND):
-        x, y = x0 + 0.62 + k * (x1 - x0 - 1.24) / 4, 11.7 + 0.28 * (k % 2)
-        person(b, x, y, look_at_viewer(x, y) + (14, 6, 0, -8, -16)[k], r, what, z=0.30)
-    bale(b, x0 - 0.75, 11.3, 0, 12)
-    bale(b, x1 + 0.85, 11.4, 0, -20)
-    person(b, x0 - 0.80, 11.25, 8, r, z=0.44, sits=True)
-    # barbecue: a barrel smoker, a table, the cook
-    x, y = at(430, 11.9), 11.9
-    with b.push(x, -y, 0, 8):
-        for u in (-0.55, 0.55):
-            b.bar("iron", (u, -0.2, 0), (u, 0.0, 0.8), 0.05)
-            b.bar("iron", (u, 0.25, 0), (u, 0.0, 0.8), 0.05)
-        b.roof("black", -0.75, 0.75, [(0.36 * math.cos(a), 0.92 + 0.36 * math.sin(a)) for a in (2 * math.pi * i / 16 for i in range(16))])
-        b.box("rust", -0.70, 0.70, 0.30, 0.52, 0.86, 0.89)
-        b.cyl("black", 0.55, -0.05, 1.2, 2.05, 0.075, n=10)
-        b.bar("steel2", (-0.45, 0.37, 1.02), (0.45, 0.37, 1.02), 0.03)
-        b.box("cloth", -2.45, -1.05, -0.35, 0.40, 0.72, 0.80)
-        for u in (-2.35, -1.15):
-            b.box("wood", u - 0.03, u + 0.03, 0.25, 0.31, 0, 0.72)
-        for i in range(7):
-            b.ball(("rust", "red", "sand")[i % 3], -2.25 + i * 0.17, 0.1 + 0.07 * (i % 2), 0.84, 0.065, 0.8, 8)
-    person(b, at(505, 12.35), 12.35, 12, r)
-    group(b, r, ((150, 11.8, 3), (300, 12.4, 1), (900, 12.45, 2), (1130, 12.4, 2), (-120, 11.4, 3), (1960, 11.7, 3), (2230, 11.6, 2)))
-
-
-def river_bank(b, mats, night):
-    water = BANK_WATER
-    lamps = bridge(b, FROM_BANK, water)
-    bank(b, [(84, 214), (900, 60), (1400, 900), (150, 900), (100, 300)], -0.8)
-    bank(b, [(-900, 210), (-232, 292), (-196, 420), (-240, 900), (-1500, 900)], -1.2)
-    bank(b, [(-1400, 980), (1500, 980), (1500, 1300), (-1400, 1300)], -1.0)
-    pyramid(b, at(1585, 325), 325, 44, 82, night)
-    r = random.Random(4)
-    for px, y, w, d, h, m, c in ((1745, 430, 26, 22, 62, "stone1", 0), (1812, 390, 20, 20, 78, "stone2", 1), (1880, 450, 34, 24, 98, "stone3", 0), (1948, 385, 22, 20, 56, "brick", 0),
-                                 (2010, 430, 26, 22, 112, "stone1", 2), (2085, 400, 30, 22, 70, "stone2", 0), (2160, 440, 28, 24, 90, "brick", 1), (2245, 400, 34, 22, 52, "stone3", 0),
-                                 (2330, 420, 24, 20, 74, "stone1", 0), (2440, 400, 36, 22, 46, "brick", 0), (2540, 430, 28, 22, 66, "stone2", 0), (1700, 470, 24, 20, 44, "brick", 0)):
-        tower(b, at(px, y), y, w, d, h, m, r, night, crown=c)
-    steamer(b, at(130, 100), 100, water, 4, 1.05, night)
-    barges(b, at(560, 215), 215, water, 6, night)
-    promenade(b, night)
-    b._add("water", [(-1500, -EDGE, water), (1600, -EDGE, water), (1600, -1500, water), (-1500, -1500, water)], [(0, 3, 2, 1)])
-    b.finish(mats, "")
-    woods(mats, [(-560, 262, -238, 303, 90, 9), (-240, 320, -215, 850, 60, 14), (108, 224, 470, 158, 70, 6), (125, 300, 180, 850, 50, 14), (170, 262, 520, 215, 60, 12)], 11, 19, 5)
-    woods(mats, [(-1100, 1000, 1200, 1000, 330, 24)], 22, 36, 6)
-    dojo.g = lambda x, y: 0.0
-    big_tree("oak1", mats, ("leaf", "leaf2", "leaf3"), at(-420, 12.0), 12.0, (0.42, 0.0), 8.8, 5, 15000, 0.075)
-    big_tree("oak2", mats, ("leaf", "leaf2", "leaf3"), at(2390, 12.2), 12.2, (-0.36, 0.0), 8.4, 9, 14000, 0.075)
-    return lamps
-
-
-# ---------------------------------------------------------------------------
-# level 15: on the bridge
+# on the bridge
 # ---------------------------------------------------------------------------
 def truck(b, x, y, turn, paint, night):
     """Old pickup."""
@@ -542,11 +429,11 @@ SIGN = (58.0, 12.0, 6.6, 3.1)                                                   
 
 
 def on_deck(b, mats, time):
-    """Level 13 to 15. In the evening everything is mirrored and the town is behind the viewer."""
+    """In the evening everything is mirrored and the town is behind the viewer."""
     night, west = time != "day", time == "evening"
-    water, side, frame = DECK_WATER, -1 if west else 1, WESTWARD if west else ON_DECK
+    water, side, frame = WATER, -1 if west else 1, WESTWARD if west else ON_DECK
     px_ = lambda px: 1920 - px if west else px
-    lamps = bridge(b, frame, water, True)
+    lamps = bridge(b, frame, water)
     (x, y), z, turn = frame
     go = along(frame)
     with b.push(x, -y, z, turn):                                                               # markings on the road
@@ -560,7 +447,7 @@ def on_deck(b, mats, time):
                 b.box("paint", k * 12.0, k * 12.0 + 3.4, v - 0.06, v + 0.06, 0.0, 0.004)
         for k in range(0, 33):                                                                 # joints of the slabs
             b.box("joint", k * 10.0 - 0.022, k * 10.0 + 0.022, -HALF + 1.2, HALF - 1.2, 0.001, 0.006)
-        for u in range(30, 640, 40):                                                           # street lamps on the parapet
+        for u in range(30, 640, 40):                                                           # street lamps on the railing
             for s in (-1, 1):
                 v = s * (HALF - 1.0)
                 b.cyl("steel2", u, v, 0.2, 9.2, 0.10, 0.07, 8)
@@ -642,7 +529,7 @@ def on_deck(b, mats, time):
 # ---------------------------------------------------------------------------
 # materials and light
 # ---------------------------------------------------------------------------
-def materials(time, bank):
+def materials(time):
     night = time != "day"
     air = {"day": ((0.62, 0.74, 0.88), 3600), "evening": ((0.86, 0.42, 0.30), 2100), "night": ((0.050, 0.060, 0.150), 900)}[time]
     M = Materials(*air)
@@ -656,9 +543,8 @@ def materials(time, bank):
     M.make("paint", (0.72, 0.72, 0.70), rough=0.6, vary=0.22, scale=3.0)
     M.make("yellow", (0.78, 0.50, 0.06), rough=0.6, vary=0.22, scale=3.0)
     M.make("joint", (0.04, 0.04, 0.045), rough=0.6)
-    M.make("cobble", (0.40, 0.335, 0.27) if not night else (0.40, 0.33, 0.28), rough=0.72 if not night else 0.5, vary=0.24, scale=0.5, extra=fitted(6.2, 1.0, 0.075, (0.20, 0.17, 0.14), 0.45, 0.30, True))
     M.make("grass", (0.15, 0.23, 0.07), vary=0.3, scale=0.1)
-    M.make("water", {"day": (0.105, 0.095, 0.070) if bank else (0.085, 0.120, 0.135), "evening": (0.070, 0.050, 0.060), "night": (0.010, 0.014, 0.030)}[time], rough=0.11, vary=0.15, scale=0.02)
+    M.make("water", {"day": (0.085, 0.120, 0.135), "evening": (0.070, 0.050, 0.060), "night": (0.010, 0.014, 0.030)}[time], rough=0.11, vary=0.15, scale=0.02)
     ripples(M["water"])
     M.make("panel", (0.40, 0.47, 0.54), rough=0.22, vary=0.12, scale=0.05)
     for n, c in (("stone1", (0.52, 0.47, 0.40)), ("stone2", (0.40, 0.40, 0.42)), ("stone3", (0.60, 0.56, 0.50)), ("brick", (0.34, 0.17, 0.115))):
@@ -672,18 +558,13 @@ def materials(time, bank):
     M.make("bulb", (0.95, 0.85, 0.6), emit=(1.0, 0.72, 0.36), power=9.0)
     M.make("beam", (0.95, 0.9, 0.8), emit=(1.0, 0.88, 0.66), power=14.0)
     M.make("amber", (0.9, 0.5, 0.1), emit=(1.0, 0.48, 0.07), power=8.0)
-    M.make("globe", (0.88, 0.86, 0.80), rough=0.3, emit=(1.0, 0.74, 0.42) if night else None, power=7.0)
     M.make("hull", (0.10, 0.12, 0.16), vary=0.1)
-    M.make("hull2", (0.12, 0.17, 0.24), vary=0.25, scale=0.3)
     M.make("rust", (0.30, 0.125, 0.065), vary=0.35, scale=1.2)
-    M.make("coal", (0.035, 0.035, 0.04), vary=0.3, scale=0.8, bump=0.4)
-    M.make("sand", (0.62, 0.48, 0.30), vary=0.2, scale=0.8)
     M.make("white", (0.80, 0.78, 0.73), rough=0.6, vary=0.06)
     M.make("red", (0.52, 0.045, 0.040), rough=0.45, vary=0.12, scale=1.5)
     M.make("blue", (0.045, 0.13, 0.42), rough=0.45, vary=0.12, scale=1.5)
     M.make("turquoise", (0.10, 0.40, 0.40), rough=0.45, vary=0.12, scale=1.5)
     M.make("black", (0.028, 0.028, 0.032), rough=0.5, vary=0.1)
-    M.make("iron", (0.045, 0.055, 0.055), rough=0.45, vary=0.1)
     M.make("orange", (0.88, 0.23, 0.030), rough=0.5, vary=0.06)
     M.make("stripe", (0.84, 0.83, 0.80), rough=0.4, vary=0.04)
     M.make("sign", (0.010, 0.20, 0.10), rough=0.4, vary=0.04, emit=(0.010, 0.20, 0.10), power=0.9)
@@ -693,15 +574,13 @@ def materials(time, bank):
     M.make("wood2", (0.13, 0.075, 0.045), rough=0.45, vary=0.2, scale=5.0)
     M.make("hay", (0.68, 0.50, 0.20), vary=0.35, scale=14.0, bump=0.8)
     M.make("rope", (0.35, 0.22, 0.10))
-    M.make("bark", (0.17, 0.13, 0.10), vary=0.35, scale=4.0)
     M.make("leaf", (0.085, 0.19, 0.040), rough=0.6, vary=0.5, scale=0.7)
     M.make("leaf2", (0.150, 0.26, 0.050), rough=0.6, vary=0.5, scale=0.7)
     M.make("leaf3", (0.050, 0.125, 0.030), rough=0.6, vary=0.4, scale=0.7)
     for n, c in (("skin1", (0.62, 0.40, 0.29)), ("skin2", (0.25, 0.130, 0.080)), ("skin3", (0.46, 0.27, 0.18)), ("skin4", (0.135, 0.070, 0.044)), ("hair1", (0.030, 0.022, 0.018)), ("hair2", (0.23, 0.115, 0.045)),
                  ("hair3", (0.50, 0.33, 0.14)), ("jeans", (0.055, 0.105, 0.225)), ("jeans2", (0.13, 0.20, 0.33)), ("khaki", (0.45, 0.35, 0.22)), ("plaid1", (0.56, 0.060, 0.050)), ("plaid2", (0.055, 0.25, 0.20)),
                  ("plaid3", (0.10, 0.20, 0.48)), ("shirt1", (0.80, 0.77, 0.70)), ("shirt2", (0.82, 0.52, 0.09)), ("shirt3", (0.60, 0.16, 0.34)), ("cap1", (0.05, 0.08, 0.20)), ("cap2", (0.75, 0.73, 0.68)),
-                 ("felt1", (0.10, 0.060, 0.040)), ("felt2", (0.56, 0.44, 0.30)), ("straw", (0.72, 0.56, 0.28)), ("belt", (0.07, 0.04, 0.025)), ("boot", (0.16, 0.080, 0.040)), ("hide", (0.84, 0.79, 0.68)),
-                 ("cloth", (0.66, 0.10, 0.08))):
+                 ("felt1", (0.10, 0.060, 0.040)), ("felt2", (0.56, 0.44, 0.30)), ("straw", (0.72, 0.56, 0.28)), ("belt", (0.07, 0.04, 0.025)), ("boot", (0.16, 0.080, 0.040)), ("hide", (0.84, 0.79, 0.68))):
         M.make(n, c, vary=0.12, scale=3.0)
     return M
 
@@ -719,38 +598,6 @@ def heaven(low, high, power):
     cr.color_ramp.elements[0].color, cr.color_ramp.elements[1].color = (*low, 1), (*high, 1)
     L.new(cr.outputs["Color"], N["Background"].inputs[0])
     N["Background"].inputs[1].default_value = power
-
-
-def setting_sun(px, z, q, strength):
-    """Glow that is seen only in the water and on the road."""
-    me = bpy.data.meshes.new("mirror")
-    x, y = at(px, 1400), 1400
-    me.from_pydata([(q * math.cos(a), 0, q * math.sin(a)) for a in (2 * math.pi * i / 24 for i in range(24))], [], [tuple(range(24))])
-    m = bpy.data.materials.new("mirror")
-    m.use_nodes = True
-    N, L = m.node_tree.nodes, m.node_tree.links
-    co, flat, ramp = N.new("ShaderNodeTexCoord"), N.new("ShaderNodeVectorMath"), N.new("ShaderNodeValToRGB")
-    flat.operation = "DISTANCE"                                                            # bright in the middle, soft towards the rim
-    flat.inputs[1].default_value = (0, 0, 0)
-    L.new(co.outputs["Object"], flat.inputs[0])
-    k = N.new("ShaderNodeMath")
-    k.operation, k.inputs[1].default_value = "DIVIDE", q
-    L.new(flat.outputs["Value"], k.inputs[0])
-    L.new(k.outputs[0], ramp.inputs["Fac"])
-    ramp.color_ramp.elements[0].color, ramp.color_ramp.elements[1].color = (1.0, 0.50, 0.17, 1), (0, 0, 0, 1)
-    ramp.color_ramp.elements.new(0.30).color = (0.52, 0.19, 0.055, 1)
-    ramp.color_ramp.elements.new(0.62).color = (0.13, 0.036, 0.012, 1)
-    shine, clear, total = N.new("ShaderNodeEmission"), N.new("ShaderNodeBsdfTransparent"), N.new("ShaderNodeAddShader")
-    L.new(ramp.outputs["Color"], shine.inputs["Color"])
-    shine.inputs["Strength"].default_value = strength
-    L.new(shine.outputs[0], total.inputs[0])                                               # added to the sky behind it
-    L.new(clear.outputs[0], total.inputs[1])
-    L.new(total.outputs[0], N["Material Output"].inputs["Surface"])
-    me.materials.append(m)
-    o = bpy.data.objects.new("mirror", me)
-    o.location = (x, y, z)
-    o.visible_camera = o.visible_diffuse = o.visible_shadow = False
-    bpy.context.scene.collection.objects.link(o)
 
 
 def deck_lights(frame, k, band):
@@ -775,14 +622,13 @@ def deck_lights(frame, k, band):
     light("trailer", "SPOT", (band * 0.86, 11.0, 4.5), 520 * k, gold, 0.6, (band, 17.0, 1.4), 75)
 
 
-def lights(time, bank):
-    gold, pool = (1.0, 0.66, 0.36), None
+def lights(time):
     if time == "day":
         heaven((0.72, 0.84, 1.0), (0.38, 0.60, 1.0), 0.62)
         s = light("sun", "SUN", (0, 0, 50), 4.6, (1.0, 0.92, 0.78), aim=(0.52, 0.55, 49.35))
         s.data.angle = math.radians(0.6)
         return
-    if time == "evening" and not bank:                                                         # against the sun
+    if time == "evening":                                                         # against the sun
         heaven((1.0, 0.46, 0.24), (0.26, 0.24, 0.56), 0.72)
         s = light("sun", "SUN", (0, 0, 50), 4.2, (1.0, 0.44, 0.18), aim=(0.02, -1.0, 49.86))
         s.data.angle = math.radians(1.5)
@@ -791,16 +637,6 @@ def lights(time, bank):
         s.data.angle, s.visible_diffuse = math.radians(5), False
         deck_lights(WESTWARD, 0.4, -7.9)
         pool = 1500
-    elif time == "evening":
-        heaven((1.0, 0.46, 0.24), (0.26, 0.24, 0.56), 0.62)
-        s = light("sun", "SUN", (0, 0, 50), 3.4, (1.0, 0.42, 0.17), aim=(0.90, 0.34, 49.76))
-        s.data.angle = math.radians(1.5)
-        setting_sun(765, 92, 125, 2.4)
-        for px in (60, 640, 1250, 1905, 2420, -250):
-            light("lamp", "POINT", (at(px, 12.85), 12.4, 3.3), 75, gold, 0.16)
-        light("band", "POINT", (at(1600, 11.6), 10.9, 2.7), 70, gold, 0.5)
-        light("smoker", "POINT", (at(430, 11.9), 11.3, 1.3), 9, (1.0, 0.45, 0.15), 0.1)
-        pool = 700
     else:
         heaven((0.17, 0.20, 0.42), (0.05, 0.08, 0.26), 0.62)
         s = light("moon", "SUN", (0, 0, 50), 0.22, (0.55, 0.68, 1.0), aim=(0.6, 0.5, 49.3))
@@ -814,22 +650,21 @@ def main():
     a = sys.argv[1:]
     time = a[0]
     opt = dict(zip(a[1::2], a[2::2]))
-    bank = opt.get("--from") == "bank"
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    mats = materials(time, bank)
+    mats = materials(time)
     b = Builder()
-    name = "memphis_ufer_" + time if bank else "memphis_" + time
-    lamps = river_bank(b, mats, time == "evening") if bank else on_deck(b, mats, time)
-    lights(time, bank)
+    name = "memphis_" + time
+    lamps = on_deck(b, mats, time)
+    lights(time)
     su, sw, sz, sh = SIGN
     sx, sy = along(WESTWARD if time == "evening" else ON_DECK)(su, 0.0)
     (left, top), (right, low) = canvas(Vector((sx - sw / 2, sy, sz + sh))), canvas(Vector((sx + sw / 2, sy, sz)))
     leds = []
-    for p, t, s in lamps:
+    for p, t in lamps:
         x, y = canvas(p) if p.y > 10 else (0, 9999)
-        hidden = s > 0 if bank else p.y > sy and left - 4 < x < right + 4 and top - 4 < y < low + 4        # behind the steel or the road sign
+        hidden = p.y > sy and left - 4 < x < right + 4 and top - 4 < y < low + 4         # behind the road sign
         if -330 < x < 2570 and -40 < y < 700 and not hidden:
-            leds.append([round(x), round(y), round(max(9.0, 3400 / p.y) if bank else max(12.0, min(30.0, 2850 / p.y)), 1), round(t, 3)])
+            leds.append([round(x), round(y), round(max(12.0, min(30.0, 2850 / p.y)), 1), round(t, 3)])
     with open(os.path.join(REPO, "build", "stages", name + "_leds.json"), "w") as f:
         json.dump(leds, f)
     if "--part" in opt:                                                         # only this piece of the canvas: x0,x1,y0,y1

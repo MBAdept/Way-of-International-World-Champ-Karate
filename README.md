@@ -478,11 +478,6 @@ Arkansas. Abends und nachts laufen Lichter über die Stahlbögen. Auf einem
 Anhänger spielt eine Bluegrass-Band mit Geige, Banjo, Kontrabass, Gitarre und
 Mandoline.
 
-Als Reserve gibt es Memphis auch vom Ufer aus, mit der ganzen Brücke, deren
-Bögen ein großes M bilden: `memphis_ufer_tag` und `memphis_ufer_abend` in
-`stages.json`. Kein Level benutzt sie zurzeit. Ihre Modelle baut
-`memphis.py day --from bank`, den Himmel malt `paint.py memphis_ufer day`.
-
 ```bash
 python tools/stages/krakau.py day      # oder night; --scale 0.45 --samples 12 für eine Vorschau
 ```

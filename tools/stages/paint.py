@@ -3,7 +3,6 @@
     /opt/bl/bin/python tools/stages/paint.py sevilla|krakau|machu_picchu|madagaskar day|night [small]
     /opt/bl/bin/python tools/stages/paint.py dojo morning|noon|evening|night [small]
     /opt/bl/bin/python tools/stages/paint.py memphis day|evening|night [small]
-    /opt/bl/bin/python tools/stages/paint.py memphis_ufer day|evening [small]
 
 Reads build/stages/<place>_<time>.png, writes assets/stages/<place>_<tag|abend>.jpg,
 for the dojo _morgen, _mittag, _abend, _nacht, for Madagaskar _tag, _nacht, for Memphis _tag, _abend, _nacht (with
@@ -65,7 +64,6 @@ SKY = {
         "glow": [(0, (92, 50, 108)), (0.4, (206, 84, 112)), (0.65, (255, 134, 92)), (1, (255, 204, 130))],
         "night_glow": [(0, (20, 26, 62)), (0.6, (52, 50, 106)), (1, (112, 80, 122))]},
 }
-SKY["memphis_ufer"] = {**SKY["memphis"], "sun": ("evening", 1085, 578, 42)}                  # the same town from the river bank
 
 
 def fbm(h, w, base, octaves, seed, stretch=2.6):
