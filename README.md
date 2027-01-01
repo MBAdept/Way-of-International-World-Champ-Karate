@@ -585,8 +585,9 @@ hebt danach den Arm, als wäre nichts gewesen.
 - **Wie oft:** mit 12,5 % Wahrscheinlichkeit, also etwa jedes achte Mal, und nur wenn es
   einen Sieger gibt. Auch wer verliert, bekommt ihn zu sehen.
 - **Ablauf:** Das Bild wird kurz schwarz, die Kämpfer treten zur Seite, der
-  Schiedsrichter steht in der Mitte. Der Streich dauert knapp 4 bis 7,5 Sekunden, dann bleibt
-  der Arm auf der Seite des Siegers oben, und die gewohnte Ansage folgt.
+  Schiedsrichter steht in der Mitte. Der Streich dauert knapp 4 bis 7,5 Sekunden, die Musik
+  tritt solange zurück. Dann bleibt der Arm auf der Seite des Siegers oben, und die
+  gewohnte Ansage folgt.
 - **Sprechblasen:** In vier von zehn Fällen hält er vor dem Urteil inne und sagt etwas: zur
   Hälfte den Satz des Ortes, zur Hälfte „Geduld ist eine Tugend.“ und nach zwei Sekunden
   Pause „Oder so.“

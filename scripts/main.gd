@@ -13,11 +13,12 @@ extends Node2D
 ##        H = hit points, 1-5 = the fighter is hit, F11 = fullscreen, Esc = title screen
 ##        K = levels / free fight / training, R = start again, L = move list,
 ##        PageUp / PageDown = other level, M = music on / off, V = sounds on / off,
+##        C = picture shakes on / off, O = the referee's misfortunes after every fight / by chance,
 ##        P = demo (in a fight the computer takes over the player)
 ##        For comparison: B = new / former movement (data/motion.json), N = new / former
 ##        starting distance, U = practice: jump kick against a somersault at the gong
 ## Command line (after "--"):  --level=<n>   --free   --solo   --watch   --demo
-##        --blender   --shots=<directory>   --motion=<variant>   --near   --timing[=<delays>]
+##        --blender   --shots=<directory>   --motion=<variant>   --near   --timing[=<delays>]   --prank
 
 const MOVES_PATH := "res://data/moves.json"
 const TITLE := "res://scenes/title.tscn"
