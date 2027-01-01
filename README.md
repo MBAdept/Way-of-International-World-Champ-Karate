@@ -650,7 +650,7 @@ liegt in `assets/music/djoser.ogg`.
 
 [`copacabana_mix.py`](tools/music/copacabana_mix.py) gibt dem Stück für Rio (82
 Schläge pro Minute, in Sechzehnteln 328) mehr Pfeffer und lässt den Bass in Ruhe:
-Unter 200 Hz ist die Fassung zu 99,5 % gleich wie die Aufnahme. Darüber werden
+Unter 200 Hz stimmt die Fassung zu 99 % mit der Aufnahme überein. Darüber werden
 deren Drums herausgelöst, geschärft und nach vorn geholt, und eine Samba-Bateria
 spielt auf demselben Raster mit: Caixa (kleine Trommel), Tamborim, Repinique mit
 Wirbeln, Agogô-Glocken, Ganzá, Klatschen und eine leichte Surdo. In der Mitte hat
