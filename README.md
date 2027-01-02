@@ -5,9 +5,9 @@
 Proof of Concept: ein vorgerendertes Spielersprite für ein Karate-Kampfspiel mit klassischer
 Joystick-Steuerung (8 Richtungen und [zwei Tasten](#steuerung-mit-zwei-tasten)): Karateka im weißen Keikogi mit
 einem [Gürtel, der mit den Punkten die Farbe wechselt](#gürtel-und-ränge), 38 Animationen, 428 Einzelbilder. Dazu ein
-[Titelscreen](#titelscreen) und ein erster Spielablauf mit 45 Leveln: 15 Zweikämpfe, 24 Dreikämpfe und sechs im
+[Titelscreen](#titelscreen) und ein erster Spielablauf mit 48 Leveln: 15 Zweikämpfe, 27 Dreikämpfe und sechs im
 [Endurance-Modus](#level-31-bis-33-und-40-bis-42-endurance-modus), dazu eine erste [Bonusrunde](#bonusrunden).
-Zwischen den 16 Orten führt die Reise über eine [Weltkarte](#weltkarte). Gespielt wird mit einer von
+Zwischen den 17 Orten führt die Reise über eine [Weltkarte](#weltkarte). Gespielt wird mit einer von
 [19 Figuren](#charakterwahl), allein oder [zu zweit](#zwei-spieler) in vier verschiedenen Spielen.
 
 Figur, Animationen und Kulisse sind Eigenentwicklungen. Übernommen ist die
@@ -124,6 +124,12 @@ werden nicht verwendet.
 
 ![Level 45: derselbe Platz in der Festnacht, mit Feuerwerk](docs/screenshot_kolkata_nacht.jpg)
 
+![Level 46: Dreikampf am langen Strand von Negril, Jamaika](docs/screenshot_negril_tag.jpg)
+
+![Level 47: derselbe Strand, die Sonne sinkt ins Meer](docs/screenshot_negril_abend.jpg)
+
+![Level 48: derselbe Strand bei Nacht, beim Fest am Feuer](docs/screenshot_negril_nacht.jpg)
+
 ![Alle Gegner im gezeichneten Aussehen](docs/gegner_gezeichnet.jpg)
 
 [Dieselben Gegner im Blender-Aussehen](docs/gegner.jpg).
@@ -134,10 +140,12 @@ Meldung und Klang: [docs/guertel.mp4](docs/guertel.mp4). Staub, Spritzer und Bil
 Böden: [docs/effekte.mp4](docs/effekte.mp4). Was dem Schiedsrichter so alles passiert:
 [docs/streiche.mp4](docs/streiche.mp4), in Toronto: [docs/streich_toronto.mp4](docs/streich_toronto.mp4),
 in Namibia: [docs/streich_namibia.mp4](docs/streich_namibia.mp4),
-in Wien: [docs/streich_wien.mp4](docs/streich_wien.mp4)
-und in Kolkata: [docs/streich_kolkata.mp4](docs/streich_kolkata.mp4).
+in Wien: [docs/streich_wien.mp4](docs/streich_wien.mp4),
+in Kolkata: [docs/streich_kolkata.mp4](docs/streich_kolkata.mp4)
+und in Negril: [docs/streich_negril.mp4](docs/streich_negril.mp4).
 Level 1 bis 4 im Dojo mit Gartenblick, mit Musik und Klängen (vom Computer gespielt):
-[docs/dojo.mp4](docs/dojo.mp4). Level 43 bis 45, Dreikampf in Kolkata:
+[docs/dojo.mp4](docs/dojo.mp4). Level 46 bis 48, Dreikampf in Negril:
+[docs/negril.mp4](docs/negril.mp4). Level 43 bis 45, Dreikampf in Kolkata:
 [docs/kolkata.mp4](docs/kolkata.mp4). Level 40 bis 42, Endurance-Modus in Wien (gekürzt):
 [docs/wien.mp4](docs/wien.mp4). Level 37 bis 39, Dreikampf in Namibia:
 [docs/namibia.mp4](docs/namibia.mp4). Level 34 bis 36, Dreikampf in Toronto:
@@ -589,7 +597,7 @@ Damit Treffer und Stürze mehr Wucht haben, antworten Boden und Bild darauf
 | `stein` | Sevilla, Krakau, Machu Picchu, Sydney, Rio, Istanbul, Kolkata | Staub, ein paar Körnchen |
 | `asphalt` | Memphis | grauer Staub, ein paar Körnchen |
 | `erde` | Madagaskar, Bukhansan, Wien | dichter Staub und Erdkrümel, auch beim Gehen etwas |
-| `sand` | Sakkara, Sossusvlei | die dichtesten Wolken, Sand fliegt, auch beim Gehen |
+| `sand` | Sakkara, Sossusvlei, Negril | die dichtesten Wolken, Sand fliegt, auch beim Gehen |
 | `nass` | Bergen | Wasser spritzt, Ringe laufen über das Pflaster |
 | `schnee` | Istanbul und Scarborough Bluffs bei Nacht | Schnee stäubt hoch, Flocken wirbeln nach |
 
@@ -651,7 +659,7 @@ Ergänzt sind fünf Fälle:
 - **Verloren:** Feuer führt zur [Highscoreliste](#highscoreliste), danach geht es
   bei Level 1 mit Score 0 wieder los.
 
-### Level 16 bis 30, 34 bis 39 und 43 bis 45: Dreikampf
+### Level 16 bis 30, 34 bis 39 und 43 bis 48: Dreikampf
 
 Der Spieler steht links, zwei Gegner hintereinander rechts. Jeder kämpft gegen
 jeden, auch die beiden Gegner gegeneinander. Von den Startplätzen aus reicht
@@ -814,7 +822,8 @@ den Sieger nennt ([Video mit den ersten zwölf](docs/streiche.mp4),
 [der dreizehnte in Toronto](docs/streich_toronto.mp4),
 [der vierzehnte in Namibia](docs/streich_namibia.mp4),
 [der fünfzehnte in Wien](docs/streich_wien.mp4),
-[der sechzehnte in Kolkata](docs/streich_kolkata.mp4)). Er trägt es mit Würde und
+[der sechzehnte in Kolkata](docs/streich_kolkata.mp4),
+[der siebzehnte in Negril](docs/streich_negril.mp4)). Er trägt es mit Würde und
 hebt danach den Arm, als wäre nichts gewesen. Nur in Wien nicht.
 
 ![Die ersten zwölf Streiche](docs/streiche.jpg)
@@ -826,6 +835,8 @@ hebt danach den Arm, als wäre nichts gewesen. Nur in Wien nicht.
 ![Der fünfzehnte: Drei Köche bieten dem Schiedsrichter Beuschl, Schnitzel und Sachertorte an, dann läuft er einer Frau im Dirndl hinterher](docs/streich_wien.jpg)
 
 ![Der sechzehnte: Ein Koch reicht dem Schiedsrichter eine Schale Curry, sein Kopf wird rot, aus den Ohren kommt Dampf](docs/streich_kolkata.jpg)
+
+![Der siebzehnte: Ein Mann mit langen Dreadlocks tippt dem Schiedsrichter auf die Schulter, beide reden miteinander](docs/streich_negril.jpg)
 
 | Ort | Level | Das Schicksal des Schiedsrichters | Was er dazu sagt |
 |---|---|---|---|
@@ -845,17 +856,19 @@ hebt danach den Arm, als wäre nichts gewesen. Nur in Wien nicht.
 | Sossusvlei | 39 | Vier Erdmännchen stellen sich kerzengerade neben ihn. Sie schauen in die eine Richtung, er auch. Sie schauen in die andere, er auch. | „Da war nichts.“ – „Sie prüfen das noch.“ |
 | Wien | 42 | Drei Köche kommen nacheinander mit ihren Tabletts vorbei: „Derfs a Beuschl sein, der Herr?“ – „Schnitzi, der Herr, Original ohne Alles?“ – „Oder a Sacher-Tortn?“ Zweimal schüttelt er den Kopf, beim dritten Mal erst nach einigem Überlegen. Dann geht eine Frau im Dirndl vorbei. Er nickt heftig und läuft ihr nach. | „Machts euch des selber aus!“ |
 | Kolkata | 45 | Ein Koch reicht ihm eine Schale Curry. Er nimmt einen ordentlichen Schluck und verzieht keine Miene, einen Moment lang. Dann wird sein Kopf feuerrot, aus den Ohren schießt Dampf, und der Koch bringt sich mit der Schale in Sicherheit. | „Angenehm mild.“ – „Beinahe.“ |
+| Negril | 48 | Ein Mann mit langen Dreadlocks und einem Hemd in Grün, Gelb und Schwarz tippt ihm auf die Schulter: „No White Hair No Cry!“ Der Schiedsrichter legt die Hand aufs Herz und beteuert seine Unschuld. Der Mann lacht, klopft ihm auf den Rücken und geht. | „But I did not Kill The Claude KI!“ |
 
 - **Wie oft:** mit 12,5 % Wahrscheinlichkeit, also etwa jedes achte Mal, und nur wenn es
   einen Sieger gibt. Auch wer verliert, bekommt ihn zu sehen.
 - **Ablauf:** Das Bild wird kurz schwarz, die Kämpfer treten zur Seite, der
-  Schiedsrichter steht in der Mitte. Der Streich dauert 4 bis 8 Sekunden, in Wien 15, die Musik
+  Schiedsrichter steht in der Mitte. Der Streich dauert 4 bis 10 Sekunden, in Wien 15, die Musik
   tritt solange zurück. Dann bleibt der Arm auf der Seite des Siegers oben, und die
   gewohnte Ansage folgt. In Wien ist er dann fort, den Sieger nennt nur noch die Tafel;
   zum nächsten Kampf steht er wieder da.
 - **Sprechblasen:** In vier von zehn Fällen hält er vor dem Urteil inne und sagt etwas: zur
   Hälfte den Satz des Ortes, zur Hälfte „Geduld ist eine Tugend.“ und nach zwei Sekunden
-  Pause „Oder so.“ In Toronto und Wien gehört der Satz zur Geschichte, dort sagt er ihn jedes Mal.
+  Pause „Oder so.“ In Toronto, Wien und Negril gehört der
+  Satz zur Geschichte, dort sagt er ihn jedes Mal.
 - **Keine Auswirkungen:** Sieger, Punkte, Bonus und Uhr bleiben gleich. Feuer überspringt
   den Streich.
 - **Zum Ansehen:** Taste O (oder der Startparameter `--prank`) lässt ihn nach jedem Kampf
@@ -869,6 +882,9 @@ hebt danach den Arm, als wäre nichts gewesen. Nur in Wien nicht.
 - In Wien sind es vier solche Figuren, jede mit eigenem Schritt und eigenem Tempo. Ihre
   Sprechblasen gehen mit ihnen mit, und die Kämpfer rücken weiter zur Seite als sonst, damit
   man die Köche gut sieht.
+- In Negril steht der andere in denselben Bildern wie der Schiedsrichter und wird mit ihm
+  gespiegelt. Wann er spricht und wo sein Mund ist, steht in `clips.json` (`says`), sein Satz in
+  `pranks.json` (`guests`).
 
 Wahrscheinlichkeit, Lautstärke, Sätze und Plätze stehen in
 [`data/pranks.json`](data/pranks.json), gezeigt wird alles von [`prank.gd`](scripts/prank.gd),
@@ -883,7 +899,7 @@ godot --headless --path . --fixed-fps 60 -s tools/tests/pranks.gd
 ### Weltkarte
 
 Vor jedem neuen Ort kommt eine Zwischensequenz ([Video](docs/weltkarte.mp4)). Am Anfang
-steht sie vor Level 1, danach überall, wo der Ort wechselt, zusammen also 16-mal.
+steht sie vor Level 1, danach überall, wo der Ort wechselt, zusammen also 17-mal.
 
 ![Auf der Weltkarte: von Krakau nach Machu Picchu](docs/screenshot_weltkarte.jpg)
 
@@ -1000,7 +1016,7 @@ führt Feuer zu Level 1 und Esc zum Titelscreen.
   (Taste P). Wer mit R wiederholt, mit Bild ↑ Level überspringt oder mit `--level=7`
   später einsteigt, kommt derzeit noch auf die Liste.
 - **Größenordnung:** Ein gewonnener Zwei- oder Dreikampf bringt etwa 3500 Punkte, ein Level
-  im Endurance-Modus 10000 bis 14000, alle 45 Level zusammen also etwa 205000.
+  im Endurance-Modus 10000 bis 14000, alle 48 Level zusammen also etwa 215000.
   Gemessen an Computerkämpfen. Wer gut spielt, schafft deutlich mehr: Der beste bekannte Lauf
   ging noch durch 33 Level und brachte 193300 Punkte (2. Kyu, braun, Platz 3), gespielt an der Tastatur.
 
@@ -1026,7 +1042,7 @@ Alles Veränderliche steht in sechs Dateien:
 | [`data/levels.json`](data/levels.json) | Spielmodi mit ihren Regeln, darunter die Liste der Level |
 | [`data/opponents.json`](data/opponents.json) | Gegner: Farbname, Gi-Farbe, [Aussehen](#aussehen-der-gegner), Verhalten |
 | [`data/stages.json`](data/stages.json) | Schauplätze: Szene, Farben oder Bild, Musik, Ort auf der Weltkarte, [Boden](#effekte) mit der Farbe seines Staubs |
-| [`data/places.json`](data/places.json) | die 16 Orte der [Weltkarte](#weltkarte) mit ihrer Info |
+| [`data/places.json`](data/places.json) | die 17 Orte der [Weltkarte](#weltkarte) mit ihrer Info |
 | [`data/effects.json`](data/effects.json) | Bodenarten, Staub, Treffer und Bildwackeln, siehe [Effekte](#effekte) |
 | [`data/pranks.json`](data/pranks.json) | was dem Schiedsrichter an welchem Ort passiert, wie oft und was er dazu sagt, siehe [Streiche](#streiche) |
 
@@ -1103,6 +1119,9 @@ Reihenfolge und Anzahl der Level ergeben sich aus der Liste.
 | 43 | Kolkata: der Platz vor dem Kalighat-Tempel am Morgen | indisches Stück mit eigener Trommel und eigenem Bass |
 | 44 | derselbe Platz am Abend, die Öllampen brennen | läuft aus Level 43 weiter |
 | 45 | derselbe Platz in der Festnacht, mit Trommlern und Feuerwerk | läuft aus Level 44 weiter |
+| 46 | Negril, Jamaika: der lange Sandstrand am Vormittag | Reggae |
+| 47 | derselbe Strand, die Sonne sinkt ins Meer | läuft aus Level 46 weiter |
+| 48 | derselbe Strand bei Nacht, mit Lagerfeuer und Band | läuft aus Level 47 weiter |
 
 Ein Schauplatz ist ein Eintrag in `stages.json`. Es gibt zwei Arten:
 
@@ -1142,7 +1161,7 @@ Ein Eintrag sieht so aus:
 | `fountain` | Fontänen, die senkrecht aufsteigen und nach allen Seiten fallen: Farbe des Wassers (`color`) und je Strahl x, y der Düse, Höhe, Breite (`jets`) |
 | `front` | was vor dem Wasser steht: ein freigestelltes Bild (`picture`) und der Platz seiner linken oberen Ecke (`at`) |
 | `aurora` | Nordlicht: das Feld (`area`: x, y, Breite, Höhe), die Stärke (`strength`) und ein graues Bild davon (`sky`), weiß, wo der Himmel frei ist. `bryggen.py` schreibt es nach `assets/stages/`. Gezeichnet wird es von [`aurora.gdshader`](assets/aurora.gdshader) |
-| `surf` | Brandung: Wellen, die heranrollen, brechen und im Sand auslaufen. Das Feld (`area`: x, y, Breite, Höhe), die Farbe des Schaums mit Deckkraft (`foam`) und eine Karte (`map`): rot, wo man Wasser oder nassen Sand sieht, grün, wie weit es bis zum Ufer ist. `copacabana.py` und `toronto.py` schreiben sie nach `assets/stages/`. Gezeichnet wird sie von [`surf.gdshader`](assets/surf.gdshader) |
+| `surf` | Brandung: Wellen, die heranrollen, brechen und im Sand auslaufen. Das Feld (`area`: x, y, Breite, Höhe), die Farbe des Schaums mit Deckkraft (`foam`) und eine Karte (`map`): rot, wo man Wasser oder nassen Sand sieht, grün, wie weit es bis zum Ufer ist. `copacabana.py`, `toronto.py` und `negril.py` schreiben sie nach `assets/stages/`. Für eine ruhige Bucht wie in Negril: `start` (wie viele Meter vor dem Ufer eine Welle beginnt), `lace` (wie viel Schaum zurückbleibt) und `grain` (klein = lange, weiche Streifen). Gezeichnet wird sie von [`surf.gdshader`](assets/surf.gdshader) |
 | `steam` | aufsteigender Dampf: x, y, Höhe, Breite |
 | `eyes` | Augenpaare, die der Reihe nach kurz aufleuchten, blinzeln und wieder verlöschen: je Paar zweimal x, y |
 | `dim` | Färbung des Hintergrunds, nicht der Figuren |
@@ -1174,8 +1193,9 @@ godot --headless --path . --fixed-fps 60 -s tools/tests/stages.gd
 [`istanbul.py`](tools/stages/istanbul.py),
 [`toronto.py`](tools/stages/toronto.py),
 [`namibia.py`](tools/stages/namibia.py),
-[`wien.py`](tools/stages/wien.py) und
-[`kolkata.py`](tools/stages/kolkata.py) in Blender aufbauen;
+[`wien.py`](tools/stages/wien.py),
+[`kolkata.py`](tools/stages/kolkata.py) und
+[`negril.py`](tools/stages/negril.py) in Blender aufbauen;
 [`paint.py`](tools/stages/paint.py) malt Himmel und Pinselstrich dazu. Es sind
 keine maßstäblichen Nachbauten, sie sind für die Spielansicht zusammengerückt.
 Das Dojo ist frei erfunden: eine Holzhalle mit Papiertüren, Waffenständer,
@@ -1292,7 +1312,16 @@ einen eigenen Stil geprägt; die Bilder am Stand sind neu erfunden. Dazu kommen 
 eine Rikscha und eine Kuh mit Blumenkranz, die immer Vorfahrt hat. Am Abend brennen die
 Öllampen auf den Stufen, und drei Trommler mit gefiederten Dhaks spielen auf. In der Festnacht
 laufen Lichterketten um die Dächer, und dahinter steigt das Feuerwerk auf. Vom Inneren des
-Tempels und von seinen Heiligtümern zeigt das Spiel nichts.
+Tempels und von seinen Heiligtümern zeigt das Spiel nichts. In Negril kämpft man im Sand, mit
+Blick nach Westen über die ruhige Bucht. Links steht eine bunt gestrichene Bretterbude mit Wellblechdach,
+PEARL'S JERK HUT, davor raucht ein Grill aus einem halben Ölfass. Ein Steg mit Seilgeländer führt zu
+einem Palmdach auf dem Wasser, ein Pelikan döst auf dem Pfosten, und weit draußen, auf den Klippen am
+Westende, steht der weiße Leuchtturm. In der Bucht liegen ein Glasbodenboot, Fischerboote und ein
+Katamaran mit einer Sonne im Segel. Rechts spielt eine siebenköpfige Reggae-Band zwischen selbst
+gebauten Lautsprechertürmen, daneben hängen an einem Stand Strohhüte, geschnitzte Vögel und Perlen. Die
+Häuser dahinter sind alle niedriger als die Palmen. Am Abend sinkt die Sonne neben dem Katamaran ins
+Meer und die Fackeln brennen, nachts sitzen Leute mit einer Trommel am Feuer, und vor der Band wird
+getanzt. Bude, Boote und Leute sind erfunden.
 
 ```bash
 python tools/stages/krakau.py day      # oder night; --scale 0.45 --samples 12 für eine Vorschau
@@ -1304,7 +1333,7 @@ python tools/stages/paint.py krakau day
 
 Das Dojo hat vier Zeiten: `morning`, `noon`, `evening` und `night`. Memphis hat
 drei: `day`, `evening` und `night`, Sydney, Sakkara, Bryggen, die Copacabana,
-Istanbul, Toronto, Namibia, Wien und Kolkata ebenso. Auch der Bukhansan hat drei:
+Istanbul, Toronto, Namibia, Wien, Kolkata und Negril ebenso. Auch der Bukhansan hat drei:
 `morning`, `evening` und `night`. Die bengalische Schrift auf den Schildern braucht eine
 Schriftart, die nicht im Projekt liegt, zum Beispiel Noto Sans Bengali:
 `kolkata.py day --bengali NotoSansBengali-Bold.ttf`. Ohne sie steht dort nur die lateinische.
@@ -1422,6 +1451,11 @@ kräftige und 460 leise Schläge der hellen Trommel, 309 einer tiefen. Eine gezu
 spielt in jedem Takt die Grundtöne der Aufnahme mit. Gemessen liegen die Hauptschläge der hellen
 Trommel danach 4 dB weiter vorn. 112 Takte (163,9 s) laufen durch, danach beginnt das Stück ohne
 Lücke von vorn. Das Ergebnis liegt in `assets/music/kolkata.ogg`.
+
+[`negril_mix.py`](tools/music/negril_mix.py) lässt das Reggae-Stück für Negril (82,5 Schläge pro
+Minute), wie es ist: Es hebt nur die Höhen behutsam an und bringt es auf die Lautstärke der anderen
+Stücke. Alle 56 Takte (162,9 s) laufen durch. Der letzte ist ein Trommelbreak, der genau in den ersten
+zurückführt, deshalb braucht die Schleife keinen Schnitt. Das Ergebnis liegt in `assets/music/negril.ogg`.
 
 [`dojo_mix.py`](tools/music/dojo_mix.py) bereitet die beiden Dojo-Stücke, den
 Bluegrass für Memphis, das koreanische, das norwegische Stück und den Walzer für Wien vor.
@@ -1632,7 +1666,7 @@ weicht öfter aus. Name, Gi-Farbe und Verhalten (`pause`, `nerve` = Angriffslust
 `caution` = Vorsicht, `flip` = Neigung zu Salti) stehen in
 [`data/opponents.json`](data/opponents.json).
 Von Level 16 bis 30 steigt die Stärke noch einmal von vorn an und in Level 34 bis 39
-sowie 43 bis 45 weiter; im Endurance-Modus (31 bis 33 und 40 bis 42) hat sie ihre eigene Stufe. Ab Level
+sowie 43 bis 48 weiter; im Endurance-Modus (31 bis 33 und 40 bis 42) hat sie ihre eigene Stufe. Ab Level
 16 steht das Verhalten beim Level.
 
 **Gegen Sprungtritte** weiß er sich zu helfen, je nach `caution` mal öfter, mal seltener: Er
@@ -1999,8 +2033,8 @@ godot --path . --rendering-driver opengl3 -s tools/release/artwork.gd -- art/ste
   (Krakau), 9 – 10 (Machu Picchu), 11 – 12 (Madagaskar), 13 – 15 (Memphis),
   16 – 18 (Bukhansan), 19 – 21 (Sydney), 22 – 24 (Sakkara), 25 – 27 (Bergen),
   28 – 30 (Rio de Janeiro), 31 – 33 (Istanbul), 34 – 36 (Scarborough Bluffs, Toronto),
-  37 – 39 (Sossusvlei, Namibia), 40 – 42 (Gloriette, Wien) und 43 – 45 (Kalighat-Tempel,
-  Kolkata). Damit hat jeder der 45 Level seinen Ort und seine Musik. Im Training läuft keine.
+  37 – 39 (Sossusvlei, Namibia), 40 – 42 (Gloriette, Wien), 43 – 45 (Kalighat-Tempel,
+  Kolkata) und 46 – 48 (Negril, Jamaika). Damit hat jeder der 48 Level seinen Ort und seine Musik. Im Training läuft keine.
 - Die [Bonusrunde](#bonusrunden) ist mit simulierten Eingaben und Computerläufen geprüft,
   aber noch nicht von Menschen gespielt. Tempo und Spielraum lassen sich in
   [`data/levels.json`](data/levels.json) ändern.

@@ -22,6 +22,10 @@ tools/pranks/frames.py and end with his arm raised. Writes to assets/pranks:
                  speak   from here on he may speak, before calm: things go on meanwhile
                  front   from here on he looks at us again with his arms down, so he may
                          be mirrored
+                 says    [from, to, x, y, side] for each line of somebody who is in the same
+                         pictures as he is: seconds of the scene, his mouth seen from the
+                         referee's feet, side of the balloon; the lines are in
+                         data/pranks.json (guests)
                  run     he runs away: from = step in which he starts, pace = pixels a step
                  guests  those who walk through the whole picture, on a line of their own:
                          pictures a second, first and last picture (0 = the first of the
@@ -63,6 +67,11 @@ SAME = 0.55                   # mean difference (0..255) up to which two picture
 # cut = the parts that are used, one after the other, in seconds of the clip
 # wait = seconds he stands there alone before that, if somebody comes at once
 # calm, still = in seconds of the clip, see above
+# says = see above, in seconds of the scene, so wait and repeated parts count as well
+# speak = second of the clip from which he may speak while things go on
+# screen = "magenta" if somebody in it wears green; the colours are turned round for the cut
+# stripes = black stripes wherever green and yellow cloth meet, half as wide as this (in
+#         pixels of a clip 720 px high)
 # sink = he falls a little behind the line he stood on; from, to (seconds of the clip)
 #        and by how many pixels of the sprites the picture is moved down meanwhile
 # sign = text for the empty board
@@ -90,6 +99,9 @@ CLIPS = {
     "rio": {"wait": 0.4, "cut": [[0.0, 4.6], [4.85, 5.8]], "calm": 4.55, "arm": -1, "still": 4.55},
     "istanbul": {"cut": [[0.4, 0.95], [1.2, 4.3], [5.3, 6.5]], "calm": 4.2, "arm": -1},
     "kolkata": {"wait": 0.35, "cut": [[0.0, 4.04], [4.14, 5.95]], "calm": 5.25, "arm": 1, "fps": 15, "most": 20.0},
+    # two lines are spoken, and both parts come twice: nobody reads as fast as he talks
+    "negril": {"wait": 0.35, "cut": [[0.0, 37 / 12], [29 / 12, 55 / 12], [47 / 12, 7.9]], "calm": 7.0, "arm": 1, "most": 20.0, "screen": "magenta", "stripes": 4.6,
+               "says": [[2.0, 4.2, -262, -452, -1]], "speak": 41 / 12},
     "namibia": {"wait": 0.35, "cut": [[0.0, 5.95]], "calm": 4.95, "arm": -1, "fps": 15, "most": 20.0},
     "toronto": {"fps": 15, "arm": 1, "walk": {
         "cycle": 28, "clean": [[21, 35], [64, 81]], "first": -52, "last": 150, "behind": 48, "apart": 64, "look": 100, "speak": 96,
@@ -243,6 +255,25 @@ def letter(shots, lines):
         out.append(shot)
     print("  board found in %d of %d pictures, %d x %d" % (len([f for f in found if f]), len(shots), W, H))
     return out
+
+
+def striped(shot, wide):
+    """A black stripe along every seam between green and yellow cloth, shaded like it."""
+    r, g, b = (shot[..., n].astype(np.float32) for n in range(3))
+    bright = shot.max(axis=2).astype(np.float32)
+    green = (g > 1.12 * r) & (g > 1.25 * b) & (bright > 40)
+    yellow = (r >= 1.02 * g) & (r < 1.55 * g) & (g > 2.4 * b) & (bright > 90)
+    label, n = ndi.label(ndi.binary_opening(green | yellow, iterations=1))
+    size = ndi.sum(label > 0, label, np.arange(1, n + 1))
+    cloth = ndi.binary_closing(np.isin(label, 1 + np.where(size > 400)[0]), iterations=2)
+    # which of the two it is on the whole there: smooth seams in spite of folds and light
+    more = ndi.gaussian_filter((cloth & yellow).astype(np.float32) - (cloth & green), 3.2)
+    sides = [ndi.binary_opening(cloth & (more * sign > 0.02), iterations=3) for sign in (1, -1)]
+    near = [ndi.gaussian_filter(ndi.distance_transform_edt(~side), 1.2) for side in sides]
+    w = np.clip(wide + 0.5 - np.maximum(*near), 0, 1) * ndi.gaussian_filter(ndi.binary_dilation(cloth).astype(np.float32), 0.7)
+    shade = ndi.gaussian_filter(bright, 2.0) / 200.0
+    black = np.stack([c * (0.55 + 0.75 * shade) for c in (30, 28, 31)], -1)
+    return (shot * (1 - w[..., None]) + black * w[..., None]).round().astype(np.uint8)
 
 
 def part(rgb):
@@ -608,6 +639,11 @@ def make(name, clips, sheets):
     clip = os.path.join(clips, name + ".mp4")
     way = spec.get("walk")
     shots, when = frames(clip, 24 if way else fps, spec.get("cut", [[0.0, 7.0]]))
+    if "stripes" in spec:
+        shots = [striped(s, spec["stripes"]) for s in shots]
+    turned_ = spec.get("screen") == "magenta"                # the opposite of magenta is green
+    if turned_:
+        shots = [255 - s for s in shots]
     if "sign" in spec:
         shots = letter(shots, spec["sign"])
     before = round(spec.get("wait", 0) * fps)
@@ -626,11 +662,13 @@ def make(name, clips, sheets):
     sink = spec.get("sink", [0, 1, 0])
     done = {}
     for shot, t in zip(shots, when):
-        if way and t in done:
-            play.append(done[t])
+        if round(t * 24) in done:                            # a part that is shown again
+            play.append(done[round(t * 24)])
             continue
         some, x0, y0, back = part(shot)
         rgba = key(some, back)
+        if turned_:
+            rgba[..., :3] = 255 - rgba[..., :3]
         rgba[..., 3] *= fade[x0:x0 + rgba.shape[1]]
         down = sink[2] * np.clip((t - sink[0]) / (sink[1] - sink[0]), 0, 1)
         small = shrink(rgba, k).round().astype(np.uint8)
@@ -643,7 +681,7 @@ def make(name, clips, sheets):
             at = len(kept)
             kept.append(cell)
         play.append(at)
-        done[t] = at
+        done[round(t * 24)] = at
     man, kept = len(kept), kept + guest
     page, at = pack([c for c, _ in kept])
     os.makedirs(OUT, exist_ok=True)
@@ -653,6 +691,9 @@ def make(name, clips, sheets):
              "frames": [[x, y, c.shape[1], c.shape[0], l, t] for (x, y), (c, (l, t)) in zip(at, kept)]}
     if "still" in spec:
         entry["still"] = play[near(spec["still"])]
+    if "says" in spec:
+        entry["says"] = spec["says"]
+        entry["speak"] = near(spec["speak"])
     if way:
         entry["speak"] = (way["speak"] - way["first"]) // 2
         entry["front"] = len(numbers) - 1 - numbers[::-1].index(way["front"])

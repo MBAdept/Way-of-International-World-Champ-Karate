@@ -33,6 +33,8 @@
     "wien": {"name": "Wien", "land": "Österreich", "country": "at", "at": [16.31, 48.18], "flag": 0.5, "side": "right",
       "info": "Die Gloriette von 1775 krönt den Schlosspark Schönbrunn. Nebenan liegt der älteste noch bestehende Zoo der Welt."},
     "kolkata": {"name": "Kolkata", "land": "Indien", "country": "in", "at": [88.34, 22.52], "flag": 0.5, "side": "left",
-      "info": "Der Kalighat-Tempel von 1809 trägt bengalische Hüttendächer. Maler an seinen Toren schufen einen eigenen Stil."}
+      "info": "Der Kalighat-Tempel von 1809 trägt bengalische Hüttendächer. Maler an seinen Toren schufen einen eigenen Stil."},
+    "negril": {"name": "Negril", "land": "Jamaika", "country": "jm", "at": [-78.35, 18.30], "flag": 0.5, "side": "right",
+      "info": "Der „Seven Mile Beach“ ist in Wahrheit nur gut sechs Kilometer lang. Am Westende steht seit 1894 ein Leuchtturm."}
   }
 }

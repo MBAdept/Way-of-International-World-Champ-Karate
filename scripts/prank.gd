@@ -5,7 +5,8 @@ extends Node2D
 ## stands, and which ends with his arm raised. It has no influence on anything.
 ## Sometimes somebody only walks by, or several one after the other: figures of their own
 ## (guests) who come in at one edge of the screen and leave at the other. They may say
-## something on their way. Once he goes after one of them, and then he is gone.
+## something on their way. Once he goes after one of them, and then he is gone. And once
+## it is somebody in the same pictures as he who talks to him.
 ##
 ## The pictures and sounds are in assets/pranks (written by tools/pranks/cut.py),
 ## what belongs to which place in data/pranks.json. The game mode decides when
@@ -144,7 +145,7 @@ func _show(where: String, looks: int) -> void:
 	_look()
 	for b in _balloons:
 		b.say("")
-	while _balloons.size() < _guests().size():
+	while _balloons.size() < maxi(_guests().size(), _says().size()):
 		_balloons.append(Balloon.new())
 		_balloons[-1].line = 460.0                 # their lines are broken in the data
 		add_child(_balloons[-1])
@@ -225,6 +226,7 @@ func advance(dt: float) -> void:
 			return
 	_t += dt
 	_guests_talk()
+	_film_talk()
 	var now := int(_t * fps)
 	if not _lines.is_empty() and _talk < _talk_time():
 		now = mini(now, calm)
@@ -374,6 +376,24 @@ func _guests_talk() -> void:
 		if text != "" or _balloons[n].text != "":
 			var mouth: Array = g["mouth"]
 			_balloons[n].say(text, Vector2(mouth[0], mouth[1]), int(g.get("side", -1)))
+
+
+## Somebody who stands beside him in the same pictures and is mirrored with him.
+func _says() -> Array:
+	return _clip.get("says", [])
+
+
+func _film_talk() -> void:
+	var words: Array = _entry().get("guests", [])
+	for n in mini(words.size(), _says().size()):
+		var s: Array = _says()[n]
+		var text: String = words[n] if _t >= float(s[0]) and _t < float(s[1]) else ""
+		if text == _balloons[n].text:
+			continue
+		if text != "":
+			said.emit(text)
+		_balloons[n].position = Vector2.ZERO
+		_balloons[n].say(text, Vector2(float(s[2]) * facing, float(s[3])), int(s[4]) * facing)
 
 
 func _star(at: Vector2, size: float, alpha: float) -> void:

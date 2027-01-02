@@ -1,5 +1,5 @@
 {
-  "_comment": "Streiche, die dem Schiedsrichter passieren, bevor er den Sieger des letzten Kampfes an einem Ort nennt (scripts/prank.gd; Bilder und Klänge in assets/pranks, geschnitten mit tools/pranks/cut.py). Sie haben auf nichts Einfluss. chance = Wahrscheinlichkeit, volume = Lautstärke der Geräusche in dB (die Musik tritt solange zurück), marks = wohin die Kämpfer solange treten (zwei, drei Kämpfer). talk: chance = so oft sagt er etwas dazu, own = davon so oft die Zeilen des Ortes statt der allgemeinen lines, show = Sekunden je Sprechblase (bei langem Text etwas mehr), pause = Sekunden dazwischen. mouth = sein Mund von den Füßen aus, side = Seite der Sprechblase (-1 links). places: clip = Name in clips.json, mouth und side wie oben, flip = darf gespiegelt werden, damit der Arm auf der Seite des Siegers oben ist, keeps = er trägt es noch, wenn der nächste Kampf beginnt, always = er sagt die Zeilen des Ortes jedes Mal.",
+  "_comment": "Streiche, die dem Schiedsrichter passieren, bevor er den Sieger des letzten Kampfes an einem Ort nennt (scripts/prank.gd; Bilder und Klänge in assets/pranks, geschnitten mit tools/pranks/cut.py). Sie haben auf nichts Einfluss. chance = Wahrscheinlichkeit, volume = Lautstärke der Geräusche in dB (die Musik tritt solange zurück), marks = wohin die Kämpfer solange treten (zwei, drei Kämpfer). talk: chance = so oft sagt er etwas dazu, own = davon so oft die Zeilen des Ortes statt der allgemeinen lines, show = Sekunden je Sprechblase (bei langem Text etwas mehr), pause = Sekunden dazwischen. mouth = sein Mund von den Füßen aus, side = Seite der Sprechblase (-1 links). places: clip = Name in clips.json, mouth und side wie oben, flip = darf gespiegelt werden, damit der Arm auf der Seite des Siegers oben ist, keeps = er trägt es noch, wenn der nächste Kampf beginnt, always = er sagt die Zeilen des Ortes jedes Mal. guests = was die anderen sagen (wann und wo steht in clips.json), \\n bricht die Zeile um.",
   "chance": 0.125,
   "volume": 0,
   "marks": {"2": [420, 1500], "3": [420, 1480, 1670]},
@@ -24,6 +24,7 @@
     "wien": {"clip": "wien", "flip": false, "always": true, "mouth": [1150, -300], "marks": {"3": [130, 1690, 1830]},
       "guests": ["Derfs a Beuschl sein,\nder Herr?", "Schnitzi, der Herr,\nOriginal ohne Alles?", "Oder a Sacher-Tortn?"],
       "lines": ["Machts euch des\nselber aus!"]},
-    "kolkata": {"clip": "kolkata", "lines": ["Angenehm mild.", "Beinahe."]}
+    "kolkata": {"clip": "kolkata", "lines": ["Angenehm mild.", "Beinahe."]},
+    "negril": {"clip": "negril", "side": 1, "always": true, "guests": ["No White Hair\nNo Cry!"], "lines": ["But I did not Kill\nThe Claude KI!"]}
   }
 }

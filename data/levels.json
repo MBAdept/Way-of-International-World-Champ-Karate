@@ -187,6 +187,10 @@
 
     {"mode": "melee", "opponents": ["ocker", "blau"],           "stage": "kolkata_tag",    "brain": {"pause": [0.13, 0.30], "nerve": 0.88, "caution": 0.60, "flip": 0.38}},
     {"mode": "melee", "opponents": ["gruen", "rosa"],           "stage": "kolkata_abend",  "brain": {"pause": [0.12, 0.29], "nerve": 0.89, "caution": 0.61, "flip": 0.38}},
-    {"mode": "melee", "opponents": ["nachtblau", "braun"],      "stage": "kolkata_nacht",  "brain": {"pause": [0.12, 0.28], "nerve": 0.90, "caution": 0.62, "flip": 0.39}}
+    {"mode": "melee", "opponents": ["nachtblau", "braun"],      "stage": "kolkata_nacht",  "brain": {"pause": [0.12, 0.28], "nerve": 0.90, "caution": 0.62, "flip": 0.39}},
+
+    {"mode": "melee", "opponents": ["weinrot", "tuerkis"],      "stage": "negril_tag",     "brain": {"pause": [0.12, 0.27], "nerve": 0.91, "caution": 0.63, "flip": 0.39}},
+    {"mode": "melee", "opponents": ["gold", "petrol"],          "stage": "negril_abend",   "brain": {"pause": [0.11, 0.26], "nerve": 0.92, "caution": 0.64, "flip": 0.40}},
+    {"mode": "melee", "opponents": ["schwarz", "oliv"],         "stage": "negril_nacht",   "brain": {"pause": [0.11, 0.25], "nerve": 0.93, "caution": 0.65, "flip": 0.40}}
   ]
 }

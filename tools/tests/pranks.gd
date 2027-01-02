@@ -4,12 +4,13 @@ extends SceneTree
 ## raises the arm on the winner's side; winner and points are the same as without;
 ## fire skips to the verdict; what he says; the feathers stay on until the bow; the man
 ## in Toronto walks from one edge of the screen to the other; the three cooks and the
-## woman in Vienna come one after the other, and the referee leaves with her.
+## woman in Vienna come one after the other, and the referee leaves with her; in Negril
+## first the man beside the referee speaks, then the referee.
 ##
 ## Run:  godot --headless --path . --fixed-fps 60 -s tools/tests/pranks.gd
 
 const LASTS := {"dojo": 4, "sevilla": 6, "krakau": 8, "machu_picchu": 10, "madagaskar": 12, "memphis": 15,
-	"bukhansan": 18, "sydney": 21, "sakkara": 24, "bergen": 27, "rio": 30, "istanbul": 33, "toronto": 36, "namibia": 39, "wien": 42, "kolkata": 45}
+	"bukhansan": 18, "sydney": 21, "sakkara": 24, "bergen": 27, "rio": 30, "istanbul": 33, "toronto": 36, "namibia": 39, "wien": 42, "kolkata": 45, "negril": 48}
 ## last levels of the places where nothing happens to him (none at present)
 const WITHOUT := {}
 
@@ -96,7 +97,7 @@ func files() -> void:
 			ok = ok and i >= 0 and i < clip["frames"].size()
 		check(ok, "picture that does not exist: " + place)
 		var long := play_list.size() / float(clip["fps"])
-		check(long >= 3.0 and long <= (14.0 if clip.has("run") else 8.0), "%s takes %.1f s" % [place, long])
+		check(long >= 3.0 and long <= (14.0 if clip.has("run") else 10.0 if clip.has("says") else 8.0), "%s takes %.1f s" % [place, long])
 		check(int(clip["calm"]) > play_list.size() / 2 and int(clip["calm"]) < play_list.size(), "calm: " + place)
 		check(e.has("keeps") == clip.has("still"), "keeps something, but what: " + place)
 		check(not e.get("lines", []).is_empty(), "nothing to say: " + place)
@@ -327,6 +328,34 @@ func parade() -> void:
 		print("vienna: pass at %s, he is gone at %.1f s" % [passed, away])
 
 
+## The man with the long hair says his line, then the referee answers, each with a balloon
+## of his own on his own side, also where both are mirrored.
+func dialogue() -> void:
+	Prank.when = Prank.ALWAYS
+	talk(0.0, 0.0)
+	for who in [0, 2]:
+		said.clear()
+		await play(48, who)
+		var p := prank()
+		await until(func() -> bool: return p.place == "negril" and p._t > 0.0, "begin")
+		var his := Vector2(INF, -INF)
+		var referee := Vector2(INF, -INF)
+		var faces := -1 if who == 0 else 1
+		while phase() == "PRANK":
+			var b: Balloon = p._balloons[0]
+			if b.text != "":
+				his = Vector2(minf(his.x, p._t), maxf(his.y, p._t))
+				check(b.position == Vector2.ZERO and b._side == -faces and b._mouth.x * faces < -200.0, "his balloon: %s %d" % [b._mouth, b._side])
+			if p.saying != "":
+				referee = Vector2(minf(referee.x, p._t), maxf(referee.y, p._t))
+				check(p._balloon._side == faces, "the balloon of the referee is on the wrong side")
+			await process_frame
+		check(p.facing == faces, "arm for %d: %d" % [who, p.facing])
+		check(said == ["No White Hair\nNo Cry!", "But I did not Kill\nThe Claude KI!"], "said: %s" % [said])
+		check(his.y - his.x > 1.8 and referee.x > his.y and referee.y - referee.x > 1.5, "the man %s, the referee %s" % [his, referee])
+		print("negril: he speaks from %.1f to %.1f s, the referee from %.1f to %.1f s" % [his.x, his.y, referee.x, referee.y])
+
+
 ## The level begins again, or something else is played, in the middle of it.
 func breaks() -> void:
 	Prank.when = Prank.ALWAYS
@@ -370,6 +399,7 @@ func _initialize() -> void:
 		await feathers()
 		await walker()
 		await parade()
+		await dialogue()
 		await breaks()
 		if main.play != "levels": main.set_play("levels", 1)
 		await other_looks()

@@ -1,6 +1,6 @@
 # Streiche: was dem Schiedsrichter passiert
 
-Sechzehn kurze Szenen, in denen der Schiedsrichter aus dem Spiel gestört wird, bevor er
+Siebzehn kurze Szenen, in denen der Schiedsrichter aus dem Spiel gestört wird, bevor er
 den Sieger nennt. Im Spiel stecken daraus nur die freigestellten Bilder und die
 Geräusche ([`assets/pranks`](../../assets/pranks)), siehe „Streiche“ in der
 [README](../../README.md#streiche).
@@ -41,6 +41,11 @@ Schleife und setzt den Teil mit der Frage genau dorthin, wo er hingehört. Die Z
 unter `SCENES`, auch die Geräusche der acht Filme mischt das Werkzeug daraus, jedes an der Stelle
 des Bildschirms, an der die Figur gerade ist.
 
+In Negril trägt der Mann Grün, deshalb steht dort alles auf Magenta statt auf Grün. `cut.py` kehrt
+die Farben für das Freistellen um und danach zurück. Sein Hemd war im Film nur grün und gelb
+gestreift; das Werkzeug zieht an jeder Grenze dazwischen einen schwarzen Streifen. Zwei Stellen
+zeigt der Schnitt doppelt, damit man beide Sprechblasen in Ruhe lesen kann.
+
 ## Aufträge bei Higgsfield
 
 | Film | Inhalt | Länge | Credits | Job |
@@ -69,6 +74,7 @@ des Bildschirms, an der die Figur gerade ist.
 | `wien_blick.mp4` | Er schaut ihr nach, dreht sich um und läuft hinterher | 7 s | 31,5 | `cf097847-c8c3-44ec-9042-90627e9adf3e` |
 | `wien_nicken.mp4` | Er nickt, dass die Mähne fliegt | 4 s | 18 | `e1a920a4-8e75-42a6-8f73-e64b77e04857` |
 | `kolkata.mp4` | Ein Koch reicht ihm eine Schale Curry, die ihm viel zu scharf ist | 6 s | 27 | `d431c0a4-8f3a-424b-8cd7-715b6887c647` |
+| `negril.mp4` | Ein Mann mit langen Dreadlocks tippt ihm auf die Schulter, beide wechseln ein paar Worte | 8 s | 36 | `f6df1598-c7ca-44a5-aec0-9bd0e42e4969` |
 
 Zehn Endbilder zu je 1,5 Credits:
 
@@ -94,4 +100,4 @@ Die vier Figuren für Wien, ebenfalls je 1,5 Credits:
 | Koch mit Sachertorte | `d98e45d0-1f93-4350-9a84-14ad1282a421` |
 | Frau im Dirndl | `de4ea137-a461-423c-bf4d-c0c47f97b3ef` |
 
-Zusammen 682,5 Credits: 661,5 für die Filme, 21 für die Bilder.
+Zusammen 718,5 Credits: 697,5 für die Filme, 21 für die Bilder.

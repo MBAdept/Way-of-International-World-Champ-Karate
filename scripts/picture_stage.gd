@@ -31,7 +31,8 @@ extends Node2D
 ##              northern lights; sky = grey picture of the area, white where the sky is free
 ##   surf     = {"map": path, "area": [x, y, width, height], "foam": [r, g, b, a]}
 ##              waves that roll in and run out on the sand; map = where the water is free
-##              and how far from the shore (see assets/surf.gdshader)
+##              and how far from the shore (see assets/surf.gdshader); "start", "lace" and
+##              "grain" are optional and make it a calm bay
 ##   rain     = {"count": 200, "slant": -0.12, "floor": [y, height], "splashes": 50}
 ##              falling behind and, a little, in front of the fighters; rings on the wet ground
 ##   snow     = {"count": 460, "wind": 18, "floor": [y, height]}
@@ -108,7 +109,10 @@ func apply(look: Dictionary) -> void:
 		_hang(preload("res://assets/aurora.gdshader"), a["area"], {"sky": load(a["sky"]), "strength": float(a.get("strength", 1.0))})
 	if look.has("surf"):
 		var w: Dictionary = look["surf"]
-		_hang(preload("res://assets/surf.gdshader"), w["area"], {"map": load(w["map"]), "foam": Color(w["foam"][0], w["foam"][1], w["foam"][2], w["foam"][3])})
+		var values := {"map": load(w["map"]), "foam": Color(w["foam"][0], w["foam"][1], w["foam"][2], w["foam"][3])}
+		for k: String in ["start", "lace", "grain"]:
+			if w.has(k): values[k] = w[k]
+		_hang(preload("res://assets/surf.gdshader"), w["area"], values)
 	_birds.clear()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7

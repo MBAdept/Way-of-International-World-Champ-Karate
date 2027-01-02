@@ -254,13 +254,26 @@ func _initialize() -> void:
 	await wait(60)                              # lamps
 	await tap(KEY_PAGEUP)
 	check(st.current == "kolkata_nacht" and mu.stream == s and mu.playing, "music changed between 44 and 45")
-	check(main.campaign.index == main.campaign.levels.size() - 1, "level 45 is not the last one")
-	await wait(130)                             # chains of lights, fireworks
+	await wait(100)                             # chains of lights, fireworks
+	await tap(KEY_PAGEUP)
+	check(st.current == "negril_tag" and mu.playing and mu.stream != s and mu.volume_db == Music.VOLUME, "level 46: own music")
+	print("length %.3f s, title '%s'" % [mu.stream.get_length(), st.title()])
+	check((mu.stream as AudioStreamOggVorbis).loop and (mu.stream as AudioStreamOggVorbis).loop_offset == 0.0, "no loop in level 46")
+	check(main.campaign.mode is Melee, "level 46 is not a fight of three")
+	s = mu.stream
+	await wait(60)                              # surf, gulls, smoke of the grill
+	await tap(KEY_PAGEUP)
+	check(st.current == "negril_abend" and mu.stream == s and mu.playing, "music changed between 46 and 47")
+	await wait(60)                              # torches
+	await tap(KEY_PAGEUP)
+	check(st.current == "negril_nacht" and mu.stream == s and mu.playing, "music changed between 47 and 48")
+	check(main.campaign.index == main.campaign.levels.size() - 1, "level 48 is not the last one")
+	await wait(100)                             # fire, sparks, stars
 	# into a place without music: fade out, and on again after a return during the fade
 	st.show_stage("dojo_nacht")
 	await wait(20)
 	check(mu.playing, "the music should fade, not cut")
-	st.show_stage("kolkata_nacht")
+	st.show_stage("negril_nacht")
 	await wait(100)
 	check(mu.playing and is_equal_approx(mu.volume_db, Music.VOLUME), "music after a return during the fade: %s %.1f" % [mu.playing, mu.volume_db])
 	st.show_stage("dojo_nacht")
