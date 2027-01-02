@@ -9,7 +9,7 @@ extends SceneTree
 ## Run:  godot --headless --path . --fixed-fps 60 -s tools/tests/pranks.gd
 
 const LASTS := {"dojo": 4, "sevilla": 6, "krakau": 8, "machu_picchu": 10, "madagaskar": 12, "memphis": 15,
-	"bukhansan": 18, "sydney": 21, "sakkara": 24, "bergen": 27, "rio": 30, "istanbul": 33, "toronto": 36, "namibia": 39, "wien": 42}
+	"bukhansan": 18, "sydney": 21, "sakkara": 24, "bergen": 27, "rio": 30, "istanbul": 33, "toronto": 36, "namibia": 39, "wien": 42, "kolkata": 45}
 ## last levels of the places where nothing happens to him (none at present)
 const WITHOUT := {}
 

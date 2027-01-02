@@ -1,6 +1,6 @@
 # Streiche: was dem Schiedsrichter passiert
 
-Fünfzehn kurze Szenen, in denen der Schiedsrichter aus dem Spiel gestört wird, bevor er
+Sechzehn kurze Szenen, in denen der Schiedsrichter aus dem Spiel gestört wird, bevor er
 den Sieger nennt. Im Spiel stecken daraus nur die freigestellten Bilder und die
 Geräusche ([`assets/pranks`](../../assets/pranks)), siehe „Streiche“ in der
 [README](../../README.md#streiche).
@@ -68,6 +68,7 @@ des Bildschirms, an der die Figur gerade ist.
 | `wien_denken.mp4` | Er streicht sich überlegend den Bart und schüttelt dann den Kopf | 6 s | 27 | `f9a1f300-762f-4daf-95f4-b8aceccc5ad2` |
 | `wien_blick.mp4` | Er schaut ihr nach, dreht sich um und läuft hinterher | 7 s | 31,5 | `cf097847-c8c3-44ec-9042-90627e9adf3e` |
 | `wien_nicken.mp4` | Er nickt, dass die Mähne fliegt | 4 s | 18 | `e1a920a4-8e75-42a6-8f73-e64b77e04857` |
+| `kolkata.mp4` | Ein Koch reicht ihm eine Schale Curry, die ihm viel zu scharf ist | 6 s | 27 | `d431c0a4-8f3a-424b-8cd7-715b6887c647` |
 
 Zehn Endbilder zu je 1,5 Credits:
 
@@ -93,4 +94,4 @@ Die vier Figuren für Wien, ebenfalls je 1,5 Credits:
 | Koch mit Sachertorte | `d98e45d0-1f93-4350-9a84-14ad1282a421` |
 | Frau im Dirndl | `de4ea137-a461-423c-bf4d-c0c47f97b3ef` |
 
-Zusammen 655,5 Credits: 634,5 für die Filme, 21 für die Bilder.
+Zusammen 682,5 Credits: 661,5 für die Filme, 21 für die Bilder.

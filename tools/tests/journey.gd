@@ -6,7 +6,7 @@ extends SceneTree
 ## Run:  godot --headless --path . --fixed-fps 60 -s tools/tests/journey.gd
 
 const FILE := "user://test_journey.json"
-const ORDER := ["dojo", "sevilla", "krakau", "machu_picchu", "madagaskar", "memphis", "bukhansan", "sydney", "sakkara", "bergen", "rio", "istanbul", "toronto", "namibia", "wien"]
+const ORDER := ["dojo", "sevilla", "krakau", "machu_picchu", "madagaskar", "memphis", "bukhansan", "sydney", "sakkara", "bergen", "rio", "istanbul", "toronto", "namibia", "wien", "kolkata"]
 
 var main: Node
 var camp: Campaign
@@ -185,7 +185,7 @@ func _every_trip() -> void:
 		var card := Rect2(map._card.position, Journey.CARD)
 		_check(map.arrived() and not card.grow(40.0).has_point(spot) and Rect2(Vector2.ZERO, map.size).grow(-60.0).has_point(spot), "in full view", spot)
 		_check(map.on_screen(Vector2.ZERO).y <= 0.5 and map.on_screen(Vector2(0, map._map_high)).y >= map.size.y - 0.5, "the map fills the window")
-	_check(map._head == "Letzte Station" and map._level == "Level 40 bis 42 · Endurance", "the last one", [map._head, map._level])
+	_check(map._head == "Letzte Station" and map._level == "Level 43 bis 45 · Dreikampf", "the last one", [map._head, map._level])
 
 
 func _by_itself() -> void:

@@ -31,6 +31,8 @@
     "namibia": {"name": "Sossusvlei", "land": "Namibia", "country": "na", "at": [15.29, -24.73], "flag": 0.5, "side": "left",
       "info": "Die Dünen der Namib zählen zu den höchsten der Welt. Die toten Kameldornbäume sind rund 900 Jahre alt."},
     "wien": {"name": "Wien", "land": "Österreich", "country": "at", "at": [16.31, 48.18], "flag": 0.5, "side": "right",
-      "info": "Die Gloriette von 1775 krönt den Schlosspark Schönbrunn. Nebenan liegt der älteste noch bestehende Zoo der Welt."}
+      "info": "Die Gloriette von 1775 krönt den Schlosspark Schönbrunn. Nebenan liegt der älteste noch bestehende Zoo der Welt."},
+    "kolkata": {"name": "Kolkata", "land": "Indien", "country": "in", "at": [88.34, 22.52], "flag": 0.5, "side": "left",
+      "info": "Der Kalighat-Tempel von 1809 trägt bengalische Hüttendächer. Maler an seinen Toren schufen einen eigenen Stil."}
   }
 }

@@ -23,6 +23,7 @@
     "namibia": {"clip": "namibia", "lines": ["Da war nichts.", "Sie prüfen das noch."]},
     "wien": {"clip": "wien", "flip": false, "always": true, "mouth": [1150, -300], "marks": {"3": [130, 1690, 1830]},
       "guests": ["Derfs a Beuschl sein,\nder Herr?", "Schnitzi, der Herr,\nOriginal ohne Alles?", "Oder a Sacher-Tortn?"],
-      "lines": ["Machts euch des\nselber aus!"]}
+      "lines": ["Machts euch des\nselber aus!"]},
+    "kolkata": {"clip": "kolkata", "lines": ["Angenehm mild.", "Beinahe."]}
   }
 }

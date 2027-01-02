@@ -12,12 +12,13 @@
     /opt/bl/bin/python tools/stages/paint.py toronto day|evening|night [small]
     /opt/bl/bin/python tools/stages/paint.py namibia day|evening|night [small]
     /opt/bl/bin/python tools/stages/paint.py wien day|evening|night [small]
+    /opt/bl/bin/python tools/stages/paint.py kolkata day|evening|night [small]
     /opt/bl/bin/python tools/stages/paint.py wien day|evening|night front x0,x1,y0,y1
                     (what stands in front of the fountain: cut out of the finished picture along
                     the outline that wien.py TIME --front 20 --part x0,x1,y0,y1 --scale 1 draws)
 
 Reads build/stages/<place>_<time>.png, writes assets/stages/<place>_<tag|abend>.jpg,
-for the dojo _morgen, _mittag, _abend, _nacht, for Madagaskar _tag, _nacht, for Memphis, Sydney, Sakkara, Bryggen, Copacabana, Istanbul, Toronto, Namibia and Vienna _tag, _abend, _nacht,
+for the dojo _morgen, _mittag, _abend, _nacht, for Madagaskar _tag, _nacht, for Memphis, Sydney, Sakkara, Bryggen, Copacabana, Istanbul, Toronto, Namibia, Vienna and Kolkata _tag, _abend, _nacht,
 for Bukhansan _morgen, _abend, _nacht (with
 "small" only a preview next to the input).
 """
@@ -144,6 +145,13 @@ SKY = {
         "night": [(0, (7, 11, 40)), (0.40, (14, 25, 76)), (0.70, (30, 44, 108)), (0.90, (66, 64, 124)), (1.0, (112, 88, 126))],
         "glow": [(0, (106, 64, 132)), (0.4, (230, 110, 130)), (0.65, (255, 158, 112)), (1, (255, 216, 154))],
         "night_glow": [(0, (20, 30, 70)), (0.6, (50, 58, 112)), (1, (112, 90, 126))]},
+    "kolkata": {
+        "seed": (277, 39), "cover": 0.49, "stars": ("night",), "moon": (560, 250, 34), "sun": ("evening", 1846, 470, 42), "names": {"day": "_tag", "evening": "_abend", "night": "_nacht"}, "covers": {"night": 0.60},
+        "day": [(0, (56, 122, 190)), (0.38, (104, 166, 214)), (0.70, (178, 206, 220)), (0.88, (244, 222, 184)), (1.0, (252, 220, 170))],
+        "evening": [(0, (70, 44, 112)), (0.26, (136, 62, 128)), (0.48, (224, 88, 104)), (0.68, (254, 138, 78)), (0.86, (255, 188, 96)), (1.0, (255, 220, 144))],
+        "night": [(0, (10, 8, 38)), (0.40, (24, 18, 72)), (0.70, (50, 34, 104)), (0.90, (94, 52, 116)), (1.0, (140, 76, 112))],
+        "glow": [(0, (128, 58, 112)), (0.4, (240, 100, 102)), (0.65, (255, 148, 84)), (1, (255, 212, 136))],
+        "night_glow": [(0, (30, 24, 70)), (0.6, (70, 46, 108)), (1, (136, 78, 112))]},
 }
 
 
