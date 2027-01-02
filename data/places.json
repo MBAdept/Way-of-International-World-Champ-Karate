@@ -35,6 +35,8 @@
     "kolkata": {"name": "Kolkata", "land": "Indien", "country": "in", "at": [88.34, 22.52], "flag": 0.5, "side": "left",
       "info": "Der Kalighat-Tempel von 1809 trägt bengalische Hüttendächer. Maler an seinen Toren schufen einen eigenen Stil."},
     "negril": {"name": "Negril", "land": "Jamaika", "country": "jm", "at": [-78.35, 18.30], "flag": 0.5, "side": "right",
-      "info": "Der „Seven Mile Beach“ ist in Wahrheit nur gut sechs Kilometer lang. Am Westende steht seit 1894 ein Leuchtturm."}
+      "info": "Der „Seven Mile Beach“ ist in Wahrheit nur gut sechs Kilometer lang. Am Westende steht seit 1894 ein Leuchtturm."},
+    "sumapaz": {"name": "Páramo de Sumapaz", "land": "Kolumbien", "country": "co", "at": [-74.30, 4.00], "flag": 0.5, "side": "right",
+      "info": "Der größte Páramo der Welt. Seine Frailejones wachsen etwa einen Zentimeter im Jahr und kämmen Wasser aus den Wolken."}
   }
 }

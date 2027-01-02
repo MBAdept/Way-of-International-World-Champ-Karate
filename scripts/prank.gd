@@ -6,7 +6,8 @@ extends Node2D
 ## Sometimes somebody only walks by, or several one after the other: figures of their own
 ## (guests) who come in at one edge of the screen and leave at the other. They may say
 ## something on their way. Once he goes after one of them, and then he is gone. And once
-## it is somebody in the same pictures as he who talks to him.
+## it is somebody in the same pictures as he who talks to him. Or a whole crowd comes from
+## all sides, sits down round him and looks at him.
 ##
 ## The pictures and sounds are in assets/pranks (written by tools/pranks/cut.py),
 ## what belongs to which place in data/pranks.json. The game mode decides when
@@ -27,6 +28,8 @@ const GLINTS := 9
 const FLASH := 6
 ## steps in which he is mirrored when he looks at us again
 const TURN := 3
+## in front of the fighters, behind the balloons
+const NEAR := 4
 
 ## BY_CHANCE: as in data/pranks.json, only after the last fight at a place;
 ## ALWAYS: after every fight (key O, --prank); NEVER: for tests and films
@@ -56,6 +59,7 @@ var _still := -1          # this picture only
 var _sound := AudioStreamPlayer.new()
 var _balloon := Balloon.new()
 var _balloons: Array[Balloon] = []      # those of the guests
+var _near := Node2D.new()               # who passes in front of the fighters
 var _wanted := ""
 
 
@@ -64,6 +68,10 @@ func _ready() -> void:
 	_clips = JSON.parse_string(FileAccess.get_file_as_string(DIR + "clips.json"))
 	add_child(_sound)
 	add_child(_balloon)
+	_near.z_index = NEAR
+	_near.draw.connect(func() -> void: _gathered(_near))
+	draw.connect(_near.queue_redraw)
+	add_child(_near)
 	visible = false
 
 
@@ -293,6 +301,7 @@ func _draw() -> void:
 	var at := Vector2(_shift(), 0.0)
 	if done and _clip.has("run") and _still < 0:
 		return                                     # he is gone
+	_gathered(self)
 	_figure(f, at, facing)
 	var left := int(_clip.get("front", 0)) - _step
 	if left > 0 and left <= TURN and _arm != facing:
@@ -312,6 +321,34 @@ func _figure(f: Array, at: Vector2, side: int, alpha := 1.0, ground := 0.0, size
 	draw_set_transform(at, 0.0, Vector2(side, 1.0))
 	draw_texture_rect_region(_texture, to, from, Color(1, 1, 1, alpha))
 	draw_set_transform(Vector2.ZERO)
+
+
+## Those who have come to look at him, mirrored like him. Their shadows are in their pictures.
+## On their way some pass behind the fighters, others before them: what is lower than a
+## line then belongs to the node in front.
+func _gathered(on: Node2D) -> void:
+	if place == "":
+		return
+	var line := INF
+	for n: Array in _clip.get("near", []):
+		if _step <= int(n[0]):
+			line = float(n[1])
+			break
+	for g: Dictionary in _clip.get("crowd", []):
+		var n := int(g["play"][_step])
+		if n < 0 or _still >= 0:
+			continue
+		var f: Array = _clip["frames"][n]
+		var size := float(f[6])
+		var all := float(f[3])
+		var back := clampf((line - float(f[5])) / size, 0.0, all)      # rows that are behind them
+		var rows := Vector2(0.0, back) if on == self else Vector2(back, all)
+		if rows.y - rows.x <= 0.0:
+			continue
+		on.draw_set_transform(Vector2.ZERO, 0.0, Vector2(facing, 1.0))
+		on.draw_texture_rect_region(_texture, Rect2(f[4], float(f[5]) + rows.x * size, float(f[2]) * size, (rows.y - rows.x) * size),
+				Rect2(f[0], float(f[1]) + rows.x, f[2], rows.y - rows.x))
+	on.draw_set_transform(Vector2.ZERO)
 
 
 ## Where he runs away the same few pictures come again, each time a bit further on.

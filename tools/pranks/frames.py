@@ -1,12 +1,13 @@
 """First and last picture of the clips in which something happens to the referee.
 
-    python3 tools/pranks/frames.py OUT_DIR
+    python3 tools/pranks/frames.py OUT_DIR [HEIGHT FEET]
 
 Writes start.png (he stands, arms down) and end.png (arm up: the verdict), both on
 flat green, 1920x1080, always the same size and place, made from the same pictures as
 his sprites (tools/characters/referee.py). Every clip begins and ends on them, so that
 it joins his sprites without a jump; tools/pranks/cut.py relies on HEIGHT, MIDDLE and
-FEET to bring the clips back into the game.
+FEET to bring the clips back into the game. Where many come he has to be smaller:
+HEIGHT and FEET as arguments, and the same two numbers next to the film in CROWDS there.
 """
 import os
 import sys
@@ -53,5 +54,7 @@ def on_green(rgba):
 
 if __name__ == "__main__":
     os.makedirs(sys.argv[1], exist_ok=True)
+    if len(sys.argv) > 3:
+        HEIGHT, FEET = int(sys.argv[2]), int(sys.argv[3])
     for file, name in (("start", "stand"), ("end", "up")):
         on_green(figure(name)).save(os.path.join(sys.argv[1], file + ".png"))

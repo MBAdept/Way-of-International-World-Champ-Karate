@@ -1,6 +1,6 @@
 # Streiche: was dem Schiedsrichter passiert
 
-Siebzehn kurze Szenen, in denen der Schiedsrichter aus dem Spiel gestört wird, bevor er
+Achtzehn kurze Szenen, in denen der Schiedsrichter aus dem Spiel gestört wird, bevor er
 den Sieger nennt. Im Spiel stecken daraus nur die freigestellten Bilder und die
 Geräusche ([`assets/pranks`](../../assets/pranks)), siehe „Streiche“ in der
 [README](../../README.md#streiche).
@@ -46,6 +46,12 @@ die Farben für das Freistellen um und danach zurück. Sein Hemd war im Film nur
 gestreift; das Werkzeug zieht an jeder Grenze dazwischen einen schwarzen Streifen. Zwei Stellen
 zeigt der Schnitt doppelt, damit man beide Sprechblasen in Ruhe lesen kann.
 
+Im Páramo de Sumapaz kommen so viele, dass der Schiedsrichter in den Filmen kleiner steht (`frames.py`
+mit Größe und Fußlinie, dieselben Zahlen stehen in `CROWDS` in `cut.py`). Der erste Film zeigt, wie die
+Tiere kommen und sich setzen, der zweite, was er dann tut. Dort rühren sie sich nicht, deshalb genügt
+von ihnen ein einziges Bild. Auf dem Weg vom Bildrand bis in den Film laufen sie im Kreis derselben
+Schrittbilder, und ihre Schatten malt das Werkzeug neu, weil das Freistellen sie mit dem Grün entfernt.
+
 ## Aufträge bei Higgsfield
 
 | Film | Inhalt | Länge | Credits | Job |
@@ -75,6 +81,8 @@ zeigt der Schnitt doppelt, damit man beide Sprechblasen in Ruhe lesen kann.
 | `wien_nicken.mp4` | Er nickt, dass die Mähne fliegt | 4 s | 18 | `e1a920a4-8e75-42a6-8f73-e64b77e04857` |
 | `kolkata.mp4` | Ein Koch reicht ihm eine Schale Curry, die ihm viel zu scharf ist | 6 s | 27 | `d431c0a4-8f3a-424b-8cd7-715b6887c647` |
 | `negril.mp4` | Ein Mann mit langen Dreadlocks tippt ihm auf die Schulter, beide wechseln ein paar Worte | 8 s | 36 | `f6df1598-c7ca-44a5-aec0-9bd0e42e4969` |
+| `sumapaz_kommen.mp4` | Capybaras kommen von allen Seiten und setzen sich im Halbkreis um ihn | 6 s | 27 | `f1ec8075-2bae-4ea5-baa2-7ec92900bafe` |
+| `sumapaz_scham.mp4` | Er schaut eines nach dem anderen an, hält sich die Hände vor die Augen, hebt den Arm | 8 s | 36 | `eba5cd97-e6b6-479b-9a52-a448f7e4a5ea` |
 
 Zehn Endbilder zu je 1,5 Credits:
 
@@ -100,4 +108,7 @@ Die vier Figuren für Wien, ebenfalls je 1,5 Credits:
 | Koch mit Sachertorte | `d98e45d0-1f93-4350-9a84-14ad1282a421` |
 | Frau im Dirndl | `de4ea137-a461-423c-bf4d-c0c47f97b3ef` |
 
-Zusammen 718,5 Credits: 697,5 für die Filme, 21 für die Bilder.
+Die beiden Schlüsselbilder mit den Capybaras, ebenfalls je 1,5 Credits: `e1a24b09-9b31-448a-9b57-ef54a13adb5d`,
+`6aae135f-2e6e-4a1b-93e5-72b490b6d49f`.
+
+Zusammen 784,5 Credits: 760,5 für die Filme, 24 für die Bilder.

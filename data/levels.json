@@ -191,6 +191,10 @@
 
     {"mode": "melee", "opponents": ["weinrot", "tuerkis"],      "stage": "negril_tag",     "brain": {"pause": [0.12, 0.27], "nerve": 0.91, "caution": 0.63, "flip": 0.39}},
     {"mode": "melee", "opponents": ["gold", "petrol"],          "stage": "negril_abend",   "brain": {"pause": [0.11, 0.26], "nerve": 0.92, "caution": 0.64, "flip": 0.40}},
-    {"mode": "melee", "opponents": ["schwarz", "oliv"],         "stage": "negril_nacht",   "brain": {"pause": [0.11, 0.25], "nerve": 0.93, "caution": 0.65, "flip": 0.40}}
+    {"mode": "melee", "opponents": ["schwarz", "oliv"],         "stage": "negril_nacht",   "brain": {"pause": [0.11, 0.25], "nerve": 0.93, "caution": 0.65, "flip": 0.40}},
+
+    {"mode": "melee", "opponents": ["sand", "violett"],         "stage": "sumapaz_tag",    "brain": {"pause": [0.11, 0.25], "nerve": 0.94, "caution": 0.66, "flip": 0.40}},
+    {"mode": "melee", "opponents": ["kupfer", "blau"],          "stage": "sumapaz_abend",  "brain": {"pause": [0.11, 0.24], "nerve": 0.94, "caution": 0.67, "flip": 0.41}},
+    {"mode": "melee", "opponents": ["braun", "flieder"],        "stage": "sumapaz_nacht",  "brain": {"pause": [0.10, 0.24], "nerve": 0.95, "caution": 0.68, "flip": 0.41}}
   ]
 }

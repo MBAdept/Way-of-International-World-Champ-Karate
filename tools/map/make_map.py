@@ -1,5 +1,5 @@
 """The world map between the places: relief, coasts and borders, the outlines of
-the seventeen countries and their flags.
+the eighteen countries and their flags.
 
     python3 -I tools/map/make_map.py IN [map] [shapes] [flags]
 
@@ -56,6 +56,7 @@ PLACES = {
     "at": ("AUT", [9.5, 46.3, 17.2, 49.1], [9.5, 46.3, 17.2, 49.1]),
     "in": ("IND", [68.0, 6.6, 97.5, 35.6], [68.0, 6.6, 97.5, 35.6]),
     "jm": ("JAM", [-78.45, 17.6, -76.1, 18.6], [-78.45, 17.6, -76.1, 18.6]),
+    "co": ("COL", [-79.1, -4.3, -66.8, 12.6], [-79.1, -4.3, -66.8, 12.6]),
 }
 
 

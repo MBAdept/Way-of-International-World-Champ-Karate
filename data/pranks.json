@@ -25,6 +25,8 @@
       "guests": ["Derfs a Beuschl sein,\nder Herr?", "Schnitzi, der Herr,\nOriginal ohne Alles?", "Oder a Sacher-Tortn?"],
       "lines": ["Machts euch des\nselber aus!"]},
     "kolkata": {"clip": "kolkata", "lines": ["Angenehm mild.", "Beinahe."]},
-    "negril": {"clip": "negril", "side": 1, "always": true, "guests": ["No White Hair\nNo Cry!"], "lines": ["But I did not Kill\nThe Claude KI!"]}
+    "negril": {"clip": "negril", "side": 1, "always": true, "guests": ["No White Hair\nNo Cry!"], "lines": ["But I did not Kill\nThe Claude KI!"]},
+    "sumapaz": {"clip": "sumapaz", "side": 1, "always": true, "marks": {"2": [250, 1670], "3": [250, 1670, 1815]},
+      "lines": ["Ich weiß: Entspannung\nkann man trainieren."]}
   }
 }

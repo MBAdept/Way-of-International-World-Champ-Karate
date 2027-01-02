@@ -27,6 +27,12 @@ tools/pranks/frames.py and end with his arm raised. Writes to assets/pranks:
                          referee's feet, side of the balloon; the lines are in
                          data/pranks.json (guests)
                  run     he runs away: from = step in which he starts, pace = pixels a step
+                 crowd   those who gather round him, a few groups: play = the picture of the
+                         group at each step, -1 = not there; their frames have a seventh
+                         number, the pictures are drawn so much bigger, and their shadows are
+                         painted into them already
+                 near    [step, y], ...: up to that step all that is lower than y (seen from
+                         the referee's feet) passes in front of the fighters
                  guests  those who walk through the whole picture, on a line of their own:
                          pictures a second, first and last picture (0 = the first of the
                          clip), play = the pictures, over and over again, from = the
@@ -134,6 +140,27 @@ SCENES = {
             {"clip": "koch2", "tall": 428, "pace": 32.0, "cycle": 24, "fps": 22.5, "passes": 4.6, "asks": [1.5, 3.0], "says": [2.75, 4.85], "use": [0.1, 3.9], "mouth": [350, 225], "shadow": [834, [54, 62, 53]]},
             {"clip": "koch3", "tall": 363, "pace": 22.0, "cycle": 22, "fps": 34, "passes": 6.85, "asks": [1.7, 5.4], "says": [5.15, 6.95], "use": [0.1, 3.5], "mouth": [405, 225]},
             {"clip": "dirndl", "tall": 345, "pace": 18.0, "cycle": 28, "fps": 36, "passes": 9.1, "asks": [1.7, 8.3], "use": [0.1, 3.5], "mouth": [500, 190]}]},
+}
+
+# Animals come from all sides, sit down round the referee and look at him.
+# come, stay = the two clips, frame = HEIGHT and FEET in each of them (see frames.py)
+# alone = steps he stands there before that
+# ahead = so many pictures before the clip begins they set out already, step = after so many
+#         pictures the left, the right ones are in the same position again, pace = pixels of
+#         the clip they walk from one picture to the next
+# wide = [slope, picture]: up to that picture they walk a bit further out than in the clip (so
+#         many pixels for each picture that is left), so that they come in at the edge of the
+#         screen and not at the edge of the clip; deep = the same at the lower edge: [row, pixels]
+# till = last picture of the first clip, blend = steps to get over to the second one
+# takes = what he does in the second clip: [from, to in seconds, tempo]
+# speak, calm = seconds of the second clip; noise = [clip, from, to, second of the second clip
+#         (None: with the pictures)]
+# near = goes into clips.json as it is: some walk by behind the fighters, some before them
+CROWDS = {
+    "sumapaz": {"come": ["kommen", [340, 800]], "stay": ["scham", [470, 840]], "fps": 12, "arm": 1, "alone": 3,
+                "ahead": 12, "step": [20, 16], "pace": 5.3, "wide": [1.25, 106], "deep": [600, 20], "till": 116, "blend": 2,
+                "takes": [[0.0, 0.5, 1.0], [0.5, 3.1, 0.72], [3.1, 4.0, 1.0], [4.0, 5.55, 0.60], [5.55, 7.5, 1.0]], "speak": 4.05, "calm": 6.5,
+                "noise": [["kommen", 0.0, 4.9, None], ["scham", 3.1, 4.6, 3.1], ["scham", 6.35, 7.6, 6.35]], "near": [[31, 17], [38, 41]]},
 }
 
 
@@ -633,6 +660,177 @@ def scene(name, clips):
         name, len(play) / fps, len(play), len(kept), page.shape[1], page.shape[0], os.path.getsize(os.path.join(OUT, name + ".webp")) // 1024, lufs, LOUD - lufs)
 
 
+def shaded(rgba):
+    """With the shadow on the ground, as the game draws it for the fighters: the same picture
+    squashed below the feet. Here each of them stands on a line of his own."""
+    squash, alpha = 0.17, 0.30
+    h, w = rgba.shape[:2]
+    a = rgba[..., 3] / 255.0
+    solid = a > 0.5
+    some = solid.any(0)
+    low = np.where(some, h - 1 - np.argmax(solid[::-1], 0), 0).astype(np.float32)
+    feet = ndi.gaussian_filter1d(ndi.maximum_filter1d(low, 61), 14)               # the line through the feet, above the bellies
+    more = int(h * squash) + 12
+    out = np.zeros((h + more, w, 4), np.float32)
+    Y, X = np.mgrid[:h + more, :w]
+    lift = 4.0                                                                    # the feet stand in it
+    up = feet[None, :] - (Y - feet[None, :] + lift) / squash
+    # only where somebody really stands on that line, not where it leads over to the next one
+    near = np.clip((46.0 - (feet - low)) / 20.0, 0, 1) * some * np.exp(-np.square(np.gradient(feet) / 0.55))
+    dark = ndi.map_coordinates(a, [up, X], order=1, mode="constant") * (up <= feet[None, :] + 1) * np.clip((up - feet[None, :] + 120.0) / 50.0, 0, 1)
+    dark *= ndi.gaussian_filter1d(near.astype(np.float32), 3)[None, :]
+    dark = ndi.gaussian_filter(dark, 0.8) * alpha
+    top = np.zeros((h + more, w), np.float32)
+    top[:h] = a
+    full = top + dark * (1 - top)
+    col = np.zeros((h + more, w, 3), np.float32)
+    col[:h] = rgba[..., :3]
+    out[..., :3] = (col * top[..., None] + np.array([5, 8, 20]) * (dark * (1 - top))[..., None]) / np.maximum(full, 1e-3)[..., None]
+    out[..., 3] = full * 255.0
+    return out
+
+
+def gather(name, clips, sheets):
+    """Many come and sit down round him, see CROWDS."""
+    spec, rate, fps = CROWDS[name], 44100, CROWDS[name]["fps"]
+    clip = lambda n: os.path.join(clips, "%s_%s.mp4" % (name, n))
+    come, stay = film(clip(spec["come"][0])), film(clip(spec["stay"][0]))
+    (tall1, feet1), (tall2, feet2) = spec["come"][1], spec["stay"][1]
+    h, w = come.shape[1:3]
+    k1, k2 = (SPRITE / t * TALL / h for t in (tall1, tall2))                      # pixels of the clips -> of the sprites
+    mid = w // 2
+    hole = (SPRITE / k2 * 0.25 + 1) / 1.0                                          # half the room he needs in the second clip
+    back = lambda shot: np.median(shot[:20].reshape(-1, 3), axis=0)
+
+    def man(i):
+        shot = stay[i].copy()
+        shot[:, :int(mid - hole)] = shot[:, int(mid + hole):] = back(shot).astype(np.uint8)
+        small, left, upper = cut_out(shot, k2)
+        return small, (round(float(left - mid * k2), 1), round(float(upper - feet2 * h / TALL * k2 + LOWEST), 1))
+
+    first = key(come[0].astype(np.float32), back(come[0]))[..., 3] > 8              # he stands still in the first clip
+    first[:, :mid - 70] = first[:, mid + 70:] = False
+    his = ndi.binary_dilation(first, iterations=4)
+
+    def half(rgba, side):
+        out = rgba.copy()
+        if side:
+            out[:, :mid] = 0
+        else:
+            out[:, mid:] = 0
+        return out
+
+    def moved(rgba, n, far, side):
+        """far = so many pixels further out, and stretched a little towards the lower edge"""
+        row, px = spec["deep"]
+        pad = 320
+        H, W = h + px, w + 2 * pad
+        y = np.arange(H, dtype=np.float32)
+        t = np.linspace(row, h, 400)
+        src = np.where(y <= row, y, np.interp(y, t + px * ((t - row) / (h - row)) ** 2, t, right=h + 9))
+        x = np.arange(W, dtype=np.float32) - pad + (far if side == 0 else -far)
+        q = np.dstack([rgba[..., :3] * rgba[..., 3:] / 255.0, rgba[..., 3]]).astype(np.float32)
+        for axis, at in ((0, src), (1, x)):                                         # first the rows, then the columns
+            lo = np.floor(at).astype(int)
+            part_ = (at - lo).astype(np.float32).reshape((-1, 1, 1) if axis == 0 else (1, -1, 1))
+            inside = lambda n: ((n >= 0) & (n < q.shape[axis])).reshape(part_.shape)
+            take = lambda n: np.take(q, np.clip(n, 0, q.shape[axis] - 1), axis) * inside(n)
+            q = take(lo) * (1 - part_) + take(lo + 1) * part_
+        return np.dstack([q[..., :3] * 255.0 / np.maximum(q[..., 3:], 1), q[..., 3]]), -pad
+
+    def cell(rgba, x0, k, feet):
+        """Trimmed, in the pixels of the clip, and where its corner lies in those of the sprites."""
+        ys, xs = np.where(rgba[..., 3] > 4)
+        if not len(xs):
+            return None
+        y0, left = max(ys.min() - 4, 0), max(xs.min() - 70, 0)
+        q = shaded(rgba[y0:ys.max() + 2, left:xs.max() + 70]).round().clip(0, 255).astype(np.uint8)
+        q[q[..., 3] < 5] = 0
+        x0 += left
+        edge = MIDDLE / REFEREE / k + 4                                             # what lies outside of the screen
+        q[:, :max(0, int(mid - edge - x0))] = 0
+        q[:, int(mid + edge - x0):] = 0
+        ys, xs = np.where(q[..., 3] > 0)
+        if not len(xs):
+            return None
+        box = (xs.min(), ys.min(), xs.max() + 1, ys.max() + 1)
+        return q[box[1]:box[3], box[0]:box[2]], (round(float((x0 + box[0] - mid) * k), 1), round(float((y0 + box[1] - feet * h / TALL) * k + LOWEST), 1), round(k, 4))
+
+    # --- the animals: first on their way, then they only sit there
+    seat = key(stay[0].astype(np.float32), back(stay[0]))
+    seat[:, int(mid - hole):int(mid + hole)] = 0
+    small = np.zeros((h, w, 4), np.float32)                                         # the same at the size of the first clip
+    t = shrink(seat, k2 / k1)
+    y0, x0 = round(feet1 * h / TALL - feet2 * h / TALL * k2 / k1), round(mid - mid * k2 / k1)
+    small[y0:y0 + t.shape[0], x0:x0 + t.shape[1]] = t
+    groups = [[], []]                                                              # cells of the left and of the right ones, step by step
+    numbers = list(range(-spec["ahead"], spec["till"] + 1, 2))
+    sky = 360 * h // 720                                                           # above there are no animals
+    for i in numbers:
+        for side in (0, 1):
+            j = i + spec["step"][side] if i < 0 else i
+            shot = np.zeros((h, w, 4), np.float32)
+            shot[sky:] = key(come[j][sky:].astype(np.float32), back(come[j]))
+            shot[his] = 0
+            far = max(0.0, spec["wide"][0] * (spec["wide"][1] - i)) + (spec["step"][side] * spec["pace"] if i < 0 else 0)
+            over = max(0, i - spec["till"] + 2 * spec["blend"]) / (2 * spec["blend"] + 2)
+            if over:
+                a = small[..., 3:] / 255 * over + shot[..., 3:] / 255 * (1 - over)
+                shot = np.dstack([(small[..., :3] * small[..., 3:] * over + shot[..., :3] * shot[..., 3:] * (1 - over)) / 255 / np.maximum(a, 1e-3), a * 255])
+            groups[side].append(cell(*moved(half(shot, side), j, far, side), k1, feet1))
+    wait = len(numbers)
+    for side in (0, 1):
+        groups[side].append(cell(half(seat, side), 0, k2, feet2))
+    # --- the referee
+    when = [0.0] * (spec["alone"] + wait)
+    for a, b, tempo in spec["takes"]:
+        n = round((b - a) / tempo * fps)
+        when += [a + i / fps * tempo for i in range(n)]
+    kept, play, memo = [], [], {}
+    for t in when:
+        i = min(int(t * 24 + 0.5), len(stay) - 1) // 2 * 2                            # drawn twelve times a second
+        if i not in memo:
+            one = man(i)
+            at = next((j for j in range(len(kept) - 1, max(len(kept) - 6, -1), -1) if same(kept[j], one)), None)
+            if at is None:
+                at = len(kept)
+                kept.append(one)
+            memo[i] = at
+        play.append(memo[i])
+    crowd = []
+    for g in groups:
+        line = [-1] * spec["alone"]
+        for c in g:
+            line.append(-1 if c is None else len(kept))
+            if c is not None:
+                kept.append(c)
+        crowd.append({"play": line + [line[-1]] * (len(play) - len(line))})
+    page, at = pack([c for c, _ in kept])
+    Image.fromarray(page, "RGBA").save(os.path.join(OUT, name + ".webp"), quality=88, method=4)
+    near = lambda t: next(s for s in range(spec["alone"] + wait, len(when)) if when[s] >= t - 1e-6)
+    # --- what is to be heard
+    mix = np.zeros(round((len(play) / fps + 0.2) * rate))
+    for n, a, b, t in spec["noise"]:
+        sound = heard(clip(n))[round(a * rate):round(b * rate)].copy()
+        sound *= 0.05 / max(np.sqrt(np.mean(np.square(sound))), 1e-4)
+        ramp = np.linspace(0, 1, rate // 12)
+        sound[:len(ramp)] *= ramp
+        sound[-len(ramp):] *= ramp[::-1]
+        o = round(((spec["alone"] + spec["ahead"] / 2 if t is None else near(t)) / fps) * rate)
+        sound = sound[:len(mix) - o]
+        mix[o:o + len(sound)] += sound
+    temp = os.path.join(clips, name + "_mix.wav")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(rate), "-ac", "1", "-i", "-", temp], input=mix.astype(np.float32).tobytes(), check=True)
+    log = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", temp, "-af", "ebur128=peak=true:framelog=quiet", "-f", "null", "-"], capture_output=True, text=True).stderr.split("Summary:")[1]
+    lufs = float(log.split("I:")[1].split("LUFS")[0])
+    subprocess.check_call(["ffmpeg", "-v", "error", "-y", "-i", temp, "-af", "volume=%.2fdB,alimiter=limit=0.8:level=disabled" % (LOUD - lufs), "-c:a", "libvorbis", "-q:a", "4", os.path.join(OUT, name + ".ogg")])
+    os.remove(temp)
+    entry = {"fps": fps, "calm": near(spec["calm"]), "speak": near(spec["speak"]), "arm": spec["arm"], "play": play, "crowd": crowd, "near": spec["near"],
+             "frames": [[x, y, c.shape[1], c.shape[0], *to] for (x, y), (c, to) in zip(at, kept)]}
+    return name, entry, "%-12s %.1f s, %d steps, %d pictures, %d x %d, %d KB, sit at step %d, speaks at step %d, calm at step %d, %.1f LUFS %+.1f dB" % (
+        name, len(play) / fps, len(play), len(kept), page.shape[1], page.shape[0], os.path.getsize(os.path.join(OUT, name + ".webp")) // 1024, spec["alone"] + wait, entry["speak"], entry["calm"], lufs, LOUD - lufs)
+
+
 def make(name, clips, sheets):
     spec = CLIPS[name]
     fps = spec.get("fps", 12)
@@ -725,10 +923,11 @@ def main():
     opts = dict(a[2:].split("=", 1) for a in sys.argv[1:] if a.startswith("--"))
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     names = args[1:] or [n for n in CLIPS if os.path.exists(os.path.join(args[0], n + ".mp4"))] + [
-        n for n in SCENES if os.path.exists(os.path.join(args[0], "%s_%s.mp4" % (n, SCENES[n]["guests"][0]["clip"])))]
+        n for n in SCENES if os.path.exists(os.path.join(args[0], "%s_%s.mp4" % (n, SCENES[n]["guests"][0]["clip"])))] + [
+        n for n in CROWDS if os.path.exists(os.path.join(args[0], "%s_%s.mp4" % (n, CROWDS[n]["come"][0])))]
     with multiprocessing.Pool(4) as pool:
         done = pool.starmap(make, [(n, args[0], opts.get("sheets")) for n in names if n in CLIPS])
-    done += [scene(n, args[0]) for n in names if n in SCENES]
+    done += [scene(n, args[0]) for n in names if n in SCENES] + [gather(n, args[0], opts.get("sheets")) for n in names if n in CROWDS]
     path = os.path.join(OUT, "clips.json")
     book = json.load(open(path)) if os.path.exists(path) else {}
     for name, entry, text in done:

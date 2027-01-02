@@ -5,12 +5,13 @@ extends SceneTree
 ## fire skips to the verdict; what he says; the feathers stay on until the bow; the man
 ## in Toronto walks from one edge of the screen to the other; the three cooks and the
 ## woman in Vienna come one after the other, and the referee leaves with her; in Negril
-## first the man beside the referee speaks, then the referee.
+## first the man beside the referee speaks, then the referee; on the Sumapaz the animals
+## come in from both edges of the screen and sit down on both sides of him.
 ##
 ## Run:  godot --headless --path . --fixed-fps 60 -s tools/tests/pranks.gd
 
 const LASTS := {"dojo": 4, "sevilla": 6, "krakau": 8, "machu_picchu": 10, "madagaskar": 12, "memphis": 15,
-	"bukhansan": 18, "sydney": 21, "sakkara": 24, "bergen": 27, "rio": 30, "istanbul": 33, "toronto": 36, "namibia": 39, "wien": 42, "kolkata": 45, "negril": 48}
+	"bukhansan": 18, "sydney": 21, "sakkara": 24, "bergen": 27, "rio": 30, "istanbul": 33, "toronto": 36, "namibia": 39, "wien": 42, "kolkata": 45, "negril": 48, "sumapaz": 51}
 ## last levels of the places where nothing happens to him (none at present)
 const WITHOUT := {}
 
@@ -97,7 +98,7 @@ func files() -> void:
 			ok = ok and i >= 0 and i < clip["frames"].size()
 		check(ok, "picture that does not exist: " + place)
 		var long := play_list.size() / float(clip["fps"])
-		check(long >= 3.0 and long <= (14.0 if clip.has("run") else 10.0 if clip.has("says") else 8.0), "%s takes %.1f s" % [place, long])
+		check(long >= 3.0 and long <= (14.0 if clip.has("run") else 10.0 if clip.has("says") else 16.0 if clip.has("crowd") else 8.0), "%s takes %.1f s" % [place, long])
 		check(int(clip["calm"]) > play_list.size() / 2 and int(clip["calm"]) < play_list.size(), "calm: " + place)
 		check(e.has("keeps") == clip.has("still"), "keeps something, but what: " + place)
 		check(not e.get("lines", []).is_empty(), "nothing to say: " + place)
@@ -356,6 +357,57 @@ func dialogue() -> void:
 		print("negril: he speaks from %.1f to %.1f s, the referee from %.1f to %.1f s" % [his.x, his.y, referee.x, referee.y])
 
 
+## The capybaras come in from both edges of the screen, sit down round the referee and stay;
+## only then he speaks. Mirrored they do just the same.
+func gathering() -> void:
+	Prank.when = Prank.ALWAYS
+	talk(0.0, 0.0)
+	for who in [0, 2]:
+		said.clear()
+		await play(51, who)
+		var p := prank()
+		await until(func() -> bool: return p.place == "sumapaz" and p._t > 0.0, "begin")
+		var faces := -1 if who == 0 else 1
+		var crowd: Array = p._clip["crowd"]
+		check(crowd.size() == 2, "%d groups" % crowd.size())
+		var first: Array[float] = []
+		var last: Array[Rect2] = []
+		var old := []
+		for g: Dictionary in crowd:
+			check((g["play"] as Array).size() == (p._clip["play"] as Array).size(), "a group stops too early")
+			first.append(0.0); last.append(Rect2()); old.append(-1)
+		var changed := 0.0                         # when one of them moved for the last time
+		var spoke := INF
+		while phase() == "PRANK":
+			check(p._still < 0, "pictures of them kept after the scene")
+			for k in crowd.size():
+				var n := int(crowd[k]["play"][p._step])
+				if n == old[k]: continue
+				check(n >= 0, "somebody vanishes")
+				var f: Array = p._clip["frames"][n]
+				var box := Rect2(float(f[4]), float(f[5]), float(f[2]) * float(f[6]), float(f[3]) * float(f[6]))
+				var left := (box.position.x if p.facing == 1 else -box.end.x) * p.global_scale.x + p.global_position.x
+				if old[k] < 0:                       # the edge turned to the middle of the screen
+					var wide := box.size.x * p.global_scale.x
+					first[k] = left + wide if left + wide * 0.5 < 960.0 else left
+				old[k] = n; last[k] = Rect2(left, box.position.y, box.size.x * p.global_scale.x, box.size.y); changed = p._t
+			if p.saying != "" and spoke == INF:
+				spoke = p._t
+				check(p._balloon._side == faces, "the balloon is on the wrong side")
+			await process_frame
+		check(p.facing == faces, "arm for %d: %d" % [who, p.facing])
+		check(said == ["Ich weiß: Entspannung\nkann man trainieren."], "said: %s" % [said])
+		first.sort()
+		check(first[0] < 80.0 and first[1] > 1840.0, "they do not come in from the edges: %s" % [first])
+		check(last[0].intersection(last[1]).size.x <= 0.0 and minf(last[0].end.x, last[1].end.x) < 960.0 and maxf(last[0].position.x, last[1].position.x) > 960.0, "not on both sides of him: %s" % [last])
+		check(changed < 7.5 and spoke > changed + 3.0, "they sit at %.1f s, he speaks at %.1f s" % [changed, spoke])
+		var away := INF                            # the fighters leave them room
+		for c in fight.fighters:
+			for r in last: away = minf(away, maxf(r.position.x - c.position.x, c.position.x - r.end.x))
+		check(away > 40.0, "a fighter stands among them: %.0f px" % away)
+		print("sumapaz: in at x %.0f and %.0f, all sit at %.1f s, he speaks at %.1f s, fighters %.0f px away" % [first[0], first[1], changed, spoke, away])
+
+
 ## The level begins again, or something else is played, in the middle of it.
 func breaks() -> void:
 	Prank.when = Prank.ALWAYS
@@ -400,6 +452,7 @@ func _initialize() -> void:
 		await walker()
 		await parade()
 		await dialogue()
+		await gathering()
 		await breaks()
 		if main.play != "levels": main.set_play("levels", 1)
 		await other_looks()
