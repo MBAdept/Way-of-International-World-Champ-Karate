@@ -125,7 +125,7 @@ func _initialize() -> void:
 	# --- everybody on the list exists
 	var moves: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Karateka.META_PATH))["animations"]
 	for who: Array in Title.PARADE:
-		_check(who[0] == "" or title._book.has(who[0]), "fighter " + who[0])
+		_check(who[0] == "" or title._book.has(who[0]) or Roster.figure(who[0])["id"] == who[0], "fighter " + who[0])
 		for anim: String in who[1]:
 			_check(moves.has(anim) and not moves[anim]["loop"], "technique " + anim)
 

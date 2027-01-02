@@ -115,11 +115,11 @@ func set_opponents(ids: Array, brain := {}) -> void:
 	for i in ids.size():
 		var profile: Dictionary = ids[i] if ids[i] is Dictionary else _book[ids[i]]
 		profiles.append(profile)
-		var c: Array = profile["gi"]
 		var head: Dictionary = profile.get("look", {})
 		var twin: bool = i + 1 >= humans and player.look.get("face", "") == head.get("face", "-")
 		fighters[i + 1].look = {} if twin else head
-		fighters[i + 1].gi = Color(c[0], c[1], c[2])
+		fighters[i + 1].gi = profile["gi"] if profile["gi"] is Color else HeadLook.color(profile["gi"])
+		fighters[i + 1].white_belt = profile.get("white_belt", false)
 		brains[i + 1].setup((profile["brain"] as Dictionary).merged(brain, true))
 	for i in fighters.size():
 		brains[i].foes = fighters.filter(func(f: Karateka) -> bool: return f != fighters[i])

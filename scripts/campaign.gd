@@ -56,7 +56,10 @@ func level(i: int) -> Dictionary:
 
 ## The values of a mode, before a level changes any of them.
 func rules(name_of_mode: String) -> Dictionary:
-	return (_data["modes"][name_of_mode] as Dictionary).duplicate(true)
+	var cfg: Dictionary = (_data["modes"][name_of_mode] as Dictionary).duplicate(true)
+	if Roster.gi(Settings.figures[0]).a > 0.0:      # not in white: the referee calls another colour
+		cfg["player"] = Roster.color_name(Settings.figures[0])
+	return cfg
 
 
 ## How the computer fights in a melee: 0 = like in the first level with two

@@ -189,9 +189,9 @@ func set_play(id: String, level := 0) -> void:
 
 ## The player's figure is the one he has chosen.
 func _wear_figure() -> void:
-	fighter.look = Roster.look(Settings.figures[0])
+	Roster.dress(fighter, Settings.figures[0])
 	fight.voice = Roster.voice(Settings.figures[0])
-	journey.look = fighter.look
+	journey.figure = Settings.figures[0]
 
 
 ## Dust in front of the fighters and behind them, and the picture shakes.

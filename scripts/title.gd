@@ -39,7 +39,7 @@ const PARADE := [["", ["high_kick"]], ["ocker", ["somersault_forward"]], ["weinr
 		["", ["punch_head", "front_kick"]], ["violett", ["split_kick"]], ["gold", ["leg_sweep"]], ["blau", ["turn_high_kick"]],
 		["braun", ["bow"]], ["rosa", ["jump_kick"]], ["", ["somersault_backward"]], ["schwarz", ["high_kick"]],
 		["gruen", ["kneel_punch", "punch_head"]], ["kupfer", ["somersault_forward"]], ["flieder", ["spin_side_kick"]], ["sand", ["pivot_kick"]],
-		["", ["split_kick"]], ["oliv", ["front_kick"]], ["nachtblau", ["turn_punch_body"]], ["petrol", ["headbutt"]]]
+		["mona", ["turn_high_kick"]], ["oliv", ["front_kick"]], ["nachtblau", ["turn_punch_body"]], ["petrol", ["headbutt"]]]
 ## beside the menu, on the near or the far side
 const SPOTS := [1470.0, 480.0, 400.0, 1510.0, 440.0, 1450.0, 1530.0, 420.0, 380.0, 1490.0]
 const FIRST_AFTER := 4.0
@@ -317,9 +317,11 @@ func _enter() -> void:
 	fighter.left_end = -out
 	fighter.right_end = CANVAS.x + out
 	fighter.position = Vector2(fighter.left_end + 5.0 if side > 0 else fighter.right_end - 5.0, GROUND)
-	if who[0] != "":
+	if _book.has(who[0]):
 		fighter.look = _book[who[0]]["look"]
 		fighter.gi = HeadLook.color(_book[who[0]]["gi"])
+	elif who[0] != "":
+		Roster.dress(fighter, who[0])
 	fighter.gone.connect(_leave)
 	_stage.add_child(fighter)
 	_shown += 1

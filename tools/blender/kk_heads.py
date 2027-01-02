@@ -582,9 +582,44 @@ def b_sage():
     return merge(_beard(0.021, 0.018), _moustache(30.0, 0.016, 0.014)), ropes
 
 
+def b_glasses():
+    """No beard but glasses with a thin frame: two rounded rims, bridge, temples."""
+    b = Builder()
+    front = lambda y, z: Vector((0.1215 - 5.5 * y * y + (z - 1.704) * 0.10, y, z))
+
+    def wire(path, r, closed=False):
+        rows = []
+        for i, p in enumerate(path):
+            a = path[i - 1] if i or closed else p
+            c = path[(i + 1) % len(path)] if i + 1 < len(path) or closed else p
+            d = (c - a).normalized()
+            x = d.cross(Vector((0.3, 0.2, 0.9))).normalized()
+            y = d.cross(x)
+            rows.append(b.ring([p + (x * math.cos(t) + y * math.sin(t)) * r for t in (2 * math.pi * j / 6 for j in range(6))]))
+        for r0, r1 in zip(rows, rows[1:] + (rows[:1] if closed else [])):
+            b.bridge(r0, r1)
+        if not closed:
+            b.cap(rows[0], path[0])
+            b.cap(rows[-1], path[-1], flip=True)
+    for side in (1, -1):
+        rim = []
+        for j in range(20):
+            t = 2.0 * math.pi * j / 20
+            c, s = math.cos(t), math.sin(t)
+            k = (abs(c) ** 3.2 + abs(s) ** 3.2) ** (-1.0 / 3.2)           # between ellipse and rectangle
+            rim.append(front(side * (0.0365 + 0.0245 * k * c), 1.7035 + 0.0175 * k * s))
+        wire(rim, 0.0019, True)
+        wire([front(side * 0.0605, 1.712), front(side * 0.066, 1.713)] +
+             [head_point(side * math.radians(a), 1.713, 0.005) for a in (58, 68, 78, 88, 98)] +
+             [head_point(side * math.radians(106), 1.704, 0.005)], 0.0019)
+    wire([front(y, 1.7085 + 0.0035 * math.cos(y * 120.0)) for y in (-0.0125, -0.006, 0.0, 0.006, 0.0125)], 0.0019)
+    return b, []
+
+
 HAIR = {"short": h_short, "swept": h_swept, "spiky": h_spiky, "tail": h_tail, "bun": h_bun, "long": h_long, "mane": h_mane,
         "dreads": h_dreads, "curls": h_curls, "mohawk": h_mohawk, "wreath": h_wreath}
-BEARD = {"none": None, "moustache": b_moustache, "goatee": b_goatee, "full": b_full, "long": b_long, "sage": b_sage}
+BEARD = {"none": None, "moustache": b_moustache, "goatee": b_goatee, "full": b_full, "long": b_long, "sage": b_sage,
+         "glasses": b_glasses}
 
 
 def hair_material(name, comb):

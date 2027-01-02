@@ -1,5 +1,5 @@
 {
- "_comment": "Figuren der Charakterwahl, in der Reihenfolge des Feldes (sechs je Zeile). like = Kopf und Stimme dieses Eintrags aus opponents.json; ohne like ist es die Spielerfigur, wie sie gezeichnet ist. Alle kämpfen gleich: dieselben Techniken, dieselbe Reichweite. Tritt ein Gegner mit demselben Kopf an, bekommt er den der Spielerfigur.",
+ "_comment": "Figuren der Charakterwahl, in der Reihenfolge des Feldes (sieben je Zeile). like = Kopf und Stimme dieses Eintrags aus opponents.json; stattdessen können look und voice wie dort auch direkt dastehen. Ohne beides ist es die Spielerfigur, wie sie gezeichnet ist. gi, color und shade = Farbe des Anzugs, wie der Schiedsrichter sie ruft und wie sie in der Charakterwahl heißt; ohne diese Angaben ist er weiß. Alle kämpfen gleich: dieselben Techniken, dieselbe Reichweite. Tritt ein Gegner mit demselben Kopf an, bekommt er den der Spielerfigur.",
  "fighters": [
   {"id": "naoki", "name": "Naoki", "from": "Japan"},
   {"id": "anders", "name": "Anders", "from": "Schweden", "like": "gold"},
@@ -18,6 +18,8 @@
   {"id": "milo", "name": "Milo", "from": "Kanada", "like": "petrol"},
   {"id": "joost", "name": "Joost", "from": "Niederlande", "like": "weinrot"},
   {"id": "ramiro", "name": "Ramiro", "from": "Kuba", "like": "nachtblau"},
-  {"id": "wen", "name": "Wen", "from": "China", "like": "schwarz"}
+  {"id": "wen", "name": "Wen", "from": "China", "like": "schwarz"},
+  {"id": "mona", "name": "Mona", "from": "Deutschland", "gi": [0.66, 0.91, 0.79], "color": "Mint", "shade": "mintgrün", "voice": "bright",
+   "look": {"face": "mona", "hair": "tail", "beard": "glasses", "hair_color": [0.09, 0.08, 0.09], "skin": [0.86, 0.70, 0.60]}}
  ]
 }

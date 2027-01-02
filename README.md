@@ -8,7 +8,7 @@ einem [Gürtel, der mit den Punkten die Farbe wechselt](#gürtel-und-ränge), 38
 [Titelscreen](#titelscreen) und ein erster Spielablauf mit 33 Leveln: 15 Zweikämpfe, 15 Dreikämpfe und drei im
 [Endurance-Modus](#level-31-bis-33-endurance-modus). Zwischen den zwölf Orten führt die
 Reise über eine [Weltkarte](#weltkarte). Gespielt wird mit einer von
-[18 Figuren](#charakterwahl), allein oder [zu zweit](#zwei-spieler) in vier verschiedenen Spielen.
+[19 Figuren](#charakterwahl), allein oder [zu zweit](#zwei-spieler) in vier verschiedenen Spielen.
 
 Figur, Animationen und Kulisse sind Eigenentwicklungen. Übernommen ist die
 Spielmechanik – die Belegung „Richtung (+ Taste) → Technik“ samt Punkten aus
@@ -21,6 +21,8 @@ werden nicht verwendet.
 ![Derselbe Titelscreen knapp zwei Minuten später](docs/screenshot_titel_abend.jpg)
 
 ![Charakterwahl für zwei Spieler](docs/screenshot_charakterwahl.jpg)
+
+![Mona: Auswahl, Kampf mit gelbem Gürtel, Dreikampf, Charakterblatt](docs/mona.jpg)
 
 ![Zwei Spieler und der Computer in Istanbul](docs/screenshot_zwei_spieler.jpg)
 
@@ -152,7 +154,7 @@ Fertige Pakete für Linux und Steam Deck liegen unter
 [Releases](https://github.com/MBAdept/Way-of-International-World-Champ-Karate/releases): auspacken,
 `WOIWCHAK.x86_64` starten. Wie das Spiel mit Bildern in die Steam-Bibliothek kommt, steht in der
 [`LIESMICH.txt`](tools/release/LIESMICH.txt) des Pakets. Was neu ist, steht in den
-[Notizen](docs/releases/v0.2.2.md) zur Version.
+[Notizen](docs/releases/v0.2.3.md) zur Version.
 
 ## Ausprobieren
 
@@ -301,28 +303,48 @@ Test: `godot --headless --path . --fixed-fps 60 -s tools/tests/title.gd`
 
 ## Charakterwahl
 
-Vor jedem Spiel wählt man eine von 18 Figuren: die bisherige Spielerfigur (Naoki) oder eine
-mit dem Kopf und der Stimme eines der Gegner. Richtung bewegt den Rahmen, Feuer nimmt die
-Figur, Esc führt zurück. Die Maus geht auch. Das Spiel merkt sich die letzte Wahl.
+Vor jedem Spiel wählt man eine von 19 Figuren: die bisherige Spielerfigur (Naoki), eine
+mit dem Kopf und der Stimme eines der Gegner oder [Mona](#mona). Richtung bewegt den Rahmen,
+Feuer nimmt die Figur, Esc führt zurück. Die Maus geht auch. Das Spiel merkt sich die letzte
+Wahl.
 
 Alle kämpfen gleich: dieselben Techniken, dieselbe Reichweite, dieselben Bilder des Körpers.
-Der Gi bleibt weiß, damit die Farbe der Gegner und der eigene [Gürtel](#gürtel-und-ränge) gut
-zu sehen sind. Der Gürtel wird unabhängig vom Kopf gefärbt und passt deshalb zu jeder Figur.
+Der Gi bleibt außer bei Mona weiß, damit die Farbe der Gegner und der eigene
+[Gürtel](#gürtel-und-ränge) gut zu sehen sind. Der Gürtel wird unabhängig vom Kopf gefärbt und passt deshalb zu jeder Figur.
 Tritt in einem Level ein Gegner mit demselben Kopf an, bekommt er den von Naoki.
 
 Wer zur Wahl steht, steht in [`data/fighters.json`](data/fighters.json): Name, Land und mit
 `like` der Eintrag aus [`data/opponents.json`](data/opponents.json), von dem Kopf und Stimme
-kommen. Gelesen wird das von [`roster.gd`](scripts/roster.gd), die Seite ist
+kommen. Statt `like` kann eine Figur auch eigene Angaben haben: `look`, `voice` und für den
+Anzug `gi` (Farbe), `color` (so ruft sie der Schiedsrichter) und `shade` (so steht sie auf der
+Seite). Gelesen wird das von [`roster.gd`](scripts/roster.gd), die Seite ist
 [`select_page.gd`](scripts/select_page.gd). Naokis Porträt schneidet
 [`portrait.py`](tools/characters/portrait.py) aus seinem Charakterblatt, die anderen kommen
 aus den [gezeichneten Köpfen](#gezeichnete-köpfe).
+
+### Mona
+
+Mona ist die einzige Figur, die nur zur Wahl steht und nie als Gegner auftritt
+([Video](docs/mona.mp4)). Sie trägt eine Brille mit schmaler schwarzer Fassung und einen
+Pferdeschwanz, die Ohren sind frei. Ihr Gi ist mintgrün, auch in den Leveln, auf der Weltkarte
+und im Blender-Aussehen. Der Gürtel ist davon unabhängig: Er fängt weiß an und wechselt mit
+den Punkten die Farbe. Der Schiedsrichter ruft sie „Mint“. Ihre Stimme ist die weibliche, etwas
+heller abgespielt (`bright` in [`data/sounds.json`](data/sounds.json)).
+
+Zu zweit trägt sie auf beiden Seiten Mintgrün. Nehmen beide Spieler Mona, kämpft der zweite in
+Rot. Ist sie dabei, tritt Türkis nicht als dritter Kämpfer an: Die Farben wären sich zu ähnlich.
+
+Die Brille im Blender-Aussehen ist ein eigener Stil der Ebene `beard` (`b_glasses` in
+[`kk_heads.py`](tools/blender/kk_heads.py)), gefärbt wie Haare und Brauen. Im gezeichneten
+Aussehen gehört sie zum Kopf aus dem [Charakterblatt](art/characters/README.md#mona).
 
 Test: `godot --headless --path . --fixed-fps 60 -s tools/tests/select.gd`
 
 ## Zwei Spieler
 
 „Spieler: 2“ auf dem Titelscreen, dann das Spiel wählen, dann wählen beide gleichzeitig ihre
-Figur ([Video](docs/zwei_spieler.mp4)). Spieler 1 kämpft in Weiß, Spieler 2 in Rot.
+Figur ([Video](docs/zwei_spieler.mp4)). Spieler 1 kämpft in Weiß, Spieler 2 in Rot;
+nur [Mona](#mona) behält ihr Mintgrün.
 
 | Spiel | Wer | Ziel |
 |---|---|---|
@@ -1253,7 +1275,7 @@ Jeder Eintrag in [`data/opponents.json`](data/opponents.json) hat ein `look`:
 |---|---|
 | `face` | Kopf im gezeichneten Aussehen: eine Figur aus [`art/characters`](art/characters/README.md) |
 | `hair` | `bald` Glatze, `wreath` Haarkranz, `short` kurz, `swept` seitlich mit Fransen, `spiky` Stacheln, `curls` Locken, `mohawk` Irokese, `bun` Dutt, `tail` Pferdeschwanz, `long` schulterlang, `dreads` Rastas |
-| `beard` | `none` keiner, `moustache` Schnurrbart, `goatee` Kinnbart, `full` Vollbart, `long` langer Bart |
+| `beard` | `none` keiner, `moustache` Schnurrbart, `goatee` Kinnbart, `full` Vollbart, `long` langer Bart, `glasses` kein Bart, aber eine Brille |
 | `hair_color` | Farbe von Haar, Bart und Brauen |
 | `skin` | Hautton |
 
@@ -1511,7 +1533,7 @@ Figur schaut danach in die andere Richtung.
 | Ebene | Inhalt |
 |---|---|
 | `bald` | der Kopf ohne Haare und Brauen; ersetzt im Shader den Kopf des Sprites |
-| `beard.*` | Brauen und Bart |
+| `beard.*` | Brauen und Bart, bei `beard.glasses` Brauen und Brille |
 | `hair.*` | eine Frisur |
 
 Bart und Haare liegen über dem Sprite und sind farblos gespeichert (Rot =
@@ -1554,7 +1576,7 @@ python tools/characters/drawn_heads.py
 ```
 
 Das erste Skript braucht `bpy`, rendert nichts und muss nur nach geänderten
-Bewegungen laufen. Für eine Figur, die noch kein Gegner ist, fehlen in
+Bewegungen laufen. Für eine Figur, die noch nicht im Spiel ist, fehlen in
 [`head_marks.json`](art/characters/head_marks.json) die Messpunkte (Auge oder
 Ohr, Kinn, Nacken, Schnittlinie am Hals).
 
@@ -1573,6 +1595,8 @@ fighter.change_to(&"low_kick")       # von dort direkt in eine andere Technik, d
 fighter.is_striking()                # aktuelles Bild liegt im Trefferfenster
 fighter.point("ball_L")              # Weltposition eines Körperpunkts, pose() liefert alle
 fighter.gi = Color(0.10, 0.42, 0.46) # Farbe des Anzugs; Alpha 0 = weiß wie im Sprite
+fighter.white_belt = true            # dazu ein weißer Gürtel statt eines in der Farbe des Anzugs
+Roster.dress(fighter, "mona")        # Kopf und Anzug einer Figur der Charakterwahl
 fighter.reset_to(680.0, 1)           # alles abbrechen und dort stehen
 fighter.rest = &"stand"              # Haltung zwischen den Techniken: "idle" oder "stand"
 fighter.take_hit(&"fall_back")       # Treffer: hit_* taumelt, fall_* stürzt; false, solange die Figur am Boden ist
@@ -1681,7 +1705,7 @@ ungültig und lösen einen vollständigen Render aus.
 
 Für Spielerfigur und Gegner gibt es Charakterblätter aus Higgsfield: die
 Spielerfigur und 35 Gegner mit verschiedenen Körpermaßen und Kleidungen, je
-vier Varianten mit Front-, Dreiviertel-, Profil- und Rückansicht. Sie sind
+vier Varianten, und zwei Blätter für Mona, alle mit Front-, Dreiviertel-, Profil- und Rückansicht. Sie sind
 Vorlagen für das Aussehen; alle Figuren bekommen dasselbe Moveset. Details,
 Besetzungsliste und Neuerzeugung stehen in
 [art/characters/README.md](art/characters/README.md).

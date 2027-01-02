@@ -58,7 +58,8 @@ STEUERUNG
 ZU ZWEIT
 
   Im Titelscreen "Spieler: 2" wählen, dann eines der vier Spiele und für jeden
-  eine Figur. Spieler 1 kämpft in Weiß, Spieler 2 in Rot.
+  eine Figur. Spieler 1 kämpft in Weiß, Spieler 2 in Rot, nur Mona behält
+  ihren mintgrünen Gi.
 
                       Spieler 1                     Spieler 2
   Richtung            W A S D                       Pfeiltasten

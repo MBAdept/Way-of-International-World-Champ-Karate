@@ -1,7 +1,7 @@
 # Figurenentwürfe
 
 Charakterblätter für die Spielerfigur und 35 Gegner, je vier Varianten
-(insgesamt 144 Blätter). Jedes Blatt zeigt dieselbe Figur in vier Ansichten:
+(144 Blätter), dazu zwei Blätter für [Mona](#mona). Jedes Blatt zeigt dieselbe Figur in vier Ansichten:
 vorn, Dreiviertel, Profil nach rechts und hinten. Die Blätter sind
 Vorlagen für Aussehen, Proportionen und Kleidung. Bewegt werden alle Figuren
 später mit demselben Moveset.
@@ -14,7 +14,8 @@ verwendet.
 ![Übersicht 1](overview_1.jpg)
 
 Weitere Übersichten: [2](overview_2.jpg) · [3](overview_3.jpg) ·
-[4](overview_4.jpg) · [5](overview_5.jpg) · [6](overview_6.jpg)
+[4](overview_4.jpg) · [5](overview_5.jpg) · [6](overview_6.jpg) ·
+[7](overview_7.jpg)
 
 ## Inhalt
 
@@ -22,8 +23,8 @@ Weitere Übersichten: [2](overview_2.jpg) · [3](overview_3.jpg) ·
 | --- | --- |
 | `cast.json` | Besetzung mit allen Prompt-Bausteinen und dem fertigen Prompt je Figur |
 | `manifest.json` | Job-IDs und URLs der Originale bei Higgsfield (2720 × 1536 PNG) |
-| `sheets/<id>/<id>_<n>.jpg` | die 144 Blätter, auf 1600 px Breite verkleinert |
-| `overview_1..6.jpg` | je sechs Figuren mit ihren vier Varianten |
+| `sheets/<id>/<id>_<n>.jpg` | die 146 Blätter, auf 1600 px Breite verkleinert |
+| `overview_1..7.jpg` | je sechs Figuren mit ihren Varianten, auf der letzten Seite nur Mona |
 | `head_marks.json` | Messpunkte an den Köpfen der Figuren, die im Spiel sind |
 
 Die Originale in voller Auflösung (zusammen rund 700 MB) liegen nicht im
@@ -101,10 +102,22 @@ Alle Figuren sind barfuß, außer `opp07` (Stoffschuhe).
 | `opp34` | Der lange Arm | m | 31 | 1,87 m | lean long-limbed build | dark grey karate gi with the sleeves rolled to the elbow, black belt |
 | `opp35` | Die Faust | w | 26 | 1,66 m | compact muscular build | white karate gi, brown belt, red fingerless sparring mitts |
 
+## Mona
+
+![Mona](overview_7.jpg)
+
+`mona` ist später dazugekommen und kein Gegner, sondern eine Figur der
+[Charakterwahl](../../README.md#charakterwahl): Sie sieht `opp05` ein wenig ähnlich,
+trägt aber eine Brille mit schmaler schwarzer Fassung, keine Strähnen vor den Ohren
+und einen Gi in Mintgrün. Ihre Blätter entstanden mit Blatt 1 von `opp05` als Vorlage
+für Aufbau und Strich (vier Versuche, 6 Credits). Auf allen vieren hingen noch
+Strähnen vor den Ohren, deshalb wurden die beiden besten einmal bearbeitet
+(3 Credits). Die Texte dazu stehen in `cast.py` unter `MONA`.
+
 ## Im Spiel
 
-Die Köpfe von 17 Figuren sind im gezeichneten Aussehen des Spiels, jeweils aus
-Variante 1. Körper und Anzug kommen von der Spielerfigur, die Anzugfarbe aus
+Die Köpfe von 18 Figuren sind im gezeichneten Aussehen des Spiels, jeweils aus
+Variante 1: die der 17 Gegner und der von Mona. Körper und Anzug kommen von der Spielerfigur, die Anzugfarbe aus
 `data/opponents.json`. Wie das geht, steht in der
 [README](../../README.md#gezeichnete-köpfe).
 
@@ -153,5 +166,5 @@ schreibt `cast.json` und Higgsfield-Batchdateien mit je 12 Aufträgen
 python3 tools/characters/pack.py RAW_DIR
 ```
 
-Einzelne Figuren lassen sich über `--skip` ausnehmen oder in `cast.py`
+Figuren ohne PNG im Ordner behalten die Blätter, die sie haben. Einzelne Figuren lassen sich über `--skip` ausnehmen oder in `cast.py`
 ändern; jedes neue Bild kostet 1,5 Credits.

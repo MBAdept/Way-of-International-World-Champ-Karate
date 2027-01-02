@@ -16,8 +16,10 @@ Reads  art/motion_test/, art/characters/sheets/, build/head_pose.json,
                                         every head, measured by hand in a cut-out
                                         of the sheet at 2720 px width; `at` is
                                         its corner, `loose` boxes with hair below
-                                        the cut line, `tail` a ponytail
+                                        the cut line, `solid` boxes with white
+                                        highlights, `tail` a ponytail
        data/opponents.json              look.face = which figure an opponent is
+       data/fighters.json               the same for figures that only the players have
 Writes assets/heads_drawn/faces.png     heads and ponytails, all figures
        assets/heads_drawn/bodies.png    per frame: the surroundings of the head
                                         without it, and what is in front of it
@@ -61,9 +63,10 @@ HAIR = {"opp05": lambda f: (lum(f) < 70) & (f[..., 2] - f[..., 0] < 38),
         "opp10": lambda f: lum(f) < 50,
         "opp32": lambda f: f[..., 0] - f[..., 1] > 30,
         "opp01": lambda f: (f[..., 0] - f[..., 2] > 24) & (f[..., 0] > 70),
-        "opp06": lambda f: lum(f) < 110}
+        "opp06": lambda f: lum(f) < 110,
+        "mona": lambda f: (lum(f) < 70) & (f[..., 1] - f[..., 0] < 10)}
 CLOTH = {"opp05": lambda f: f[..., 2] - f[..., 0] > 30, "opp03": lambda f: f[..., 2] - f[..., 0] > 22,
-         "opp10": lambda f: lum(f) > 58}
+         "opp10": lambda f: lum(f) > 58, "mona": lambda f: f[..., 1] - f[..., 0] > 13}
 WHITE_HAIR = {"opp07"}
 EVEN = {"opp10": 40}                            # brightness of the grey jacket next to the dreads
 
@@ -107,16 +110,19 @@ def cutouts(who):
     return out
 
 
-def ink(rgb, holes=0, loose=()):
+def ink(rgb, holes=0, loose=(), solid=()):
     """Coverage of a drawing on white paper. holes = size from which paper that
     shows inside the drawing counts, e.g. between ponytail and neck; 0 = none.
-    In the boxes `loose` (hair) every speck of paper counts."""
+    In the boxes `loose` (hair) every speck of paper counts, in the boxes `solid`
+    none: there it is a highlight of the hair."""
     f = rgb.astype(np.int32)
     white = ((f.min(-1) > 226) & (f.max(-1) - f.min(-1) < 14)).astype(np.uint8)
     n, lab, st, _ = cv2.connectedComponentsWithStats(white, connectivity=4)
     paper = set(np.unique(np.concatenate([lab[0], lab[:260, 0], lab[:260, -1]]))) - {0}
     if holes:
         paper |= {k for k in range(1, n) if st[k][4] > holes}
+    for x0, y0, x1, y1 in solid:
+        paper -= {k for k in range(1, n) if x0 + SIDE <= st[k][0] and st[k][0] + st[k][2] <= x1 + SIDE and y0 <= st[k][1] and st[k][1] + st[k][3] <= y1}
     for x0, y0, x1, y1 in loose:
         paper |= {k for k in np.unique(lab[max(y0, 0):y1, max(x0 + SIDE, 0):x1 + SIDE]) if 0 < k and 6 < st[k][4]}
     return np.clip((blur(1 - np.isin(lab, list(paper)).astype(np.float32), 0.8) - 0.35) / 0.5, 0, 1)
@@ -153,7 +159,7 @@ def head(who):
     for v, p in cutouts(who).items():
         k, f = marks[v], p.astype(np.float32)
         a = ink(p, 25 if v == "back" and who not in WHITE_HAIR else 90 if any("tail" in marks[w] for w in VIEWS) else 0,
-                k.get("loose", ()) if who not in WHITE_HAIR else ())
+                k.get("loose", ()) if who not in WHITE_HAIR else (), k.get("solid", ()))
         shown, a = without_paper(p, a)
         m = above(a.shape, k["cut"], SIDE)
         loose = np.zeros_like(m)
@@ -417,10 +423,9 @@ def main():
     cv2.setNumThreads(1)
     os.makedirs(OUT, exist_ok=True)
     poses = json.load(open(os.path.join(REPO, "build", "head_pose.json")))
-    opponents = json.load(open(os.path.join(REPO, "data", "opponents.json")))
-    entries = opponents.get("opponents", opponents)
-    who = sorted({e["look"]["face"] for e in (entries.values() if isinstance(entries, dict) else entries)
-                  if isinstance(e, dict) and "face" in e.get("look", {})})
+    entries = [*json.load(open(os.path.join(REPO, "data", "opponents.json")))["opponents"].values(),
+               *json.load(open(os.path.join(REPO, "data", "fighters.json")))["fighters"]]
+    who = sorted({e["look"]["face"] for e in entries if "face" in e.get("look", {})})
     # the referee is a figure of his own and keeps his head
     drawn = {anim: paths for anim, paths in pack_drawn.available(META).items() if not anim.startswith("ref_")}
     shown = {(anim, i): p for anim, paths in drawn.items() for i, p in enumerate(paths)}

@@ -92,7 +92,7 @@ func _title() -> void:
 
 func _list() -> void:
 	var all := Roster.all()
-	_check(all.size() == SelectPage.COLS * 3, "three full rows", all.size())
+	_check(all.size() == 19 and ceili(all.size() / float(SelectPage.COLS)) == 3, "nineteen in three rows", all.size())
 	var ids := {}
 	var names := {}
 	var heads := {}
@@ -107,6 +107,20 @@ func _list() -> void:
 	_check(ids.size() == all.size() and names.size() == all.size() and heads.size() == all.size(), "no figure twice")
 	_check(Roster.look("naoki").is_empty() and Roster.voice("naoki") == "hero", "the first one is the figure of the sprite")
 	_check(Roster.index("nobody") == 0, "an unknown name is the first figure")
+	# a figure that brings a colour of her own
+	var coloured := all.filter(func(f: Dictionary) -> bool: return Roster.gi(f["id"]).a > 0.0)
+	_check(coloured.size() == 1 and coloured[0]["id"] == "mona", "only Mona is not in white", coloured)
+	_check(Roster.color_name("mona") == "Mint" and Roster.color_name("minji") == "Weiß", "the colours have names")
+	_check(Roster.look("mona")["beard"] == "glasses" and "glasses" in HeadLook.beard_styles() and DrawnHead.has_face(Roster.look("mona")), "her glasses are there in both looks")
+	# the last row is shorter and in the middle: every way leads on and back to all of them
+	for n in all.size():
+		var ok := true
+		for way: Array in [[1, 0], [-1, 0], [0, 1], [0, -1]]:
+			var to := SelectPage.beside(n, way[0], way[1])
+			ok = ok and to >= 0 and to < all.size() and to != n
+			ok = ok and (way[0] == 0 or SelectPage.beside(to, -way[0], 0) == n)
+		_check(ok, "the tiles beside " + all[n]["name"])
+	_check(SelectPage.beside(14, 0, -1) == 8 and SelectPage.beside(8, 0, 1) == 14 and SelectPage.beside(6, 0, -1) == 18 and SelectPage.beside(18, 1, 0) == 14, "up, down and round the last row")
 
 
 func _one() -> void:
@@ -118,7 +132,7 @@ func _one() -> void:
 	var body := page._bodies[0]
 	_check(body.look.is_empty() and body.sprite.material == null, "Naoki as he is drawn")
 	await _key(KEY_LEFT)
-	_check(page.at[0] == 5, "left of the first: the last one of the row", page.at)
+	_check(page.at[0] == 6, "left of the first: the last one of the row", page.at)
 	await _key(KEY_D)
 	await _key(KEY_RIGHT)
 	_check(page.at[0] == 1, "arrows and WASD", page.at)
@@ -126,7 +140,7 @@ func _one() -> void:
 	await _step(3)
 	_check(body.gi.a == 0.0 and (body.sprite.material as ShaderMaterial).get_shader_parameter("gi_amount") == 0.0, "his gi stays white")
 	await _key(KEY_UP)
-	_check(page.at[0] == 13, "up from the first row: the last one", page.at)
+	_check(page.at[0] == 14, "up from the first row: the last one", page.at)
 	await _key(KEY_DOWN)
 	await _key(KEY_ESCAPE)
 	_check(not page.visible and not title.leaving, "Esc: back")
@@ -170,6 +184,18 @@ func _two() -> void:
 	await _key(KEY_F)
 	_check(page.step == SelectPage.Step.FIGURES and Settings.contest == "score" and page._bodies.size() == 2, "then the figures")
 	_check(page.ready_now == [false, false], "the same key does not choose the figure")
+	# Mona keeps her colour on both sides, but the two never wear the same one
+	var before := page.at.duplicate()
+	var mint := Roster.gi("mona")
+	var mona := Roster.index("mona")
+	page.move_to(1, mona)
+	_check(page._bodies[1].gi == mint and page._bodies[1].white_belt and page._bodies[0].gi.a == 0.0, "the second one is Mona, in mint green")
+	page.move_to(0, mona)
+	_check(page._bodies[0].gi == mint and page._bodies[1].gi.r > 0.6 and not page._bodies[1].white_belt, "twice Mona: the second one in red")
+	page.move_to(1, before[1])
+	_check(page._bodies[0].gi == mint and page._bodies[1].gi.r > 0.6, "only the first one")
+	page.move_to(0, before[0])
+	_check(page._bodies[0].gi.a == 0.0 and not page._bodies[0].white_belt, "white again")
 	_check(page._bodies[1].gi.r > 0.6 and page._bodies[1].facing == -1, "the second one in red, looking at the first")
 	var first := page.at[0]
 	var second := page.at[1]
@@ -194,9 +220,9 @@ func _two() -> void:
 	_check(Controls.has_pad(0) and Controls.has_pad(1), "two pads")
 	var at := page.at.duplicate()
 	await _pad(0, JOY_BUTTON_DPAD_DOWN)
-	_check(page.at[0] == (at[0] + 6) % 18 and page.at[1] == at[1], "the first pad moves only the first", page.at)
+	_check(page.at[0] == SelectPage.beside(at[0], 0, 1) and page.at[1] == at[1], "the first pad moves only the first", page.at)
 	await _pad(1, JOY_BUTTON_DPAD_RIGHT)
-	_check(page.at[0] == (at[0] + 6) % 18 and page.at[1] == at[1] + 1, "the second pad only the second", page.at)
+	_check(page.at[0] == SelectPage.beside(at[0], 0, 1) and page.at[1] == SelectPage.beside(at[1], 1, 0), "the second pad only the second", page.at)
 	await _pad(0, JOY_BUTTON_A)
 	await _pad(1, JOY_BUTTON_A)
 	_check(page.ready_now == [true, true] and page._begin > 0.0, "both are ready")
@@ -233,3 +259,32 @@ func _in_the_game() -> void:
 	var m := f.player.sprite.material as ShaderMaterial
 	_check(f.player.belt.is_equal_approx(Ranks.color(2)) and m.get_shader_parameter("belt_amount") == 1.0 and m.get_shader_parameter("gi_amount") == 0.0, "orange belt on the white gi")
 	_check(f.player.look["face"] == face, "and still his head")
+	await _mona()
+
+
+## Her own gi in the game, with the belt she has earned; the referee calls "Mint".
+func _mona() -> void:
+	Settings.figures[0] = "mona"
+	change_scene_to_file("res://scenes/main.tscn")
+	await _step(4)
+	var main := current_scene
+	main.set_play("levels")
+	main.journey.close()
+	main.campaign.begin(0, 0)
+	await _step(4)
+	var f: Fight = main.fight
+	var m := f.player.sprite.material as ShaderMaterial
+	_check(f.player.look["face"] == "mona" and f.player.gi == Roster.gi("mona") and f.voice == "bright", "Mona plays in her own gi, with her own voice")
+	_check(m.get_shader_parameter("gi_amount") == 1.0 and m.get_shader_parameter("belt_amount") == 1.0 and (m.get_shader_parameter("belt") as Vector3).x > 0.9, "mint green gi, white belt")
+	_check(main.campaign.mode.names[0] == "Mint", "her name in the fight", main.campaign.mode.names)
+	_check(main.hud._gi(0) == Roster.gi("mona"), "her colour on the board")
+	main.journey._from = "krakau"
+	main.journey._dress_hero()
+	_check(main.journey._hero.gi == f.player.gi and main.journey._hero.look == f.player.look, "the same figure on the map")
+	main.grading.rank = 2
+	main.grading._tie()
+	m = f.player.sprite.material
+	_check(f.player.belt.is_equal_approx(Ranks.color(2)) and m.get_shader_parameter("belt") == Vector3(Ranks.color(2).r, Ranks.color(2).g, Ranks.color(2).b) and m.get_shader_parameter("gi_amount") == 1.0, "orange belt on the mint green gi")
+	f.player.drawn = not f.player.drawn
+	await _step(2)
+	_check(f.player._head.visible != f.player.showing_drawn() and f.player._drawn_head.has_face(f.player.look), "the other look has her, too")

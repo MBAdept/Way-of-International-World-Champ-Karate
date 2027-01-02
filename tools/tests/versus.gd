@@ -102,6 +102,7 @@ func _initialize() -> void:
 	await _sums()
 	await _last()
 	await _race()
+	await _mint()
 	await _end()
 	_check(Highscores.list() == scores and not FileAccess.file_exists(Highscores.path), "no high scores")
 	print("versus: %d checks, %d FAIL" % [count, fails])
@@ -307,6 +308,33 @@ func _race() -> void:
 	await _score(2, 800)
 	await _until_next()
 	_check(v.state == Versus.State.DONE and v.winner == 2 and v.mode.names[2] == fight.profiles[1]["name"], "the computer can win it, too", v.winner)
+
+
+## Mona fights in mint green on either side, and the computer never looks like her.
+func _mint() -> void:
+	var mint := Roster.gi("mona")
+	Settings.figures = ["ailsa", "mona"]
+	await _begin("points")
+	_check(v.mode.names == ["Weiß", "Mint"] and fight.opponent.gi == mint and fight.opponent.white_belt and fight.player.gi.a == 0.0, "the second player in mint green", v.mode.names)
+	await _score(1, 800)
+	for i in 200:
+		if v.mode.banner.is_empty():
+			await process_frame
+	_check("Mint" in v.mode.banner["title"], "the referee calls her colour", v.mode.banner)
+	Settings.figures = ["mona", "mona"]
+	main._wear_figure()
+	await _begin("points")
+	_check(v.mode.names == ["Mint", "Rot"] and fight.player.gi == mint and fight.opponent.gi.r > 0.6 and not fight.opponent.white_belt, "twice Mona: mint green against red", v.mode.names)
+	var rivals := {}
+	for i in 40:
+		v.begin("last")
+		rivals[v._rival] = true
+	_check(rivals.size() > 4 and not rivals.has("tuerkis"), "nobody in a similar colour", rivals.keys())
+	Settings.figures = ["ailsa", "modou"]
+	main._wear_figure()
+	await _begin("race", 30)
+	_check(v.mode.names[0] == "Weiß" and v.mode.names[1] == "Rot" and fight.player.gi.a == 0.0 and not fight.player.white_belt and not fight.opponent.white_belt, "white and red again", v.mode.names)
+	v.state = Versus.State.DONE
 
 
 func _end() -> void:

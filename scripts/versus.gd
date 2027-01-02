@@ -8,6 +8,8 @@ extends Node
 enum State { OFF, PLAY, DONE }
 
 const PATH := "res://data/versus.json"
+## two gis closer than this (distance of their colours, 0 to 1 each) look alike
+const ALIKE := 0.5
 
 var fight: Fight
 var referee: Referee
@@ -51,6 +53,17 @@ static func kind(id: String) -> Dictionary:
 	return all[maxi(all.find_custom(func(k: Dictionary) -> bool: return k["id"] == id), 0)]
 
 
+## Name and gi of both players. The second one is in red, or in the colour of his
+## figure if the first one does not have it already.
+static func sides(figures: Array) -> Array:
+	var second: Dictionary = data()["second"]
+	var out := [{"name": Roster.color_name(figures[0]), "gi": Roster.gi(figures[0])},
+			{"name": second["name"], "gi": HeadLook.color(second["gi"])}]
+	if figures[1] != figures[0] and Roster.gi(figures[1]).a > 0.0:
+		out[1] = {"name": Roster.color_name(figures[1]), "gi": Roster.gi(figures[1])}
+	return out
+
+
 func begin(id: String) -> void:
 	rule = kind(id)
 	texts = data()["texts"]
@@ -63,9 +76,13 @@ func begin(id: String) -> void:
 	if _first < 0:
 		var starts := range(campaign.levels.size()).filter(func(i: int) -> bool: return i == 0 or campaign.place(i) != campaign.place(i - 1))
 		_first = starts.pick_random()
-	# a head that none of the players has
+	# a head that none of the players has, and a colour that can be told from theirs
 	var heads := Settings.figures.map(func(f: String) -> String: return Roster.look(f).get("face", ""))
-	_rival = data()["rivals"].filter(func(r: String) -> bool: return fight.entry(r)["look"]["face"] not in heads).pick_random()
+	var suits := sides(Settings.figures).map(func(s: Dictionary) -> Color: return s["gi"])
+	_rival = data()["rivals"].filter(func(r: String) -> bool:
+		var c := HeadLook.color(fight.entry(r)["gi"])
+		return fight.entry(r)["look"]["face"] not in heads and suits.all(func(s: Color) -> bool:
+			return s.a <= 0.0 or Vector3(s.r - c.r, s.g - c.g, s.b - c.b).length() > ALIKE)).pick_random()
 	next_round()
 
 
@@ -81,6 +98,8 @@ func next_round() -> void:
 	cfg["title"] = "Runde %d" % number
 	cfg["place"] = stage.title()
 	var second: Dictionary = (data()["second"] as Dictionary).duplicate()
+	second.merge(sides(Settings.figures)[1], true)
+	second["white_belt"] = second["gi"] == Roster.gi(Settings.figures[1])
 	second["look"] = Roster.look(Settings.figures[1])
 	second["voice"] = Roster.voice(Settings.figures[1])
 	fight.humans = 2

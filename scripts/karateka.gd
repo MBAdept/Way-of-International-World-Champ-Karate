@@ -23,6 +23,7 @@ const SHADOW_SQUASH := 0.17
 const SHADOW_LIFT := 7.0
 ## So many frames after the end pose the next technique can still take over.
 const CHANGE_FRAMES := 2
+const WHITE_BELT := Color(0.96, 0.96, 0.97)
 ## a fighter hit in the air cannot stagger, he goes down
 const AIR_FALL := {&"hit_head": &"fall_back", &"hit_body": &"fall_front"}
 
@@ -73,6 +74,13 @@ var belt: Color = Color(1, 1, 1, 0):
 		if is_node_ready():
 			_dye()
 var belt_sheen := 0.05
+
+## The gi is dyed, the belt is not: without a colour of its own it is white.
+var white_belt := false:
+	set(value):
+		white_belt = value
+		if is_node_ready():
+			_dye()
 
 ## the pose between two moves: "idle" (stance) or "stand" (upright, for the bow)
 var rest: StringName = &"idle":
@@ -206,7 +214,8 @@ func _dye() -> void:
 	m.shader = TINT
 	m.set_shader_parameter("gi", Vector3(gi.r, gi.g, gi.b))
 	m.set_shader_parameter("gi_amount", 1.0 if gi.a > 0.0 else 0.0)
-	m.set_shader_parameter("belt", Vector3(belt.r, belt.g, belt.b))
+	var tied := belt if belt.a > 0.0 else WHITE_BELT
+	m.set_shader_parameter("belt", Vector3(tied.r, tied.g, tied.b))
 	m.set_shader_parameter("belt_sheen", belt_sheen)
 	sprite.material = m
 	if not look.is_empty():
@@ -233,7 +242,7 @@ func _fit_dye() -> void:
 	var to := 0.28 if as_drawn else 0.17
 	m.set_shader_parameter("skin_from", from)
 	m.set_shader_parameter("skin_to", to)
-	if belt.a > 0.0:
+	if belt.a > 0.0 or white_belt:
 		BeltLook.show_frame(String(sprite.animation), sprite.frame, as_drawn, m)
 	var own := false
 	if _head != null:

@@ -19,9 +19,9 @@ const COL_BACK := Color(0.05, 0.025, 0.07, 0.80)
 const COL_TILE := Color(0.20, 0.13, 0.20, 0.92)
 ## frames and names of the two players
 const COL_SIDE := [Color(0.97, 0.97, 1.0), Color(0.94, 0.20, 0.17)]
-const COLS := 6
-const TILE := Vector2(138, 154)
-const GAP := 12.0
+const COLS := 7                 # the last row may be shorter, then it is in the middle
+const TILE := Vector2(128, 154)
+const GAP := 10.0
 const GRID_Y := 236.0
 const CARD := Vector2(1060, 132)
 const CARD_Y := 250.0
@@ -87,12 +87,33 @@ func _bring_in() -> void:
 		f.drawn = true
 		f.facing = 1 if i == 0 else -1
 		f.scale = Vector2.ONE * BODY_SCALE
-		f.look = Roster.look(Roster.all()[at[i]]["id"])
-		if i == 1:
-			f.gi = HeadLook.color(Versus.data()["second"]["gi"])
 		add_child(f)
 		f.shadow.hide()            # it would lie on the names
 		_bodies.append(f)
+	_dress()
+
+
+func _ids() -> Array:
+	return at.map(func(n: int) -> String: return Roster.all()[n]["id"])
+
+
+## White and red, or the colour of the gi where a figure brings its own.
+func _side_color(who: int) -> Color:
+	var ids := _ids()
+	var gi: Color = Versus.sides(ids)[who]["gi"]
+	return gi if gi.a > 0.0 and gi == Roster.gi(ids[who]) else COL_SIDE[who]
+
+
+## Head and gi of what is under the cursors. Two players never wear the same
+## colour, so a choice can change both.
+func _dress() -> void:
+	var ids := _ids()
+	for i in _bodies.size():
+		Roster.dress(_bodies[i], ids[i])
+	if _bodies.size() == 2:
+		var gi: Color = Versus.sides(ids)[1]["gi"]
+		_bodies[1].white_belt = gi == _bodies[1].gi
+		_bodies[1].gi = gi
 
 
 func _send_off() -> void:
@@ -162,17 +183,38 @@ func _steer_figure(who: int) -> void:
 	var h := int(_hit(who, "right")) - int(_hit(who, "left"))
 	var v := int(_hit(who, "down")) - int(_hit(who, "up"))
 	if h != 0 or v != 0:
-		var rows := Roster.all().size() / COLS
-		move_to(who, posmod(at[who] % COLS + h, COLS) + COLS * posmod(at[who] / COLS + v, rows))
+		move_to(who, beside(at[who], h, v))
 	if _hit(who, "fire") or (players == 1 and Input.is_action_just_pressed("kk_enter")):
 		take(who)
+
+
+## Tiles in a row.
+static func _row(y: int) -> int:
+	return mini(COLS, Roster.all().size() - y * COLS)
+
+
+## How far a row is moved in to stand in the middle, in tiles.
+static func _indent(y: int) -> float:
+	return (COLS - _row(y)) / 2.0
+
+
+## The tile next to this one; at the edge it goes on at the other side.
+static func beside(n: int, h: int, v: int) -> int:
+	var rows := ceili(Roster.all().size() / float(COLS))
+	var y := n / COLS
+	var x := posmod(n % COLS + h, _row(y))
+	if v != 0:
+		var to := posmod(y + v, rows)
+		x = clampi(roundi(x + _indent(y) - _indent(to)), 0, _row(to) - 1)
+		y = to
+	return y * COLS + x
 
 
 func move_to(who: int, n: int) -> void:
 	if n == at[who]:
 		return
 	at[who] = n
-	_bodies[who].look = Roster.look(Roster.all()[n]["id"])
+	_dress()
 	_tick(false)
 
 
@@ -275,6 +317,11 @@ func _grid_x() -> float:
 	return size.x * 0.5 - wide * 0.5 + (210.0 if players == 1 else 0.0)
 
 
+func _tile_box(n: int) -> Rect2:
+	var y := n / COLS
+	return Rect2(Vector2(_grid_x() + (n % COLS + _indent(y)) * (TILE.x + GAP), GRID_Y + y * (TILE.y + GAP)), TILE)
+
+
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), COL_BACK)
 	_boxes.clear()
@@ -307,7 +354,7 @@ func _draw_figures() -> void:
 		_middle(110.0, "Wer kämpft?", 64, COL_TEXT)
 		_middle(172.0, "%s · %s" % [Versus.kinds()[contest]["who"], Versus.kinds()[contest]["name"]], 32, COL_HOT)
 	for n in all.size():
-		var box := Rect2(Vector2(_grid_x() + (n % COLS) * (TILE.x + GAP), GRID_Y + (n / COLS) * (TILE.y + GAP)), TILE)
+		var box := _tile_box(n)
 		_boxes.append([box, n])
 		_tile(box, Color(COL_DIM, 0.22), 2, COL_TILE)
 		var head := Roster.portrait(all[n]["id"])
@@ -317,11 +364,10 @@ func _draw_figures() -> void:
 		_text(Vector2(box.position.x, box.end.y - 9.0), all[n]["name"], 21, COL_TEXT, HORIZONTAL_ALIGNMENT_CENTER, TILE.x)
 	# the frames over everything; two on the same tile: one inside the other
 	for i in players:
-		var n: int = at[i]
-		var box := Rect2(Vector2(_grid_x() + (n % COLS) * (TILE.x + GAP), GRID_Y + (n / COLS) * (TILE.y + GAP)), TILE)
+		var box := _tile_box(at[i])
 		var beat := 0.0 if ready_now[i] else 1.5 + 1.5 * sin(_t * 6.0 + PI * i)
 		box = box.grow(3.0 + beat - (8.0 if i == 1 and at[0] == at[1] else 0.0))
-		_tile(box, COL_SIDE[i] if players == 2 else COL_HOT, 6, Color(0, 0, 0, 0))
+		_tile(box, _side_color(i) if players == 2 else COL_HOT, 6, Color(0, 0, 0, 0))
 	for i in players:
 		_draw_side(i, all[at[i]])
 	var hint := "Richtung: wählen   Feuer: nehmen   Esc: zurück" if players == 1 else "Jeder wählt für sich, mit Feuer ist er bereit, mit Akrobatik wählt er noch einmal   Esc: zurück"
@@ -331,16 +377,16 @@ func _draw_figures() -> void:
 ## Name and country under the figure, with two players also their keys.
 func _draw_side(who: int, figure: Dictionary) -> void:
 	var x := _body_x(who) - 240.0
-	var col: Color = COL_SIDE[who] if players == 2 else COL_TEXT
+	var col: Color = _side_color(who) if players == 2 else COL_TEXT
 	_ellipse(Vector2(_body_x(who), BODY_Y), Vector2(170, 20), Color(0, 0, 0, 0.45))
 	_text(Vector2(x, BODY_Y + 72.0), figure["name"], 46, COL_HOT if ready_now[who] else col, HORIZONTAL_ALIGNMENT_CENTER, 480)
 	_text(Vector2(x, BODY_Y + 108.0), figure["from"] if not ready_now[who] else "bereit!", 26, COL_HOT if ready_now[who] else COL_DIM, HORIZONTAL_ALIGNMENT_CENTER, 480)
 	if players == 1:
 		var left := _grid_x()
 		_text(Vector2(left, 800.0), "Alle kämpfen gleich stark: dieselben Techniken, dieselbe Reichweite.", 26, COL_DIM)
-		_text(Vector2(left, 838.0), "Der Gi bleibt weiß, die Farbe des Gürtels verdienst du dir.", 26, COL_DIM)
+		_text(Vector2(left, 838.0), "Der Gi bleibt %s, die Farbe des Gürtels verdienst du dir." % figure.get("shade", "weiß"), 26, COL_DIM)
 		return
-	_text(Vector2(x, 176.0), "Spieler %d · %s" % [who + 1, ["Weiß", Versus.data()["second"]["name"]][who]], 34, col, HORIZONTAL_ALIGNMENT_CENTER, 480)
+	_text(Vector2(x, 176.0), "Spieler %d · %s" % [who + 1, Versus.sides(_ids())[who]["name"]], 34, col, HORIZONTAL_ALIGNMENT_CENTER, 480)
 	# the keys, under the field
 	var keys: Array = Controls.HALF_NAMES[who]
 	var left := size.x * 0.5 + (-450.0 if who == 0 else 20.0)

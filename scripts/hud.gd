@@ -76,7 +76,7 @@ func _draw() -> void:
 func _draw_title(fighter: Karateka) -> void:
 	_text(Vector2(40, 62), "KARATE · Proof of Concept", 40, COL_TEXT)
 	var look := "gezeichnet per Motion-Transfer" if fighter.drawn else "Blender → Godot"
-	_text(Vector2(42, 96), "Karateka-Sprite · weißer Gi · " + look, 22, COL_DIM)
+	_text(Vector2(42, 96), "Karateka-Sprite · %s · %s" % [Roster.figure(Settings.figures[0])["name"], look], 22, COL_DIM)
 
 
 func _draw_list(fighter: Karateka) -> void:
@@ -173,7 +173,7 @@ func _draw_help() -> void:
 	if main.play == "timing":
 		help = "Hoch + Feuer: Sprungtritt   B: neue / bisherige Bewegung   N: neuer / bisheriger Startabstand   T: Zeitlupe   H: Trefferzonen   R: von vorn   U: zurück zum freien Kampf"
 	if main.play == "match":
-		help = "Weiß: W A S D, F Feuer, G Akrobatik   Rot: Pfeile, Strg rechts Feuer, Umschalt rechts Akrobatik   L: Techniktafel   M: Musik   F11: Vollbild   Esc: Titel"
+		help = "%s: W A S D, F Feuer, G Akrobatik   %s: Pfeile, Strg rechts Feuer, Umschalt rechts Akrobatik   L: Techniktafel   M: Musik   F11: Vollbild   Esc: Titel" % Versus.sides(Settings.figures).map(func(s: Dictionary) -> String: return s["name"])
 	if main.demo or main.fight.auto_player:
 		help = "DEMO läuft – P beendet"
 	var letters := 19
@@ -246,7 +246,8 @@ func _draw_timing() -> void:
 
 
 func _gi(who: int) -> Color:
-	return COL_WHITE if who == 0 else main.fight.fighters[who].gi
+	var c: Color = main.fight.fighters[who].gi
+	return c if c.a > 0.0 else COL_WHITE
 
 
 ## Name and score of a fighter, player on the left, the opponents on the right

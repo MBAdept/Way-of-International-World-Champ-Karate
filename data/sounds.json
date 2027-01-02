@@ -33,6 +33,7 @@
     "big":   {"short": "deep_short",      "long": "deep_long",      "hurt": "man_hurt",   "down": "man_down",   "pitch": 0.84},
     "old":   {"short": "deep_short",      "long": "deep_long",      "hurt": "old_hurt",   "down": "old_down",   "pitch": 0.90},
     "woman": {"short": "woman_short",     "long": "woman_long",     "hurt": "woman_hurt", "down": "woman_down", "pitch": 1.0},
-    "alto":  {"short": "low_woman_short", "long": "low_woman_long", "hurt": "woman_hurt", "down": "woman_down", "pitch": 0.95}
+    "alto":  {"short": "low_woman_short", "long": "low_woman_long", "hurt": "woman_hurt", "down": "woman_down", "pitch": 0.95},
+    "bright": {"short": "woman_short",    "long": "woman_long",     "hurt": "woman_hurt", "down": "woman_down", "pitch": 1.08}
   }
 }

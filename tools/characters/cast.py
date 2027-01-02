@@ -1,4 +1,4 @@
-"""Cast of the game: the player and 35 opponents, and the prompts for their
+"""Cast of the game: the player, 35 opponents and Mona, and the prompts for their
 character turnaround sheets (generated with Higgsfield, Seedream 5.5, 16:9, 2K).
 
 All figures are original designs. They share one drawing style and one pose so
@@ -281,6 +281,52 @@ CAST = [
 ]
 
 
+# Figures that came later, made from the sheet of another one: two sheets of
+# `prompt` with `reference`, then each of them once more with `edit`, because the
+# first ones still had the strands of the reference.
+MONA = dict(
+    C("mona", "Mona", "a woman aged 24 of Korean descent with light skin",
+      "oval face, small straight nose, friendly confident expression with a hint of a smile, glasses with "
+      "rounded rectangular lenses in a thin slim black frame",
+      "dark brown eyes, softly arched black brows",
+      "long straight black hair in one high ponytail, short straight fringe, no strands in front of the ears",
+      "1.65 m tall, slim athletic build",
+      "pale mint green heavy cotton karate gi over a plain white crew-neck shirt, black belt, barefoot"),
+    variants=2, reference="opp05/opp05_1.jpg",
+    prompt=(
+        "Character turnaround model sheet, four consistent full-body views in a row: front view, three-quarter "
+        "view, side profile facing right, and back view, evenly spaced at equal scale, identical original "
+        "character in all four views, pure white seamless background. Keep the layout, the poses, the scale and "
+        "the hand-drawn ink and cel shading style of the reference sheet, but draw a new character who only "
+        "resembles the woman in it: a woman aged 24 of Korean descent with light skin, oval face, small straight "
+        "nose, friendly confident expression with a hint of a smile, dark brown eyes, softly arched black brows. "
+        "She wears glasses: rounded rectangular lenses in a thin slim black frame, thin black temples running "
+        "straight back to the ears, clear lenses without glare, the eyes fully visible behind them, the glasses "
+        "identical in the front, three-quarter and side view. Hair: long straight black hair pulled back tightly "
+        "into one high ponytail, with a short straight fringe that ends at the temples. No loose strands, no "
+        "sidelocks, no hair in front of the ears: the temples, cheeks and ears are completely free and both ears "
+        "are fully visible. Body 1.65 m tall, slim athletic adult build. She wears a pale mint green heavy cotton "
+        "karate gi, jacket and trousers in the same pastel mint green, the jacket wrapped left over right over a "
+        "plain white crew-neck shirt, sleeves to mid-forearm, trousers ending just above the ankles, black belt "
+        "tied in a flat square knot, barefoot. Hand-drawn 2D fighting game character art, semi-realistic adult "
+        "anatomy at about seven and a half heads tall, clean confident dark ink lineart with varied line weight, "
+        "cel shading with two tones of shadow and soft painted highlights, standing upright in a relaxed neutral "
+        "stance with arms loose at the sides and empty open hands, both feet flat on the ground, the whole figure "
+        "in frame from the top of the head to the soles of the feet, neutral even lighting, no text, no labels, no "
+        "watermark, no logos, no extra characters, no props, no harsh shadows, no distorted anatomy, no extra "
+        "fingers, no babyface, no overly youthful rounded proportions."),
+    edit=(
+        "Edit this character sheet. In all four views remove the two long thin strands of black hair that hang down "
+        "from the temples in front of the ears beside the cheeks (the sidelocks). Where they were, draw the bare "
+        "skin of the temple, cheek and jaw with the same cel shading, so that the cheeks and both ears are "
+        "completely free. The fringe on the forehead stays and ends at the height of the glasses; behind it all "
+        "hair is combed back tightly over the ears into the high ponytail. Also in the back view no strands hang "
+        "down beside the neck. Keep everything else exactly as it is: the face, the glasses with the thin black "
+        "frame, the fringe, the ponytail, the mint green karate gi, the black belt, the poses, the positions, the "
+        "size, the line work, the colours and the white background."))
+LATER = [MONA]
+
+
 def prompt(c):
     return ", ".join([
         OPENING, c["who"], c["face"], c["eyes"] + ", " + EYES, c["hair"], RENDER, c["body"],
@@ -293,8 +339,8 @@ def main():
     os.makedirs(out, exist_ok=True)
     cast = [dict(c, prompt=prompt(c)) for c in CAST]
     with open(os.path.join(out, "cast.json"), "w", encoding="utf-8") as f:
-        json.dump(dict(model=MODEL, variants=VARIANTS, cast=cast), f, ensure_ascii=False, indent=1)
-    print("cast.json: %d figures" % len(cast))
+        json.dump(dict(model=MODEL, variants=VARIANTS, cast=cast, later=LATER), f, ensure_ascii=False, indent=1)
+    print("cast.json: %d figures, %d later ones" % (len(cast), len(LATER)))
     if "--batches" in sys.argv:
         bdir = sys.argv[sys.argv.index("--batches") + 1]
         os.makedirs(bdir, exist_ok=True)

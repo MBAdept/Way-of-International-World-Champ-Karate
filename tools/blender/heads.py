@@ -7,7 +7,8 @@
 For every frame of build.py this renders small pictures around the head:
 
     bald         the head without hair and brows; replaces the head of the sprite
-    beard.<b>    brows and beard, beard.none = only the brows
+    beard.<b>    brows and beard, beard.none = only the brows,
+                 beard.glasses = brows and glasses, in the colour of the hair
     hair.<h>     a hair style
 
 Hair and beard are stored without a colour: red = shading, green = hair (1) or
@@ -326,6 +327,10 @@ def cmd_render(args):
 
 
 # --- pack ------------------------------------------------------------------
+# layers that came later go on the last page, so that the others stay as they are
+LATER = ("beard.glasses",)
+
+
 def cmd_pack(_args):
     """All layers on common pages plus heads.json: for every layer and animation
     one entry per frame [page, x, y, width, height, left, top] (left and top
@@ -354,16 +359,20 @@ def cmd_pack(_args):
                     img = img[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
                     x0, y0 = x0 + int(xs.min()), y0 + int(ys.min())
                 key = hashlib.sha1(img.tobytes() + repr(img.shape).encode()).hexdigest()
-                if key not in pics:
-                    pics[key] = {"img": img}
+                if key not in pics or (pics[key]["later"] and ly not in LATER):
+                    if key in pics:
+                        order.remove(key)
+                    pics[key] = {"img": img, "later": ly in LATER}
                     order.append(key)
                 rows.append((key, x0 - ax, y0 - ay))
     # shelves, tallest first
-    order.sort(key=lambda k: -pics[k]["img"].shape[0])
+    order.sort(key=lambda k: (pics[k]["later"], -pics[k]["img"].shape[0]))
     pages = []
     for k in order:
         h, w = (v + PAD for v in pics[k]["img"].shape[:2])
         for pi, pg in enumerate(pages):
+            if pics[k]["later"] and pi < len(pages) - 1:
+                continue
             sh = next((s for s in pg["shelves"] if s["h"] >= h and s["x"] + w <= PAGE), None)
             if sh is None and pg["y"] + h <= PAGE:
                 sh = {"x": 0, "y": pg["y"], "h": h}
