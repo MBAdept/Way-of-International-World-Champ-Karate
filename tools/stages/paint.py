@@ -11,9 +11,13 @@
     /opt/bl/bin/python tools/stages/paint.py istanbul day|evening|night [small]
     /opt/bl/bin/python tools/stages/paint.py toronto day|evening|night [small]
     /opt/bl/bin/python tools/stages/paint.py namibia day|evening|night [small]
+    /opt/bl/bin/python tools/stages/paint.py wien day|evening|night [small]
+    /opt/bl/bin/python tools/stages/paint.py wien day|evening|night front x0,x1,y0,y1
+                    (what stands in front of the fountain: cut out of the finished picture along
+                    the outline that wien.py TIME --front 20 --part x0,x1,y0,y1 --scale 1 draws)
 
 Reads build/stages/<place>_<time>.png, writes assets/stages/<place>_<tag|abend>.jpg,
-for the dojo _morgen, _mittag, _abend, _nacht, for Madagaskar _tag, _nacht, for Memphis, Sydney, Sakkara, Bryggen, Copacabana, Istanbul, Toronto and Namibia _tag, _abend, _nacht,
+for the dojo _morgen, _mittag, _abend, _nacht, for Madagaskar _tag, _nacht, for Memphis, Sydney, Sakkara, Bryggen, Copacabana, Istanbul, Toronto, Namibia and Vienna _tag, _abend, _nacht,
 for Bukhansan _morgen, _abend, _nacht (with
 "small" only a preview next to the input).
 """
@@ -133,6 +137,13 @@ SKY = {
         "night": [(0, (5, 8, 30)), (0.4, (9, 17, 54)), (0.72, (18, 34, 88)), (0.90, (40, 52, 112)), (1.0, (82, 74, 118))],
         "glow": [(0, (118, 60, 116)), (0.4, (236, 104, 108)), (0.65, (255, 150, 88)), (1, (255, 212, 138))],
         "night_glow": [(0, (14, 20, 52)), (0.7, (30, 42, 90)), (1, (76, 70, 114))]},
+    "wien": {
+        "seed": (251, 74), "cover": 0.44, "stars": ("night",), "moon": (1960, 236, 36), "clear": ((1196, 318, 1364, 364), (868, 630, 1048, 698), (472, 642, 548, 702)), "names": {"day": "_tag", "evening": "_abend", "night": "_nacht"}, "covers": {"night": 0.58},
+        "day": [(0, (34, 104, 190)), (0.40, (82, 158, 222)), (0.72, (156, 206, 236)), (1.0, (232, 238, 228))],
+        "evening": [(0, (52, 50, 122)), (0.28, (108, 76, 152)), (0.52, (206, 106, 138)), (0.74, (250, 156, 110)), (0.90, (255, 200, 124)), (1.0, (255, 224, 164))],
+        "night": [(0, (7, 11, 40)), (0.40, (14, 25, 76)), (0.70, (30, 44, 108)), (0.90, (66, 64, 124)), (1.0, (112, 88, 126))],
+        "glow": [(0, (106, 64, 132)), (0.4, (230, 110, 130)), (0.65, (255, 158, 112)), (1, (255, 216, 154))],
+        "night_glow": [(0, (20, 30, 70)), (0.6, (50, 58, 112)), (1, (112, 90, 126))]},
 }
 
 
@@ -303,7 +314,21 @@ def brush(img, r):
     return out
 
 
+def front(place, time, part):
+    """What stands in front of moving water, with a soft edge, as a picture of its own."""
+    x0, x1, y0, y1 = (int(v) for v in part.split(","))
+    d = os.path.join(REPO, "assets", "stages")
+    name = place + SKY[place]["names"][time]
+    line = Image.open(os.path.join(REPO, "build", "stages", "%s_%s_part.png" % (place, time))).getchannel("A").resize((x1 - x0, y1 - y0), Image.LANCZOS)
+    piece = Image.open(os.path.join(d, name + ".jpg")).convert("RGB").crop((x0 + 320, y0, x1 + 320, y1))
+    piece.putalpha(line.filter(ImageFilter.GaussianBlur(0.6)))
+    piece.save(os.path.join(d, name + "_vorn.webp"), quality=90, method=6)
+    print(name + "_vorn", piece.size, os.path.getsize(os.path.join(d, name + "_vorn.webp")) // 1024, "KB")
+
+
 def main():
+    if "front" in sys.argv:
+        return front(sys.argv[1], sys.argv[2], sys.argv[sys.argv.index("front") + 1])
     place, time, small = sys.argv[1], sys.argv[2], "small" in sys.argv
     night = time in DARK
     tag = (DOJO if place == "dojo" else SKY[place].get("names", NAME))[time]

@@ -123,7 +123,7 @@ func _play_prank(who: int, dt: float) -> bool:
 		0:
 			veil = minf(_t / VEIL, 1.0)
 			if veil >= 1.0 and prank.prepared():
-				fight.place(prank.rules["marks"][str(fight.fighters.size())], &"stand")
+				fight.place(prank.marks(place, fight.fighters.size()), &"stand")
 				referee.suffer(place, -1 if who == 0 else 1, prank.pick_lines(place))
 				_scene = 1
 				_t = 0.0

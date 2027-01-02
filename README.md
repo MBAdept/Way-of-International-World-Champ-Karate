@@ -5,9 +5,9 @@
 Proof of Concept: ein vorgerendertes Spielersprite für ein Karate-Kampfspiel mit klassischer
 Joystick-Steuerung (8 Richtungen und [zwei Tasten](#steuerung-mit-zwei-tasten)): Karateka im weißen Keikogi mit
 einem [Gürtel, der mit den Punkten die Farbe wechselt](#gürtel-und-ränge), 38 Animationen, 428 Einzelbilder. Dazu ein
-[Titelscreen](#titelscreen) und ein erster Spielablauf mit 39 Leveln: 15 Zweikämpfe, 21 Dreikämpfe und drei im
-[Endurance-Modus](#level-31-bis-33-endurance-modus), dazu eine erste [Bonusrunde](#bonusrunden).
-Zwischen den 14 Orten führt die Reise über eine [Weltkarte](#weltkarte). Gespielt wird mit einer von
+[Titelscreen](#titelscreen) und ein erster Spielablauf mit 42 Leveln: 15 Zweikämpfe, 21 Dreikämpfe und sechs im
+[Endurance-Modus](#level-31-bis-33-und-40-bis-42-endurance-modus), dazu eine erste [Bonusrunde](#bonusrunden).
+Zwischen den 15 Orten führt die Reise über eine [Weltkarte](#weltkarte). Gespielt wird mit einer von
 [19 Figuren](#charakterwahl), allein oder [zu zweit](#zwei-spieler) in vier verschiedenen Spielen.
 
 Figur, Animationen und Kulisse sind Eigenentwicklungen. Übernommen ist die
@@ -112,6 +112,12 @@ werden nicht verwendet.
 
 ![Level 39: derselbe Platz bei Nacht unter der Milchstraße](docs/screenshot_namibia_nacht.jpg)
 
+![Level 40: Endurance-Modus in Wien, vor der Gloriette im Schlosspark Schönbrunn](docs/screenshot_wien_tag.jpg)
+
+![Level 41: derselbe Platz im Abendrot, es wird Walzer getanzt](docs/screenshot_wien_abend.jpg)
+
+![Level 42: derselbe Platz bei Nacht, beim Maskenball](docs/screenshot_wien_nacht.jpg)
+
 ![Alle Gegner im gezeichneten Aussehen](docs/gegner_gezeichnet.jpg)
 
 [Dieselben Gegner im Blender-Aussehen](docs/gegner.jpg).
@@ -120,10 +126,12 @@ Titelscreen mit Musik: [docs/titel.mp4](docs/titel.mp4). Charakterwahl und zwei 
 zwei Spieler: [docs/zwei_spieler.mp4](docs/zwei_spieler.mp4). Alle Gürtel im Kampf, mit
 Meldung und Klang: [docs/guertel.mp4](docs/guertel.mp4). Staub, Spritzer und Bildwackeln auf sechs
 Böden: [docs/effekte.mp4](docs/effekte.mp4). Was dem Schiedsrichter so alles passiert:
-[docs/streiche.mp4](docs/streiche.mp4), in Toronto: [docs/streich_toronto.mp4](docs/streich_toronto.mp4)
-und in Namibia: [docs/streich_namibia.mp4](docs/streich_namibia.mp4).
+[docs/streiche.mp4](docs/streiche.mp4), in Toronto: [docs/streich_toronto.mp4](docs/streich_toronto.mp4),
+in Namibia: [docs/streich_namibia.mp4](docs/streich_namibia.mp4)
+und in Wien: [docs/streich_wien.mp4](docs/streich_wien.mp4).
 Level 1 bis 4 im Dojo mit Gartenblick, mit Musik und Klängen (vom Computer gespielt):
-[docs/dojo.mp4](docs/dojo.mp4). Level 37 bis 39, Dreikampf in Namibia:
+[docs/dojo.mp4](docs/dojo.mp4). Level 40 bis 42, Endurance-Modus in Wien (gekürzt):
+[docs/wien.mp4](docs/wien.mp4). Level 37 bis 39, Dreikampf in Namibia:
 [docs/namibia.mp4](docs/namibia.mp4). Level 34 bis 36, Dreikampf in Toronto:
 [docs/toronto.mp4](docs/toronto.mp4). Level 31 bis 33, Endurance-Modus in Istanbul:
 [docs/istanbul.mp4](docs/istanbul.mp4). Level 28 bis 30, Dreikampf in Rio de Janeiro:
@@ -572,7 +580,7 @@ Damit Treffer und Stürze mehr Wucht haben, antworten Boden und Bild darauf
 | `holz` | Dojo, Scarborough Bluffs | wenig heller Staub |
 | `stein` | Sevilla, Krakau, Machu Picchu, Sydney, Rio, Istanbul | Staub, ein paar Körnchen |
 | `asphalt` | Memphis | grauer Staub, ein paar Körnchen |
-| `erde` | Madagaskar, Bukhansan | dichter Staub und Erdkrümel, auch beim Gehen etwas |
+| `erde` | Madagaskar, Bukhansan, Wien | dichter Staub und Erdkrümel, auch beim Gehen etwas |
 | `sand` | Sakkara, Sossusvlei | die dichtesten Wolken, Sand fliegt, auch beim Gehen |
 | `nass` | Bergen | Wasser spritzt, Ringe laufen über das Pflaster |
 | `schnee` | Istanbul und Scarborough Bluffs bei Nacht | Schnee stäubt hoch, Flocken wirbeln nach |
@@ -669,7 +677,7 @@ Eine Technik trifft immer nur einen Gegner. Die Ausnahme ist der
 Grätsch-Sprungtritt: Steht auf jeder Seite einer, trifft er beide und bringt
 zweimal 1000. Einen Zeitbonus gibt es im Dreikampf nicht.
 
-### Level 31 bis 33: Endurance-Modus
+### Level 31 bis 33 und 40 bis 42: Endurance-Modus
 
 Aufstellung und Kampf wie im Dreikampf, aber mit anderen Regeln. Nach den Namen
 zeigt eine Tafel sie kurz an, Feuer überspringt sie.
@@ -707,6 +715,11 @@ die Gegner in Level 30, die drei Level in 95, 80 und 60 % der Fälle; einer von
 mittlerer Stärke (etwa Level 26) in 45, 25 und 0 %. Lief die Zeit ab, hatte dabei
 immer schon mindestens ein Gegner seine 10 Punkte: Praktisch führt der Weg also
 über die eigenen zehn.
+
+In Level 40 bis 42 sind die Gegner etwa so schnell wie in Level 33. Zum Messen trat ein
+weißer Computerkämpfer an, der ungefähr so stark ist wie die Gegner in Level 39. Er
+gewann Level 40 in 25 von 40 Kämpfen, Level 41 in 28 von 40 und Level 42 in 11 von 20,
+zum Vergleich Level 33 in 17 von 20.
 
 Die Regeln stehen in [`endurance.gd`](scripts/modes/endurance.gd), der Test dazu:
 
@@ -791,14 +804,17 @@ godot --headless --path . --fixed-fps 60 -s tools/tests/bull_friend.gd
 Im letzten Kampf an einem Ort kann dem Schiedsrichter etwas dazwischenkommen, bevor er
 den Sieger nennt ([Video mit den ersten zwölf](docs/streiche.mp4),
 [der dreizehnte in Toronto](docs/streich_toronto.mp4),
-[der vierzehnte in Namibia](docs/streich_namibia.mp4)). Er trägt es mit Würde und
-hebt danach den Arm, als wäre nichts gewesen.
+[der vierzehnte in Namibia](docs/streich_namibia.mp4),
+[der fünfzehnte in Wien](docs/streich_wien.mp4)). Er trägt es mit Würde und
+hebt danach den Arm, als wäre nichts gewesen. Nur in Wien nicht.
 
 ![Die ersten zwölf Streiche](docs/streiche.jpg)
 
 ![Der dreizehnte: Ein Mann im weißen Glitzeranzug läuft vorbei, der Schiedsrichter schaut ihm nach](docs/streich_toronto.jpg)
 
 ![Der vierzehnte: Vier Erdmännchen stehen neben dem Schiedsrichter, und alle schauen in dieselbe Richtung](docs/streich_namibia.jpg)
+
+![Der fünfzehnte: Drei Köche bieten dem Schiedsrichter Beuschl, Schnitzel und Sachertorte an, dann läuft er einer Frau im Dirndl hinterher](docs/streich_wien.jpg)
 
 | Ort | Level | Das Schicksal des Schiedsrichters | Was er dazu sagt |
 |---|---|---|---|
@@ -816,16 +832,18 @@ hebt danach den Arm, als wäre nichts gewesen.
 | Istanbul | 33 | Eine Katze rollt sich auf seinem Arm ein. Er wertet mit dem anderen. | „Wir warten, bis sie schläft.“ – „Sie schläft.“ |
 | Scarborough Bluffs | 36 | Ein schwarzhaariger Mann mit Sonnenbrille und weißem Glitzeranzug schlendert vorbei. Er schaut ihm nach. Der Fan aus Memphis hatte wohl recht. | „A wop baba loo bop a wop bam boom!“ |
 | Sossusvlei | 39 | Vier Erdmännchen stellen sich kerzengerade neben ihn. Sie schauen in die eine Richtung, er auch. Sie schauen in die andere, er auch. | „Da war nichts.“ – „Sie prüfen das noch.“ |
+| Wien | 42 | Drei Köche kommen nacheinander mit ihren Tabletts vorbei: „Derfs a Beuschl sein, der Herr?“ – „Schnitzi, der Herr, Original ohne Alles?“ – „Oder a Sacher-Tortn?“ Zweimal schüttelt er den Kopf, beim dritten Mal erst nach einigem Überlegen. Dann geht eine Frau im Dirndl vorbei. Er nickt heftig und läuft ihr nach. | „Machts euch des selber aus!“ |
 
 - **Wie oft:** mit 12,5 % Wahrscheinlichkeit, also etwa jedes achte Mal, und nur wenn es
   einen Sieger gibt. Auch wer verliert, bekommt ihn zu sehen.
 - **Ablauf:** Das Bild wird kurz schwarz, die Kämpfer treten zur Seite, der
-  Schiedsrichter steht in der Mitte. Der Streich dauert 4 bis 8 Sekunden, die Musik
+  Schiedsrichter steht in der Mitte. Der Streich dauert 4 bis 8 Sekunden, in Wien 15, die Musik
   tritt solange zurück. Dann bleibt der Arm auf der Seite des Siegers oben, und die
-  gewohnte Ansage folgt.
+  gewohnte Ansage folgt. In Wien ist er dann fort, den Sieger nennt nur noch die Tafel;
+  zum nächsten Kampf steht er wieder da.
 - **Sprechblasen:** In vier von zehn Fällen hält er vor dem Urteil inne und sagt etwas: zur
   Hälfte den Satz des Ortes, zur Hälfte „Geduld ist eine Tugend.“ und nach zwei Sekunden
-  Pause „Oder so.“ In Toronto gehört der Satz zur Geschichte, dort sagt er ihn jedes Mal.
+  Pause „Oder so.“ In Toronto und Wien gehört der Satz zur Geschichte, dort sagt er ihn jedes Mal.
 - **Keine Auswirkungen:** Sieger, Punkte, Bonus und Uhr bleiben gleich. Feuer überspringt
   den Streich.
 - **Zum Ansehen:** Taste O (oder der Startparameter `--prank`) lässt ihn nach jedem Kampf
@@ -836,6 +854,9 @@ hebt danach den Arm, als wäre nichts gewesen.
   Schritte, immer wieder hintereinander. So läuft er hinter den Kämpfern vorbei von einem
   Bildrand zum anderen, egal wer gewonnen hat, und der Arm geht trotzdem auf der Seite des
   Siegers hoch. Das Glitzern zeichnet das Spiel.
+- In Wien sind es vier solche Figuren, jede mit eigenem Schritt und eigenem Tempo. Ihre
+  Sprechblasen gehen mit ihnen mit, und die Kämpfer rücken weiter zur Seite als sonst, damit
+  man die Köche gut sieht.
 
 Wahrscheinlichkeit, Lautstärke, Sätze und Plätze stehen in
 [`data/pranks.json`](data/pranks.json), gezeigt wird alles von [`prank.gd`](scripts/prank.gd),
@@ -850,7 +871,7 @@ godot --headless --path . --fixed-fps 60 -s tools/tests/pranks.gd
 ### Weltkarte
 
 Vor jedem neuen Ort kommt eine Zwischensequenz ([Video](docs/weltkarte.mp4)). Am Anfang
-steht sie vor Level 1, danach überall, wo der Ort wechselt, zusammen also 13-mal.
+steht sie vor Level 1, danach überall, wo der Ort wechselt, zusammen also 15-mal.
 
 ![Auf der Weltkarte: von Krakau nach Machu Picchu](docs/screenshot_weltkarte.jpg)
 
@@ -967,7 +988,7 @@ führt Feuer zu Level 1 und Esc zum Titelscreen.
   (Taste P). Wer mit R wiederholt, mit Bild ↑ Level überspringt oder mit `--level=7`
   später einsteigt, kommt derzeit noch auf die Liste.
 - **Größenordnung:** Ein gewonnener Zwei- oder Dreikampf bringt etwa 3500 Punkte, ein Level
-  im Endurance-Modus 10000 bis 14000, alle 39 Level zusammen also etwa 160000.
+  im Endurance-Modus 10000 bis 14000, alle 42 Level zusammen also etwa 195000.
   Gemessen an Computerkämpfen. Wer gut spielt, schafft deutlich mehr: Der beste bekannte Lauf
   ging noch durch 33 Level und brachte 193300 Punkte (2. Kyu, braun, Platz 3), gespielt an der Tastatur.
 
@@ -993,7 +1014,7 @@ Alles Veränderliche steht in sechs Dateien:
 | [`data/levels.json`](data/levels.json) | Spielmodi mit ihren Regeln, darunter die Liste der Level |
 | [`data/opponents.json`](data/opponents.json) | Gegner: Farbname, Gi-Farbe, [Aussehen](#aussehen-der-gegner), Verhalten |
 | [`data/stages.json`](data/stages.json) | Schauplätze: Szene, Farben oder Bild, Musik, Ort auf der Weltkarte, [Boden](#effekte) mit der Farbe seines Staubs |
-| [`data/places.json`](data/places.json) | die 14 Orte der [Weltkarte](#weltkarte) mit ihrer Info |
+| [`data/places.json`](data/places.json) | die 15 Orte der [Weltkarte](#weltkarte) mit ihrer Info |
 | [`data/effects.json`](data/effects.json) | Bodenarten, Staub, Treffer und Bildwackeln, siehe [Effekte](#effekte) |
 | [`data/pranks.json`](data/pranks.json) | was dem Schiedsrichter an welchem Ort passiert, wie oft und was er dazu sagt, siehe [Streiche](#streiche) |
 
@@ -1064,6 +1085,9 @@ Reihenfolge und Anzahl der Level ergeben sich aus der Liste.
 | 37 | Namibia: die trockene Tonpfanne von Sossusvlei, morgens mit Ballons über den Dünen | afrikanisches Stück mit Buschtrommeln |
 | 38 | derselbe Platz im Sonnenuntergang, Lagerfeuer und Laternen brennen | läuft aus Level 37 weiter |
 | 39 | derselbe Platz bei Nacht unter der Milchstraße | läuft aus Level 38 weiter |
+| 40 | Wien: der Platz vor der Gloriette im Schlosspark Schönbrunn, am Vormittag | schneller Walzer |
+| 41 | derselbe Platz im Abendrot, es wird getanzt | läuft aus Level 40 weiter |
+| 42 | derselbe Platz bei Nacht, beim Maskenball | läuft aus Level 41 weiter |
 
 Ein Schauplatz ist ein Eintrag in `stages.json`. Es gibt zwei Arten:
 
@@ -1100,6 +1124,8 @@ Ein Eintrag sieht so aus:
 | `rain` | Regen: Anzahl der Tropfen, Schräge (`slant`), der Boden, auf den sie fallen (`floor`: y, Höhe), und die Zahl der Ringe darauf (`splashes`). Die nächsten Tropfen fallen vor den Kämpfern |
 | `snow` | Schnee: Anzahl der Flocken, Wind, der Boden, auf den sie sinken (`floor`: y, Höhe). Jede schaukelt für sich, die nächsten schweben unscharf vor den Kämpfern |
 | `jets` | Tropfen in den Bögen eines Springbrunnens: x, y der Düse, x, y der Stelle, wo das Wasser ins Becken fällt, Höhe des Bogens. `istanbul.py` schreibt sie nach `build/stages/` |
+| `fountain` | Fontänen, die senkrecht aufsteigen und nach allen Seiten fallen: Farbe des Wassers (`color`) und je Strahl x, y der Düse, Höhe, Breite (`jets`) |
+| `front` | was vor dem Wasser steht: ein freigestelltes Bild (`picture`) und der Platz seiner linken oberen Ecke (`at`) |
 | `aurora` | Nordlicht: das Feld (`area`: x, y, Breite, Höhe), die Stärke (`strength`) und ein graues Bild davon (`sky`), weiß, wo der Himmel frei ist. `bryggen.py` schreibt es nach `assets/stages/`. Gezeichnet wird es von [`aurora.gdshader`](assets/aurora.gdshader) |
 | `surf` | Brandung: Wellen, die heranrollen, brechen und im Sand auslaufen. Das Feld (`area`: x, y, Breite, Höhe), die Farbe des Schaums mit Deckkraft (`foam`) und eine Karte (`map`): rot, wo man Wasser oder nassen Sand sieht, grün, wie weit es bis zum Ufer ist. `copacabana.py` und `toronto.py` schreiben sie nach `assets/stages/`. Gezeichnet wird sie von [`surf.gdshader`](assets/surf.gdshader) |
 | `steam` | aufsteigender Dampf: x, y, Höhe, Breite |
@@ -1131,8 +1157,9 @@ godot --headless --path . --fixed-fps 60 -s tools/tests/stages.gd
 [`bryggen.py`](tools/stages/bryggen.py),
 [`copacabana.py`](tools/stages/copacabana.py),
 [`istanbul.py`](tools/stages/istanbul.py),
-[`toronto.py`](tools/stages/toronto.py) und
-[`namibia.py`](tools/stages/namibia.py) in Blender aufbauen;
+[`toronto.py`](tools/stages/toronto.py),
+[`namibia.py`](tools/stages/namibia.py) und
+[`wien.py`](tools/stages/wien.py) in Blender aufbauen;
 [`paint.py`](tools/stages/paint.py) malt Himmel und Pinselstrich dazu. Es sind
 keine maßstäblichen Nachbauten, sie sind für die Spielansicht zusammengerückt.
 Das Dojo ist frei erfunden: eine Holzhalle mit Papiertüren, Waffenständer,
@@ -1227,7 +1254,17 @@ Geländewagen mit Dachzelt neben einem gedeckten Tisch, links sitzen Leute am Fe
 Frauen tragen die Festkleider der Herero. Dahinter stehen Oryxantilopen, Springböcke und
 Strauße, am Rand der Pfanne ein lebender Kameldorn mit dem riesigen Nest der Siedelweber.
 Morgens fahren Ballons über die Dünen, am Abend sinkt die Sonne zwischen ihnen und wirft lange
-Schatten über den Lehm, nachts steht die Milchstraße darüber.
+Schatten über den Lehm, nachts steht die Milchstraße darüber. In Wien kämpft man auf dem
+Kiesplatz vor der Gloriette, dem offenen Säulenbau auf dem Hügel über Schloss Schönbrunn:
+in der Mitte die drei verglasten Bögen mit dem Adler auf der Weltkugel und der Jahreszahl
+MDCCLXXV, links und rechts die offenen Arkaden, davor ein Hang mit Blumenranken, die Treppe
+und ein Teich mit Springbrunnen und Enten. Rechts spielt ein kleines Orchester mit weißen
+Perücken unter seinem Zeltdach, daneben wartet ein Fiaker mit zwei Schimmeln. Links sitzen Leute im
+Café, auf der Schiefertafel stehen Beuschl, Schnitzi und Sachertorte, und über die Hecke schaut
+eine Giraffe aus dem Tiergarten nebenan. Am Vormittag spazieren Damen mit Sonnenschirmen, am
+Abend tanzen die Paare Walzer, nachts ist Maskenball, und auf dem Teich schwimmen Lichter. Ein
+Dackel ist immer dabei. Der Platz ist verdichtet: In Wirklichkeit liegen Teich und Gloriette
+weiter auseinander.
 
 ```bash
 python tools/stages/krakau.py day      # oder night; --scale 0.45 --samples 12 für eine Vorschau
@@ -1239,7 +1276,7 @@ python tools/stages/paint.py krakau day
 
 Das Dojo hat vier Zeiten: `morning`, `noon`, `evening` und `night`. Memphis hat
 drei: `day`, `evening` und `night`, Sydney, Sakkara, Bryggen, die Copacabana,
-Istanbul, Toronto und Namibia ebenso. Auch der Bukhansan hat drei:
+Istanbul, Toronto, Namibia und Wien ebenso. Auch der Bukhansan hat drei:
 `morning`, `evening` und `night`.
 
 **Musik neu abmischen.** [`flamenco_mix.py`](tools/music/flamenco_mix.py) löst
@@ -1349,7 +1386,7 @@ vorn, der tiefste Bass bleibt fast, wie er war. 104 Takte (160 s) laufen durch, 
 das Stück ohne Lücke von vorn. Das Ergebnis liegt in `assets/music/namibia.ogg`.
 
 [`dojo_mix.py`](tools/music/dojo_mix.py) bereitet die beiden Dojo-Stücke, den
-Bluegrass für Memphis, das koreanische und das norwegische Stück vor.
+Bluegrass für Memphis, das koreanische, das norwegische Stück und den Walzer für Wien vor.
 Hier kommt nichts dazu und nichts weg: Sie werden nur so laut wie die anderen
 Stücke (der Bluegrass bleibt als Untermalung etwas leiser), in den Höhen etwas klarer und bekommen eine Schleife. Ihr Anfang läuft
 genau einmal, danach wiederholt sich nur der Hauptteil:
@@ -1362,6 +1399,7 @@ genau einmal, danach wiederholt sich nur der Hauptteil:
 | `assets/music/korea.ogg` | 16 – 18 | 7,3 s | 146,9 s |
 | `assets/music/djoser.ogg` | 22 – 24 | 13,3 s | 158,0 s |
 | `assets/music/bryggen.ogg` | 25 – 27 | 10,1 s | 144,7 s |
+| `assets/music/wien.ogg` | 40 – 42 | 61,9 s | 96,0 s |
 
 Die Musik der Weltkarte (`assets/music/reise.ogg`, 128 Schläge pro Minute) kommt aus
 [`journey_mix.py`](tools/music/journey_mix.py). Auch sie ist nur lauter als die
@@ -1555,8 +1593,9 @@ Aufstehen. Von Level 1 bis 15 entscheidet er schneller, greift öfter an und
 weicht öfter aus. Name, Gi-Farbe und Verhalten (`pause`, `nerve` = Angriffslust,
 `caution` = Vorsicht, `flip` = Neigung zu Salti) stehen in
 [`data/opponents.json`](data/opponents.json).
-Von Level 16 bis 30 steigt die Stärke noch einmal von vorn an und in Level 34 bis 39 weiter, dort steht das
-Verhalten beim Level.
+Von Level 16 bis 30 steigt die Stärke noch einmal von vorn an und in Level 34 bis 39
+weiter; im Endurance-Modus (31 bis 33 und 40 bis 42) hat sie ihre eigene Stufe. Ab Level
+16 steht das Verhalten beim Level.
 
 **Gegen Sprungtritte** weiß er sich zu helfen, je nach `caution` mal öfter, mal seltener: Er
 duckt sich in den Fußfeger und lässt den Springer über sich hinwegfliegen, oder er tritt zurück,
@@ -1921,8 +1960,9 @@ godot --path . --rendering-driver opengl3 -s tools/release/artwork.gd -- art/ste
 - Eigene Orte gibt es für Level 1 – 4 (Dojo), 5 – 6 (Sevilla), 7 – 8
   (Krakau), 9 – 10 (Machu Picchu), 11 – 12 (Madagaskar), 13 – 15 (Memphis),
   16 – 18 (Bukhansan), 19 – 21 (Sydney), 22 – 24 (Sakkara), 25 – 27 (Bergen),
-  28 – 30 (Rio de Janeiro), 31 – 33 (Istanbul), 34 – 36 (Scarborough Bluffs, Toronto)
-  und 37 – 39 (Sossusvlei, Namibia). Damit hat jeder der 39 Level seinen Ort und seine Musik. Im Training läuft keine.
+  28 – 30 (Rio de Janeiro), 31 – 33 (Istanbul), 34 – 36 (Scarborough Bluffs, Toronto),
+  37 – 39 (Sossusvlei, Namibia) und 40 – 42 (Gloriette, Wien). Damit hat jeder der 42
+  Level seinen Ort und seine Musik. Im Training läuft keine.
 - Die [Bonusrunde](#bonusrunden) ist mit simulierten Eingaben und Computerläufen geprüft,
   aber noch nicht von Menschen gespielt. Tempo und Spielraum lassen sich in
   [`data/levels.json`](data/levels.json) ändern.

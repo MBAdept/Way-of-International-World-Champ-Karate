@@ -22,13 +22,18 @@ tools/pranks/frames.py and end with his arm raised. Writes to assets/pranks:
                  speak   from here on he may speak, before calm: things go on meanwhile
                  front   from here on he looks at us again with his arms down, so he may
                          be mirrored
-                 guest   somebody who walks through the whole picture, on a line of his
-                         own: pictures a second, first and last picture (0 = the first
-                         of the clip), cycle = his pictures, over and over again, stride
-                         = pixels from one round to the next, ground = how far below the
-                         referee's line he walks, x = where he is in picture 0, glints =
-                         points of his suit, seen from there, and a bit for each of
-                         his pictures in which there is white cloth
+                 run     he runs away: from = step in which he starts, pace = pixels a step
+                 guests  those who walk through the whole picture, on a line of their own:
+                         pictures a second, first and last picture (0 = the first of the
+                         clip), play = the pictures, over and over again, from = the
+                         picture at which play begins, x = where he is in picture 0, pace =
+                         pixels from one picture to the next, ground = how far below the
+                         referee's line he walks, size = the pictures are drawn so much
+                         bigger, says = [from, to] seconds of the clip in which he says what
+                         data/pranks.json has for him, mouth = seen from his feet, side =
+                         of the balloon, glints = points of his suit, seen from where he
+                         is, and a bit for each of his pictures in which there is white
+                         cloth
 
 Needs numpy, scipy, Pillow and ffmpeg.
 """
@@ -89,6 +94,33 @@ CLIPS = {
         "cycle": 28, "clean": [[21, 35], [64, 81]], "first": -52, "last": 150, "behind": 48, "apart": 64, "look": 100, "speak": 96,
         "rest": [[102, 118], [126, 142]], "front": 126, "big": 0.86, "ground": 58,
         "heard": [[4, 28], [28, 56], [0, 88], [60, 88], [60, 88], [60, 66], [102, 118], [126, 142]]}},
+}
+
+# A longer scene made of several clips, NAME_<clip>.mp4: some people walk by one after the
+# other, in their clips on the spot, and the referee answers each of them with a clip of his
+# own. Seconds of the scene, if nothing else is said.
+# takes = what he does: [when it begins, clip, from, to in seconds of the clip, tempo, (only
+#         every so manieth picture)]; in between he stands there. middle = column (of 1920) he stands on in a clip, if not
+#         MIDDLE. run = the last take: from that second of the clip on he runs, the pictures
+#         of a cycle (from, to) again and again. speak = when he may say the last word.
+# guests = clip, tall = height in pixels of the sprites, pace = pixels of the clip his foot
+#         on the ground moves from one picture to the next, cycle = pictures after which he
+#         is in the same position again, fps = pictures a second in the game, passes = when he
+#         is in front of the referee, asks = [second of his clip, second of the scene] that
+#         belong together, says = [from, to] the balloon is there, use = [from, to] seconds of
+#         his clip that may be used, mouth = [column, row] of 960, shadow = see cut_out.
+SCENES = {
+    "wien": {
+        "fps": 24, "length": 13.9, "arm": 1, "ground": 58, "speak": 13.1,
+        "takes": [[2.2, "kopf", 0.95, 2.15, 1.0], [4.55, "kopf", 3.7, 5.35, 1.3, 2], [6.2, "denken", 0.7, 2.0, 1.8, 2], [6.92, "denken", 2.3, 2.9, 1.0, 4],
+                  [7.52, "denken", 4.4, 5.85, 1.3], [8.65, "blick", 0.55, 3.05, 3.0], [9.48, "nicken", 0.17, 1.42, 1.0], [10.73, "nicken", 3.0, 3.42, 1.5],
+                  [11.0, "blick", 4.0, 9.0, 1.25]],
+        "middle": {"blick": 430, "nicken": 430}, "run": [4.35, [5.2, 6.0]],
+        "guests": [
+            {"clip": "koch1", "tall": 430, "pace": 28.0, "cycle": 18, "fps": 24, "passes": 2.3, "asks": [1.6, 0.6], "says": [0.35, 2.4], "use": [0.1, 3.9], "mouth": [440, 268]},
+            {"clip": "koch2", "tall": 428, "pace": 32.0, "cycle": 24, "fps": 22.5, "passes": 4.6, "asks": [1.5, 3.0], "says": [2.75, 4.85], "use": [0.1, 3.9], "mouth": [350, 225], "shadow": [834, [54, 62, 53]]},
+            {"clip": "koch3", "tall": 363, "pace": 22.0, "cycle": 22, "fps": 34, "passes": 6.85, "asks": [1.7, 5.4], "says": [5.15, 6.95], "use": [0.1, 3.5], "mouth": [405, 225]},
+            {"clip": "dirndl", "tall": 345, "pace": 18.0, "cycle": 28, "fps": 36, "passes": 9.1, "asks": [1.7, 8.3], "use": [0.1, 3.5], "mouth": [500, 190]}]},
 }
 
 
@@ -330,7 +362,6 @@ def walk(every, way, k, ox, oy):
         top[p] = np.where(dark)[1].mean()
     i = np.array([clean[p] for p in range(n)])
     pace, start = np.polyfit(i, [top[p] for p in range(n)], 1)
-    stride = pace * n
     f = k * way["big"]
     feet = max(np.where((s[..., 1].astype(int) - np.maximum(s[..., 0], s[..., 2])) < 60)[0].max() for s in alone_.values()) + 1
     cells, white = [], []
@@ -341,13 +372,13 @@ def walk(every, way, k, ox, oy):
         ys, xs = np.where(small[..., 3] > 0)
         box = (xs.min(), ys.min(), xs.max() + 1, ys.max() + 1)
         small = small[box[1]:box[3], box[0]:box[2]]
-        left = x0 * f + box[0] - ox * way["big"] - (clean[p] - p) * pace * f
+        left = x0 * f + box[0] - (start + clean[p] * pace) * f        # seen from his quiff
         upper = y0 * f + box[1] - feet * f + way["ground"] + LOWEST
         cells.append((small, (round(float(left), 1), round(float(upper), 1))))
         # where his suit is white all the time, seen from where he is
         field = np.zeros((600, 400), bool)
         y, x = np.where(ndi.binary_erosion((small[..., :3].min(axis=2) > 150) & (small[..., 3] > 250), iterations=1))
-        x = np.round(x + left - (start + p * pace - MIDDLE * h / TALL) * f).astype(int) + 200
+        x = np.round(x + left).astype(int) + 200
         y = np.round(y + upper).astype(int) + 500
         ok = (x >= 0) & (x < 400) & (y >= 0) & (y < 600)
         field[y[ok], x[ok]] = True
@@ -359,9 +390,215 @@ def walk(every, way, k, ox, oy):
         if all(np.hypot(xs[j] - a, ys[j] - b) > 20 for a, b in pick):
             pick.append((int(xs[j]), int(ys[j])))
     return steps, calm, cells, {
-        "fps": 30, "first": first, "last": last, "stride": round(float(stride * f), 2), "ground": way["ground"],
-        "x": round(float((start - MIDDLE * h / TALL) * f), 1), "pace": round(float(pace * f), 3),
+        "fps": 30, "first": 0, "last": last - first, "from": -first, "ground": way["ground"],
+        "x": round(float((start - MIDDLE * h / TALL + first * pace) * f), 1), "pace": round(float(pace * f), 3),
         "glints": [[a - 200, b - 500, sum(1 << p for p in range(n) if white[p, b, a])] for a, b in pick[:60]]}
+
+
+def film(path):
+    """All pictures, 24 a second."""
+    w, h = (int(v) for v in subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "csv=p=0", path], text=True).strip().split(","))
+    raw = subprocess.check_output(["ffmpeg", "-v", "error", "-i", path, "-vf", "fps=24", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"])
+    return np.frombuffer(raw, np.uint8).reshape(-1, h, w, 3)
+
+
+def heard(path, rate=44100):
+    """The sound track, one channel."""
+    raw = subprocess.check_output(["ffmpeg", "-v", "error", "-i", path, "-af", "highpass=f=70", "-ac", "1", "-ar", str(rate), "-f", "f32le", "-"])
+    return np.frombuffer(raw, np.float32)
+
+
+def cut_out(shot, k, shadow=None):
+    """One picture, trimmed, and where its corner lies in the clip at the size of the game.
+    shadow = [row, [r, g, b]] painted on the green from that row on: away with it, each
+    figure gets its shadow from the game."""
+    if shadow:
+        low = shot[shadow[0]:].astype(np.int16)
+        spot = ndi.binary_opening(np.abs(low - shadow[1]).max(-1) < 34, iterations=2)
+        spot = ndi.binary_dilation(spot, iterations=5) & (low[..., 1] >= 38) & (low[..., 1] >= low[..., 0] - 3)
+        shot = shot.copy()
+        shot[shadow[0]:][spot] = np.median(shot[:40].reshape(-1, 3), 0)
+    some, x0, y0, back = part(shot)
+    small = shrink(key(some, back), k).round().astype(np.uint8)
+    small[small[..., 3] < 5] = 0
+    label, n = ndi.label(small[..., 3] > 0, np.ones((3, 3)))
+    if n > 1:                                 # specks somewhere else in the picture
+        size = ndi.sum(small[..., 3] > 0, label, np.arange(1, n + 1))
+        small[np.isin(label, 1 + np.where(size < (120 if shadow else 30))[0])] = 0
+    ys, xs = np.where(small[..., 3] > 0)
+    box = (xs.min(), ys.min(), xs.max() + 1, ys.max() + 1)
+    return small[box[1]:box[3], box[0]:box[2]], x0 * k + box[0], y0 * k + box[1]
+
+
+def passer(path, g, ground, length):
+    """Somebody who walks on the spot in his clip: [cells, entry, where his sounds come from]."""
+    every = film(path)
+    step = np.array([99.0] + [np.abs(every[i][::4, ::4].astype(np.int16) - every[i - 1][::4, ::4]).mean() for i in range(1, len(every))])
+    real = [i for i in range(len(every)) if step[i] > 0.35 * np.median(step)]           # no picture twice
+    near = lambda t: int(np.argmin(np.abs(np.array(real) - t * 24)))
+    tiny = every[real][:, ::4, ::4].astype(np.float32)
+    far = lambda a, b: np.abs(tiny[a] - tiny[b]).mean()
+    n, ask = g["cycle"], near(g["asks"][0])
+    lo, hi = near(g["use"][0]), near(g["use"][1])
+    start = min(range(lo, ask - n + 1), key=lambda i: far(i, i + n))
+    wrap = lambda i: start + (i - start) % n
+    end = min(range(ask + n, hi + 1), key=lambda i: far(i, wrap(i)))
+    green = every[real[start]].astype(np.int16)
+    solid = [(q[..., 1].astype(np.int16) - np.maximum(q[..., 0], q[..., 2])) < 20 for q in every[real[start:start + n]]]
+    top = np.median([np.where(q.sum(1) > 6)[0].min() for q in solid])
+    feet = np.percentile([np.where(q.sum(1) > 6)[0].max() for q in solid], 85) + 1
+    middle = np.median([np.where(q[int(top):int(top) + 90])[1].mean() for q in solid])       # his head
+    k = g["tall"] / (feet - top) * REFEREE                                                    # as big as on the screen
+    pace = g["pace"] * k / REFEREE
+    edge = MIDDLE / REFEREE + 330
+    passes = g["passes"] * g["fps"]
+    first = max(0, int(np.ceil(passes - edge / pace)))
+    last = min(int(passes + edge / pace), int(length * g["fps"]))
+    which = []
+    for i in range(first, last + 1):
+        j = ask + i - round(g["asks"][1] * g["fps"])
+        which.append(j if start <= j < end else wrap(j))
+    used = sorted(set(which))
+    cells = []
+    for j in used:
+        small, left, upper = cut_out(every[real[j]], k, g.get("shadow"))
+        cells.append((small, (round(float(left - middle * k), 1), round(float(upper - feet * k + ground * REFEREE), 1))))
+    entry = {"fps": g["fps"], "first": first, "last": last, "from": first, "play": [used.index(j) for j in which],
+             "x": round(float(-passes * pace), 1), "pace": round(float(pace), 3), "ground": ground, "size": round(1 / REFEREE, 4),
+             "mouth": [round(float((g["mouth"][0] * every.shape[2] / 960 - middle) * k / REFEREE)), round(float((g["mouth"][1] * every.shape[1] / 960 - feet) * k / REFEREE))]}
+    if "says" in g:
+        entry["says"] = g["says"]
+    print("  %-7s %d of %d pictures, pictures %d to %d of the clip, seams %.1f and %.1f (next to each other %.1f), %.0f px a second, here from %.1f to %.1f s" % (
+        g["clip"], len(used), len(real), start, end, far(start, start + n), far(end, wrap(end)), np.median(step[1:]), pace * g["fps"] * REFEREE, first / g["fps"], last / g["fps"]))
+    return cells, entry, [real[j] / 24 for j in which]
+
+
+REFEREE = 0.86                # his size on the screen
+
+
+def track(sound, seconds, fps, rate=44100):
+    """The sounds that belong to pictures: seconds = where in the clip each of them is."""
+    out, i = [], 0
+    while i < len(seconds):
+        j = i + 1
+        while j < len(seconds) and 0 < seconds[j] - seconds[j - 1] < 0.3:
+            j += 1
+        a, b = seconds[i], (seconds[j - 1] + (seconds[j - 1] - seconds[i]) / max(j - 1 - i, 1)) if j - i > 1 else seconds[i] + 1 / 24
+        n = round(j / fps * rate) - round(i / fps * rate)
+        piece = np.interp(np.linspace(a, b, n, endpoint=False) * rate, np.arange(len(sound)), sound, right=0.0)
+        soft = min(n // 2, 300)
+        ramp = np.linspace(0, 1, soft)
+        piece[:soft] *= ramp
+        piece[n - soft:] *= ramp[::-1]
+        out.append(piece)
+        i = j
+    return np.concatenate(out)
+
+
+def scene(name, clips):
+    """Several clips on one stage, see SCENES."""
+    spec, rate = SCENES[name], 44100
+    pool = multiprocessing.Pool(3)
+    walkers = [pool.apply_async(passer, (os.path.join(clips, "%s_%s.mp4" % (name, g["clip"])), g, spec["ground"], spec["length"])) for g in spec["guests"]]
+    fps, length = spec["fps"], spec["length"]
+    films, loud = {}, {}
+    for clip in {t[1] for t in spec["takes"]}:
+        path = os.path.join(clips, "%s_%s.mp4" % (name, clip))
+        films[clip], loud[clip] = film(path), heard(path)
+    mix = np.zeros((round((length + 0.2) * rate), 2))
+
+    def sound(piece, at, where, gain):
+        """where = column of the screen, one number or one for each sample"""
+        a = round(at * rate)
+        piece = piece[:len(mix) - a] * gain
+        w = np.clip(np.broadcast_to(where, piece.shape) if np.isscalar(where) else where[:len(piece)], -300, 2220) / 1920
+        near = np.clip(1.25 - 0.9 * np.abs(w - 0.5), 0.0, 1.0)
+        mix[a:a + len(piece), 0] += piece * near * np.cos(np.pi * (0.12 + 0.26 * w))
+        mix[a:a + len(piece), 1] += piece * near * np.sin(np.pi * (0.12 + 0.26 * w))
+
+    level = lambda s: 0.05 / max(np.sqrt(np.mean(np.square(s))), 1e-4)             # the clips are not equally loud
+    # --- the referee
+    steps = [None] * round(length * fps)
+    takes = sorted(spec["takes"])
+    for when, clip, a, b, tempo, *rest in takes:
+        every = rest[0] if rest else 1
+        n = round((b - a) / tempo * fps)
+        for i in range(n):
+            s = round(when * fps) + i
+            if s < len(steps):
+                steps[s] = (clip, int((a + i / fps * tempo) * 24 + 0.5) // every * every)
+    off, cycle = spec["run"]
+    runs = next(s for s, q in enumerate(steps) if q and q[0] == takes[-1][1] and q[1] >= off * 24)
+    still = (takes[0][1], 0)
+    steps = [q or still for q in steps]
+    kept, play, memo, spot = [], [], {}, {}
+    k0 = lambda clip: SPRITE / HEIGHT * TALL / films[clip].shape[1]
+
+    def cell(clip, number):
+        q = films[clip]
+        k = k0(clip)
+        small, left, upper = cut_out(q[min(number, len(q) - 1)], k)
+        return small, (left - spec["middle"].get(clip, MIDDLE) * q.shape[1] / TALL * k, upper - (FEET * q.shape[1] / TALL * k - LOWEST))
+
+    # how fast he runs: his middle in the pictures of the cycle
+    clip = takes[-1][1]
+    numbers = sorted({q[1] for q in steps[runs:] if q[0] == clip and cycle[0] * 24 <= q[1] < cycle[1] * 24})
+    centre = []
+    for i in numbers:
+        c, (l, t) = cell(clip, i)
+        centre.append(l + (c[..., 3].sum(0) * np.arange(c.shape[1])).sum() / c[..., 3].sum())
+    speed = np.polyfit(numbers, centre, 1)[0]                                       # pixels for each picture of the clip
+    tempo = takes[-1][4]
+    pace = speed * 24 / fps * tempo
+    size = len(numbers)
+    for s in range(runs, len(steps)):
+        if steps[s][1] > numbers[-1]:
+            first = next(j for j in range(runs, len(steps)) if steps[j][1] == numbers[0])
+            steps[s] = (clip, numbers[(s - first) % size])
+    begin = centre[0] - pace * (steps.index((clip, numbers[0])) - runs)             # he is there when he starts
+    for s, q in enumerate(steps):
+        if q not in memo:
+            small, (left, upper) = cell(*q)
+            if s >= runs:
+                left -= pace * (s - runs)
+            one = (small, (round(float(left), 1), round(float(upper), 1)))
+            at = next((i for i in range(len(kept) - 1, -1, -1) if same(kept[i], one)), None) if s < runs else None
+            if at is None:
+                at = len(kept)
+                kept.append(one)
+            memo[q] = at
+        play.append(memo[q])
+    print("  he starts at step %d (%.2f s), %.0f px a second, cycle of %d pictures, off the screen at %.2f s" % (
+        runs, runs / fps, pace * fps * REFEREE, size, (runs + (MIDDLE / REFEREE + 100) / pace) / fps))
+    for when, c, a, b, tempo, *_ in takes:
+        n = min(round((b - a) / tempo * fps), len(steps) - round(when * fps))
+        piece = track(loud[c], [steps[round(when * fps) + i][1] / 24 if tempo > 1 and round(when * fps) + i >= runs else a + i / fps * tempo for i in range(n)], fps)
+        where = 960 + np.maximum(np.arange(len(piece)) / rate * fps + round(when * fps) - runs, 0) * pace * REFEREE
+        sound(piece, when, where, level(loud[c]) * spec.get("loud", {}).get(c, 1.0))
+    # --- the others
+    guests = []
+    for g, crowd in zip(spec["guests"], walkers):
+        path = os.path.join(clips, "%s_%s.mp4" % (name, g["clip"]))
+        cells, entry, where = crowd.get()
+        entry["play"] = [i + len(kept) for i in entry["play"]]
+        kept += cells
+        guests.append(entry)
+        noise = heard(path)
+        piece = track(noise, where, g["fps"])
+        col = 960 + (entry["x"] + entry["pace"] * (entry["first"] + np.arange(len(piece)) / rate * g["fps"])) * REFEREE
+        sound(piece, entry["first"] / g["fps"], col, level(noise) * spec.get("loud", {}).get(g["clip"], 0.8))
+    page, at = pack([c for c, _ in kept])
+    Image.fromarray(page, "RGBA").save(os.path.join(OUT, name + ".webp"), quality=88, method=4)
+    temp = os.path.join(clips, name + "_mix.wav")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(rate), "-ac", "2", "-i", "-", temp], input=mix.astype(np.float32).tobytes(), check=True)
+    log = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", temp, "-af", "ebur128=peak=true:framelog=quiet", "-f", "null", "-"], capture_output=True, text=True).stderr.split("Summary:")[1]
+    lufs = float(log.split("I:")[1].split("LUFS")[0])
+    subprocess.check_call(["ffmpeg", "-v", "error", "-y", "-i", temp, "-af", "volume=%.2fdB,alimiter=limit=0.8:level=disabled" % (LOUD - lufs), "-c:a", "libvorbis", "-q:a", "4", os.path.join(OUT, name + ".ogg")])
+    os.remove(temp)
+    entry = {"fps": fps, "calm": len(play) - 1, "speak": round(spec["speak"] * fps), "arm": spec["arm"], "play": play, "run": {"from": runs, "pace": round(float(pace), 3)},
+             "frames": [[x, y, c.shape[1], c.shape[0], l, t] for (x, y), (c, (l, t)) in zip(at, kept)], "guests": guests}
+    return name, entry, "%-12s %.1f s, %d steps, %d pictures, %d x %d, %d KB, %.1f LUFS %+.1f dB" % (
+        name, len(play) / fps, len(play), len(kept), page.shape[1], page.shape[0], os.path.getsize(os.path.join(OUT, name + ".webp")) // 1024, lufs, LOUD - lufs)
 
 
 def make(name, clips, sheets):
@@ -418,7 +655,7 @@ def make(name, clips, sheets):
     if way:
         entry["speak"] = (way["speak"] - way["first"]) // 2
         entry["front"] = len(numbers) - 1 - numbers[::-1].index(way["front"])
-        entry["guest"] = dict(walker, cycle=list(range(man, len(kept))))
+        entry["guests"] = [dict(walker, play=list(range(man, len(kept))))]
     parts = [[a / 24, b / 24] for a, b in way["heard"]] if way else spec["cut"]
     loud, peak, gain = sounds(clip, parts, spec.get("wait", 0), os.path.join(OUT, name + ".ogg"),
                               *((fps / 12, (way["last"] - way["first"]) / 24 / (fps / 12), 20.0) if way else ()))
@@ -445,9 +682,11 @@ def make(name, clips, sheets):
 def main():
     opts = dict(a[2:].split("=", 1) for a in sys.argv[1:] if a.startswith("--"))
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    names = args[1:] or [n for n in CLIPS if os.path.exists(os.path.join(args[0], n + ".mp4"))]
+    names = args[1:] or [n for n in CLIPS if os.path.exists(os.path.join(args[0], n + ".mp4"))] + [
+        n for n in SCENES if os.path.exists(os.path.join(args[0], "%s_%s.mp4" % (n, SCENES[n]["guests"][0]["clip"])))]
     with multiprocessing.Pool(4) as pool:
-        done = pool.starmap(make, [(n, args[0], opts.get("sheets")) for n in names])
+        done = pool.starmap(make, [(n, args[0], opts.get("sheets")) for n in names if n in CLIPS])
+    done += [scene(n, args[0]) for n in names if n in SCENES]
     path = os.path.join(OUT, "clips.json")
     book = json.load(open(path)) if os.path.exists(path) else {}
     for name, entry, text in done:

@@ -728,7 +728,7 @@ def render(name, opt, exposure):
     cam.lens = 36.0 * F / WIDTH
     cam.shift_x = ((LEFT + WIDTH / 2) - 960.0) / WIDTH
     cam.shift_y = (HORIZON - HEIGHT / 2) / WIDTH
-    cam.clip_end = 2000
+    cam.clip_end = float(opt.get("--front", 2000))          # only what is nearer than that
     r = sc.render
     r.engine = "CYCLES"
     r.resolution_x, r.resolution_y, r.resolution_percentage = WIDTH, HEIGHT, round(scale * 100)

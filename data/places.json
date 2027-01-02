@@ -29,6 +29,8 @@
     "toronto": {"name": "Scarborough Bluffs", "land": "Kanada", "country": "ca", "at": [-79.23, 43.71], "flag": 0.5, "side": "right",
       "info": "Die Steilküste am Ontariosee bei Toronto ist bis zu 90 Meter hoch. Eiszeitliche Schichten liegen darin offen."},
     "namibia": {"name": "Sossusvlei", "land": "Namibia", "country": "na", "at": [15.29, -24.73], "flag": 0.5, "side": "left",
-      "info": "Die Dünen der Namib zählen zu den höchsten der Welt. Die toten Kameldornbäume sind rund 900 Jahre alt."}
+      "info": "Die Dünen der Namib zählen zu den höchsten der Welt. Die toten Kameldornbäume sind rund 900 Jahre alt."},
+    "wien": {"name": "Wien", "land": "Österreich", "country": "at", "at": [16.31, 48.18], "flag": 0.5, "side": "right",
+      "info": "Die Gloriette von 1775 krönt den Schlosspark Schönbrunn. Nebenan liegt der älteste noch bestehende Zoo der Welt."}
   }
 }

@@ -1,6 +1,6 @@
 # Streiche: was dem Schiedsrichter passiert
 
-Vierzehn kurze Filme, in denen der Schiedsrichter aus dem Spiel gestört wird, bevor er
+Fünfzehn kurze Szenen, in denen der Schiedsrichter aus dem Spiel gestört wird, bevor er
 den Sieger nennt. Im Spiel stecken daraus nur die freigestellten Bilder und die
 Geräusche ([`assets/pranks`](../../assets/pranks)), siehe „Streiche“ in der
 [README](../../README.md#streiche).
@@ -26,12 +26,20 @@ python3 -I tools/pranks/cut.py art/pranks --sheets=vorschau
 Die Schrift auf dem Schild in Memphis stammt nicht aus dem Film: Das Schild war dort
 leer, `cut.py` findet es in jedem Bild und schreibt den Text in der passenden Neigung
 darauf. In Sydney duckt sich der Schiedsrichter im Film nur einmal; der Schnitt zeigt
-diese Stelle zweimal. Musik und Stimmen kommen in keinem der Filme vor.
+diese Stelle zweimal. Musik und Sprache kommen in keinem der Filme vor.
 
 In Toronto läuft der Mann im Film nur an der kurzen Strecke vorbei, die das Filmbild zeigt.
 Sein Gang wiederholt sich aber alle 28 Bilder. `cut.py` trennt ihn deshalb vom Schiedsrichter
 und behält einen Umlauf davon; das Spiel setzt die Umläufe aneinander, sodass er den ganzen
 Bildschirm überquert. Seine Schritte wandern dabei von links nach rechts.
+
+Die Szene in Wien dauert 14 Sekunden und besteht aus acht Filmen. Köche und Frau gehen darin
+auf der Stelle, jeder in seinem eigenen Film; ihre Vorlagen ([`wien`](wien)) hat Seedream 5.5
+gezeichnet. Der Schiedsrichter schüttelt den Kopf, überlegt, schaut ihr nach und nickt in vier
+weiteren. `cut.py` misst Schrittlänge und Takt, legt für An- und Abmarsch einen Doppelschritt in
+Schleife und setzt den Teil mit der Frage genau dorthin, wo er hingehört. Die Zeitleiste steht
+unter `SCENES`, auch die Geräusche der acht Filme mischt das Werkzeug daraus, jedes an der Stelle
+des Bildschirms, an der die Figur gerade ist.
 
 ## Aufträge bei Higgsfield
 
@@ -52,6 +60,14 @@ Bildschirm überquert. Seine Schritte wandern dabei von links nach rechts.
 | `istanbul.mp4` | Eine Katze springt auf seinen Arm und rollt sich ein | 7 s | 31,5 | `294acded-cb44-48ee-8872-1b030e3aa196` |
 | `toronto.mp4` | Ein Mann im weißen Glitzeranzug läuft vorbei, der Schiedsrichter schaut ihm nach | 7 s | 31,5 | `a636b35c-28a0-4e79-9ca2-fd59348bd72e` |
 | `namibia.mp4` | Vier Erdmännchen stellen sich neben ihn, und alle fünf schauen in dieselbe Richtung | 7 s | 31,5 | `5fda02bd-a371-4ff5-8807-d1c27447f2c9` |
+| `wien_koch1.mp4` | Der erste Koch trägt ein Beuschl mit Knödel vorbei | 5 s | 22,5 | `9a14e12b-f5a2-403f-96f3-d84de6b90b2c` |
+| `wien_koch2.mp4` | Der zweite trägt ein riesiges Schnitzel | 5 s | 22,5 | `685fdf3a-6ea3-4e36-9931-48d7fd0830f4` |
+| `wien_koch3.mp4` | Der dritte trägt eine Sachertorte | 5 s | 22,5 | `5b94cb83-7ae7-4d1b-b254-36fdfe3dbe7d` |
+| `wien_dirndl.mp4` | Eine Frau im Dirndl geht mit einem Blumenkorb vorbei | 5 s | 22,5 | `77ce8ee7-4c05-4199-94b6-469aaaec19ce` |
+| `wien_kopf.mp4` | Er schüttelt zweimal den Kopf | 6 s | 27 | `777ee1f1-8222-4a16-83b2-9b7604411ab3` |
+| `wien_denken.mp4` | Er streicht sich überlegend den Bart und schüttelt dann den Kopf | 6 s | 27 | `f9a1f300-762f-4daf-95f4-b8aceccc5ad2` |
+| `wien_blick.mp4` | Er schaut ihr nach, dreht sich um und läuft hinterher | 7 s | 31,5 | `cf097847-c8c3-44ec-9042-90627e9adf3e` |
+| `wien_nicken.mp4` | Er nickt, dass die Mähne fliegt | 4 s | 18 | `e1a920a4-8e75-42a6-8f73-e64b77e04857` |
 
 Zehn Endbilder zu je 1,5 Credits:
 
@@ -68,4 +84,13 @@ Zehn Endbilder zu je 1,5 Credits:
 | Federschmuck, stehend (nicht gebraucht) | `18b06782-1931-4129-8cf0-659ad0dafe6a` |
 | Katze | `87b05908-f15d-4a8e-bb67-e5c22242ce88` |
 
-Zusammen 456 Credits: 441 für die Filme, 15 für die Bilder.
+Die vier Figuren für Wien, ebenfalls je 1,5 Credits:
+
+| Bild | Job |
+| --- | --- |
+| Koch mit Beuschl | `b8745d9c-8fc1-46dc-9b7d-902e28702ebc` |
+| Koch mit Schnitzel | `119a5d15-ec8b-4414-90c6-2ed964efac25` |
+| Koch mit Sachertorte | `d98e45d0-1f93-4350-9a84-14ad1282a421` |
+| Frau im Dirndl | `de4ea137-a461-423c-bf4d-c0c47f97b3ef` |
+
+Zusammen 655,5 Credits: 634,5 für die Filme, 21 für die Bilder.

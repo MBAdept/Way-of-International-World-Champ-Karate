@@ -179,6 +179,10 @@
 
     {"mode": "melee", "opponents": ["gruen", "flieder"],    "stage": "namibia_tag",   "brain": {"pause": [0.14, 0.33], "nerve": 0.86, "caution": 0.57, "flip": 0.37}},
     {"mode": "melee", "opponents": ["nachtblau", "rosa"],   "stage": "namibia_abend", "brain": {"pause": [0.13, 0.32], "nerve": 0.87, "caution": 0.58, "flip": 0.37}},
-    {"mode": "melee", "opponents": ["schwarz", "tuerkis"],  "stage": "namibia_nacht", "brain": {"pause": [0.13, 0.30], "nerve": 0.88, "caution": 0.60, "flip": 0.38}}
+    {"mode": "melee", "opponents": ["schwarz", "tuerkis"],  "stage": "namibia_nacht", "brain": {"pause": [0.13, 0.30], "nerve": 0.88, "caution": 0.60, "flip": 0.38}},
+
+    {"mode": "endurance", "opponents": ["oliv", "weinrot"],     "stage": "wien_tag",       "brain": {"pause": [0.24, 0.55], "nerve": 0.73, "caution": 0.46, "flip": 0.33}},
+    {"mode": "endurance", "opponents": ["petrol", "gold"],      "stage": "wien_abend",     "brain": {"pause": [0.23, 0.53], "nerve": 0.75, "caution": 0.47, "flip": 0.34}},
+    {"mode": "endurance", "opponents": ["schwarz", "violett"],  "stage": "wien_nacht",     "brain": {"pause": [0.22, 0.51], "nerve": 0.76, "caution": 0.48, "flip": 0.34}}
   ]
 }

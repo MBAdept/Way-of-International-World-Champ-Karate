@@ -20,6 +20,9 @@
     "rio": {"clip": "rio", "keeps": true, "lines": ["Kein Kommentar."]},
     "istanbul": {"clip": "istanbul", "lines": ["Wir warten, bis sie schläft.", "Sie schläft."]},
     "toronto": {"clip": "toronto", "mouth": [14, -312], "side": 1, "always": true, "lines": ["A wop baba loo bop\na wop bam boom!"]},
-    "namibia": {"clip": "namibia", "lines": ["Da war nichts.", "Sie prüfen das noch."]}
+    "namibia": {"clip": "namibia", "lines": ["Da war nichts.", "Sie prüfen das noch."]},
+    "wien": {"clip": "wien", "flip": false, "always": true, "mouth": [1150, -300], "marks": {"3": [130, 1690, 1830]},
+      "guests": ["Derfs a Beuschl sein,\nder Herr?", "Schnitzi, der Herr,\nOriginal ohne Alles?", "Oder a Sacher-Tortn?"],
+      "lines": ["Machts euch des\nselber aus!"]}
   }
 }

@@ -228,13 +228,26 @@ func _initialize() -> void:
 	await wait(60)                              # fire and lanterns
 	await tap(KEY_PAGEUP)
 	check(st.current == "namibia_nacht" and mu.stream == s and mu.playing, "music changed between 38 and 39")
-	check(main.campaign.index == main.campaign.levels.size() - 1, "level 39 is not the last one")
 	await wait(130)                             # twinkling stars, a meteor
+	await tap(KEY_PAGEUP)
+	check(st.current == "wien_tag" and mu.playing and mu.stream != s and mu.volume_db == Music.VOLUME, "level 40: own music")
+	print("length %.3f s, title '%s'" % [mu.stream.get_length(), st.title()])
+	check((mu.stream as AudioStreamOggVorbis).loop and absf((mu.stream as AudioStreamOggVorbis).loop_offset - 61.855) < 0.01, "no loop in level 40")
+	check(main.campaign.mode is Endurance, "level 40 is not an endurance fight")
+	s = mu.stream
+	await wait(60)                              # the fountain
+	await tap(KEY_PAGEUP)
+	check(st.current == "wien_abend" and mu.stream == s and mu.playing, "music changed between 40 and 41")
+	await wait(60)                              # lamps
+	await tap(KEY_PAGEUP)
+	check(st.current == "wien_nacht" and mu.stream == s and mu.playing, "music changed between 41 and 42")
+	check(main.campaign.index == main.campaign.levels.size() - 1, "level 42 is not the last one")
+	await wait(60)
 	# into a place without music: fade out, and on again after a return during the fade
 	st.show_stage("dojo_nacht")
 	await wait(20)
 	check(mu.playing, "the music should fade, not cut")
-	st.show_stage("namibia_nacht")
+	st.show_stage("wien_nacht")
 	await wait(100)
 	check(mu.playing and is_equal_approx(mu.volume_db, Music.VOLUME), "music after a return during the fade: %s %.1f" % [mu.playing, mu.volume_db])
 	st.show_stage("dojo_nacht")

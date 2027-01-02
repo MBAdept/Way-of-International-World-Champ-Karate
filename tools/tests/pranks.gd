@@ -3,12 +3,13 @@ extends SceneTree
 ## time in eight, never at a draw; every place but those in WITHOUT has one and its files are complete; he
 ## raises the arm on the winner's side; winner and points are the same as without;
 ## fire skips to the verdict; what he says; the feathers stay on until the bow; the man
-## in Toronto walks from one edge of the screen to the other.
+## in Toronto walks from one edge of the screen to the other; the three cooks and the
+## woman in Vienna come one after the other, and the referee leaves with her.
 ##
 ## Run:  godot --headless --path . --fixed-fps 60 -s tools/tests/pranks.gd
 
 const LASTS := {"dojo": 4, "sevilla": 6, "krakau": 8, "machu_picchu": 10, "madagaskar": 12, "memphis": 15,
-	"bukhansan": 18, "sydney": 21, "sakkara": 24, "bergen": 27, "rio": 30, "istanbul": 33, "toronto": 36, "namibia": 39}
+	"bukhansan": 18, "sydney": 21, "sakkara": 24, "bergen": 27, "rio": 30, "istanbul": 33, "toronto": 36, "namibia": 39, "wien": 42}
 ## last levels of the places where nothing happens to him (none at present)
 const WITHOUT := {}
 
@@ -95,7 +96,7 @@ func files() -> void:
 			ok = ok and i >= 0 and i < clip["frames"].size()
 		check(ok, "picture that does not exist: " + place)
 		var long := play_list.size() / float(clip["fps"])
-		check(long >= 3.0 and long <= 8.0, "%s takes %.1f s" % [place, long])
+		check(long >= 3.0 and long <= (14.0 if clip.has("run") else 8.0), "%s takes %.1f s" % [place, long])
 		check(int(clip["calm"]) > play_list.size() / 2 and int(clip["calm"]) < play_list.size(), "calm: " + place)
 		check(e.has("keeps") == clip.has("still"), "keeps something, but what: " + place)
 		check(not e.get("lines", []).is_empty(), "nothing to say: " + place)
@@ -156,12 +157,12 @@ func side(n: int, who: int) -> void:
 		clear = clear and absf(f.ground_x() - 960.0) > 450.0 and f.current == &"stand"
 	check(clear, place + ": fighters in the way")
 	check(place != "memphis" or p.facing == 1, "the sign is mirrored")
-	await until(func() -> bool: return p.step() == int(p.steps() / 2.0), "middle")
+	await until(func() -> bool: return p.step() >= int(p.steps() / 2.0), "middle")
 	check(phase() == "PRANK" and not p.done, place + ": middle")
 	await until(func() -> bool: return phase() == "RESULT", "result after the prank")
 	check(p.done and p.step() == p.steps() - 1 and p.place == place and not camp.referee.visual.visible, place + ": arm up at the verdict")
 	var arm := p.facing * int(p._clip["arm"])
-	check(arm == (-1 if who == 0 else 1) or place == "memphis", "%s: wrong arm for %d" % [place, who])
+	check(arm == (-1 if who == 0 else 1) or place in ["memphis", "wien"], "%s: wrong arm for %d" % [place, who])
 	check(camp.mode.banner == banner, "%s: %s instead of %s" % [place, camp.mode.banner, banner])
 	check(fight.points == points, place + ": points")
 	await until(func() -> bool: return phase() == "LEAVE", "the winner bows", 2500)
@@ -280,6 +281,52 @@ func walker() -> void:
 		check(p.facing == (-1 if who == 0 else 1), "arm for %d: %d" % [who, p.facing])
 
 
+## Each of them comes in on the left and leaves on the right, in this order, and says what
+## he has to say on his own way to the referee, before the next one begins; the referee
+## has gone after the woman at the end, whoever has won, and is back for the next fight.
+func parade() -> void:
+	Prank.when = Prank.ALWAYS
+	talk(0.0, 0.0)
+	for who in [0, 2]:
+		said.clear()
+		await play(42, who)
+		var p := prank()
+		await until(func() -> bool: return p.place == "wien" and p._t > 0.0, "begin")
+		var half := 960.0 / camp.referee.scale.x
+		var n := p._guests().size()
+		check(n == 4, "%d guests" % n)
+		for f in fight.fighters:
+			check(f.ground_x() < 200.0 or f.ground_x() > 1650.0, "a fighter in the way: %.0f" % f.ground_x())
+		var passed: Array[float] = []
+		var from: Array[float] = []
+		var to: Array[float] = []
+		var talks: Array[Vector2] = []
+		for g in n:
+			passed.append(INF); from.append(INF); to.append(-INF); talks.append(Vector2(INF, -INF))
+		var away := INF
+		while phase() == "PRANK":
+			for g in n:
+				var x := p.guest_x(g)
+				if p._walks_now(p._guests()[g]):
+					from[g] = minf(from[g], x)
+					to[g] = maxf(to[g], x)
+					if x >= 0.0: passed[g] = minf(passed[g], p._t)
+				if p._balloons[g].text != "":
+					check(p._walks_now(p._guests()[g]) and absf(p._balloons[g].position.x - x) < 1.0, "the balloon of guest %d is not with him" % g)
+					talks[g] = Vector2(minf(talks[g].x, x), maxf(talks[g].y, x))
+			if p._shift() > half: away = minf(away, p._t)
+			await process_frame
+		for g in n:
+			check(g == 0 or passed[g] > passed[g - 1] + 1.5, "guest %d comes too early: %s" % [g, passed])
+			check(from[g] < -half or g == 0, "guest %d begins at %.0f" % [g, from[g]])
+			check(to[g] > half, "guest %d ends at %.0f" % [g, to[g]])
+			check(g == 3 or (talks[g].x > -half * 0.9 and talks[g].x < -250.0 and talks[g].y < 160.0), "guest %d speaks from %s" % [g, talks[g]])
+		check(said == ["Derfs a Beuschl sein,\nder Herr?", "Schnitzi, der Herr,\nOriginal ohne Alles?", "Oder a Sacher-Tortn?", "Machts euch des\nselber aus!"], "said: %s" % [said])
+		check(away > passed[3] + 1.0 and away < 15.0, "he is gone at %.1f s, she passed at %.1f s" % [away, passed[3]])
+		check(p.facing == 1 and p.done, "he runs the wrong way")
+		print("vienna: pass at %s, he is gone at %.1f s" % [passed, away])
+
+
 ## The level begins again, or something else is played, in the middle of it.
 func breaks() -> void:
 	Prank.when = Prank.ALWAYS
@@ -322,6 +369,7 @@ func _initialize() -> void:
 		await skip()
 		await feathers()
 		await walker()
+		await parade()
 		await breaks()
 		if main.play != "levels": main.set_play("levels", 1)
 		await other_looks()

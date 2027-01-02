@@ -3,8 +3,9 @@ extends Node2D
 ## Now and then something happens to the referee before he names the winner of the
 ## last fight at a place: a short drawn clip in which he is standing where he always
 ## stands, and which ends with his arm raised. It has no influence on anything.
-## Once somebody only walks by: he is a figure of his own (guest), comes in at one edge
-## of the screen and leaves at the other.
+## Sometimes somebody only walks by, or several one after the other: figures of their own
+## (guests) who come in at one edge of the screen and leave at the other. They may say
+## something on their way. Once he goes after one of them, and then he is gone.
 ##
 ## The pictures and sounds are in assets/pranks (written by tools/pranks/cut.py),
 ## what belongs to which place in data/pranks.json. The game mode decides when
@@ -53,6 +54,7 @@ var _arm := 1             # facing when he raises it
 var _still := -1          # this picture only
 var _sound := AudioStreamPlayer.new()
 var _balloon := Balloon.new()
+var _balloons: Array[Balloon] = []      # those of the guests
 var _wanted := ""
 
 
@@ -86,6 +88,12 @@ func pick_lines(where: String) -> Array:
 	if rng.randf() >= float(talk["chance"]):
 		return []
 	return own if not own.is_empty() and rng.randf() < float(talk["own"]) else talk["lines"]
+
+
+## Where the fighters stand meanwhile: [x, x, ...] on the screen.
+func marks(where: String, fighters: int) -> Array:
+	var own: Dictionary = rules["places"][where].get("marks", {})
+	return own.get(str(fighters), rules["marks"][str(fighters)])
 
 
 ## The pictures are big, they are loaded only when they are needed.
@@ -134,6 +142,12 @@ func _show(where: String, looks: int) -> void:
 	_arm = looks * int(_clip["arm"]) if _entry().get("flip", true) else 1
 	_step = 0
 	_look()
+	for b in _balloons:
+		b.say("")
+	while _balloons.size() < _guests().size():
+		_balloons.append(Balloon.new())
+		_balloons[-1].line = 460.0                 # their lines are broken in the data
+		add_child(_balloons[-1])
 	var path := _file(where)
 	_texture = ResourceLoader.load_threaded_get(path) if path == _wanted and not ResourceLoader.has_cached(path) else load(path)
 	_wanted = ""
@@ -153,6 +167,7 @@ func close() -> void:
 	visible = false
 	_texture = null
 	_step = 0
+	_hush()
 	_sound.stop()
 
 
@@ -186,9 +201,15 @@ func _entry() -> Dictionary:
 func _end() -> void:
 	done = true
 	running.emit(false)
+	_hush()
+	queue_redraw()
+
+
+func _hush() -> void:
 	saying = ""
 	_balloon.say("")
-	queue_redraw()
+	for b in _balloons:
+		b.say("")
 
 
 ## dt = game time, slower in slow motion.
@@ -203,6 +224,7 @@ func advance(dt: float) -> void:
 		if _step >= calm:
 			return
 	_t += dt
+	_guests_talk()
 	var now := int(_t * fps)
 	if not _lines.is_empty() and _talk < _talk_time():
 		now = mini(now, calm)
@@ -266,18 +288,22 @@ func _draw() -> void:
 	if place == "" or _texture == null:
 		return
 	var f: Array = _clip["frames"][_still if _still >= 0 else int(_clip["play"][_step])]
-	_figure(f, Vector2.ZERO, facing)
+	var at := Vector2(_shift(), 0.0)
+	if done and _clip.has("run") and _still < 0:
+		return                                     # he is gone
+	_figure(f, at, facing)
 	var left := int(_clip.get("front", 0)) - _step
 	if left > 0 and left <= TURN and _arm != facing:
-		_figure(f, Vector2.ZERO, _arm, 1.0 - float(left) / (TURN + 1))
-	if _walks():
-		_guest()
+		_figure(f, at, _arm, 1.0 - float(left) / (TURN + 1))
+	for g: Dictionary in _guests():
+		if _walks_now(g):
+			_guest(g)
 
 
 ## ground = how far below the line of the referee.
-func _figure(f: Array, at: Vector2, side: int, alpha := 1.0, ground := 0.0) -> void:
+func _figure(f: Array, at: Vector2, side: int, alpha := 1.0, ground := 0.0, size := 1.0) -> void:
 	var from := Rect2(f[0], f[1], f[2], f[3])
-	var to := Rect2(f[4], f[5], f[2], f[3])
+	var to := Rect2(float(f[4]) * size, float(f[5]) * size, float(f[2]) * size, float(f[3]) * size)
 	var squash := Karateka.SHADOW_SQUASH
 	draw_set_transform(at + Vector2(0.0, ground * (1.0 + squash) - Karateka.SHADOW_LIFT), 0.0, Vector2(side, -squash))
 	draw_texture_rect_region(_texture, to, from, Color(SHADOW, SHADOW.a * alpha))
@@ -286,35 +312,68 @@ func _figure(f: Array, at: Vector2, side: int, alpha := 1.0, ground := 0.0) -> v
 	draw_set_transform(Vector2.ZERO)
 
 
-# ----------------------------------------------------------------- guest ----
+## Where he runs away the same few pictures come again, each time a bit further on.
+func _shift() -> float:
+	var run: Dictionary = _clip.get("run", {})
+	return 0.0 if run.is_empty() or _still >= 0 else maxf(_step - int(run["from"]), 0.0) * float(run["pace"])
+
+
+# ---------------------------------------------------------------- guests ----
+func _guests() -> Array:
+	return _clip.get("guests", [])
+
+
 ## The number of his picture, counted from the first of the clip.
-func _guest_at() -> int:
-	var g: Dictionary = _clip["guest"]
-	return int(g["first"]) + int(_t * float(g["fps"]))
+func _picture(g: Dictionary) -> int:
+	return floori(_t * float(g["fps"]))
+
+
+func _walks_now(g: Dictionary) -> bool:
+	var i := _picture(g)
+	return not done and _still < 0 and i >= int(g["first"]) and i <= int(g["last"])
 
 
 func _walks() -> bool:
-	return _clip.has("guest") and not done and _still < 0 and _guest_at() <= int(_clip["guest"]["last"])
+	return _guests().any(_walks_now)
 
 
 ## Where he is, seen from the referee.
-func guest_x() -> float:
-	return float(_clip["guest"]["x"]) + float(_clip["guest"]["pace"]) * _guest_at()
+func guest_x(n := 0) -> float:
+	var g: Dictionary = _guests()[n]
+	return float(g["x"]) + float(g["pace"]) * _picture(g)
 
 
-func _guest() -> void:
-	var g: Dictionary = _clip["guest"]
-	var cycle: Array = g["cycle"]
-	var i := _guest_at()
-	var round_ := floori(float(i) / cycle.size())
-	_figure(_clip["frames"][int(cycle[posmod(i, cycle.size())])], Vector2(round_ * float(g["stride"]), 0.0), 1, 1.0, float(g["ground"]))
-	var points: Array = g["glints"]
-	for n in GLINTS:
+func _guest(g: Dictionary) -> void:
+	var play: Array = g["play"]
+	var i := _picture(g)
+	var at := float(g["x"]) + float(g["pace"]) * i
+	var turn := posmod(i - int(g["from"]), play.size())
+	var f: Array = _clip["frames"][int(play[turn])]
+	_figure(f, Vector2(at, 0.0), 1, 1.0, float(g["ground"]), float(g.get("size", 1.0)))
+	var points: Array = g.get("glints", [])
+	for n in (GLINTS if not points.is_empty() else 0):
 		var age := i - int(g["first"]) + n * FLASH / GLINTS
 		var p: Array = points[hash(Vector2i(age / FLASH, n)) % points.size()]
 		var size := sin(PI * (age % FLASH + 0.5) / FLASH)
-		if int(p[2]) >> posmod(i, cycle.size()) & 1:
-			_star(Vector2(guest_x() + float(p[0]), float(p[1])), 24.0 * size, size)
+		if int(p[2]) >> turn & 1:
+			_star(Vector2(at + float(p[0]), float(p[1])), 24.0 * size, size)
+
+
+## What they say stands in data/pranks.json, when they say it in clips.json; the balloon
+## goes along with them.
+func _guests_talk() -> void:
+	var words: Array = _entry().get("guests", [])
+	for n in mini(words.size(), _guests().size()):
+		var g: Dictionary = _guests()[n]
+		var text := ""
+		if g.has("says") and _t >= float(g["says"][0]) and _t < float(g["says"][1]):
+			text = words[n]
+		if text != "" and text != _balloons[n].text:
+			said.emit(text)
+		_balloons[n].position = Vector2(guest_x(n), float(g["ground"]))
+		if text != "" or _balloons[n].text != "":
+			var mouth: Array = g["mouth"]
+			_balloons[n].say(text, Vector2(mouth[0], mouth[1]), int(g.get("side", -1)))
 
 
 func _star(at: Vector2, size: float, alpha: float) -> void:

@@ -38,6 +38,9 @@ extends Node2D
 ##              flakes sailing down to the ground, the nearest ones in front of the fighters
 ##   jets     = [[x, y, x, y, height], ...] drops running along the arcs of a fountain,
 ##              from the nozzle to where they fall back into the basin
+##   fountain = {"color": [r, g, b], "jets": [[x, y, height, width], ...]} water shooting
+##              straight up and falling down on all sides, so far from the middle
+##   front    = {"picture": ..., "at": [x, y]} what stands in front of that water
 ##   steam    = [[x, y, height, width], ...] rising from a pot
 ##   eyes     = [[[x, y], [x, y]], ...] pairs of eyes that light up one after the other,
 ##              look for a moment, blink and are gone
@@ -47,6 +50,7 @@ extends Node2D
 const REACH := Rect2(-1600, -600, 5120, 2300)
 const GLOW := Color(1.0, 0.72, 0.36)
 const DROPS := 14
+const SPRAY := 46
 const METEOR_EVERY := 9.0      # seconds
 const METEOR_TIME := 0.7
 const ROCKET_TIME := 0.95      # seconds from the ground to the burst
@@ -57,6 +61,7 @@ const RAIN_TOP := -60.0
 
 var _look: Dictionary = {}
 var _picture: Texture2D
+var _over: Texture2D
 var _birds: Array[Dictionary] = []
 var _t := 0.0
 var _glow: GradientTexture2D
@@ -92,6 +97,7 @@ func _ready() -> void:
 func apply(look: Dictionary) -> void:
 	_look = look
 	_picture = load(look["picture"])
+	_over = load(look["front"]["picture"]) if look.has("front") else null
 	var dim: Array = look.get("dim", [1.0, 1.0, 1.0])
 	modulate = Color(dim[0], dim[1], dim[2])
 	for v in _veils:
@@ -295,6 +301,35 @@ func _draw_jets() -> void:
 			_moving.draw_circle(Vector2(j[2] + 3.0 * sin(_t * 13.0 + k), float(j[3]) - 2.0), 1.3, Color(1.0, 1.0, 1.0, 0.75), true, -1.0, true)
 
 
+## The water of a big fountain, and whatever stands between it and us.
+func _draw_fountain() -> void:
+	var f: Dictionary = _look.get("fountain", {})
+	var c: Array = f.get("color", [1.0, 1.0, 1.0])
+	var jets: Array = f.get("jets", [])
+	for k in jets.size():
+		var j: Array = jets[k]
+		var foot := Vector2(j[0], j[1])
+		var h := float(j[2]) * (1.0 + 0.05 * sin(_t * 1.7 + k * 0.9) + 0.03 * sin(_t * 5.3 + k * 2.1))
+		for i in 6:                                       # the jet, thinner towards the top
+			var a := foot + Vector2(0.0, -h * i / 6.0)
+			_moving.draw_line(a, a + Vector2(0.0, -h / 6.0), Color(c[0], c[1], c[2], 0.42 - 0.05 * i), 3.6 - 0.45 * i, true)
+		for i in SPRAY:
+			var u := fposmod(_t * 0.85 + i * 0.618 + k * 0.37, 1.0)
+			var side := (fposmod(i * 0.755 + k * 0.31, 1.0) * 2.0 - 1.0) * float(j[3])
+			var top := h * (0.80 + 0.22 * fposmod(i * 0.473, 1.0))
+			var p := foot + Vector2(side * (0.15 + 0.85 * u), -top * (1.0 - u * u))
+			var q := foot + Vector2(side * (0.15 + 0.85 * u - 0.05), -top * (1.0 - maxf(u - 0.06, 0.0) ** 2))
+			_moving.draw_line(q, p, Color(c[0], c[1], c[2], 0.50 * minf(u * 5.0, 1.0)), 1.5, true)
+		for i in 3:                                       # rings where it comes down
+			var u := fposmod(_t * 1.2 + i / 3.0 + k * 0.21, 1.0)
+			var r := float(j[3]) * (0.5 + 0.9 * u)
+			_moving.draw_set_transform(foot + Vector2(0.0, 2.0), 0.0, Vector2(1.0, 0.16))
+			_moving.draw_arc(Vector2.ZERO, r, 0.0, TAU, 24, Color(c[0], c[1], c[2], 0.35 * (1.0 - u)), 1.6, true)
+			_moving.draw_set_transform(Vector2.ZERO)
+	if _over != null:
+		_moving.draw_texture(_over, Vector2(_look["front"]["at"][0], _look["front"]["at"][1]))
+
+
 ## Steam over a pot, and the trophies that are not quite as dead as they look.
 func _draw_odds() -> void:
 	for s: Array in _look.get("steam", []):
@@ -439,6 +474,7 @@ func _draw_details() -> void:
 	_draw_leds()
 	_draw_odds()
 	_draw_jets()
+	_draw_fountain()
 	for i in (_look.get("lamps", []) as Array).size():
 		var l: Array = _look["lamps"][i]
 		var a := 0.30 + 0.035 * sin(_t * 2.3 + i * 1.7) + 0.02 * sin(_t * 9.1 + i * 2.9)
