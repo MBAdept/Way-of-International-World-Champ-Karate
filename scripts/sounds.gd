@@ -174,6 +174,21 @@ func _on_gong(soft: bool) -> void:
 	_play(-1, null, "gong", _pick("gong"), -7.0 if soft else 0.0)
 
 
+## The bull of the bonus round, see GameMode.moment. He can be heard before he is to be
+## seen, fainter the farther away he is.
+func beast(what: String, at: Vector2, _dir: float) -> void:
+	var away := maxf(maxf(-at.x, at.x - 1920.0) - 200.0, 0.0)
+	match what:
+		"hoof", "snort", "huff", "moan":
+			_play_at(-1, at.x, what, _pick(what), -away / 80.0)
+		"down":
+			_play_at(-1, at.x, "fall", _pick("fall"))
+		"punch", "blow", "ram":
+			var group := "punch" if what == "punch" else "kick"
+			_play_at(-1, at.x, group, _pick(group))
+			_play_at(-1, at.x, "graze", _pick("graze"), -5.0)
+
+
 ## The player gets a new belt, or a black one (master).
 func promotion(master: bool) -> void:
 	var group := "master" if master else "rise"
@@ -210,8 +225,12 @@ func _pick(group: String) -> Array:
 
 
 func _play(who: int, f: Karateka, group: String, pick: Array, louder := 0.0) -> void:
+	_play_at(who, f.ground_x() if f != null else 960.0, group, pick, louder)
+
+
+func _play_at(who: int, x: float, group: String, pick: Array, louder := 0.0) -> void:
 	var p := _free_player()
-	p.position = Vector2(f.ground_x(), 540.0) if f != null else Vector2(960.0, 540.0)
+	p.position = Vector2(x, 540.0)
 	var vary := 0.0 if group in TUNED else float(rules["vary"])
 	_start(p, pick, float(rules["volume"][group]) + louder, _rng.randf_range(1.0 - vary, 1.0 + vary))
 	played.emit(who, group, pick[2])

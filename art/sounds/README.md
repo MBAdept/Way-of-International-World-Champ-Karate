@@ -1,10 +1,11 @@
 # Klänge
 
-`raw/` enthält das Rohmaterial, daraus baut `tools/sounds/make_sounds.py` die 113 Klänge in `assets/sounds`
+`raw/` enthält das Rohmaterial, daraus baut `tools/sounds/make_sounds.py` die 124 Klänge in `assets/sounds`
 (schneiden, Schläge und Tritte mit eigenen, berechneten Knall-, Klopf- und Wuchtanteilen schichten, schmaler,
 angezerrter Klang mit kurzem Hall wie in einer alten Filmsynchronisation). Welcher Klang wann kommt, steht in
 `data/sounds.json`. Die beiden Klänge zum neuen Gürtel (`rise`, `master`) sind ganz berechnet: gezupfte Saiten,
-Glöckchen und Trommeln, beim schwarzen Gürtel kommt der Gong dazu.
+Glöckchen und Trommeln, beim schwarzen Gürtel kommt der Gong dazu. Auch der Stier der Bonusrunde ist ganz
+berechnet: Hufe (`hoof`), Schnauben (`snort`), Prusten (`huff`) und Stöhnen (`moan`).
 
 | Dateien | Inhalt | Quelle |
 |---|---|---|
@@ -16,5 +17,5 @@ Glöckchen und Trommeln, beim schwarzen Gürtel kommt der Gong dazu.
 | `kiai_woman`, `kiai_woman_low` | Kampfschreie (Frauen, hell und tief) | seed_audio_1_5 |
 | `pain_man`, `pain_old`, `pain_woman` | kurze Schmerzlaute und lange Schreie (im Spiel je auf ein Viertel gekürzt) | seed_audio_1_5 |
 
-Alles ist für dieses Spiel erzeugt (über Higgsfield, nur nach Textbeschreibung). Es wurden keine Filme gesampelt und
+Alles ist für dieses Spiel erzeugt (das Rohmaterial über Higgsfield, nur nach Textbeschreibung). Es wurden keine Filme gesampelt und
 keine Stimmen wirklicher Personen nachgebildet.

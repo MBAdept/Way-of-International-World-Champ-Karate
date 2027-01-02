@@ -303,6 +303,78 @@ def ticks():
     yield finish(add((x, 1.0, 0.0), (tock(1770.0, 0.006), 0.25, 0.0)), 0.55, 0.003)
 
 
+# --------------------------------------------------------- the little bull ----
+def hoofs():
+    """One hoof on the paving: a dry knock, a little grit, some weight."""
+    for f, k in ((330, 1.0), (292, 0.9), (372, 1.1), (312, 0.95)):
+        grit = band(noise(0.10), 1400 * k, 5200 * k) * np.exp(-T(0.10) / 0.010)
+        y = add((tock(f, 0.017), 0.8, 0.0), (tock(f * 1.9, 0.008), 0.30, 0.001), (norm(grit), 0.32, 0.002), (thump(74 * k, 0.045, 60), 0.85, 0.0))
+        yield finish(tape(room(y, 0.12, 0.06), 1.4), 0.8)
+
+
+def throat(f0, formants, s, breath=0.05, rough=0.0):
+    """A voice out of nothing: f0 and the formants run through the given values, (Hz, width, gain) each."""
+    t = T(s)
+    u = t / s
+    run = lambda v: np.interp(u, np.linspace(0, 1, len(v)), v)
+    shake = np.convolve(R.standard_normal(len(t)), np.ones(900) / 30.0, "same")
+    f = run(f0) * (1 + 0.012 * shake + 0.012 * np.sin(2 * np.pi * 5.2 * t))
+    phase = np.cumsum(f) / SR
+    source = np.zeros(len(t))
+    for h in range(1, 45):
+        source += np.sin(2 * np.pi * h * phase) / h ** 1.15 * (h * f < 7000)
+    source *= 1 + rough * np.sin(2 * np.pi * phase * 0.5)
+    source += breath * R.standard_normal(len(t))
+    # the formants wander: short pieces, each with its own curve
+    size, hop = 2048, 512
+    win = np.hanning(size)
+    x = np.r_[np.zeros(size), source, np.zeros(size)]
+    y = np.zeros(len(x))
+    q = np.fft.rfftfreq(size, 1 / SR)
+    for i in range(0, len(x) - size, hop):
+        at = min(max((i - size / 2) / len(t), 0), 1)
+        g = np.zeros(len(q))
+        for freq, wide, gain in formants:
+            c, a = (np.interp(at, np.linspace(0, 1, len(v)), v) for v in (freq, gain))
+            g += a / np.sqrt(1 + ((q - c) / wide) ** 2)
+        y[i:i + size] += np.fft.irfft(np.fft.rfft(x[i:i + size] * win) * g)
+    return norm(y[size:size + len(t)])
+
+
+def blow(s, lo=350, hi=3600, flutter=27.0, depth=0.5):
+    """Air through wide nostrils that flap in it."""
+    t = T(s)
+    y = band(noise(s), lo, hi) + 0.8 * band(noise(s), 130, 420)
+    return norm(y * (1 - depth * (0.5 + 0.5 * np.sin(2 * np.pi * flutter * t + 2 * np.sin(9 * t)))) * np.minimum(1, t / 0.03) * np.minimum(1, (s - t) / (0.55 * s)) ** 1.5)
+
+
+def snorts():
+    for s, k in ((0.42, 1.0), (0.34, 1.15), (0.50, 0.88)):
+        y = add((blow(s, 380 * k, 3800 * k, 25 * k), 1.0, 0.0), (blow(s * 0.5, 300 * k, 2600 * k, 31), 0.45, s * 0.72))
+        yield finish(tape(room(y, 0.12), 1.6), 0.8)
+
+
+def huffs():
+    """He is offended: hm-HMPH, through the nose and with a closed mouth."""
+    for k in (1.0, 1.1):
+        nose = [([260, 300], 90, [1, 1]), ([880, 1020], 130, [0.25, 0.35]), ([2100, 2300], 260, [0.05, 0.08])]
+        t = T(0.55)
+        m = throat([150 * k, 172 * k, 236 * k, 205 * k, 150 * k], nose, 0.55, 0.03, 0.15) * np.interp(t, [0, 0.03, 0.13, 0.19, 0.24, 0.42, 0.55], [0, 0.55, 0.5, 0.12, 1, 0.8, 0])
+        yield finish(tape(room(add((m, 1.0, 0.0), (blow(0.40, 420, 4200, 24), 0.62, 0.44)), 0.14), 1.5), 0.85)
+
+
+def moans():
+    """Knocked out: a long muuuh that slides down and comes apart."""
+    for k in (1.0, 0.92):
+        s = 1.25
+        t = T(s)
+        mouth = [([260, 430, 400, 300], 85, [1, 1, 1, 1]), ([700, 860, 760, 620], 120, [0.3, 0.8, 0.6, 0.3]), ([2200, 2500, 2400, 2100], 260, [0.05, 0.16, 0.12, 0.04])]
+        y = throat([205 * k, 262 * k, 240 * k, 170 * k, 108 * k], mouth, s, 0.05, 0.25)
+        wobble = 1 - 0.45 * np.clip((t - 0.55) / 0.5, 0, 1) * (0.5 + 0.5 * np.sin(2 * np.pi * 8.5 * t))
+        y = y * wobble * np.interp(t, [0, 0.06, 0.2, 0.8, s], [0, 0.6, 1, 0.7, 0])
+        yield finish(tape(room(y, 0.16, 0.12), 1.6), 0.85)
+
+
 # ----------------------------------------------------------------- voices ----
 VOICE = [(70, -36), (160, -14), (280, -2), (700, 0), (1500, 2), (3200, 3), (5200, 0), (7500, -9), (12000, -28)]
 
@@ -387,6 +459,7 @@ def groups():
     for g, (name, cuts, longest) in PAIN.items():
         yield g, voice(name, cuts, longest)
     yield from (("rise", rises()), ("master", masters()), ("tick", ticks()))
+    yield from (("hoof", hoofs()), ("snort", snorts()), ("huff", huffs()), ("moan", moans()))
 
 
 def main():

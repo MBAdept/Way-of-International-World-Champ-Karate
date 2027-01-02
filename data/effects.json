@@ -1,5 +1,5 @@
 {
-  "_comment": "Staub, Treffer und Bildwackeln, gezeichnet von scripts/effects.gd. floors = Bodenarten: puffs = Anzahl der Wolken (1 = wie in moments angegeben), size = ihre Größe, strength = Deckkraft, time = Lebensdauer in Sekunden, grains = Körnchen, drops = Wassertropfen und Ringe, flakes = aufgewirbelte Flocken, steps = Staub beim Gehen (0 = keiner). Welcher Schauplatz welchen Boden hat und wie dessen Staub gefärbt ist, steht in stages.json unter floor. moments: was auf dem Boden geschieht (fall = Aufprall nach einem Sturz, land = Landung, leap = Absprung, step = Schritt, scrape = Fuß, der über den Boden fegt), mit Anzahl der Wolken und Körnchen, Geschwindigkeit in px/s, Größe in px und Stärke des Wackelns. scrape: welche Technik mit welchem Körperpunkt in welchen Bildern über den Boden fegt. hits: halber und voller Treffer. shake: Stärken sind der größte Ausschlag in px, time = nach so vielen Sekunden ist es fast vorbei, beats = Schwingungen pro Sekunde, most = mehr wird es nie.",
+  "_comment": "Staub, Treffer und Bildwackeln, gezeichnet von scripts/effects.gd. floors = Bodenarten: puffs = Anzahl der Wolken (1 = wie in moments angegeben), size = ihre Größe, strength = Deckkraft, time = Lebensdauer in Sekunden, grains = Körnchen, drops = Wassertropfen und Ringe, flakes = aufgewirbelte Flocken, steps = Staub beim Gehen (0 = keiner). Welcher Schauplatz welchen Boden hat und wie dessen Staub gefärbt ist, steht in stages.json unter floor. moments: was auf dem Boden geschieht (fall = Aufprall nach einem Sturz, land = Landung, leap = Absprung, step = Schritt, scrape = Fuß, der über den Boden fegt, hoof = Huf des kleinen Stiers), mit Anzahl der Wolken und Körnchen, Geschwindigkeit in px/s, Größe in px und Stärke des Wackelns. scrape: welche Technik mit welchem Körperpunkt in welchen Bildern über den Boden fegt. hits: halber und voller Treffer. shake: Stärken sind der größte Ausschlag in px, time = nach so vielen Sekunden ist es fast vorbei, beats = Schwingungen pro Sekunde, most = mehr wird es nie.",
   "floors": {
     "holz":    {"puffs": 0.6, "size": 0.85, "strength": 0.46, "time": 0.75, "grains": 0.0, "drops": 0.0, "flakes": 0.0, "steps": 0.0},
     "stein":   {"puffs": 0.8, "size": 0.90, "strength": 0.44, "time": 0.90, "grains": 0.25, "drops": 0.0, "flakes": 0.0, "steps": 0.0},
@@ -14,6 +14,7 @@
     "land":   {"puffs": 11, "grains": 16, "speed": 280, "size": 90, "shake": 2.5},
     "leap":   {"puffs": 5,  "grains": 8,  "speed": 150, "size": 60, "shake": 0.0},
     "step":   {"puffs": 2,  "grains": 2,  "speed": 50,  "size": 42, "shake": 0.0},
+    "hoof":   {"puffs": 2,  "grains": 4,  "speed": 110, "size": 52, "shake": 0.0},
     "scrape": {"puffs": 2.5, "grains": 5, "speed": 100, "size": 58, "shake": 0.0}
   },
   "scrape": {

@@ -41,7 +41,7 @@ var me: Karateka
 var foes: Array[Karateka] = []:
 	set(value):
 		foes = value
-		foe = value[0]
+		foe = value[0] if not value.is_empty() else null
 var foe: Karateka
 var reach: Dictionary
 var techniques: Dictionary
@@ -103,7 +103,7 @@ func reset() -> void:
 	_landed = false
 	_leap = INF
 	_seen.clear()
-	foe = foes[0]
+	foes = foes      # the first one
 
 
 func think(delta: float) -> void:

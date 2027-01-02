@@ -1,5 +1,5 @@
 {
-  "_comment": "Spielmodi und Level. start_x = Startplätze in px von 1920 (480 und 1440 = 25 und 75 Prozent der Bildbreite), start_x_near = die früheren, engeren zum Vergleich (Taste N). Ein Level übernimmt alle Werte seines Modus und kann jeden davon überschreiben, zum Beispiel {\"opponent\": \"braun\", \"stage\": \"dojo_abend\", \"time\": 45}. Mit brain bekommen alle Gegner des Levels ein eigenes Verhalten (siehe opponents.json). Reihenfolge der Liste = Reihenfolge im Spiel. opponent und opponents stehen in opponents.json, stage in stages.json, music ersetzt die Musik des Schauplatzes, script ist das Ablaufskript des Modus (scripts/modes).",
+  "_comment": "Spielmodi und Level. start_x = Startplätze in px von 1920 (480 und 1440 = 25 und 75 Prozent der Bildbreite), start_x_near = die früheren, engeren zum Vergleich (Taste N). Ein Level übernimmt alle Werte seines Modus und kann jeden davon überschreiben, zum Beispiel {\"opponent\": \"braun\", \"stage\": \"dojo_abend\", \"time\": 45}. Mit brain bekommen alle Gegner des Levels ein eigenes Verhalten (siehe opponents.json). Reihenfolge der Liste = Reihenfolge im Spiel. opponent und opponents stehen in opponents.json, stage in stages.json, music ersetzt die Musik des Schauplatzes, script ist das Ablaufskript des Modus (scripts/modes). bonus = Bonusrunde nach diesem Level, am selben Ort: all = Modus für alle, dazu auf Wunsch einzelne Figuren mit einer eigenen ({\"all\": \"bull_run\", \"mona\": \"...\"}).",
   "modes": {
     "duel": {
       "name": "Zweikampf",
@@ -74,6 +74,36 @@
         "time_up": "Die Zeit ist um · %s : %s : %s",
         "reached": "%s hat %s Punkte"
       }
+    },
+    "bull_run": {
+      "_comment": "Bonusrunde: Ein kleiner Stier rennt abwechselnd von beiden Seiten herein. win_at = so oft muss man ausweichen, bonus = Punkte, speed und faster = Tempo in px/s und wie viel es nach jedem Mal zulegt, first = Sekunden bis zum ersten Mal, pause = Sekunden dazwischen (kürzeste, längste), warning = so lange vorher hört man die Hufe und sieht das Warnschild. visit, coming, leaving = wie weit er am Ende ins Bild kommt und mit welchem Tempo er kommt und geht. pace: down = so lange liegt er, bevor der Schiedsrichter kommt, look und sulk = er schaut und ist beleidigt. computer (Demo): blow = Wahrscheinlichkeit eines Schlags oder Tritts, sonst so viele Bilder (1/60 s), bevor die Nase da ist, beginnt die Technik. texts: begin, knockout, survived, none = was der Schiedsrichter sagt.",
+      "name": "Bonusrunde",
+      "title": "Bonusrunde %d",
+      "script": "res://scripts/modes/bull_run.gd",
+      "opponents": [],
+      "time": 0,
+      "win_at": 6,
+      "bonus": 5000,
+      "start_x": [760],
+      "player": "Weiß",
+      "speed": 880,
+      "faster": 24,
+      "first": 1.6,
+      "pause": [2.0, 3.0],
+      "warning": 0.9,
+      "visit": 520,
+      "coming": 210,
+      "leaving": 230,
+      "pace": {"intro": 3.6, "down": 2.0, "look": 0.7, "sulk": 1.3, "call": 3.0, "leave": 0.4},
+      "computer": {"blow": 0.2, "kneel_punch": 16, "front_kick": 21, "somersault_forward": 33, "somersault_backward": 21},
+      "texts": {
+        "rules": ["Stier k. o. schlagen oder %d-mal überspringen", "Kniestand + Fauststoß oder Fußstoß vorwärts · Salto vorwärts oder rückwärts"],
+        "begin": "Überlebe den Bullrun!",
+        "knockout": "Bonus per Knockout",
+        "survived": "Überlebensbonus {points} Punkte",
+        "none": "Kein Bonus!",
+        "earned": {"knockout": "Bonus per Knockout", "survived": "Überlebensbonus"}
+      }
     }
   },
   "default_mode": "duel",
@@ -83,7 +113,7 @@
     {"opponent": "violett",   "stage": "dojo_abend", "music": "res://assets/music/dojo_1.ogg"},
     {"opponent": "braun",     "stage": "dojo_nacht", "music": "res://assets/music/dojo_1.ogg"},
     {"opponent": "petrol",    "stage": "sevilla_tag"},
-    {"opponent": "kupfer",    "stage": "sevilla_abend"},
+    {"opponent": "kupfer",    "stage": "sevilla_abend", "bonus": {"all": "bull_run"}},
     {"opponent": "oliv",      "stage": "krakau_tag"},
     {"opponent": "flieder",   "stage": "krakau_abend"},
     {"opponent": "weinrot",   "stage": "machu_picchu_tag"},

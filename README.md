@@ -6,8 +6,8 @@ Proof of Concept: ein vorgerendertes Spielersprite für ein Karate-Kampfspiel mi
 Joystick-Steuerung (8 Richtungen und [zwei Tasten](#steuerung-mit-zwei-tasten)): Karateka im weißen Keikogi mit
 einem [Gürtel, der mit den Punkten die Farbe wechselt](#gürtel-und-ränge), 38 Animationen, 428 Einzelbilder. Dazu ein
 [Titelscreen](#titelscreen) und ein erster Spielablauf mit 33 Leveln: 15 Zweikämpfe, 15 Dreikämpfe und drei im
-[Endurance-Modus](#level-31-bis-33-endurance-modus). Zwischen den zwölf Orten führt die
-Reise über eine [Weltkarte](#weltkarte). Gespielt wird mit einer von
+[Endurance-Modus](#level-31-bis-33-endurance-modus), dazu eine erste [Bonusrunde](#bonusrunden).
+Zwischen den zwölf Orten führt die Reise über eine [Weltkarte](#weltkarte). Gespielt wird mit einer von
 [19 Figuren](#charakterwahl), allein oder [zu zweit](#zwei-spieler) in vier verschiedenen Spielen.
 
 Figur, Animationen und Kulisse sind Eigenentwicklungen. Übernommen ist die
@@ -176,7 +176,7 @@ Welche Tasten [zu zweit](#zwei-spieler) gelten, steht dort.
 | H | Körper- und Trefferpunkte einblenden, im Kampf auch die Trefferzonen |
 | K | Level → freier Kampf → Training |
 | R | Level oder Kampf von vorn |
-| Bild ↑ / Bild ↓ | nächster / voriger Level (zum Testen) |
+| Bild ↑ / Bild ↓ | nächster / voriger Level, auch die [Bonusrunde](#bonusrunden) (zum Testen) |
 | L, Pad-Taste LB | Tafel mit allen Techniken ein / aus (verdeckt den linken Teil der Matte) |
 | 1 – 5 | Treffer einstecken (nicht in den Leveln): Kopf, Bauch, Sturz rückwärts, Beine weggefegt, Sturz nach vorn |
 | P | Kampf: der Computer spielt auch die eigene Figur. Training: Demo aller Techniken und der Treffer |
@@ -195,7 +195,8 @@ Figur schaut. Nach einer Drehung sind links und rechts also vertauscht.
 Techniken ohne Taste starten erst, wenn die Richtung 70 ms stabil anliegt,
 damit sich Diagonalen und Richtung + Taste sauber eingeben lassen.
 
-Startparameter hinter `--` überspringen den Titelscreen: `--level=7`, `--free` (freier Kampf), `--solo`
+Startparameter hinter `--` überspringen den Titelscreen: `--level=7`, `--level=6 --bonus`
+(die [Bonusrunde](#bonusrunden) nach diesem Level), `--free` (freier Kampf), `--solo`
 (Training), `--watch` (Computer gegen Computer), `--demo`, `--blender`
 (Blender-Aussehen), `--motion=bisher` (frühere Bewegung), `--near` (früherer
 Startabstand), `--timing` (Übung Sprungtritt gegen Salto; mit
@@ -698,6 +699,53 @@ Die Regeln stehen in [`endurance.gd`](scripts/modes/endurance.gd), der Test dazu
 godot --headless --path . --fixed-fps 60 -s tools/tests/endurance.gd
 ```
 
+### Bonusrunden
+
+Nach manchen Leveln folgt am selben Ort eine Bonusrunde. Man kann in ihr Punkte gewinnen,
+aber nicht ausscheiden: Danach geht es in jedem Fall mit dem nächsten Level weiter.
+
+#### Bonusrunde 1: der Bullrun
+
+Nach Level 6, noch in Sevilla ([Video](docs/bullrun.mp4)). „Überlebe den Bullrun!“, sagt der
+Schiedsrichter. Die Figur verbeugt sich, geht in Kampfstellung, und ein kleiner Stier rennt
+auf sie zu, beim ersten Mal von rechts.
+
+![Bonusrunde 1: Knockout, Salto über den Stier, der beleidigte Stier, kein Bonus](docs/bullrun.jpg)
+
+| Was man tut | Was passiert | Ansage | Punkte |
+|---|---|---|---|
+| Fauststoß im Kniestand oder Fußstoß vorwärts | Der Stier fällt um. | „Bonus per Knockout“ | 5000 |
+| sechsmal Salto vorwärts oder rückwärts | Er rennt unten durch und kommt nach 2 bis 3 Sekunden von der anderen Seite wieder. Nach dem sechsten Mal trottet er noch einmal ins Bild, hebt beleidigt den Kopf, dreht um und geht. | „Überlebensbonus 5000 Punkte“ | 5000 |
+| alles andere | Der Stier überrennt die Figur. | „Kein Bonus!“ | 0 |
+
+- **Höhe:** Der Fauststoß im Kniestand trifft in 1,03 m Höhe die Nase, der Fußstoß vorwärts
+  13 cm höher die Stirn. Beides wirkt gleich.
+- **Zeitpunkt:** Wie im Kampf zählt nur das Erreichen der Endstellung, eine stehengelassene
+  Faust hält den Stier nicht auf. Für Faust und Fuß hat man etwa 0,2 s Spielraum, für die Salti
+  0,4 bis 0,5 s. Ganz am Bildrand ist es weniger, weil der Salto dort kürzer ausfällt.
+- **Seite:** Faust und Fuß wirken nur nach vorn. Kommt der Stier von hinten, dreht man sich um
+  oder nimmt den Salto rückwärts.
+- **Warnung:** Knapp eine Sekunde bevor er im Bild ist, hört man Hufe und Schnauben, und
+  an seiner Seite blinkt ein Warnschild. Mit jedem Mal wird er ein wenig schneller.
+- R beginnt die Bonusrunde von vorn. Zum Ausprobieren: `--level=6 --bonus` oder mit Bild ↑
+  aus Level 6.
+
+Alle Werte stehen unter `bull_run` in [`data/levels.json`](data/levels.json), den Ablauf
+macht [`bull_run.gd`](scripts/modes/bull_run.gd), den Stier [`bull.gd`](scripts/bull.gd). Seine
+66 Bilder rendert [`bull.py`](tools/blender/bull.py) aus einem eigenen Modell:
+
+```bash
+python tools/blender/bull.py render
+python tools/blender/bull.py pack
+```
+
+Welcher Level eine Bonusrunde hat, legt sein Wert `bonus` fest. Einzelne Figuren können dort
+eine eigene bekommen: `{"all": "bull_run", "mona": "..."}`. Der Test dazu:
+
+```bash
+godot --headless --path . --fixed-fps 60 -s tools/tests/bull_run.gd
+```
+
 ### Streiche
 
 Im letzten Kampf an einem Ort kann dem Schiedsrichter etwas dazwischenkommen, bevor er
@@ -916,6 +964,7 @@ Ein Level übernimmt alle Werte seines Modus und kann jeden davon überschreiben
 | `half`, `full` | was ein halber und ein voller Treffer dafür zählt |
 | `bonus_per_second` | Bonus je Restsekunde (nur Zweikampf) |
 | `start_x` | Plätze der Kämpfer |
+| `bonus` | [Bonusrunde](#bonusrunden) nach diesem Level: `{"all": "bull_run"}`, dazu auf Wunsch eine eigene für einzelne Figuren |
 | `after_loss` | `restart` = Highscoreliste, dann zurück zu Level 1 mit Score 0, `retry` = derselbe Level noch einmal mit dem Score von dessen Beginn |
 | `pace` | Dauer der Ansagen in Sekunden |
 | `texts` | Wortlaut der Ansagen; in Dreikampf und Endurance-Modus setzt das Spiel für `{player}`, `{a}`, `{b}`, `{better}` und `{worse}` die Gi-Farben ein |
@@ -1228,7 +1277,7 @@ Der Beginn der Schleife steht in den Importeinstellungen der Datei
 
 ### Klänge
 
-113 Klänge begleiten das Spiel: Schläge und Tritte mit dem übertriebenen Knall
+124 Klänge begleiten das Spiel: Schläge und Tritte mit dem übertriebenen Knall
 alter Kung-Fu-Filme, die Luft davor, Kampfschreie, Schmerzschreie, Stürze,
 Landungen, Schritte und der Gong am Anfang und am Ende der Zeit.
 
@@ -1249,6 +1298,8 @@ Landungen, Schritte und der Gong am Anfang und am Ende der Zeit.
   berechnet, bis auf den Gong. Sie erklingen auch beim Eintrag in die
   Highscoreliste, der lange auf Platz 1. Ein kleiner Holzschlag begleitet das
   Wählen der Buchstaben.
+- **Stier:** Hufschläge, Schnauben, ein beleidigtes Prusten und ein Stöhnen beim Umfallen,
+  alles berechnet.
 - Klänge kommen von der Seite, auf der die Figur steht. Die Musik weicht bei
   jedem Treffer kurz etwas zurück (`default_bus_layout.tres`).
 
@@ -1310,7 +1361,8 @@ in `levels.json`. Er bestimmt den Ablauf eines Levels und meldet am Ende
 - [`fight.gd`](scripts/fight.gd): Treffer, Abstand, Computergegner für zwei
   oder drei Kämpfer
 - [`referee.gd`](scripts/referee.gd): Schiedsrichter
-- [`prank.gd`](scripts/prank.gd): was ihm ab und zu passiert, mit Sprechblasen
+- [`prank.gd`](scripts/prank.gd): was ihm ab und zu passiert
+- [`balloon.gd`](scripts/balloon.gd): Sprechblasen
 - [`stage.gd`](scripts/stage.gd): Schauplatz
 - [`hud.gd`](scripts/hud.gd): Anzeige von Uhr, Punkten und Ansagen
 
@@ -1776,6 +1828,10 @@ godot --path . --rendering-driver opengl3 -s tools/release/artwork.gd -- art/ste
   16 – 18 (Bukhansan), 19 – 21 (Sydney), 22 – 24 (Sakkara), 25 – 27 (Bergen),
   28 – 30 (Rio de Janeiro) und 31 – 33 (Istanbul). Damit hat jeder der 33 Level
   seinen Ort und seine Musik. Im Training läuft keine.
+- Die [Bonusrunde](#bonusrunden) ist mit simulierten Eingaben und Computerläufen geprüft,
+  aber noch nicht von Menschen gespielt. Tempo und Spielraum lassen sich in
+  [`data/levels.json`](data/levels.json) ändern. Mona spielt vorerst dieselbe wie alle; für sie
+  ist eine eigene geplant.
 - Wie schwer der Endurance-Modus ist, ist bisher nur mit Computerkämpfen
   abgeschätzt, nicht mit Menschen erprobt.
 - Figuren und Gegner unterscheiden sich in Gi-Farbe, Frisur, Bart und Hautton. Körperbau

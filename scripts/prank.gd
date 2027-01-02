@@ -18,13 +18,6 @@ const RULES := "res://data/pranks.json"
 const DIR := "res://assets/pranks/"
 ## as with the fighters: the same picture, squashed onto the ground
 const SHADOW := Color(0.02, 0.03, 0.08, 0.30)
-## the balloon: letters, room around them, width of a line, time to open
-const LETTERS := 34
-const ROOM := Vector2(30.0, 20.0)
-const LINE := 330.0
-const POP := 0.12
-const PAPER := Color(0.99, 0.98, 0.94)
-const INK := Color(0.10, 0.09, 0.12)
 
 ## BY_CHANCE: as in data/pranks.json, only after the last fight at a place;
 ## ALWAYS: after every fight (key O, --prank); NEVER: for tests and films
@@ -48,23 +41,17 @@ var _texture: Texture2D
 var _lines: Array = []
 var _t := 0.0             # in the clip
 var _talk := -1.0         # seconds since he began to speak, -1 = not yet
-var _open := 0.0          # seconds since the balloon opened
 var _step := 0
 var _still := -1          # this picture only
 var _sound := AudioStreamPlayer.new()
-var _balloon := Node2D.new()
-var _font := FontVariation.new()
+var _balloon := Balloon.new()
 var _wanted := ""
 
 
 func _ready() -> void:
 	rules = JSON.parse_string(FileAccess.get_file_as_string(RULES))
 	_clips = JSON.parse_string(FileAccess.get_file_as_string(DIR + "clips.json"))
-	_font.base_font = ThemeDB.fallback_font
-	_font.variation_embolden = 0.7
 	add_child(_sound)
-	_balloon.z_index = 20      # in front of the fighters
-	_balloon.draw.connect(_draw_balloon)
 	add_child(_balloon)
 	visible = false
 
@@ -139,9 +126,9 @@ func _show(where: String, looks: int) -> void:
 	_wanted = ""
 	_still = -1
 	saying = ""
+	_balloon.say("")
 	visible = true
 	queue_redraw()
-	_balloon.queue_redraw()
 
 
 func close() -> void:
@@ -181,7 +168,7 @@ func _end() -> void:
 	done = true
 	running.emit(false)
 	saying = ""
-	_balloon.queue_redraw()
+	_balloon.say("")
 	queue_redraw()
 
 
@@ -216,7 +203,6 @@ func _speak(dt: float) -> void:
 		_talk = 0.0
 		_sound.stream_paused = true
 	_talk += dt
-	_open += dt
 	var at := 0.0
 	var text := ""
 	for i in _lines.size():
@@ -225,12 +211,12 @@ func _speak(dt: float) -> void:
 		at += _showing(i) + float(rules["talk"]["pause"])
 	if text != saying:
 		saying = text
-		_open = 0.0
+		_show_words()
 		if text != "":
 			said.emit(text)
-	_balloon.queue_redraw()
 	if _talk >= _talk_time():
 		saying = ""
+		_balloon.say("")
 		_sound.stream_paused = false
 
 
@@ -245,33 +231,11 @@ func _talk_time() -> float:
 	return all
 
 
-func _draw_balloon() -> void:
-	if saying == "":
-		return
+## Beside his head, where nothing is going on.
+func _show_words() -> void:
 	var e := _entry()
-	var side := int(e.get("side", rules["side"])) * facing      # beside his head, where nothing is going on
 	var at: Array = e.get("mouth", rules["mouth"])
-	var mouth := Vector2(float(at[0]) * facing, float(at[1]))
-	var words := _font.get_multiline_string_size(saying, HORIZONTAL_ALIGNMENT_CENTER, LINE, LETTERS)
-	var box := Rect2(Vector2.ZERO, words + 2.0 * ROOM)
-	box.position = Vector2(mouth.x + side * 74.0 - (box.size.x if side < 0 else 0.0), mouth.y - box.size.y - 52.0)
-	var root := Vector2(box.end.x - 54.0 if side < 0 else box.position.x + 54.0, box.end.y - 3.0)
-	# it opens from his mouth
-	var grow := clampf(_open / POP, 0.05, 1.0)
-	grow += 0.10 * sin(grow * PI)
-	_balloon.draw_set_transform(mouth * (1.0 - grow), 0.0, Vector2.ONE * grow)
-	var tip := mouth + Vector2(side * 30.0, -4.0)
-	var tail := PackedVector2Array([root + Vector2(-21, 0), tip, root + Vector2(21, 0)])
-	var shade := StyleBoxFlat.new()
-	shade.bg_color = PAPER
-	shade.border_color = INK
-	shade.set_border_width_all(5)
-	shade.set_corner_radius_all(int(minf(box.size.y * 0.5, 38.0)))
-	_balloon.draw_style_box(shade, box)
-	_balloon.draw_colored_polygon(tail, PAPER)
-	_balloon.draw_polyline(tail, INK, 5.0, true)
-	_balloon.draw_multiline_string(_font, box.position + ROOM + Vector2(0, _font.get_ascent(LETTERS)), saying,
-			HORIZONTAL_ALIGNMENT_CENTER, words.x, LETTERS, -1, INK)
+	_balloon.say(saying, Vector2(float(at[0]) * facing, float(at[1])), int(e.get("side", rules["side"])) * facing)
 
 
 # --------------------------------------------------------------- picture ----

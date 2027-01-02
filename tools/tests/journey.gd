@@ -126,9 +126,9 @@ func _start() -> void:
 	_check(not map.visible and map.to == "" and map._lands.get_child_count() == 0, "the map is gone")
 
 
-## The level is won.
+## The level is won, or the bonus round after it is over.
 func _win(level: int, total: int, here: int) -> void:
-	camp.begin(level - 1, total)
+	camp.begin(level - 1, total, camp.has_bonus(level - 1))
 	await _step(3)
 	main.fight.points[0] = here
 	camp.mode.finished.emit(true)

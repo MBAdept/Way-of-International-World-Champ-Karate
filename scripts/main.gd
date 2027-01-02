@@ -17,7 +17,7 @@ extends Node2D
 ##        P = demo (in a fight the computer takes over the player)
 ##        For comparison: B = new / former movement (data/motion.json), N = new / former
 ##        starting distance, U = practice: jump kick against a somersault at the gong
-## Command line (after "--"):  --level=<n>   --free   --solo   --watch   --demo
+## Command line (after "--"):  --level=<n>   --bonus (the round after that level)   --free   --solo   --watch   --demo
 ##        --blender   --shots=<directory>   --motion=<variant>   --near   --timing[=<delays>]   --prank
 
 const MOVES_PATH := "res://data/moves.json"
@@ -98,6 +98,8 @@ func _ready() -> void:
 	var all: Array[Karateka] = [fighter, opponent, opponent_2]
 	sounds.setup(fight, all)
 	_set_effects(all)
+	campaign.moment.connect(effects.beast)
+	campaign.moment.connect(sounds.beast)
 	grading.fighter = fighter
 	add_child(grading)
 	grading.promoted.connect(func(rank: int) -> void: sounds.promotion(Ranks.dan(rank) > 0))
@@ -141,6 +143,8 @@ func _ready() -> void:
 	elif args.has("--free"):
 		play = "free"
 	set_play(play, first)
+	if args.has("--bonus") and play == "levels" and campaign.has_bonus(campaign.index):
+		campaign.begin(campaign.index, 0, true)
 	demo = args.has("--demo")
 	if args.has("--prank"):
 		Prank.when = Prank.ALWAYS
@@ -294,9 +298,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif play == "timing":
 			drill.start(fight)
 	elif event.is_action_pressed("kk_level_up") and play == "levels":
-		campaign.go(campaign.index + (1 if campaign.state != Campaign.State.TRAVEL else 0), campaign.total)
+		campaign.next()
 	elif event.is_action_pressed("kk_level_down") and play == "levels":
-		campaign.go(campaign.index - 1, campaign.total)
+		campaign.back()
 	elif event.is_action_pressed("kk_music"):
 		stage.music.toggle()
 		Settings.set_music(not stage.music.muted)

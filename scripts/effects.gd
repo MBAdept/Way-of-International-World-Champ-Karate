@@ -128,20 +128,36 @@ func _on_moment(_who: int, f: Karateka, what: String) -> void:
 		_jolt(Vector2(0.0, 1.0), float(rules["moments"][what]["shake"]))
 
 
-## The body hits the ground: dust all along under it, flying off to both sides.
+## The bull of the bonus round, see GameMode.moment.
+func beast(what: String, at: Vector2, dir: float) -> void:
+	match what:
+		"hoof":
+			_stir("hoof", [at.x + dir * _rng.randf_range(-90.0, 90.0)], at.y)
+		"down":
+			_dust(at.x - 130.0, at.x + 130.0, at.y)
+		"punch", "blow", "ram":
+			hit(at, dir, true)
+
+
+## The body hits the ground.
 func _thud(f: Karateka) -> void:
 	var from := INF
 	var to := -INF
 	for p: Vector2 in f.pose().values():
 		from = minf(from, p.x)
 		to = maxf(to, p.x)
+	_dust(from, to, f.position.y)
+
+
+## Dust all along under it, flying off to both sides.
+func _dust(from: float, to: float, y: float) -> void:
 	var rule: Dictionary = rules["moments"]["fall"]
 	var middle := (from + to) * 0.5
 	var half := maxf((to - from) * 0.5, 40.0)
 	for i in _many(float(rule["puffs"]) * float(_ground["puffs"])):
 		var u := _rng.randf_range(-1.0, 1.0)
-		_cloud(Vector2(middle + u * half, f.position.y), u + _rng.randf_range(-0.25, 0.25), float(rule["speed"]), float(rule["size"]))
-	_scatter(rule, middle, half, f.position.y, 1.0)
+		_cloud(Vector2(middle + u * half, y), u + _rng.randf_range(-0.25, 0.25), float(rule["speed"]), float(rule["size"]))
+	_scatter(rule, middle, half, y, 1.0)
 	_jolt(Vector2(0.0, 1.0), float(rule["shake"]))
 
 

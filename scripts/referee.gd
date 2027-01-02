@@ -12,12 +12,15 @@ const BESIDE := 165.0
 const ROOM := 90.0
 const EDGE := 130.0
 const WIDTH := 1920.0
+## his mouth, seen from the feet
+const MOUTH := Vector2(0.0, -312.0)
 
 ## something happens to him, now and then
 var prank := Prank.new()
 ## the place from which he still wears something, until the next fight begins
 var keeps := ""
 
+var _balloon := Balloon.new()
 var _tween: Tween
 var _leaving := false
 ## the dye of the Blender render while the drawn figure is shown
@@ -35,6 +38,7 @@ func _ready() -> void:
 	min_x = 0.0
 	max_x = WIDTH
 	add_child(prank)
+	add_child(_balloon)
 
 
 ## In the drawn look he is a figure of his own, with his own head and gi: nothing
@@ -104,6 +108,26 @@ static func _gap(x: float, body: Vector2) -> float:
 	return maxf(body.x - x, x - body.y)
 
 
+## Stand next to a fighter and only tell him something.
+func stand_by(who: Vector2, others: Array[Vector2] = []) -> void:
+	step_in(_place_beside(who, others))
+	facing = 1 if who.x + who.y > 2.0 * position.x else -1
+
+
+## In words, in a speech balloon, until he leaves: on the side away from the one he
+## points at if there is room. "" = nothing.
+func say(words: String) -> void:
+	var side := -facing
+	var end := position.x + side * _balloon.reach(words)
+	if end < 20.0 or end > WIDTH - 20.0:
+		side = -side
+	_balloon.say(words, MOUTH, side)
+
+
+func saying() -> String:
+	return _balloon.text
+
+
 ## He stands in the middle, and things take their course (see Prank): the mode calls
 ## prank.advance() until prank.done. looks = the side of the arm he raises at the end.
 func suffer(place: String, looks: int, lines: Array = []) -> void:
@@ -126,6 +150,7 @@ func show_off(everyone: Array[Vector2]) -> void:
 
 
 func _end_prank() -> void:
+	_balloon.say("")
 	prank.close()
 	visual.visible = true
 

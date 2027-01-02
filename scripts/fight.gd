@@ -105,7 +105,7 @@ func set_motion(variant: String) -> void:
 
 
 ## Who fights: entries of data/opponents.json (colour, look and behaviour) or such an
-## entry itself, from left to right. An opponent with the head the player has chosen
+## entry itself, from left to right; none = the player has the stage for himself. An opponent with the head the player has chosen
 ## gets the one of the player's own figure. brain: behaviour that replaces the one of the entries.
 func set_opponents(ids: Array, brain := {}) -> void:
 	assert(ids.size() < _all.size())
@@ -246,7 +246,7 @@ func _process(delta: float) -> void:
 	_keep_apart(delta)
 	if not live:      # may have been stopped by a hit just now
 		return
-	if tame:
+	if tame or fighters.size() < 2:
 		return
 	for i in range(0 if auto_player else humans, fighters.size()):
 		brains[i].think(delta * fighters[i].time_scale)

@@ -316,7 +316,7 @@ func _draw_level() -> void:
 		_draw_pips(box, who, mode)
 		if mode.loss.get("who", -1) == who:
 			_draw_loss(box, mode.loss)
-	_draw_clock("Level %d / %d" % [camp.index + 1, camp.levels.size()], mode.seconds())
+	_draw_clock("Level %d / %d" % [camp.index + 1, camp.levels.size()], mode.dial())
 	if camp.state == Campaign.State.LOST:
 		_announce({"title": "Level %d verloren" % (camp.index + 1), "text": _result(camp.score()), "note": "Feuer: Highscores" if camp.back_to_start() else "Feuer: noch einmal", "who": 1 if mode.names.size() == 2 else -1})
 	elif camp.state == Campaign.State.DONE:
@@ -337,12 +337,12 @@ func _draw_pips(box: Rect2, who: int, mode: GameMode) -> void:
 		_pip(c, clampf(mode.tally[who] - k, 0.0, 1.0), r, COL_FIRE if mode.is_full(who) and who > 0 else COL_HOT)
 
 
-func _draw_clock(title: String, left: int) -> void:
+func _draw_clock(title: String, dial: Dictionary) -> void:
 	var clock := Rect2(get_size().x * 0.5 - 90.0, 26.0, 180.0, 104.0)
 	draw_rect(clock, COL_PANEL)
 	draw_rect(clock, Color(1, 1, 1, 0.10), false, 2.0)
-	_text(clock.position + Vector2(0, 32), title, 22, COL_DIM, HORIZONTAL_ALIGNMENT_CENTER, clock.size.x)
-	_text(clock.position + Vector2(0, 90), str(left), 58, COL_FIRE if left <= 5 else COL_TEXT, HORIZONTAL_ALIGNMENT_CENTER, clock.size.x)
+	_text(clock.position + Vector2(0, 32), dial["title"] if dial["title"] != "" else title, 22, COL_DIM, HORIZONTAL_ALIGNMENT_CENTER, clock.size.x)
+	_text(clock.position + Vector2(0, 90), dial["text"], 58, COL_FIRE if dial["hot"] else COL_TEXT, HORIZONTAL_ALIGNMENT_CENTER, clock.size.x)
 
 
 ## Match between two players: the boards show what has been collected since the
@@ -364,7 +364,7 @@ func _draw_match() -> void:
 		var box := _board(who, title, shown)
 		_draw_pips(box, who, mode)
 		_draw_goal(box, who, v)
-	_draw_clock("Runde %d" % v.number, mode.seconds())
+	_draw_clock("Runde %d" % v.number, mode.dial())
 	if v.state == Versus.State.DONE:
 		var rounds := "nach %d Runden" % v.number if v.number > 1 else "in der ersten Runde"
 		var text: String = "%s %s" % [v.standing(v.winner), rounds]

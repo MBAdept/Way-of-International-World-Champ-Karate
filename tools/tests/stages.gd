@@ -109,6 +109,8 @@ func _initialize() -> void:
 	await tap(KEY_M)
 	check(not mu.muted and not mu.stream_paused and mu.playing, "M does not switch on again")
 	await tap(KEY_PAGEUP); await tap(KEY_PAGEUP)
+	check(st.current == "sevilla_abend" and main.campaign.in_bonus and mu.stream == s, "bonus round after level 6, same place, same music")
+	await tap(KEY_PAGEUP)
 	check(st.current == "krakau_tag" and mu.playing and mu.stream != s and mu.volume_db == Music.VOLUME, "level 7: own music")
 	print("length %.3f s, title '%s'" % [mu.stream.get_length(), st.title()])
 	check((mu.stream as AudioStreamOggVorbis).loop, "no loop in level 7")

@@ -11,6 +11,9 @@ signal ended(score: int, level: int, all: bool, counts: bool)
 ## comes from) and the levels there, in words.
 signal travels(to: String, been: Array, levels: String)
 
+## What the running mode tells besides the hits, see GameMode.moment.
+signal moment(what: String, at: Vector2, dir: float)
+
 const LEVELS_PATH := "res://data/levels.json"
 ## seconds until the computer goes on by itself (demo)
 const AUTO_GO := 3.0
@@ -26,6 +29,8 @@ enum State { OFF, PLAY, LOST, DONE, SCORES, TRAVEL }
 var state := State.OFF
 ## 0 = first level
 var index := 0
+## the bonus round after this level, not the level itself
+var in_bonus := false
 ## score of the levels already won
 var total := 0
 ## score of the run that has just ended
@@ -59,6 +64,24 @@ func rules(name_of_mode: String) -> Dictionary:
 	var cfg: Dictionary = (_data["modes"][name_of_mode] as Dictionary).duplicate(true)
 	if Roster.gi(Settings.figures[0]).a > 0.0:      # not in white: the referee calls another colour
 		cfg["player"] = Roster.color_name(Settings.figures[0])
+	return cfg
+
+
+## Is there a bonus round after this level?
+func has_bonus(i: int) -> bool:
+	return (levels[i] as Dictionary).has("bonus")
+
+
+## All values of the bonus round after a level: those of its mode, at the same place.
+## A figure may have one of its own.
+func bonus_round(i: int) -> Dictionary:
+	var rounds: Dictionary = levels[i]["bonus"]
+	var cfg := rules(rounds.get(Settings.figures[0], rounds["all"]))
+	for key: String in ["stage", "music"]:
+		if (levels[i] as Dictionary).has(key):
+			cfg[key] = levels[i][key]
+	var number := range(i + 1).filter(has_bonus).size()
+	cfg["title"] = cfg["title"] % number
 	return cfg
 
 
@@ -118,18 +141,21 @@ func _levels_at(i: int) -> String:
 
 func _set_out(i: int, score: int) -> void:
 	index = clampi(i, 0, levels.size() - 1)
+	in_bonus = false
 	total = score
 	if score == 0:
 		helped = false
 
 
-func begin(i: int, score := 0) -> void:
+func begin(i: int, score := 0, bonus := false) -> void:
 	stop()
 	_set_out(i, score)
 	here = place(index)
-	var cfg := level(index)
+	in_bonus = bonus and has_bonus(index)
+	var cfg := bonus_round(index) if in_bonus else level(index)
 	stage.show_stage(cfg.get("stage", ""), cfg.get("music", ""))
-	cfg["title"] = "Level %d" % (index + 1)
+	if not in_bonus:
+		cfg["title"] = "Level %d" % (index + 1)
 	cfg["place"] = stage.title()
 	fight.set_opponents(cfg.get("opponents", [cfg.get("opponent")]), cfg.get("brain", {}))
 	mode = (load(cfg["script"]) as GDScript).new()
@@ -140,13 +166,27 @@ func begin(i: int, score := 0) -> void:
 	mode.last_here = index + 1 >= levels.size() or place(index + 1) != here
 	add_child(mode)
 	mode.finished.connect(_on_finished)
+	mode.moment.connect(moment.emit)
 	state = State.PLAY
 	mode.start()
 
 
-## The same level again, with the score it began with.
+## The same level or bonus round again, with the score it began with.
 func retry() -> void:
-	begin(index, total)
+	begin(index, total, in_bonus)
+
+
+## One further (PageUp), bonus rounds included.
+func next() -> void:
+	if state == State.PLAY and not in_bonus and has_bonus(index):
+		begin(index, total, true)
+	else:
+		go(index + (1 if state != State.TRAVEL else 0), total)
+
+
+## One back (PageDown), from a bonus round to its level.
+func back() -> void:
+	go(index - (0 if state == State.PLAY and in_bonus else 1), total)
 
 
 ## A lost level means starting again with level 1 (after_loss in levels.json).
@@ -208,7 +248,9 @@ func _on_finished(won: bool) -> void:
 		state = State.LOST
 	else:
 		total += fight.points[0]
-		if index + 1 < levels.size():
+		if not in_bonus and has_bonus(index):
+			begin(index, total, true)
+		elif index + 1 < levels.size():
 			go(index + 1, total)
 		else:
 			state = State.DONE

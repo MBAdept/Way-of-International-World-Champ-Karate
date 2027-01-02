@@ -10,6 +10,9 @@ extends Node
 
 ## won: the player goes on to the next level
 signal finished(won: bool)
+## Something besides the fighters makes a noise, strikes or falls: "hoof", "snort",
+## "huff", "moan", "down", "punch", "blow", "ram". dir: where it goes, 1 = to the right.
+signal moment(what: String, at: Vector2, dir: float)
 
 ## a key press this soon after a new announcement belongs to the fight before
 const SKIP_AFTER := 0.35
@@ -51,6 +54,11 @@ var _scene := 0
 
 func start() -> void:
 	pass
+
+
+## The box in the middle: title ("" = which level it is), text, hot = it is getting urgent.
+func dial() -> Dictionary:
+	return {"title": "", "text": str(seconds()), "hot": seconds() <= 5}
 
 
 ## Fire was pressed: go on with whatever is being shown.
