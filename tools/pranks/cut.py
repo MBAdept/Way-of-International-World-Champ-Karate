@@ -84,6 +84,7 @@ CLIPS = {
     "bergen": {"cut": [[0.85, 4.6]], "calm": 3.4, "arm": 1, "fps": 24},
     "rio": {"wait": 0.4, "cut": [[0.0, 4.6], [4.85, 5.8]], "calm": 4.55, "arm": -1, "still": 4.55},
     "istanbul": {"cut": [[0.4, 0.95], [1.2, 4.3], [5.3, 6.5]], "calm": 4.2, "arm": -1},
+    "namibia": {"wait": 0.35, "cut": [[0.0, 5.95]], "calm": 4.95, "arm": -1, "fps": 15, "most": 20.0},
     "toronto": {"fps": 15, "arm": 1, "walk": {
         "cycle": 28, "clean": [[21, 35], [64, 81]], "first": -52, "last": 150, "behind": 48, "apart": 64, "look": 100, "speak": 96,
         "rest": [[102, 118], [126, 142]], "front": 126, "big": 0.86, "ground": 58,

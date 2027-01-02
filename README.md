@@ -5,9 +5,9 @@
 Proof of Concept: ein vorgerendertes Spielersprite für ein Karate-Kampfspiel mit klassischer
 Joystick-Steuerung (8 Richtungen und [zwei Tasten](#steuerung-mit-zwei-tasten)): Karateka im weißen Keikogi mit
 einem [Gürtel, der mit den Punkten die Farbe wechselt](#gürtel-und-ränge), 38 Animationen, 428 Einzelbilder. Dazu ein
-[Titelscreen](#titelscreen) und ein erster Spielablauf mit 36 Leveln: 15 Zweikämpfe, 18 Dreikämpfe und drei im
+[Titelscreen](#titelscreen) und ein erster Spielablauf mit 39 Leveln: 15 Zweikämpfe, 21 Dreikämpfe und drei im
 [Endurance-Modus](#level-31-bis-33-endurance-modus), dazu eine erste [Bonusrunde](#bonusrunden).
-Zwischen den 13 Orten führt die Reise über eine [Weltkarte](#weltkarte). Gespielt wird mit einer von
+Zwischen den 14 Orten führt die Reise über eine [Weltkarte](#weltkarte). Gespielt wird mit einer von
 [19 Figuren](#charakterwahl), allein oder [zu zweit](#zwei-spieler) in vier verschiedenen Spielen.
 
 Figur, Animationen und Kulisse sind Eigenentwicklungen. Übernommen ist die
@@ -106,6 +106,12 @@ werden nicht verwendet.
 
 ![Level 36: derselbe Steg in einer Winternacht, auf dem Teich wird Eishockey gespielt](docs/screenshot_toronto_nacht.jpg)
 
+![Level 37: Dreikampf in der Tonpfanne von Sossusvlei in Namibia](docs/screenshot_namibia_tag.jpg)
+
+![Level 38: derselbe Platz, die Sonne sinkt zwischen den Dünen](docs/screenshot_namibia_abend.jpg)
+
+![Level 39: derselbe Platz bei Nacht unter der Milchstraße](docs/screenshot_namibia_nacht.jpg)
+
 ![Alle Gegner im gezeichneten Aussehen](docs/gegner_gezeichnet.jpg)
 
 [Dieselben Gegner im Blender-Aussehen](docs/gegner.jpg).
@@ -114,9 +120,11 @@ Titelscreen mit Musik: [docs/titel.mp4](docs/titel.mp4). Charakterwahl und zwei 
 zwei Spieler: [docs/zwei_spieler.mp4](docs/zwei_spieler.mp4). Alle Gürtel im Kampf, mit
 Meldung und Klang: [docs/guertel.mp4](docs/guertel.mp4). Staub, Spritzer und Bildwackeln auf sechs
 Böden: [docs/effekte.mp4](docs/effekte.mp4). Was dem Schiedsrichter so alles passiert:
-[docs/streiche.mp4](docs/streiche.mp4), und in Toronto: [docs/streich_toronto.mp4](docs/streich_toronto.mp4).
+[docs/streiche.mp4](docs/streiche.mp4), in Toronto: [docs/streich_toronto.mp4](docs/streich_toronto.mp4)
+und in Namibia: [docs/streich_namibia.mp4](docs/streich_namibia.mp4).
 Level 1 bis 4 im Dojo mit Gartenblick, mit Musik und Klängen (vom Computer gespielt):
-[docs/dojo.mp4](docs/dojo.mp4). Level 34 bis 36, Dreikampf in Toronto:
+[docs/dojo.mp4](docs/dojo.mp4). Level 37 bis 39, Dreikampf in Namibia:
+[docs/namibia.mp4](docs/namibia.mp4). Level 34 bis 36, Dreikampf in Toronto:
 [docs/toronto.mp4](docs/toronto.mp4). Level 31 bis 33, Endurance-Modus in Istanbul:
 [docs/istanbul.mp4](docs/istanbul.mp4). Level 28 bis 30, Dreikampf in Rio de Janeiro:
 [docs/copacabana.mp4](docs/copacabana.mp4). Level 25 bis 27, Dreikampf in Bergen:
@@ -565,7 +573,7 @@ Damit Treffer und Stürze mehr Wucht haben, antworten Boden und Bild darauf
 | `stein` | Sevilla, Krakau, Machu Picchu, Sydney, Rio, Istanbul | Staub, ein paar Körnchen |
 | `asphalt` | Memphis | grauer Staub, ein paar Körnchen |
 | `erde` | Madagaskar, Bukhansan | dichter Staub und Erdkrümel, auch beim Gehen etwas |
-| `sand` | Sakkara | die dichtesten Wolken, Sand fliegt, auch beim Gehen |
+| `sand` | Sakkara, Sossusvlei | die dichtesten Wolken, Sand fliegt, auch beim Gehen |
 | `nass` | Bergen | Wasser spritzt, Ringe laufen über das Pflaster |
 | `schnee` | Istanbul und Scarborough Bluffs bei Nacht | Schnee stäubt hoch, Flocken wirbeln nach |
 
@@ -627,7 +635,7 @@ Ergänzt sind fünf Fälle:
 - **Verloren:** Feuer führt zur [Highscoreliste](#highscoreliste), danach geht es
   bei Level 1 mit Score 0 wieder los.
 
-### Level 16 bis 30 und 34 bis 36: Dreikampf
+### Level 16 bis 30 und 34 bis 39: Dreikampf
 
 Der Spieler steht links, zwei Gegner hintereinander rechts. Jeder kämpft gegen
 jeden, auch die beiden Gegner gegeneinander. Von den Startplätzen aus reicht
@@ -782,12 +790,15 @@ godot --headless --path . --fixed-fps 60 -s tools/tests/bull_friend.gd
 
 Im letzten Kampf an einem Ort kann dem Schiedsrichter etwas dazwischenkommen, bevor er
 den Sieger nennt ([Video mit den ersten zwölf](docs/streiche.mp4),
-[der dreizehnte in Toronto](docs/streich_toronto.mp4)). Er trägt es mit Würde und
+[der dreizehnte in Toronto](docs/streich_toronto.mp4),
+[der vierzehnte in Namibia](docs/streich_namibia.mp4)). Er trägt es mit Würde und
 hebt danach den Arm, als wäre nichts gewesen.
 
 ![Die ersten zwölf Streiche](docs/streiche.jpg)
 
 ![Der dreizehnte: Ein Mann im weißen Glitzeranzug läuft vorbei, der Schiedsrichter schaut ihm nach](docs/streich_toronto.jpg)
+
+![Der vierzehnte: Vier Erdmännchen stehen neben dem Schiedsrichter, und alle schauen in dieselbe Richtung](docs/streich_namibia.jpg)
 
 | Ort | Level | Das Schicksal des Schiedsrichters | Was er dazu sagt |
 |---|---|---|---|
@@ -804,6 +815,7 @@ hebt danach den Arm, als wäre nichts gewesen.
 | Copacabana | 30 | Eine Sambatänzerin setzt ihm einen gigantischen Federschmuck auf. Er trägt ihn noch, wenn der nächste Kampf angesagt wird. | „Kein Kommentar.“ |
 | Istanbul | 33 | Eine Katze rollt sich auf seinem Arm ein. Er wertet mit dem anderen. | „Wir warten, bis sie schläft.“ – „Sie schläft.“ |
 | Scarborough Bluffs | 36 | Ein schwarzhaariger Mann mit Sonnenbrille und weißem Glitzeranzug schlendert vorbei. Er schaut ihm nach. Der Fan aus Memphis hatte wohl recht. | „A wop baba loo bop a wop bam boom!“ |
+| Sossusvlei | 39 | Vier Erdmännchen stellen sich kerzengerade neben ihn. Sie schauen in die eine Richtung, er auch. Sie schauen in die andere, er auch. | „Da war nichts.“ – „Sie prüfen das noch.“ |
 
 - **Wie oft:** mit 12,5 % Wahrscheinlichkeit, also etwa jedes achte Mal, und nur wenn es
   einen Sieger gibt. Auch wer verliert, bekommt ihn zu sehen.
@@ -955,7 +967,7 @@ führt Feuer zu Level 1 und Esc zum Titelscreen.
   (Taste P). Wer mit R wiederholt, mit Bild ↑ Level überspringt oder mit `--level=7`
   später einsteigt, kommt derzeit noch auf die Liste.
 - **Größenordnung:** Ein gewonnener Zwei- oder Dreikampf bringt etwa 3500 Punkte, ein Level
-  im Endurance-Modus 10000 bis 14000, alle 36 Level zusammen also etwa 150000.
+  im Endurance-Modus 10000 bis 14000, alle 39 Level zusammen also etwa 160000.
   Gemessen an Computerkämpfen. Wer gut spielt, schafft deutlich mehr: Der beste bekannte Lauf
   ging noch durch 33 Level und brachte 193300 Punkte (2. Kyu, braun, Platz 3), gespielt an der Tastatur.
 
@@ -981,7 +993,7 @@ Alles Veränderliche steht in sechs Dateien:
 | [`data/levels.json`](data/levels.json) | Spielmodi mit ihren Regeln, darunter die Liste der Level |
 | [`data/opponents.json`](data/opponents.json) | Gegner: Farbname, Gi-Farbe, [Aussehen](#aussehen-der-gegner), Verhalten |
 | [`data/stages.json`](data/stages.json) | Schauplätze: Szene, Farben oder Bild, Musik, Ort auf der Weltkarte, [Boden](#effekte) mit der Farbe seines Staubs |
-| [`data/places.json`](data/places.json) | die 13 Orte der [Weltkarte](#weltkarte) mit ihrer Info |
+| [`data/places.json`](data/places.json) | die 14 Orte der [Weltkarte](#weltkarte) mit ihrer Info |
 | [`data/effects.json`](data/effects.json) | Bodenarten, Staub, Treffer und Bildwackeln, siehe [Effekte](#effekte) |
 | [`data/pranks.json`](data/pranks.json) | was dem Schiedsrichter an welchem Ort passiert, wie oft und was er dazu sagt, siehe [Streiche](#streiche) |
 
@@ -1049,6 +1061,9 @@ Reihenfolge und Anzahl der Level ergeben sich aus der Liste.
 | 34 | Toronto: Bootssteg vor den Scarborough Bluffs, im goldenen Herbst | Folk-Rock mit eigenem Schlagzeug |
 | 35 | derselbe Steg im Abendrot, mit Lagerfeuer | läuft aus Level 34 weiter |
 | 36 | derselbe Steg in einer Winternacht, auf dem Teich wird Eishockey gespielt | läuft aus Level 35 weiter |
+| 37 | Namibia: die trockene Tonpfanne von Sossusvlei, morgens mit Ballons über den Dünen | afrikanisches Stück mit Buschtrommeln |
+| 38 | derselbe Platz im Sonnenuntergang, Lagerfeuer und Laternen brennen | läuft aus Level 37 weiter |
+| 39 | derselbe Platz bei Nacht unter der Milchstraße | läuft aus Level 38 weiter |
 
 Ein Schauplatz ist ein Eintrag in `stages.json`. Es gibt zwei Arten:
 
@@ -1115,8 +1130,9 @@ godot --headless --path . --fixed-fps 60 -s tools/tests/stages.gd
 [`sakkara.py`](tools/stages/sakkara.py),
 [`bryggen.py`](tools/stages/bryggen.py),
 [`copacabana.py`](tools/stages/copacabana.py),
-[`istanbul.py`](tools/stages/istanbul.py) und
-[`toronto.py`](tools/stages/toronto.py) in Blender aufbauen;
+[`istanbul.py`](tools/stages/istanbul.py),
+[`toronto.py`](tools/stages/toronto.py) und
+[`namibia.py`](tools/stages/namibia.py) in Blender aufbauen;
 [`paint.py`](tools/stages/paint.py) malt Himmel und Pinselstrich dazu. Es sind
 keine maßstäblichen Nachbauten, sie sind für die Spielansicht zusammengerückt.
 Das Dojo ist frei erfunden: eine Holzhalle mit Papiertüren, Waffenständer,
@@ -1203,7 +1219,15 @@ unter einem umgedrehten Kanu. Wer genau hinschaut, findet die Gänse, den Biber,
 eine Birke gefällt hat, und den Waschbären in der Mülltonne. Am Tag und am Abend segeln
 Ahornblätter durchs Bild, abends steigen Funken vom Feuer auf. In der Winternacht ist der
 Teich zugefroren, unter Lichterketten läuft ein Eishockeyspiel, und Scheinwerfer strahlen
-die verschneiten Klippen an.
+die verschneiten Klippen an. In Namibia stehen die Kämpfer in der trockenen
+Tonpfanne von Sossusvlei: heller Lehm, in Platten gerissen, darauf die schwarzen Gerippe toter
+Kameldornbäume. Ringsum liegen die roten Dünen, auf dem Kamm der höchsten sieht man winzige
+Wanderer. Rechts spielen vier Trommler, eine Marimba und eine Rassel, in der Mitte steht ein
+Geländewagen mit Dachzelt neben einem gedeckten Tisch, links sitzen Leute am Feuer, und zwei
+Frauen tragen die Festkleider der Herero. Dahinter stehen Oryxantilopen, Springböcke und
+Strauße, am Rand der Pfanne ein lebender Kameldorn mit dem riesigen Nest der Siedelweber.
+Morgens fahren Ballons über die Dünen, am Abend sinkt die Sonne zwischen ihnen und wirft lange
+Schatten über den Lehm, nachts steht die Milchstraße darüber.
 
 ```bash
 python tools/stages/krakau.py day      # oder night; --scale 0.45 --samples 12 für eine Vorschau
@@ -1215,7 +1239,7 @@ python tools/stages/paint.py krakau day
 
 Das Dojo hat vier Zeiten: `morning`, `noon`, `evening` und `night`. Memphis hat
 drei: `day`, `evening` und `night`, Sydney, Sakkara, Bryggen, die Copacabana,
-Istanbul und Toronto ebenso. Auch der Bukhansan hat drei:
+Istanbul, Toronto und Namibia ebenso. Auch der Bukhansan hat drei:
 `morning`, `evening` und `night`.
 
 **Musik neu abmischen.** [`flamenco_mix.py`](tools/music/flamenco_mix.py) löst
@@ -1315,6 +1339,14 @@ kommen nur an den Nahtstellen dazu, im ruhigen Teil in der Mitte hält es sich z
 Moment eines Kicks weicht der Bass der Aufnahme etwas zurück. Alle 108 Takte (164,1 s)
 laufen durch, danach beginnt das Stück ohne Lücke von vorn. Das Ergebnis liegt in
 `assets/music/toronto.ogg`.
+
+[`namibia_mix.py`](tools/music/namibia_mix.py) holt die Buschtrommeln des Stücks für Namibia
+(156 Schläge pro Minute) etwas nach vorn. Die Trommeln der Aufnahme werden herausgelöst, im
+Anschlag geschärft und wieder zugemischt. Vier synthetische Felle, gestimmt wie die der
+Aufnahme, schlagen genau dort mit, wo man sie ohnehin hört, und so stark, wie sie dort gespielt
+werden: rund 2100 Schläge. Gemessen liegen die Trommeln danach je nach Tonlage 3 bis 5 dB weiter
+vorn, der tiefste Bass bleibt fast, wie er war. 104 Takte (160 s) laufen durch, danach beginnt
+das Stück ohne Lücke von vorn. Das Ergebnis liegt in `assets/music/namibia.ogg`.
 
 [`dojo_mix.py`](tools/music/dojo_mix.py) bereitet die beiden Dojo-Stücke, den
 Bluegrass für Memphis, das koreanische und das norwegische Stück vor.
@@ -1523,7 +1555,7 @@ Aufstehen. Von Level 1 bis 15 entscheidet er schneller, greift öfter an und
 weicht öfter aus. Name, Gi-Farbe und Verhalten (`pause`, `nerve` = Angriffslust,
 `caution` = Vorsicht, `flip` = Neigung zu Salti) stehen in
 [`data/opponents.json`](data/opponents.json).
-Von Level 16 bis 30 steigt die Stärke noch einmal von vorn an und in Level 34 bis 36 weiter, dort steht das
+Von Level 16 bis 30 steigt die Stärke noch einmal von vorn an und in Level 34 bis 39 weiter, dort steht das
 Verhalten beim Level.
 
 **Gegen Sprungtritte** weiß er sich zu helfen, je nach `caution` mal öfter, mal seltener: Er
@@ -1889,8 +1921,8 @@ godot --path . --rendering-driver opengl3 -s tools/release/artwork.gd -- art/ste
 - Eigene Orte gibt es für Level 1 – 4 (Dojo), 5 – 6 (Sevilla), 7 – 8
   (Krakau), 9 – 10 (Machu Picchu), 11 – 12 (Madagaskar), 13 – 15 (Memphis),
   16 – 18 (Bukhansan), 19 – 21 (Sydney), 22 – 24 (Sakkara), 25 – 27 (Bergen),
-  28 – 30 (Rio de Janeiro), 31 – 33 (Istanbul) und 34 – 36 (Scarborough Bluffs, Toronto).
-  Damit hat jeder der 36 Level seinen Ort und seine Musik. Im Training läuft keine.
+  28 – 30 (Rio de Janeiro), 31 – 33 (Istanbul), 34 – 36 (Scarborough Bluffs, Toronto)
+  und 37 – 39 (Sossusvlei, Namibia). Damit hat jeder der 39 Level seinen Ort und seine Musik. Im Training läuft keine.
 - Die [Bonusrunde](#bonusrunden) ist mit simulierten Eingaben und Computerläufen geprüft,
   aber noch nicht von Menschen gespielt. Tempo und Spielraum lassen sich in
   [`data/levels.json`](data/levels.json) ändern.

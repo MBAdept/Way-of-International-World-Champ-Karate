@@ -10,9 +10,10 @@
     /opt/bl/bin/python tools/stages/paint.py copacabana day|evening|night [small]
     /opt/bl/bin/python tools/stages/paint.py istanbul day|evening|night [small]
     /opt/bl/bin/python tools/stages/paint.py toronto day|evening|night [small]
+    /opt/bl/bin/python tools/stages/paint.py namibia day|evening|night [small]
 
 Reads build/stages/<place>_<time>.png, writes assets/stages/<place>_<tag|abend>.jpg,
-for the dojo _morgen, _mittag, _abend, _nacht, for Madagaskar _tag, _nacht, for Memphis, Sydney, Sakkara, Bryggen, Copacabana, Istanbul and Toronto _tag, _abend, _nacht,
+for the dojo _morgen, _mittag, _abend, _nacht, for Madagaskar _tag, _nacht, for Memphis, Sydney, Sakkara, Bryggen, Copacabana, Istanbul, Toronto and Namibia _tag, _abend, _nacht,
 for Bukhansan _morgen, _abend, _nacht (with
 "small" only a preview next to the input).
 """
@@ -34,9 +35,10 @@ DARK = ("evening", "night")
 # "rain": the time with low, heavy clouds
 # "covers": other amount of clouds for a time (lower = more of them)
 # "sun": a setting sun (time, column, height, radius)
-# "clear": boxes in the full picture without brushwork (left, top, right, bottom)
+# "clear": boxes in the full picture without brushwork (left, top, right, bottom); "skyline": none along the edge of the sky either
 # "nebula": instead of moon and simple stars a Milky Way: two points of its middle line,
-# its width and the bright cloud on it (column, height, size), all in the full picture
+# its width and the bright cloud on it (column, height, size), all in the full picture;
+# "when": only at this time
 SKY = {
     "sevilla": {
         "seed": (9, 4), "cover": 0.50, "moon": (950, 270, 34),
@@ -123,6 +125,14 @@ SKY = {
         "night": [(0, (6, 10, 38)), (0.42, (12, 24, 72)), (0.72, (26, 44, 104)), (0.90, (54, 64, 122)), (1.0, (96, 84, 128))],
         "glow": [(0, (96, 58, 128)), (0.4, (226, 98, 124)), (0.65, (255, 148, 100)), (1, (255, 212, 142))],
         "night_glow": [(0, (18, 30, 68)), (0.6, (42, 58, 110)), (1, (92, 84, 126))]},
+    "namibia": {
+        "seed": (233, 18), "cover": 0.56, "stars": (), "clear": ((308, 706, 616, 842),), "skyline": True, "names": {"day": "_tag", "evening": "_abend", "night": "_nacht"}, "covers": {"evening": 0.54}, "sun": ("evening", 1732, 470, 44),
+        "nebula": {"line": ((2230, 690), (1130, -60)), "width": 210, "heart": (1560, 250, 270), "seed": 17, "when": "night"},
+        "day": [(0, (14, 74, 170)), (0.35, (44, 124, 208)), (0.70, (116, 182, 228)), (1.0, (214, 228, 226))],
+        "evening": [(0, (58, 46, 116)), (0.26, (116, 66, 136)), (0.48, (212, 92, 112)), (0.68, (252, 138, 82)), (0.86, (255, 190, 100)), (1.0, (255, 220, 146))],
+        "night": [(0, (5, 8, 30)), (0.4, (9, 17, 54)), (0.72, (18, 34, 88)), (0.90, (40, 52, 112)), (1.0, (82, 74, 118))],
+        "glow": [(0, (118, 60, 116)), (0.4, (236, 104, 108)), (0.65, (255, 150, 88)), (1, (255, 212, 138))],
+        "night_glow": [(0, (14, 20, 52)), (0.7, (30, 42, 90)), (1, (76, 70, 114))]},
 }
 
 
@@ -254,7 +264,7 @@ def sky(h, w, time, look):
         s += (np.exp(-d / (q * 6)) * 80 + np.exp(-d / (q * 1.6)) * 60)[..., None] * np.array([1.0, 0.72, 0.40])
         m = np.clip(q - d + 0.5, 0, 1)[..., None]
         s = s * (1 - m) + np.array([255, 240, 196]) * m
-    if night and "nebula" in look:
+    if night and "nebula" in look and look["nebula"].get("when", time) == time:
         s += nebula(h, w, look["nebula"])[0]
     if stars:                                            # moon
         cx, cy, q = (c * w / 2880 for c in look["moon"])
@@ -312,11 +322,14 @@ def main():
     for box in SKY[place].get("clear", ()):
         x0, y0, x1, y1 = (round(c * w / 2880) for c in box)
         clear[y0:y1, x0:x1] = 1
+    if SKY[place].get("skyline"):                        # long smooth ridges against the sky: no teeth
+        soft = np.asarray(Image.fromarray((al[..., 0] * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(w / 1440)), np.float32)[..., None] / 255
+        clear = np.maximum(clear, (soft * (1 - soft) * 12).clip(0, 1))
     if clear.any():
         clear = np.asarray(Image.fromarray((clear[..., 0] * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(w / 720)), np.float32)[..., None] / 255
     k = 0.25 + 0.75 * clear
     out = brush(out, r) * (1 - k) + out * k
-    if night and "nebula" in SKY[place]:                 # on top of the brushwork, it would wipe them away
+    if night and "nebula" in SKY[place] and SKY[place]["nebula"].get("when", time) == time:                 # on top of the brushwork, it would wipe them away
         stars, bright = starfield(h, w, SKY[place]["nebula"], 1 - al[..., 0])
         out = out + stars
         print("brightest stars:", sorted(bright, key=lambda q: -q[2])[:60])

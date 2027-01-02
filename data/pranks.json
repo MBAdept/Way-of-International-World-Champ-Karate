@@ -19,6 +19,7 @@
     "bergen": {"clip": "bergen", "lines": ["Ein sauberer Fang.", "Kein Punkt."]},
     "rio": {"clip": "rio", "keeps": true, "lines": ["Kein Kommentar."]},
     "istanbul": {"clip": "istanbul", "lines": ["Wir warten, bis sie schläft.", "Sie schläft."]},
-    "toronto": {"clip": "toronto", "mouth": [14, -312], "side": 1, "always": true, "lines": ["A wop baba loo bop\na wop bam boom!"]}
+    "toronto": {"clip": "toronto", "mouth": [14, -312], "side": 1, "always": true, "lines": ["A wop baba loo bop\na wop bam boom!"]},
+    "namibia": {"clip": "namibia", "lines": ["Da war nichts.", "Sie prüfen das noch."]}
   }
 }

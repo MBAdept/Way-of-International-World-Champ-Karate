@@ -175,6 +175,10 @@
 
     {"mode": "melee", "opponents": ["oliv", "kupfer"],      "stage": "toronto_tag",   "brain": {"pause": [0.16, 0.37], "nerve": 0.83, "caution": 0.53, "flip": 0.36}},
     {"mode": "melee", "opponents": ["petrol", "sand"],      "stage": "toronto_abend", "brain": {"pause": [0.15, 0.36], "nerve": 0.84, "caution": 0.54, "flip": 0.36}},
-    {"mode": "melee", "opponents": ["weinrot", "blau"],     "stage": "toronto_nacht", "brain": {"pause": [0.14, 0.34], "nerve": 0.86, "caution": 0.56, "flip": 0.37}}
+    {"mode": "melee", "opponents": ["weinrot", "blau"],     "stage": "toronto_nacht", "brain": {"pause": [0.14, 0.34], "nerve": 0.86, "caution": 0.56, "flip": 0.37}},
+
+    {"mode": "melee", "opponents": ["gruen", "flieder"],    "stage": "namibia_tag",   "brain": {"pause": [0.14, 0.33], "nerve": 0.86, "caution": 0.57, "flip": 0.37}},
+    {"mode": "melee", "opponents": ["nachtblau", "rosa"],   "stage": "namibia_abend", "brain": {"pause": [0.13, 0.32], "nerve": 0.87, "caution": 0.58, "flip": 0.37}},
+    {"mode": "melee", "opponents": ["schwarz", "tuerkis"],  "stage": "namibia_nacht", "brain": {"pause": [0.13, 0.30], "nerve": 0.88, "caution": 0.60, "flip": 0.38}}
   ]
 }
