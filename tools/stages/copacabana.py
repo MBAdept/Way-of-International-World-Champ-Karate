@@ -1192,7 +1192,7 @@ def lights(time, posts, warm, flames, spot):
     light("square", "SPOT", (0, 1.0, 11.5), 1050 if time == "evening" else 720, (1.0, 0.84, 0.68), 2.2, (0, 8.5, 0), 112).visible_glossy = False
 
 
-def surf_map(time):
+def surf_map(time, place="copacabana"):
     """A second picture of the same view: red = sea and wet sand, green = distance from the shore."""
     sc = bpy.context.scene
     for m in bpy.data.materials:
@@ -1213,12 +1213,12 @@ def surf_map(time):
     sc.world.node_tree.nodes["Background"].inputs[1].default_value = 0
     sc.view_settings.view_transform, sc.view_settings.exposure = "Raw", 0.0
     sc.render.image_settings.color_mode = "RGB"
-    name = os.path.join(REPO, "build", "stages", "copacabana_%s_surf.png" % time)
+    name = os.path.join(REPO, "build", "stages", "%s_%s_surf.png" % (place, time))
     sc.render.filepath = name
     bpy.ops.render.render(write_still=True)
     from PIL import Image
     w = Image.open(name).size[0]
-    Image.open(name).convert("RGB").crop((0, round(650 * w / 2880), w, round(890 * w / 2880))).save(os.path.join(REPO, "assets", "stages", "copacabana_%s_brandung.png" % {"day": "tag", "evening": "abend", "night": "nacht"}[time]), optimize=True)
+    Image.open(name).convert("RGB").crop((0, round(650 * w / 2880), w, round(890 * w / 2880))).save(os.path.join(REPO, "assets", "stages", "%s_%s_brandung.png" % (place, {"day": "tag", "evening": "abend", "night": "nacht"}[time])), optimize=True)
 
 
 def main():

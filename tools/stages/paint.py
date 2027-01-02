@@ -9,9 +9,10 @@
     /opt/bl/bin/python tools/stages/paint.py bryggen day|evening|night [small]
     /opt/bl/bin/python tools/stages/paint.py copacabana day|evening|night [small]
     /opt/bl/bin/python tools/stages/paint.py istanbul day|evening|night [small]
+    /opt/bl/bin/python tools/stages/paint.py toronto day|evening|night [small]
 
 Reads build/stages/<place>_<time>.png, writes assets/stages/<place>_<tag|abend>.jpg,
-for the dojo _morgen, _mittag, _abend, _nacht, for Madagaskar _tag, _nacht, for Memphis, Sydney, Sakkara, Bryggen, Copacabana and Istanbul _tag, _abend, _nacht,
+for the dojo _morgen, _mittag, _abend, _nacht, for Madagaskar _tag, _nacht, for Memphis, Sydney, Sakkara, Bryggen, Copacabana, Istanbul and Toronto _tag, _abend, _nacht,
 for Bukhansan _morgen, _abend, _nacht (with
 "small" only a preview next to the input).
 """
@@ -115,6 +116,13 @@ SKY = {
         "night": [(0, (30, 32, 72)), (0.30, (44, 46, 92)), (0.60, (70, 66, 112)), (0.88, (104, 88, 124)), (1.0, (130, 104, 128))],
         "glow": [(0, (112, 62, 128)), (0.4, (232, 104, 128)), (0.65, (255, 152, 108)), (1, (255, 212, 148))],
         "night_glow": [(0, (54, 52, 92)), (0.6, (92, 78, 116)), (1, (134, 106, 126))]},
+    "toronto": {
+        "seed": (211, 66), "cover": 0.45, "stars": ("night",), "moon": (1060, 200, 34), "clear": ((700, 560, 950, 668), (596, 720, 832, 808), (1838, 538, 2106, 602), (872, 706, 932, 766)), "names": {"day": "_tag", "evening": "_abend", "night": "_nacht"}, "covers": {"night": 0.60},
+        "day": [(0, (22, 92, 184)), (0.38, (62, 146, 218)), (0.72, (136, 196, 232)), (1.0, (222, 236, 234))],
+        "evening": [(0, (44, 48, 116)), (0.28, (94, 70, 146)), (0.50, (190, 92, 136)), (0.72, (246, 138, 102)), (0.88, (255, 188, 108)), (1.0, (255, 222, 152))],
+        "night": [(0, (6, 10, 38)), (0.42, (12, 24, 72)), (0.72, (26, 44, 104)), (0.90, (54, 64, 122)), (1.0, (96, 84, 128))],
+        "glow": [(0, (96, 58, 128)), (0.4, (226, 98, 124)), (0.65, (255, 148, 100)), (1, (255, 212, 142))],
+        "night_glow": [(0, (18, 30, 68)), (0.6, (42, 58, 110)), (1, (92, 84, 126))]},
 }
 
 

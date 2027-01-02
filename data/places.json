@@ -25,6 +25,8 @@
     "rio": {"name": "Rio de Janeiro", "land": "Brasilien", "country": "br", "at": [-43.18, -22.97], "flag": 0.5, "side": "right",
       "info": "Die Copacabana ist rund vier Kilometer lang. Das Wellenmuster ihrer Promenade hat sein Vorbild in Lissabon."},
     "istanbul": {"name": "Istanbul", "land": "Türkei", "country": "tr", "at": [28.98, 41.01], "flag": 0.5, "side": "left",
-      "info": "Die Hagia Sophia von 537 war fast tausend Jahre die größte Kathedrale der Welt, bis Sevilla sie übertraf."}
+      "info": "Die Hagia Sophia von 537 war fast tausend Jahre die größte Kathedrale der Welt, bis Sevilla sie übertraf."},
+    "toronto": {"name": "Scarborough Bluffs", "land": "Kanada", "country": "ca", "at": [-79.23, 43.71], "flag": 0.5, "side": "right",
+      "info": "Die Steilküste am Ontariosee bei Toronto ist bis zu 90 Meter hoch. Eiszeitliche Schichten liegen darin offen."}
   }
 }

@@ -6,7 +6,7 @@ extends SceneTree
 ## Run:  godot --headless --path . --fixed-fps 60 -s tools/tests/journey.gd
 
 const FILE := "user://test_journey.json"
-const ORDER := ["dojo", "sevilla", "krakau", "machu_picchu", "madagaskar", "memphis", "bukhansan", "sydney", "sakkara", "bergen", "rio", "istanbul"]
+const ORDER := ["dojo", "sevilla", "krakau", "machu_picchu", "madagaskar", "memphis", "bukhansan", "sydney", "sakkara", "bergen", "rio", "istanbul", "toronto"]
 
 var main: Node
 var camp: Campaign
@@ -80,7 +80,7 @@ func _data() -> void:
 		elif camp.place(i) not in order:
 			order.append(camp.place(i))
 	_check(missing.is_empty(), "every level has a place on the map", missing)
-	_check(order == ORDER, "twelve places in this order", order)
+	_check(order == ORDER, "thirteen places in this order", order)
 	_check(order == map.places.keys(), "the list of places has the same order", map.places.keys())
 	for id: String in map.places:
 		var p: Dictionary = map.places[id]
@@ -167,7 +167,7 @@ func _same_place() -> void:
 	var times := 0
 	for i in range(1, camp.levels.size()):
 		times += int(camp.place(i) != camp.place(i - 1))
-	_check(times == ORDER.size() - 1, "the place changes eleven times", times)
+	_check(times == ORDER.size() - 1, "the place changes twelve times", times)
 
 
 func _every_trip() -> void:
@@ -185,7 +185,7 @@ func _every_trip() -> void:
 		var card := Rect2(map._card.position, Journey.CARD)
 		_check(map.arrived() and not card.grow(40.0).has_point(spot) and Rect2(Vector2.ZERO, map.size).grow(-60.0).has_point(spot), "in full view", spot)
 		_check(map.on_screen(Vector2.ZERO).y <= 0.5 and map.on_screen(Vector2(0, map._map_high)).y >= map.size.y - 0.5, "the map fills the window")
-	_check(map._head == "Letzte Station" and map._level == "Level 31 bis 33 · Endurance", "the last one", [map._head, map._level])
+	_check(map._head == "Letzte Station" and map._level == "Level 34 bis 36 · Dreikampf", "the last one", [map._head, map._level])
 
 
 func _by_itself() -> void:

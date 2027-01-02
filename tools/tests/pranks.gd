@@ -1,6 +1,6 @@
 extends SceneTree
 ## Test of the referee's misfortunes: only after the last fight at a place, about one
-## time in eight, never at a draw; every place has one and its files are complete; he
+## time in eight, never at a draw; every place but those in WITHOUT has one and its files are complete; he
 ## raises the arm on the winner's side; winner and points are the same as without;
 ## fire skips to the verdict; what he says; the feathers stay on until the bow.
 ##
@@ -8,6 +8,8 @@ extends SceneTree
 
 const LASTS := {"dojo": 4, "sevilla": 6, "krakau": 8, "machu_picchu": 10, "madagaskar": 12, "memphis": 15,
 	"bukhansan": 18, "sydney": 21, "sakkara": 24, "bergen": 27, "rio": 30, "istanbul": 33}
+## last levels of the places where nothing happens to him
+const WITHOUT := {"toronto": 36}
 
 var fails := 0
 var main: Node
@@ -120,10 +122,11 @@ func chance() -> void:
 	Prank.when = Prank.NEVER
 	check(not p.due("rio", true), "NEVER")
 	# which level is the last one at its place
-	for i in 33:
+	var lasts := LASTS.values() + WITHOUT.values()
+	for i in camp.levels.size():
 		main.journey.close()
 		camp.begin(i, 0)
-		check(camp.mode.last_here == (i + 1 in LASTS.values()) and LASTS.has(camp.mode.place), "last level at a place: %d" % (i + 1))
+		check(camp.mode.last_here == (i + 1 in lasts) and (LASTS.has(camp.mode.place) or WITHOUT.has(camp.mode.place)), "last level at a place: %d" % (i + 1))
 
 
 func side(n: int, who: int) -> void:
@@ -164,6 +167,16 @@ func side(n: int, who: int) -> void:
 	await until(func() -> bool: return not camp.referee.visible, "referee gone")
 	check(absf(main.stage.music.volume_db - Music.VOLUME) < 0.1, place + ": the music is back")
 	check(p.place == "" and camp.referee.visual.visible, place + ": his own figure again")
+
+
+## Where he is left in peace the verdict comes as always.
+func peace() -> void:
+	Prank.when = Prank.ALWAYS
+	for place: String in WITHOUT:
+		check(not prank().has(place), "something happens in " + place)
+		var seen := await play(WITHOUT[place], 0)
+		await until(func() -> bool: return phase() == "RESULT", "result")
+		check(camp.mode.place == place and "PRANK" not in seen and camp.referee.visual.visible, "%s: %s" % [place, seen])
 
 
 func draw() -> void:
@@ -273,6 +286,7 @@ func _initialize() -> void:
 		files()
 		chance()
 		await draw()
+		await peace()
 		await words()
 		await skip()
 		await feathers()

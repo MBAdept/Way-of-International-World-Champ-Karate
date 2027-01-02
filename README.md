@@ -5,9 +5,9 @@
 Proof of Concept: ein vorgerendertes Spielersprite für ein Karate-Kampfspiel mit klassischer
 Joystick-Steuerung (8 Richtungen und [zwei Tasten](#steuerung-mit-zwei-tasten)): Karateka im weißen Keikogi mit
 einem [Gürtel, der mit den Punkten die Farbe wechselt](#gürtel-und-ränge), 38 Animationen, 428 Einzelbilder. Dazu ein
-[Titelscreen](#titelscreen) und ein erster Spielablauf mit 33 Leveln: 15 Zweikämpfe, 15 Dreikämpfe und drei im
+[Titelscreen](#titelscreen) und ein erster Spielablauf mit 36 Leveln: 15 Zweikämpfe, 18 Dreikämpfe und drei im
 [Endurance-Modus](#level-31-bis-33-endurance-modus), dazu eine erste [Bonusrunde](#bonusrunden).
-Zwischen den zwölf Orten führt die Reise über eine [Weltkarte](#weltkarte). Gespielt wird mit einer von
+Zwischen den 13 Orten führt die Reise über eine [Weltkarte](#weltkarte). Gespielt wird mit einer von
 [19 Figuren](#charakterwahl), allein oder [zu zweit](#zwei-spieler) in vier verschiedenen Spielen.
 
 Figur, Animationen und Kulisse sind Eigenentwicklungen. Übernommen ist die
@@ -28,7 +28,7 @@ werden nicht verwendet.
 
 ![Alle Gürtel vom 9. Kyu bis zum 1. Dan](docs/guertel.jpg)
 
-![Die zwölf Stationen auf der Weltkarte](docs/weltkarte.jpg)
+![Die ersten zwölf Stationen auf der Weltkarte](docs/weltkarte.jpg)
 
 ![Sturz und Landung auf vier Böden](docs/effekte.jpg)
 
@@ -100,6 +100,12 @@ werden nicht verwendet.
 
 ![Level 33: derselbe Platz in einer Winternacht im Schnee](docs/screenshot_istanbul_nacht.jpg)
 
+![Level 34: Dreikampf vor den Scarborough Bluffs in Toronto](docs/screenshot_toronto_tag.jpg)
+
+![Level 35: derselbe Steg im Abendrot, das Lagerfeuer brennt](docs/screenshot_toronto_abend.jpg)
+
+![Level 36: derselbe Steg in einer Winternacht, auf dem Teich wird Eishockey gespielt](docs/screenshot_toronto_nacht.jpg)
+
 ![Alle Gegner im gezeichneten Aussehen](docs/gegner_gezeichnet.jpg)
 
 [Dieselben Gegner im Blender-Aussehen](docs/gegner.jpg).
@@ -110,7 +116,8 @@ Meldung und Klang: [docs/guertel.mp4](docs/guertel.mp4). Staub, Spritzer und Bil
 Böden: [docs/effekte.mp4](docs/effekte.mp4). Was dem Schiedsrichter so alles passiert:
 [docs/streiche.mp4](docs/streiche.mp4).
 Level 1 bis 4 im Dojo mit Gartenblick, mit Musik und Klängen (vom Computer gespielt):
-[docs/dojo.mp4](docs/dojo.mp4). Level 31 bis 33, Endurance-Modus in Istanbul:
+[docs/dojo.mp4](docs/dojo.mp4). Level 34 bis 36, Dreikampf in Toronto:
+[docs/toronto.mp4](docs/toronto.mp4). Level 31 bis 33, Endurance-Modus in Istanbul:
 [docs/istanbul.mp4](docs/istanbul.mp4). Level 28 bis 30, Dreikampf in Rio de Janeiro:
 [docs/copacabana.mp4](docs/copacabana.mp4). Level 25 bis 27, Dreikampf in Bergen:
 [docs/bryggen.mp4](docs/bryggen.mp4). Level 22 bis 24, Dreikampf in Sakkara:
@@ -554,13 +561,13 @@ Damit Treffer und Stürze mehr Wucht haben, antworten Boden und Bild darauf
 
 | Boden | Wo | Was geschieht |
 |---|---|---|
-| `holz` | Dojo | wenig heller Staub |
+| `holz` | Dojo, Scarborough Bluffs | wenig heller Staub |
 | `stein` | Sevilla, Krakau, Machu Picchu, Sydney, Rio, Istanbul | Staub, ein paar Körnchen |
 | `asphalt` | Memphis | grauer Staub, ein paar Körnchen |
 | `erde` | Madagaskar, Bukhansan | dichter Staub und Erdkrümel, auch beim Gehen etwas |
 | `sand` | Sakkara | die dichtesten Wolken, Sand fliegt, auch beim Gehen |
 | `nass` | Bergen | Wasser spritzt, Ringe laufen über das Pflaster |
-| `schnee` | Istanbul bei Nacht | Schnee stäubt hoch, Flocken wirbeln nach |
+| `schnee` | Istanbul und Scarborough Bluffs bei Nacht | Schnee stäubt hoch, Flocken wirbeln nach |
 
 - **Staub** wirbelt auf, wenn ein Körper aufschlägt (unter seiner ganzen Länge),
   bei Landung, Absprung und Fußfeger, und zwar dort, wo Füße oder Hände den
@@ -620,7 +627,7 @@ Ergänzt sind fünf Fälle:
 - **Verloren:** Feuer führt zur [Highscoreliste](#highscoreliste), danach geht es
   bei Level 1 mit Score 0 wieder los.
 
-### Level 16 bis 30: Dreikampf
+### Level 16 bis 30 und 34 bis 36: Dreikampf
 
 Der Spieler steht links, zwei Gegner hintereinander rechts. Jeder kämpft gegen
 jeden, auch die beiden Gegner gegeneinander. Von den Startplätzen aus reicht
@@ -809,6 +816,8 @@ hebt danach den Arm, als wäre nichts gewesen.
   passieren, auch in den übrigen Leveln eines Ortes. Mit Bild ↑ kommt man schnell zum
   nächsten Ort.
 - Es gibt die Streiche nur im gezeichneten Aussehen.
+- An den Scarborough Bluffs (Level 36) hat er bisher seine Ruhe. Ein Ort ohne Eintrag in der
+  Liste hat einfach keinen Streich.
 
 Wahrscheinlichkeit, Lautstärke, Sätze und Plätze stehen in
 [`data/pranks.json`](data/pranks.json), gezeigt wird alles von [`prank.gd`](scripts/prank.gd),
@@ -823,7 +832,7 @@ godot --headless --path . --fixed-fps 60 -s tools/tests/pranks.gd
 ### Weltkarte
 
 Vor jedem neuen Ort kommt eine Zwischensequenz ([Video](docs/weltkarte.mp4)). Am Anfang
-steht sie vor Level 1, danach überall, wo der Ort wechselt, zusammen also zwölfmal.
+steht sie vor Level 1, danach überall, wo der Ort wechselt, zusammen also 13-mal.
 
 ![Auf der Weltkarte: von Krakau nach Machu Picchu](docs/screenshot_weltkarte.jpg)
 
@@ -940,9 +949,9 @@ führt Feuer zu Level 1 und Esc zum Titelscreen.
   (Taste P). Wer mit R wiederholt, mit Bild ↑ Level überspringt oder mit `--level=7`
   später einsteigt, kommt derzeit noch auf die Liste.
 - **Größenordnung:** Ein gewonnener Zwei- oder Dreikampf bringt etwa 3500 Punkte, ein Level
-  im Endurance-Modus 10000 bis 14000, alle 33 Level zusammen also etwa 140000 (4. Kyu, violett).
+  im Endurance-Modus 10000 bis 14000, alle 36 Level zusammen also etwa 150000.
   Gemessen an Computerkämpfen. Wer gut spielt, schafft deutlich mehr: Der beste bekannte Lauf
-  durch alle 33 Level brachte 193300 Punkte (2. Kyu, braun, Platz 3), gespielt an der Tastatur.
+  ging noch durch 33 Level und brachte 193300 Punkte (2. Kyu, braun, Platz 3), gespielt an der Tastatur.
 
 Gespeichert wird sofort nach dem Eintragen in `highscores.json` im Benutzerordner des
 Spiels, neben `settings.cfg`. Löscht man die Datei, steht wieder die Liste vom Anfang da.
@@ -966,7 +975,7 @@ Alles Veränderliche steht in sechs Dateien:
 | [`data/levels.json`](data/levels.json) | Spielmodi mit ihren Regeln, darunter die Liste der Level |
 | [`data/opponents.json`](data/opponents.json) | Gegner: Farbname, Gi-Farbe, [Aussehen](#aussehen-der-gegner), Verhalten |
 | [`data/stages.json`](data/stages.json) | Schauplätze: Szene, Farben oder Bild, Musik, Ort auf der Weltkarte, [Boden](#effekte) mit der Farbe seines Staubs |
-| [`data/places.json`](data/places.json) | die zwölf Orte der [Weltkarte](#weltkarte) mit ihrer Info |
+| [`data/places.json`](data/places.json) | die 13 Orte der [Weltkarte](#weltkarte) mit ihrer Info |
 | [`data/effects.json`](data/effects.json) | Bodenarten, Staub, Treffer und Bildwackeln, siehe [Effekte](#effekte) |
 | [`data/pranks.json`](data/pranks.json) | was dem Schiedsrichter an welchem Ort passiert, wie oft und was er dazu sagt, siehe [Streiche](#streiche) |
 
@@ -1031,6 +1040,9 @@ Reihenfolge und Anzahl der Level ergeben sich aus der Liste.
 | 31 | Istanbul: der Platz vor der Hagia Sophia, zur Zeit der Tulpen und Judasbäume | türkisches Stück |
 | 32 | derselbe Platz an einem Maiabend | läuft aus Level 31 weiter |
 | 33 | derselbe Platz in einer Winternacht, es schneit | läuft aus Level 32 weiter |
+| 34 | Toronto: Bootssteg vor den Scarborough Bluffs, im goldenen Herbst | Folk-Rock mit eigenem Schlagzeug |
+| 35 | derselbe Steg im Abendrot, mit Lagerfeuer | läuft aus Level 34 weiter |
+| 36 | derselbe Steg in einer Winternacht, auf dem Teich wird Eishockey gespielt | läuft aus Level 35 weiter |
 
 Ein Schauplatz ist ein Eintrag in `stages.json`. Es gibt zwei Arten:
 
@@ -1068,7 +1080,7 @@ Ein Eintrag sieht so aus:
 | `snow` | Schnee: Anzahl der Flocken, Wind, der Boden, auf den sie sinken (`floor`: y, Höhe). Jede schaukelt für sich, die nächsten schweben unscharf vor den Kämpfern |
 | `jets` | Tropfen in den Bögen eines Springbrunnens: x, y der Düse, x, y der Stelle, wo das Wasser ins Becken fällt, Höhe des Bogens. `istanbul.py` schreibt sie nach `build/stages/` |
 | `aurora` | Nordlicht: das Feld (`area`: x, y, Breite, Höhe), die Stärke (`strength`) und ein graues Bild davon (`sky`), weiß, wo der Himmel frei ist. `bryggen.py` schreibt es nach `assets/stages/`. Gezeichnet wird es von [`aurora.gdshader`](assets/aurora.gdshader) |
-| `surf` | Brandung: Wellen, die heranrollen, brechen und im Sand auslaufen. Das Feld (`area`: x, y, Breite, Höhe), die Farbe des Schaums mit Deckkraft (`foam`) und eine Karte (`map`): rot, wo man Wasser oder nassen Sand sieht, grün, wie weit es bis zum Ufer ist. `copacabana.py` schreibt sie nach `assets/stages/`. Gezeichnet wird sie von [`surf.gdshader`](assets/surf.gdshader) |
+| `surf` | Brandung: Wellen, die heranrollen, brechen und im Sand auslaufen. Das Feld (`area`: x, y, Breite, Höhe), die Farbe des Schaums mit Deckkraft (`foam`) und eine Karte (`map`): rot, wo man Wasser oder nassen Sand sieht, grün, wie weit es bis zum Ufer ist. `copacabana.py` und `toronto.py` schreiben sie nach `assets/stages/`. Gezeichnet wird sie von [`surf.gdshader`](assets/surf.gdshader) |
 | `steam` | aufsteigender Dampf: x, y, Höhe, Breite |
 | `eyes` | Augenpaare, die der Reihe nach kurz aufleuchten, blinzeln und wieder verlöschen: je Paar zweimal x, y |
 | `dim` | Färbung des Hintergrunds, nicht der Figuren |
@@ -1096,8 +1108,9 @@ godot --headless --path . --fixed-fps 60 -s tools/tests/stages.gd
 [`sydney.py`](tools/stages/sydney.py),
 [`sakkara.py`](tools/stages/sakkara.py),
 [`bryggen.py`](tools/stages/bryggen.py),
-[`copacabana.py`](tools/stages/copacabana.py) und
-[`istanbul.py`](tools/stages/istanbul.py) in Blender aufbauen;
+[`copacabana.py`](tools/stages/copacabana.py),
+[`istanbul.py`](tools/stages/istanbul.py) und
+[`toronto.py`](tools/stages/toronto.py) in Blender aufbauen;
 [`paint.py`](tools/stages/paint.py) malt Himmel und Pinselstrich dazu. Es sind
 keine maßstäblichen Nachbauten, sie sind für die Spielansicht zusammengerückt.
 Das Dojo ist frei erfunden: eine Holzhalle mit Papiertüren, Waffenständer,
@@ -1174,7 +1187,17 @@ Rahmentrommel, Klarinette und Darbuka. Und überall sind Katzen: Die graue auf d
 Marmorkapitell ist die Hausherrin. Am Maiabend brennen die Lampen und eine
 Lichterkette, in der Winternacht liegt Schnee auf Kuppeln, Dächern und Markisen, der
 Brunnen ist zugefroren, der Wagen verkauft heiße Maronen, und die Kinder haben statt
-eines Schneemanns eine Katze gebaut.
+eines Schneemanns eine Katze gebaut. In Toronto steht man auf einem Holzsteg am
+Ontariosee. Rechts ragen die Scarborough Bluffs auf, eine Steilküste aus hellem Lehm und
+Sand mit Türmen, Rippen und Rinnen, obendrauf der Wald in Herbstfarben. Links liegt der
+See mit Segelbooten, einer Mole mit kleinem Leuchtturm und der Skyline mit ihrem hohen
+Fernsehturm. Dazwischen ein Teich mit Rohrkolben und Kanufahrern, rote Gartenstühle am
+Lagerfeuer, eine Blockhütte, die Poutine verkauft, und eine Folkband in Holzfällerhemden
+unter einem umgedrehten Kanu. Wer genau hinschaut, findet die Gänse, den Biber, der gerade
+eine Birke gefällt hat, und den Waschbären in der Mülltonne. Am Tag und am Abend segeln
+Ahornblätter durchs Bild, abends steigen Funken vom Feuer auf. In der Winternacht ist der
+Teich zugefroren, unter Lichterketten läuft ein Eishockeyspiel, und Scheinwerfer strahlen
+die verschneiten Klippen an.
 
 ```bash
 python tools/stages/krakau.py day      # oder night; --scale 0.45 --samples 12 für eine Vorschau
@@ -1185,8 +1208,8 @@ python tools/stages/paint.py krakau day
 ```
 
 Das Dojo hat vier Zeiten: `morning`, `noon`, `evening` und `night`. Memphis hat
-drei: `day`, `evening` und `night`, Sydney, Sakkara, Bryggen, die Copacabana und
-Istanbul ebenso. Auch der Bukhansan hat drei:
+drei: `day`, `evening` und `night`, Sydney, Sakkara, Bryggen, die Copacabana,
+Istanbul und Toronto ebenso. Auch der Bukhansan hat drei:
 `morning`, `evening` und `night`.
 
 **Musik neu abmischen.** [`flamenco_mix.py`](tools/music/flamenco_mix.py) löst
@@ -1277,6 +1300,15 @@ zugemischt, mit etwas Oberton, damit man ihn auch auf kleinen Lautsprechern hör
 Gemessen liegt er danach rund 3,5 dB weiter vorn als in der Aufnahme. Der Anfang
 läuft einmal, danach wiederholen sich 84 Takte (129,2 s) ab Sekunde 30,769. Das
 Ergebnis liegt in `assets/music/istanbul.ogg`.
+
+[`toronto_mix.py`](tools/music/toronto_mix.py) schärft die Drums des Stücks für die
+Scarborough Bluffs (158 Schläge pro Minute). Es hört heraus, wann in der Aufnahme Kick,
+Snare und Becken fallen, und legt an genau diese Stellen die Schläge eines zweiten,
+synthetischen Schlagzeugs: 335 Kicks, 194 Snares und 1120 Hi-Hats. Becken und kurze Wirbel
+kommen nur an den Nahtstellen dazu, im ruhigen Teil in der Mitte hält es sich zurück. Im
+Moment eines Kicks weicht der Bass der Aufnahme etwas zurück. Alle 108 Takte (164,1 s)
+laufen durch, danach beginnt das Stück ohne Lücke von vorn. Das Ergebnis liegt in
+`assets/music/toronto.ogg`.
 
 [`dojo_mix.py`](tools/music/dojo_mix.py) bereitet die beiden Dojo-Stücke, den
 Bluegrass für Memphis, das koreanische und das norwegische Stück vor.
@@ -1485,7 +1517,7 @@ Aufstehen. Von Level 1 bis 15 entscheidet er schneller, greift öfter an und
 weicht öfter aus. Name, Gi-Farbe und Verhalten (`pause`, `nerve` = Angriffslust,
 `caution` = Vorsicht, `flip` = Neigung zu Salti) stehen in
 [`data/opponents.json`](data/opponents.json).
-Von Level 16 bis 30 steigt die Stärke noch einmal von vorn an, dort steht das
+Von Level 16 bis 30 steigt die Stärke noch einmal von vorn an und in Level 34 bis 36 weiter, dort steht das
 Verhalten beim Level.
 
 **Gegen Sprungtritte** weiß er sich zu helfen, je nach `caution` mal öfter, mal seltener: Er
@@ -1838,7 +1870,7 @@ godot --path . --rendering-driver opengl3 -s tools/release/artwork.gd -- art/ste
   Zweikampf nach etwa 4 bis 5 Sekunden auf der Uhr und bekommt dafür rund 3850 Punkte, davon
   2600 als Bonus für die Restzeit. Die Gürtelstufen sind deshalb dreimal so hoch wie am Anfang:
   So jemand trägt gelb etwa ab Level 6, orange ab 12, grün ab 18, blau ab 24 und violett ab 31.
-  Das ist mit 315 Computerkämpfen gemessen. Ein Mensch kann mehr: Ein Lauf durch alle 33 Level
+  Das ist mit 315 Computerkämpfen gemessen. Ein Mensch kann mehr: Ein Lauf durch die ersten 33 Level
   kam auf 193300 Punkte und damit auf den 2. Kyu (braun). Schwarz (ab 240000) ist für weitere
   Level und Bonusrunden gedacht. Stellschrauben: `win_at` und `bonus_per_second` in [`data/levels.json`](data/levels.json), die Stufen in
   [`data/belts.json`](data/belts.json).
@@ -1851,8 +1883,8 @@ godot --path . --rendering-driver opengl3 -s tools/release/artwork.gd -- art/ste
 - Eigene Orte gibt es für Level 1 – 4 (Dojo), 5 – 6 (Sevilla), 7 – 8
   (Krakau), 9 – 10 (Machu Picchu), 11 – 12 (Madagaskar), 13 – 15 (Memphis),
   16 – 18 (Bukhansan), 19 – 21 (Sydney), 22 – 24 (Sakkara), 25 – 27 (Bergen),
-  28 – 30 (Rio de Janeiro) und 31 – 33 (Istanbul). Damit hat jeder der 33 Level
-  seinen Ort und seine Musik. Im Training läuft keine.
+  28 – 30 (Rio de Janeiro), 31 – 33 (Istanbul) und 34 – 36 (Scarborough Bluffs, Toronto).
+  Damit hat jeder der 36 Level seinen Ort und seine Musik. Im Training läuft keine.
 - Die [Bonusrunde](#bonusrunden) ist mit simulierten Eingaben und Computerläufen geprüft,
   aber noch nicht von Menschen gespielt. Tempo und Spielraum lassen sich in
   [`data/levels.json`](data/levels.json) ändern.

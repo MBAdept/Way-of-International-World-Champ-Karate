@@ -204,13 +204,26 @@ func _initialize() -> void:
 	check(st.current == "istanbul_abend" and mu.stream == s and mu.playing, "music changed between 31 and 32")
 	await tap(KEY_PAGEUP)
 	check(st.current == "istanbul_nacht" and mu.stream == s and mu.playing, "music changed between 32 and 33")
-	check(main.campaign.index == main.campaign.levels.size() - 1, "level 33 is not the last one")
+	await wait(130)                             # snow on both layers
+	await tap(KEY_PAGEUP)
+	check(st.current == "toronto_tag" and mu.playing and mu.stream != s and mu.volume_db == Music.VOLUME, "level 34: own music")
+	print("length %.3f s, title '%s'" % [mu.stream.get_length(), st.title()])
+	check((mu.stream as AudioStreamOggVorbis).loop and (mu.stream as AudioStreamOggVorbis).loop_offset == 0.0, "no loop in level 34")
+	s = mu.stream
+	var lake := st.get_child(st.get_child_count() - 1)
+	check(lake.get_children().filter(func(c: Node) -> bool: return c is ColorRect and c.material is ShaderMaterial).size() == 1, "level 34: no surf")
+	await wait(60)                              # falling leaves
+	await tap(KEY_PAGEUP)
+	check(st.current == "toronto_abend" and mu.stream == s and mu.playing, "music changed between 34 and 35")
+	await tap(KEY_PAGEUP)
+	check(st.current == "toronto_nacht" and mu.stream == s and mu.playing, "music changed between 35 and 36")
+	check(main.campaign.index == main.campaign.levels.size() - 1, "level 36 is not the last one")
 	await wait(130)                             # snow on both layers
 	# into a place without music: fade out, and on again after a return during the fade
 	st.show_stage("dojo_nacht")
 	await wait(20)
 	check(mu.playing, "the music should fade, not cut")
-	st.show_stage("istanbul_nacht")
+	st.show_stage("toronto_nacht")
 	await wait(100)
 	check(mu.playing and is_equal_approx(mu.volume_db, Music.VOLUME), "music after a return during the fade: %s %.1f" % [mu.playing, mu.volume_db])
 	st.show_stage("dojo_nacht")
