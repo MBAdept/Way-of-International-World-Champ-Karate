@@ -1,12 +1,12 @@
 class_name Bull
 extends Node2D
 ## The little bull of the first bonus round: runs across the picture, falls over
-## when he is struck, or comes in slowly at the end, is offended and leaves. He only
-## does what the game mode tells him (scripts/modes/bull_run.gd) and says where his
-## nose is. Pictures and body points: assets/bonus, made by tools/blender/bull.py.
+## when he is struck, or comes in slowly at the end, is offended and leaves. If he
+## knows somebody, he brakes and is as friendly as can be. He only does what the game
+## mode tells him (scripts/modes/bull_run.gd, bull_friend.gd) and says where his nose is. Pictures and body points: assets/bonus, made by tools/blender/bull.py.
 
 ## a hoof or the body touches the ground, or he makes a noise: "hoof", "snort",
-## "huff", "moan", "down"
+## "huff", "moan", "down", "skid", "scrape"
 signal heard(what: String)
 
 const DATA := "res://assets/bonus/bull.json"
@@ -20,13 +20,17 @@ const BEHIND := 260.0
 const RECOIL := 260.0
 const BRAKE := 6.0
 ## pictures in which hooves come down
-const HOOVES := {"run": [0, 1, 5, 6], "walk": [0, 2, 5, 7], "strut": [0, 2, 5, 7], "turn": [2, 6]}
+const HOOVES := {"run": [0, 1, 5, 6], "walk": [0, 2, 5, 7], "strut": [0, 2, 5, 7], "amble": [0, 2, 5, 7], "turn": [2, 6], "about": [2, 6], "brake": [6]}
 const STAR := Color(1.0, 0.86, 0.30)
 ## he turns about a point that lies so far behind the one between his feet, twice that
 const PIVOT := 20.0
 ## px/s that fit the legs; faster or slower, the pictures follow
-const NATURAL := {"run": 889.0, "walk": 121.0, "strut": 121.0}
+const NATURAL := {"run": 889.0, "walk": 121.0, "strut": 121.0, "amble": 121.0}
 const WARNING := Color(0.96, 0.36, 0.26)
+const PAPER := Color(1, 0.97, 0.90)
+const INK := Color(0.10, 0.07, 0.09)
+## seconds for which the "!" stands over his head
+const WONDER := 0.9
 
 enum { AWAY, RUN, WALK, STAND, DOWN }
 
@@ -47,6 +51,8 @@ var _t := 0.0             # in the move
 var _slide := 0.0
 var _hoof := -1
 var _since := 0.0         # since he has been struck
+var _slow := 0.0          # he brakes: px/s less every second
+var _wonder := INF        # seconds since he has seen whom he has before him
 
 
 func _init() -> void:
@@ -83,13 +89,34 @@ func halt() -> void:
 	play("halt")
 
 
-## He has turned round and goes, with his nose in the air.
-func strut(pace: float) -> void:
+## Out of the gallop, all four feet into the ground: he comes to a stop after `way` px.
+func brake(way: float) -> void:
+	state = STAND
+	_slow = speed * speed / (2.0 * way)
+	play("brake")
+	heard.emit("skid")
+
+
+## He stands and does this.
+func stand(what: String) -> void:
+	state = STAND
+	speed = 0.0
+	play(what)
+
+
+## He stands there and knows who that is.
+func wonder() -> void:
+	play("knows")
+	_wonder = 0.0
+
+
+## He has turned round and goes, with his nose in the air if nothing else is said.
+func strut(pace: float, how := "strut") -> void:
 	position.x -= facing * PIVOT
 	facing = -facing
 	state = WALK
 	speed = pace
-	play("strut")
+	play(how)
 
 
 ## Struck on nose or forehead.
@@ -112,7 +139,15 @@ func is_out() -> bool:
 	return state == AWAY or (position.x + facing * -BEHIND > WIDTH if facing > 0 else position.x + facing * -BEHIND < 0.0)
 
 
-## Body point in the picture: nose, brow, poll, chest, back, rump.
+## Body point in the last picture of a move, seen from between his feet, as if he
+## looked to the right.
+func place(how: String, what: String) -> Vector2:
+	var m: Dictionary = _data["moves"][how]
+	var p: Array = _data["frames"][int(m["first"]) + int(m["count"]) - 1]["points"][what]
+	return Vector2(p[0], -p[1])
+
+
+## Body point in the picture: nose, lips, brow, poll, chest, back, rump.
 func point(what: String) -> Vector2:
 	var p: Array = _picture()["points"][what]
 	return position + Vector2(facing * float(p[0]), -float(p[1]))
@@ -150,6 +185,10 @@ func advance(dt: float) -> void:
 		return
 	_since += dt
 	position.x += facing * speed * dt
+	if _slow > 0.0:
+		speed = maxf(speed - _slow * dt, 0.0)
+		if speed <= 0.0:
+			_slow = 0.0
 	if state == DOWN:
 		position.x -= facing * _slide * dt
 		_slide *= exp(-BRAKE * dt)
@@ -166,7 +205,10 @@ func advance(dt: float) -> void:
 		_step()
 		if move == "ko" and frame == 14:
 			heard.emit("down")
-	if frame != before or state == DOWN or coming():
+		if move == "brake" and speed > 60.0:
+			heard.emit("scrape")
+	_wonder += dt
+	if frame != before or state == DOWN or coming() or _wonder < WONDER + 0.1:
 		queue_redraw()
 
 
@@ -196,6 +238,8 @@ func _draw() -> void:
 		_draw_stars()
 	if coming():
 		_draw_warning()
+	if _wonder < WONDER:
+		_draw_wonder()
 
 
 ## At the edge where he will come in.
@@ -209,6 +253,25 @@ func _draw_warning() -> void:
 	draw_polyline(sign_, Color(1, 0.97, 0.90), 6.0, true)
 	draw_line(at + Vector2(0, -r * 0.50), at + Vector2(0, r * 0.22), Color(1, 0.97, 0.90), 9.0, true)
 	draw_circle(at + Vector2(0, r * 0.52), 5.5, Color(1, 0.97, 0.90), true, -1.0, true)
+
+
+## "!", it jumps up from his head.
+func _draw_wonder() -> void:
+	var big := minf(_wonder / 0.10, 1.0) + 0.25 * sin(clampf(_wonder / 0.22, 0.0, 1.0) * PI)
+	big *= clampf((WONDER - _wonder) / 0.12, 0.0, 1.0)
+	draw_set_transform(point("poll") - position + Vector2(facing * 30.0, -74.0), facing * 0.16, Vector2.ONE * maxf(big, 0.01))
+	var stroke := PackedVector2Array([Vector2(-13, -84), Vector2(13, -84), Vector2(6, -26), Vector2(-6, -26)])
+	for k in 2:      # first the ink around it
+		var wide := 12.0 if k == 0 else 0.0
+		var with := INK if k == 0 else Color(1.0, 0.86, 0.30)
+		if wide > 0.0:
+			var ring := stroke.duplicate()
+			ring.append(stroke[0])
+			ring.append(stroke[1])
+			draw_polyline(ring, with, wide, true)
+		draw_colored_polygon(stroke, with)
+		draw_circle(Vector2(0, -9), 8.5 + wide * 0.5, with, true, -1.0, true)
+	draw_set_transform(Vector2.ZERO)
 
 
 ## They circle over his head.

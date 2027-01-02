@@ -179,10 +179,12 @@ func _on_gong(soft: bool) -> void:
 func beast(what: String, at: Vector2, _dir: float) -> void:
 	var away := maxf(maxf(-at.x, at.x - 1920.0) - 200.0, 0.0)
 	match what:
-		"hoof", "snort", "huff", "moan":
+		"hoof", "snort", "huff", "moan", "skid", "moo", "moo_ask", "pop":
 			_play_at(-1, at.x, what, _pick(what), -away / 80.0)
 		"down":
 			_play_at(-1, at.x, "fall", _pick("fall"))
+		"burst":
+			_play_at(-1, at.x, "pop", _pick("pop"), -9.0)
 		"punch", "blow", "ram":
 			var group := "punch" if what == "punch" else "kick"
 			_play_at(-1, at.x, group, _pick(group))

@@ -29,5 +29,9 @@
   "hoof": [["hoof_1.ogg", 0.004], ["hoof_2.ogg", 0.006], ["hoof_3.ogg", 0.004], ["hoof_4.ogg", 0.004]],
   "snort": [["snort_1.ogg", 0.138], ["snort_2.ogg", 0.118], ["snort_3.ogg", 0.072]],
   "huff": [["huff_1.ogg", 0.286], ["huff_2.ogg", 0.27]],
-  "moan": [["moan_1.ogg", 0.231], ["moan_2.ogg", 0.238]]
+  "moan": [["moan_1.ogg", 0.231], ["moan_2.ogg", 0.238]],
+  "skid": [["skid_1.ogg", 0.059], ["skid_2.ogg", 0.004]],
+  "moo_ask": [["moo_ask_1.ogg", 0.224]],
+  "moo": [["moo_1.ogg", 0.483], ["moo_2.ogg", 0.431]],
+  "pop": [["pop_1.ogg", 0.004], ["pop_2.ogg", 0.004], ["pop_3.ogg", 0.004], ["pop_4.ogg", 0.005]]
 }

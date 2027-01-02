@@ -133,6 +133,8 @@ func beast(what: String, at: Vector2, dir: float) -> void:
 	match what:
 		"hoof":
 			_stir("hoof", [at.x + dir * _rng.randf_range(-90.0, 90.0)], at.y)
+		"skid", "scrape":
+			_stir("skid", [at.x + dir * 105.0, at.x + dir * 75.0, at.x - dir * 20.0], at.y)
 		"down":
 			_dust(at.x - 130.0, at.x + 130.0, at.y)
 		"punch", "blow", "ram":

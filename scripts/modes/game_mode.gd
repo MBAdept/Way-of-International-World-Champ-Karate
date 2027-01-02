@@ -11,7 +11,8 @@ extends Node
 ## won: the player goes on to the next level
 signal finished(won: bool)
 ## Something besides the fighters makes a noise, strikes or falls: "hoof", "snort",
-## "huff", "moan", "down", "punch", "blow", "ram". dir: where it goes, 1 = to the right.
+## "huff", "moan", "down", "skid", "scrape", "moo", "moo_ask", "punch", "blow", "ram", or
+## a heart that appears or bursts: "pop", "burst". dir: where it goes, 1 = to the right.
 signal moment(what: String, at: Vector2, dir: float)
 
 ## a key press this soon after a new announcement belongs to the fight before
@@ -56,7 +57,8 @@ func start() -> void:
 	pass
 
 
-## The box in the middle: title ("" = which level it is), text, hot = it is getting urgent.
+## The box in the middle: title ("" = which level it is), text, hot = it is getting urgent;
+## heart: a heart instead of the text.
 func dial() -> Dictionary:
 	return {"title": "", "text": str(seconds()), "hot": seconds() <= 5}
 

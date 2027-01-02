@@ -1,5 +1,5 @@
 {
-  "_comment": "Spielmodi und Level. start_x = Startplätze in px von 1920 (480 und 1440 = 25 und 75 Prozent der Bildbreite), start_x_near = die früheren, engeren zum Vergleich (Taste N). Ein Level übernimmt alle Werte seines Modus und kann jeden davon überschreiben, zum Beispiel {\"opponent\": \"braun\", \"stage\": \"dojo_abend\", \"time\": 45}. Mit brain bekommen alle Gegner des Levels ein eigenes Verhalten (siehe opponents.json). Reihenfolge der Liste = Reihenfolge im Spiel. opponent und opponents stehen in opponents.json, stage in stages.json, music ersetzt die Musik des Schauplatzes, script ist das Ablaufskript des Modus (scripts/modes). bonus = Bonusrunde nach diesem Level, am selben Ort: all = Modus für alle, dazu auf Wunsch einzelne Figuren mit einer eigenen ({\"all\": \"bull_run\", \"mona\": \"...\"}).",
+  "_comment": "Spielmodi und Level. start_x = Startplätze in px von 1920 (480 und 1440 = 25 und 75 Prozent der Bildbreite), start_x_near = die früheren, engeren zum Vergleich (Taste N). Ein Level übernimmt alle Werte seines Modus und kann jeden davon überschreiben, zum Beispiel {\"opponent\": \"braun\", \"stage\": \"dojo_abend\", \"time\": 45}. Mit brain bekommen alle Gegner des Levels ein eigenes Verhalten (siehe opponents.json). Reihenfolge der Liste = Reihenfolge im Spiel. opponent und opponents stehen in opponents.json, stage in stages.json, music ersetzt die Musik des Schauplatzes, script ist das Ablaufskript des Modus (scripts/modes). bonus = Bonusrunde nach diesem Level, am selben Ort: all = Modus für alle, dazu auf Wunsch einzelne Figuren mit einer eigenen ({\"all\": \"bull_run\", \"mona\": \"bull_friend\"}).",
   "modes": {
     "duel": {
       "name": "Zweikampf",
@@ -104,6 +104,36 @@
         "none": "Kein Bonus!",
         "earned": {"knockout": "Bonus per Knockout", "survived": "Überlebensbonus"}
       }
+    },
+    "bull_friend": {
+      "_comment": "Die Bonusrunde von Mona: Sie beginnt wie bull_run, aber der Stier erkennt sie, geht wieder und bringt ihr eine Blume. Es gibt keine Punkte. seen = so weit ist er im Bild, wenn er sie erkennt, skid = so weit rutscht er dann noch (px), leaving und coming = Tempo beim Gehen und Kommen, wait = Sekunden bis er zurückkommt, talk = so lange steht ihre Sprechblase, room = wie weit sie nach links und rechts gehen kann. pace: offer = so lange hält er die Blume hin, bevor sie sich hinkniet, gesture = Tempo ihrer Bewegung (1 = wie der Fauststoß im Kniestand), give = so lange kniet sie mit der Blume vor ihm, glad = danach, bis der Schiedsrichter kommt. texts: begin und referee sagt der Schiedsrichter, friend sagt sie.",
+      "name": "Bonusrunde",
+      "title": "Bonusrunde %d",
+      "script": "res://scripts/modes/bull_friend.gd",
+      "opponents": [],
+      "time": 0,
+      "win_at": 6,
+      "start_x": [760],
+      "player": "Weiß",
+      "speed": 880,
+      "faster": 0,
+      "first": 1.6,
+      "pause": [2.0, 3.0],
+      "warning": 0.9,
+      "seen": 330,
+      "skid": 230,
+      "leaving": 270,
+      "wait": 3.0,
+      "talk": 4.6,
+      "coming": 250,
+      "room": [420, 1100],
+      "pace": {"intro": 3.6, "offer": 0.7, "gesture": 0.5, "give": 1.5, "glad": 1.4, "call": 3.6, "leave": 0.6},
+      "texts": {
+        "rules": ["Stier k. o. schlagen oder %d-mal überspringen", "Kniestand + Fauststoß oder Fußstoß vorwärts · Salto vorwärts oder rückwärts"],
+        "begin": "Überlebe den Bullrun!",
+        "friend": "Keinem Tier wurde bei der Entwicklung dieses Spiels geschadet.",
+        "referee": "Tierliebe ist der beste Bonus hier."
+      }
     }
   },
   "default_mode": "duel",
@@ -113,7 +143,7 @@
     {"opponent": "violett",   "stage": "dojo_abend", "music": "res://assets/music/dojo_1.ogg"},
     {"opponent": "braun",     "stage": "dojo_nacht", "music": "res://assets/music/dojo_1.ogg"},
     {"opponent": "petrol",    "stage": "sevilla_tag"},
-    {"opponent": "kupfer",    "stage": "sevilla_abend", "bonus": {"all": "bull_run"}},
+    {"opponent": "kupfer",    "stage": "sevilla_abend", "bonus": {"all": "bull_run", "mona": "bull_friend"}},
     {"opponent": "oliv",      "stage": "krakau_tag"},
     {"opponent": "flieder",   "stage": "krakau_abend"},
     {"opponent": "weinrot",   "stage": "machu_picchu_tag"},

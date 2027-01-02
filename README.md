@@ -732,7 +732,7 @@ auf sie zu, beim ersten Mal von rechts.
 
 Alle Werte stehen unter `bull_run` in [`data/levels.json`](data/levels.json), den Ablauf
 macht [`bull_run.gd`](scripts/modes/bull_run.gd), den Stier [`bull.gd`](scripts/bull.gd). Seine
-66 Bilder rendert [`bull.py`](tools/blender/bull.py) aus einem eigenen Modell:
+116 Bilder und die Nelke rendert [`bull.py`](tools/blender/bull.py) aus einem eigenen Modell:
 
 ```bash
 python tools/blender/bull.py render
@@ -740,10 +740,35 @@ python tools/blender/bull.py pack
 ```
 
 Welcher Level eine Bonusrunde hat, legt sein Wert `bonus` fest. Einzelne Figuren können dort
-eine eigene bekommen: `{"all": "bull_run", "mona": "..."}`. Der Test dazu:
+eine eigene bekommen: `{"all": "bull_run", "mona": "bull_friend"}`. Der Test dazu:
 
 ```bash
 godot --headless --path . --fixed-fps 60 -s tools/tests/bull_run.gd
+```
+
+#### Monas Bullrun
+
+Mona bekommt an derselben Stelle eine eigene Runde ([Video](docs/mona_bullrun.mp4)). Sie
+beginnt genau wie bei den anderen, mit Ansage, Verbeugung, Warnschild und heranrasendem Stier.
+
+![Monas Bullrun: Der Stier bremst, Mona spricht, der Stier bringt eine Nelke, der Schiedsrichter](docs/mona_bullrun.jpg)
+
+1. Kaum ist der Stier im Bild, erkennt er Mona. Er bremst, dass es staubt, ein Ausrufezeichen
+   steigt auf, und Mona lässt die Fäuste sinken. Er dreht um und geht wieder hinaus.
+2. Mona sagt: „Keinem Tier wurde bei der Entwicklung dieses Spiels geschadet.“
+3. Nach 3 Sekunden kommt er mit einer roten Nelke im Maul zurück und hält sie ihr hin. Mona
+   kniet sich hin und nimmt sie. Über seinem Kopf steigen Herzchen auf und platzen wie
+   Seifenblasen.
+4. Der Schiedsrichter sagt nur: „Tierliebe ist der beste Bonus hier.“ Punkte gibt es keine, und
+   Mona verbeugt sich mit der Blume in der Hand.
+
+Steuern kann man sie, bis der Stier bremst. Was sie bis dahin auch tut: Er hält immer vor ihr
+an. Die Werte stehen unter `bull_friend` in [`data/levels.json`](data/levels.json), den Ablauf
+macht [`bull_friend.gd`](scripts/modes/bull_friend.gd), die Herzchen [`hearts.gd`](scripts/hearts.gd),
+die Nelke [`flower.gd`](scripts/flower.gd). Der Test dazu:
+
+```bash
+godot --headless --path . --fixed-fps 60 -s tools/tests/bull_friend.gd
 ```
 
 ### Streiche
@@ -1277,7 +1302,7 @@ Der Beginn der Schleife steht in den Importeinstellungen der Datei
 
 ### Klänge
 
-124 Klänge begleiten das Spiel: Schläge und Tritte mit dem übertriebenen Knall
+133 Klänge begleiten das Spiel: Schläge und Tritte mit dem übertriebenen Knall
 alter Kung-Fu-Filme, die Luft davor, Kampfschreie, Schmerzschreie, Stürze,
 Landungen, Schritte und der Gong am Anfang und am Ende der Zeit.
 
@@ -1299,7 +1324,7 @@ Landungen, Schritte und der Gong am Anfang und am Ende der Zeit.
   Highscoreliste, der lange auf Platz 1. Ein kleiner Holzschlag begleitet das
   Wählen der Buchstaben.
 - **Stier:** Hufschläge, Schnauben, ein beleidigtes Prusten und ein Stöhnen beim Umfallen,
-  alles berechnet.
+  bei Mona rutschende Hufe, Muhen und das Ploppen der Herzchen, alles berechnet.
 - Klänge kommen von der Seite, auf der die Figur steht. Die Musik weicht bei
   jedem Treffer kurz etwas zurück (`default_bus_layout.tres`).
 
@@ -1830,8 +1855,7 @@ godot --path . --rendering-driver opengl3 -s tools/release/artwork.gd -- art/ste
   seinen Ort und seine Musik. Im Training läuft keine.
 - Die [Bonusrunde](#bonusrunden) ist mit simulierten Eingaben und Computerläufen geprüft,
   aber noch nicht von Menschen gespielt. Tempo und Spielraum lassen sich in
-  [`data/levels.json`](data/levels.json) ändern. Mona spielt vorerst dieselbe wie alle; für sie
-  ist eine eigene geplant.
+  [`data/levels.json`](data/levels.json) ändern.
 - Wie schwer der Endurance-Modus ist, ist bisher nur mit Computerkämpfen
   abgeschätzt, nicht mit Menschen erprobt.
 - Figuren und Gegner unterscheiden sich in Gi-Farbe, Frisur, Bart und Hautton. Körperbau

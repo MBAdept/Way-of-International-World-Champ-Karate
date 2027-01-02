@@ -3,16 +3,17 @@ extends Node2D
 ## A speech balloon: opens from the mouth of whoever carries this node and stays
 ## until something else or nothing is said.
 
-## letters, room around them, width of a line, time to open
+## letters, room around them, time to open
 const LETTERS := 34
 const ROOM := Vector2(30.0, 20.0)
-const LINE := 330.0
 const POP := 0.12
 const PAPER := Color(0.99, 0.98, 0.94)
 const INK := Color(0.10, 0.09, 0.12)
 
 ## "" = nothing
 var text := ""
+## width of a line
+var line := 330.0
 
 var _mouth := Vector2.ZERO
 var _side := 1
@@ -43,7 +44,7 @@ func reach(words: String) -> float:
 
 
 func _size(words: String) -> Vector2:
-	return _font.get_multiline_string_size(words, HORIZONTAL_ALIGNMENT_CENTER, LINE, LETTERS)
+	return _font.get_multiline_string_size(words, HORIZONTAL_ALIGNMENT_CENTER, line, LETTERS)
 
 
 func _process(delta: float) -> void:

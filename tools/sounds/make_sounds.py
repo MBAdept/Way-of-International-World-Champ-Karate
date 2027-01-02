@@ -375,6 +375,41 @@ def moans():
         yield finish(tape(room(y, 0.16, 0.12), 1.6), 0.85)
 
 
+def skids():
+    """He brakes on the paving: horn scrapes over stone, and the hooves chatter."""
+    for k in (1.0, 1.12):
+        s = 0.62
+        t = T(s)
+        rasp = band(noise(s), 700 * k, 2600 * k) + 0.7 * band(noise(s), 2600 * k, 6800 * k) * (1 - t / s)
+        rasp = norm(rasp * (0.55 + 0.45 * np.sin(2 * np.pi * np.cumsum(np.interp(t, [0, s], [58, 24])) / SR))) * np.interp(t, [0, 0.02, 0.30, 0.52, s], [0, 1, 0.75, 0.2, 0])
+        y = [(rasp, 0.75, 0.0)]
+        for i, at in enumerate((0.0, 0.055, 0.13, 0.235, 0.39)):
+            y.append((add((tock(300 * k + 23 * i, 0.016), 0.8, 0.0), (thump(76, 0.04, 60), 0.6, 0.0)), 0.75 - 0.08 * i, at))
+        yield finish(tape(room(add(*y), 0.14, 0.07), 1.5), 0.82)
+
+
+def moos(ask):
+    """Friendly, with a closed mouth that opens late: mmm-uh? or mmmuuuh."""
+    for k in ((1.0,) if ask else (1.0, 1.09)):
+        s = 0.62 if ask else 1.05
+        t = T(s)
+        mouth = [([250, 270, 380, 360], 80, [1, 1, 1, 1]), ([760, 720, 820, 760], 110, [0.10, 0.16, 0.50, 0.30]), ([2100, 2200, 2400, 2200], 240, [0.02, 0.03, 0.09, 0.05])]
+        y = throat([168, 176, 212, 268] if ask else [178 * k, 214 * k, 226 * k, 204 * k, 176 * k], mouth, s, 0.03, 0.10)
+        y = y * (np.interp(t, [0, 0.07, 0.35, 0.50, s], [0, 0.6, 1, 0.8, 0]) if ask else np.interp(t, [0, 0.10, 0.40, 0.75, s], [0, 0.55, 1, 0.75, 0]))
+        yield finish(tape(room(y, 0.16, 0.11), 1.3), 0.78)
+
+
+def pops():
+    """A heart comes up like a soap bubble: plop."""
+    for f in (420, 500, 590, 690):
+        s = 0.16
+        t = T(s)
+        glide = f * (0.72 + 1.15 * (1 - np.exp(-t / 0.022)))
+        y = np.sin(2 * np.pi * np.cumsum(glide) / SR) * np.minimum(1, t / 0.002) * np.exp(-t / 0.026)
+        air = norm(band(noise(s), 2500, 8000)) * np.exp(-t / 0.004)
+        yield finish(room(add((y, 1.0, 0.0), (air, 0.10, 0.0)), 0.10, 0.05), 0.7, 0.003)
+
+
 # ----------------------------------------------------------------- voices ----
 VOICE = [(70, -36), (160, -14), (280, -2), (700, 0), (1500, 2), (3200, 3), (5200, 0), (7500, -9), (12000, -28)]
 
@@ -460,6 +495,7 @@ def groups():
         yield g, voice(name, cuts, longest)
     yield from (("rise", rises()), ("master", masters()), ("tick", ticks()))
     yield from (("hoof", hoofs()), ("snort", snorts()), ("huff", huffs()), ("moan", moans()))
+    yield from (("skid", skids()), ("moo_ask", moos(True)), ("moo", moos(False)), ("pop", pops()))
 
 
 def main():

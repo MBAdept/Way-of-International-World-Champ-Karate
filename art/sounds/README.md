@@ -1,11 +1,12 @@
 # Klänge
 
-`raw/` enthält das Rohmaterial, daraus baut `tools/sounds/make_sounds.py` die 124 Klänge in `assets/sounds`
+`raw/` enthält das Rohmaterial, daraus baut `tools/sounds/make_sounds.py` die 133 Klänge in `assets/sounds`
 (schneiden, Schläge und Tritte mit eigenen, berechneten Knall-, Klopf- und Wuchtanteilen schichten, schmaler,
 angezerrter Klang mit kurzem Hall wie in einer alten Filmsynchronisation). Welcher Klang wann kommt, steht in
 `data/sounds.json`. Die beiden Klänge zum neuen Gürtel (`rise`, `master`) sind ganz berechnet: gezupfte Saiten,
 Glöckchen und Trommeln, beim schwarzen Gürtel kommt der Gong dazu. Auch der Stier der Bonusrunde ist ganz
-berechnet: Hufe (`hoof`), Schnauben (`snort`), Prusten (`huff`) und Stöhnen (`moan`).
+berechnet: Hufe (`hoof`), Schnauben (`snort`), Prusten (`huff`) und Stöhnen (`moan`), in Monas Runde dazu das
+Bremsen (`skid`), sein Muhen (`moo`, fragend `moo_ask`) und die Herzchen (`pop`).
 
 | Dateien | Inhalt | Quelle |
 |---|---|---|

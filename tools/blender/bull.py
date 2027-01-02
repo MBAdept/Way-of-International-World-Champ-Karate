@@ -1,6 +1,7 @@
-"""The little bull of the first bonus round: model, moves, sprites.
+"""The little bull of the first bonus round and his flower: model, moves, sprites.
 
     /opt/bl/bin/python tools/blender/bull.py render [--moves run,ko] [--frames 0,3] [--shard 0/4] [--ss 2]
+    /opt/bl/bin/python tools/blender/bull.py points      (only the body points, after a change of them)
     /opt/bl/bin/python tools/blender/bull.py pack
 
 An own design, built from nothing but the numbers below: the body is a handful of
@@ -28,6 +29,8 @@ DARK = (0.030, 0.016, 0.013)
 PALE = (0.62, 0.42, 0.27)
 PINK = (0.56, 0.20, 0.17)
 HORN = (0.78, 0.66, 0.46)
+PETAL = (0.74, 0.022, 0.050)
+STEM = (0.085, 0.260, 0.060)
 NEAR, FAR = -1.0, 1.0
 
 
@@ -225,7 +228,7 @@ POSE = dict(
     splay=0.0,                        # 1 = the hind legs lie stretched out behind him
     tail=(150.0, 100.0, 60.0),        # directions of its three pieces
     ears=0.0, lid=0.25, slant=0.0, look=(0.0, 0.0), eye="open",
-    mouth=0.0, tongue=0.0, blow=0.0,
+    mouth=0.0, tongue=0.0, blow=0.0, smile=0.0,
     roll=0.0, yaw=0.0, lift=0.0,      # the whole animal, after everything else
 )
 STAND = ((0.27, 0.0, 0.0), (0.33, 0.0, 0.0), (-0.47, 0.0, 0.0), (-0.40, 0.0, 0.0))
@@ -318,7 +321,7 @@ def build(**pose):
         m.ball(on(0.408, y * 0.056, 0.002), (0.022, 0.024, 0.017 * wide), H @ rot(0, -25 * y), (0.02, 0.008, 0.008), SKIN, 0.8)
     # the line of the mouth
     lip = [on(0.395, 0, -0.066 - 0.01 * jaw), on(0.372, 0.066 * NEAR, -0.068 - 0.015 * jaw), on(0.300, 0.088 * NEAR, -0.078 - 0.02 * jaw),
-           on(0.232, 0.090 * NEAR, -0.088 - 0.03 * max(p["slant"], 0) / 30.0)]
+           on(0.232, 0.090 * NEAR, -0.088 - 0.03 * max(p["slant"], 0) / 30.0 + 0.050 * p["smile"])]
     m.tube(lip, (0.006, 0.008, 0.008, 0.003), [(0.03, 0.01, 0.01)] * 4, SKIN, 0.9, 8, 6)
     ring = [on(0.414 + 0.040 * math.sin(a) * 0.8, 0.034 * math.cos(a), -0.034 - 0.036 * (1 - math.cos(a * 0.5) * 0) * math.sin(a) ** 2 - 0.018 * math.sin(a)) for a in np.linspace(0.0, math.pi, 9)]
     m.tube(ring, (0.0085,) * 9, [(0.80, 0.52, 0.12)] * 9, EYE, 0.25, 8, 3)
@@ -342,11 +345,13 @@ def build(**pose):
             for s in (1, -1):
                 m.tube([eye + H @ V(-0.027, y * 0.044, -0.027 * s), eye + H @ V(0, y * 0.054, 0), eye + H @ V(0.027, y * 0.044, 0.027 * s)], (0.0095,) * 3, [(0.012, 0.008, 0.007)] * 3, EYE, 0.5, 8, 5)
         # upper lid: a cap that comes down, slanted when he is angry
-        lid = 1.0 if p["eye"] == "shut" else p["lid"]
+        lid = 1.0 if p["eye"] in ("shut", "glad") else p["lid"]
         sl = math.radians(p["slant"])
         m.ball(eye, (0.0540,) * 3, H, COAT, SKIN, 0.6, cut=((-math.sin(sl), 0, math.cos(sl)), 0.95 - 1.75 * lid))
         if p["eye"] == "shut":
             m.tube([eye + H @ V(-0.046, y * 0.026, -0.010), eye + H @ V(0.0, y * 0.046, -0.032), eye + H @ V(0.046, y * 0.026, -0.010)], (0.004, 0.0075, 0.004), [(0.012, 0.008, 0.007)] * 3, EYE, 0.5, 8, 6)
+        if p["eye"] == "glad":      # shut, and laughing
+            m.tube([eye + H @ V(-0.046, y * 0.030, -0.022), eye + H @ V(0.0, y * 0.052, 0.014), eye + H @ V(0.046, y * 0.030, -0.022)], (0.005, 0.0095, 0.005), [(0.012, 0.008, 0.007)] * 3, EYE, 0.5, 8, 6)
         ear = on(0.000, y * 0.105, 0.045)
         e = p["ears"]
         R = H @ rot(-28 * e - 6, 0, 0)
@@ -374,13 +379,39 @@ def build(**pose):
     m.tube([pts[-1] - d * 0.03, pts[-1] + d * 0.02, pts[-1] + d * 0.08 + V(0, 0, 0.008), pts[-1] + d * 0.14 + V(0, 0, 0.002), pts[-1] + d * 0.21 + V(0, 0, -0.03)], (0.016, 0.038, 0.048, 0.034, 0.003), [DARK] * 5, TUFT, 0.8, 12, 8)
 
     far = lambda *a: poll + (on(*a) - poll) * BIG
-    points = {"nose": far(0.40, 0, -0.01), "brow": far(0.16, 0, 0.06), "poll": far(0.0, 0, 0.12), "chest": at(0.45, 0, -0.05),
+    points = {"nose": far(0.40, 0, -0.01), "brow": far(0.16, 0, 0.06), "poll": far(0.0, 0, 0.12), "lips": far(0.385, 0.030 * NEAR, -0.070), "chest": at(0.45, 0, -0.05),
               "back": at(0.0, 0, 0.20), "rump": at(-0.52, 0, 0.05)}
     if p["roll"] or p["yaw"] or p["lift"]:
         R, pivot, shift = rot(0, p["yaw"], p["roll"]), V(p["x"] - 0.05, 0, 0), V(0, 0, p["lift"])
         m.turn(R, pivot, shift)
         points = {k: R @ (v - pivot) + pivot + shift for k, v in points.items()}
     return m, points
+
+
+def flower():
+    """A single carnation, larger than life, upright; "grip" = where one holds it."""
+    m = Model()
+    z0, lean = 0.60, rot(0, 0, 26)
+    grip = V(0, 0, z0)
+    top = grip + V(0.012, 0, 0.150)
+    m.tube([grip + V(0.010, 0, -0.125), grip + V(0.0, 0, -0.03), grip + V(0.0, 0, 0.07), top], (0.0095, 0.0105, 0.0110, 0.0120), [STEM] * 4, HOOF, 0.6, 10, 6)
+    for side, low, long in ((1, 0.035, 0.088), (-1, 0.058, 0.074)):      # leaves
+        a = grip + V(0, 0, low)
+        m.tube([a, a + V(side * 0.030, -0.012, 0.034), a + V(side * long * 0.8, -0.016, 0.050), a + V(side * long, -0.014, 0.036)], (0.006, 0.014, 0.011, 0.002), [STEM] * 4, HOOF, 0.6, 8, 6, 0.4)
+    m.tube([top - V(0, 0, 0.012), top + lean @ V(0, 0, 0.022), top + lean @ V(0, 0, 0.052)], (0.013, 0.027, 0.032), [STEM] * 3, TUFT, 0.6, 14, 6)      # calyx
+    # ruffled petals: cups inside each other, the inner ones higher
+    for k, (wide, low, high, waves) in enumerate(((0.118, 0.040, 0.066, 9), (0.094, 0.046, 0.100, 8), (0.064, 0.050, 0.126, 6), (0.030, 0.056, 0.138, 4))):
+        rows, n = 9, waves * 10
+        u = np.linspace(0.0, 1.0, rows)[:, None]
+        a = np.linspace(0.0, 2 * math.pi, n, endpoint=False)[None] + k * 0.7
+        edge = np.sign(np.sin(waves * a)) * np.abs(np.sin(waves * a)) ** 0.7
+        r = wide * u ** 0.75 * (1 + 0.13 * edge * u ** 2)
+        z = low + (high - low) * u ** 1.4 + 0.012 * np.cos(waves * a + 0.8) * u ** 2
+        v = np.stack([r * np.cos(a), r * np.sin(a), np.broadcast_to(z, r.shape)], axis=-1).reshape(-1, 3)
+        f = np.array([(j * n + q, j * n + (q + 1) % n, (j + 1) * n + (q + 1) % n, (j + 1) * n + q) for j in range(rows - 1) for q in range(n)])
+        c = np.array(PETAL) * (0.42 + 0.50 * u[..., None] ** 1.5 + 0.13 * (edge[..., None] + 0.3) * u[..., None]) * (1.0 + 0.10 * k)
+        m.meshes.append(("petal%d" % k, top + v @ lean.T, f, np.broadcast_to(c, (rows, n, 3)).reshape(-1, 3), (TONGUE, SKIN)[k % 2], 0.6))
+    return m, {"grip": grip, "blossom": top + lean @ V(0, 0, 0.07)}
 
 
 # ------------------------------------------------------------------ moves ----
@@ -451,6 +482,23 @@ SNUB = dict(z=0.0, legs=STAND, neck=78, reach=0.28, head=(26, 0, 0), tail=(140, 
 GLARE = dict(REST, neck=50, head=(-18, 0, 0), lid=0.48, slant=-22, look=(0.5, 0.1), ears=0.6)
 
 
+# at a gallop he sees who stands there: all four feet into the ground, back on his haunches
+BRACE = dict(x=-0.05, z=-0.10, pitch=13, arch=0.35, neck=70, reach=0.25, head=(4, 0, 0), lid=0.05, slant=0, look=(0.2, 0.1), ears=-0.5, mouth=0.35, blow=0.8,
+             legs=((0.50, 0, -28), (0.58, 0, -28), (-0.14, 0, -12), (-0.06, 0, -12)), tail=(112, 84, 66))
+STOP = dict(x=0.03, z=-0.04, pitch=-5, arch=0.25, neck=50, reach=0.28, head=(-16, 0, 0), lid=0.0, slant=0, look=(0.3, 0.1), ears=-0.3, mouth=0.25,
+            legs=((0.34, 0, 0), (0.41, 0, 0), (-0.40, 0.02, 20), (-0.32, 0, 10)), tail=(150, 176, 200))
+# he knows her: head up, ears up, big eyes
+KNOWS = dict(z=0.0, legs=STAND, neck=68, reach=0.285, head=(-6, 0, 0), lid=0.0, slant=0, look=(0.35, 0.15), ears=-0.7, mouth=0.2, tail=(150, 120, 92))
+GOOD = dict(neck=56, reach=0.285, head=(-10, 0, 0), lid=0.16, slant=0, look=(0.3, 0.0), ears=-0.15, smile=1.0)
+OFFER = dict(z=-0.015, pitch=-2, legs=STAND, neck=47, reach=0.30, head=(-6, 0, 0), eye="glad", slant=0, ears=0.25, smile=1.0, tail=(140, 108, 80))
+
+
+def amble(t):
+    """In good spirits: the head up, the tail swings."""
+    s, c = math.sin(2 * math.pi * t), math.cos(2 * math.pi * t)
+    return dict(walk(t, 0.0), **dict(GOOD, neck=56 - 2.5 * math.cos(4 * math.pi * t), head=(-10 + 2.5 * math.cos(4 * math.pi * t), 0, 0)), tail=(140 + 12 * s, 112 + 24 * c, 84 + 34 * c))
+
+
 def move_list():
     """name -> (pictures per second, loops, [pose, ...])"""
     n = 10
@@ -479,6 +527,23 @@ def move_list():
         q["legs"] = tuple((x * (1 - 0.18 * math.sin(math.pi * u)), step if (k in (0, 3)) == (i % 4 < 2) else 0.0, 0.0) for k, (x, _z, _t) in enumerate(STAND))
         turn.append(q)
     m["turn"] = (12, False, turn)
+    # for a friend
+    m["brake"] = (16, False, [mix(run(0.55), BRACE, soft(u)) for u in (0.45, 0.9)] + [BRACE, dict(BRACE, pitch=15, z=-0.11, head=(8, 0, 0)), BRACE, mix(BRACE, STOP, 0.55), STOP, mix(STOP, KNOWS, 0.5)])
+    wink = dict(KNOWS, lid=0.75)
+    m["knows"] = (12, False, [KNOWS] * 4 + [wink, dict(KNOWS, lid=1.0, eye="shut"), wink, KNOWS, KNOWS] + [mix(KNOWS, dict(KNOWS, **GOOD), soft(u)) for u in (0.4, 0.8, 1.0)])
+    about = []
+    for i, q in enumerate(turn):
+        u = (i + 1) / 10
+        about.append(dict(legs=q["legs"], yaw=q["yaw"], tail=(150, 112, 84), **dict(GOOD, head=(-10 + 4 * math.sin(math.pi * u), 34 * math.sin(math.pi * u), 0))))
+    m["about"] = (13, False, about)
+    m["amble"] = (11, True, [amble(i / 10) for i in range(10)])
+    m["offer"] = (10, False, [mix(amble(0.0), OFFER, soft(u)) for u in (0.3, 0.7, 1.0)])
+    glad = []
+    for i in range(8):
+        s, c = math.sin(2 * math.pi * i / 8), math.cos(2 * math.pi * i / 8)
+        glad.append(dict(OFFER, z=-0.012 + 0.008 * c, neck=53 + 2 * c, head=(-7 + 2 * s, 0, 8 * s), tail=(138 + 10 * s, 104 + 34 * s, 78 + 58 * s), ears=0.1 + 0.15 * c))
+    m["glad"] = (12, True, glad)
+    m["flower"] = (1, False, [None])
     return m
 
 
@@ -573,7 +638,7 @@ def render(args):
     todo = [(name, k, pose) for name, (_f, _l, poses) in move_list().items() for k, pose in enumerate(poses)
             if (want is None or name in want) and (only is None or k in only)]
     for name, k, pose in todo[i0::n0]:
-        model, points = build(**pose)
+        model, points = build(**pose) if pose is not None else flower()
         for ob in char["parts"]:
             me = ob.data
             bpy.data.objects.remove(ob)
@@ -601,10 +666,26 @@ def render(args):
         print(name, k, flush=True)
 
 
+def points():
+    """Writes the body points anew, without rendering."""
+    import bpy
+    sys.path.insert(0, HERE)
+    import kk_render
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    stage = kk_render.Stage({"parts": []}, 1, 1)
+    ax, ay = stage.anchor()
+    for name, (_f, _l, poses) in move_list().items():
+        for k, pose in enumerate(poses):
+            at = (build(**pose) if pose is not None else flower())[1]
+            path = os.path.join(BUILD, "%s_%02d.json" % (name, k))
+            pts = {q: [round(stage.project(w)[0] - ax, 1), round(ay - stage.project(w)[1], 1)] for q, w in at.items()}
+            json.dump({"points": pts, "anchor": [ax, ay]}, open(path, "w"))
+
+
 def pack():
     """All pictures on one sheet, and what the game has to know about them."""
     from PIL import Image
-    wide, gap = 2048, 2
+    wide, gap = 4096, 2
     cuts, out = [], {"moves": {}, "frames": []}
     for name, (fps, loops, poses) in move_list().items():
         out["moves"][name] = {"fps": fps, "loop": loops, "first": len(cuts), "count": len(poses)}
@@ -640,4 +721,4 @@ if __name__ == "__main__":
     while rest:
         key = rest.pop(0).lstrip("-")
         opts[key] = rest.pop(0)
-    render(opts) if sys.argv[1] == "render" else pack()
+    {"render": lambda: render(opts), "points": points, "pack": pack}[sys.argv[1]]()

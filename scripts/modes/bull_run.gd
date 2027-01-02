@@ -92,13 +92,7 @@ func _process(delta: float) -> void:
 			if _t >= _wait - float(cfg["warning"]):
 				_enter(Phase.RUN)
 		Phase.RUN:
-			_computer(dt)
-			if _struck():
-				_enter(Phase.KNOCKOUT)
-			elif _caught():
-				_enter(Phase.TRAMPLED)
-			elif bull.is_out() and (bull.position.x - 960.0) * bull.facing > 0.0:
-				_dodged()
+			_run(dt)
 		Phase.KNOCKOUT:
 			if bull.ended and _t >= float(cfg["pace"]["down"]) and me.settled():
 				_enter(Phase.CALL)
@@ -131,6 +125,17 @@ func _process(delta: float) -> void:
 			_leave()
 	if bull.state == Bull.WALK and bull.is_out() and phase in [Phase.CALL, Phase.LEAVE]:
 		bull.vanish()
+
+
+## The bull is on his way, or runs across the picture.
+func _run(dt: float) -> void:
+	_computer(dt)
+	if _struck():
+		_enter(Phase.KNOCKOUT)
+	elif _caught():
+		_enter(Phase.TRAMPLED)
+	elif bull.is_out() and (bull.position.x - 960.0) * bull.facing > 0.0:
+		_dodged()
 
 
 func _enter(next: Phase) -> void:

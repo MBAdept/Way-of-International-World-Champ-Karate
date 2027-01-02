@@ -75,7 +75,7 @@ func _draw() -> void:
 
 func _draw_title(fighter: Karateka) -> void:
 	_text(Vector2(40, 62), "KARATE · Proof of Concept", 40, COL_TEXT)
-	var look := "gezeichnet per Motion-Transfer" if fighter.drawn else "Blender → Godot"
+	var look := "gezeichnet per Motion-Transfer" if fighter.drawn else "Blender"
 	_text(Vector2(42, 96), "Karateka-Sprite · %s · %s" % [Roster.figure(Settings.figures[0])["name"], look], 22, COL_DIM)
 
 
@@ -167,7 +167,7 @@ func _draw_help() -> void:
 	if main.fight.active:
 		help = "Pfeile/WASD: Richtung   Leertaste/Strg: Feuer   Tab: Steuerung   L: Techniktafel   R: neuer Kampf   K: Training   U: Übung   B: Bewegung   N: Abstand   G: Aussehen   T: Zeitlupe   P: Computer   M/V: Ton   C: Wackeln   Esc: Titel"
 	if main.play == "levels":
-		help = "Pfeile/WASD: Richtung   Leertaste/Strg: Feuer   Tab: Steuerung   L: Techniktafel   R: Level neu   Bild↑/↓: Level   K: freier Kampf   B: Bewegung   N: Abstand   G: Aussehen   T: Zeitlupe   P: Computer   M/V: Ton   C: Wackeln   Esc: Titel"
+		help = "Pfeile/WASD: Richtung   Leertaste/Strg: Feuer   Tab: Steuerung   L: Techniktafel   R: Level neu   Bild auf/ab: Level   K: freier Kampf   B: Bewegung   N: Abstand   G: Aussehen   T: Zeitlupe   P: Computer   M/V: Ton   C: Wackeln   Esc: Titel"
 	if main.has_acro():
 		help = help.replace("Strg: Feuer", "Strg: Feuer   Umschalt: Akrobatik")
 	if main.play == "timing":
@@ -343,6 +343,8 @@ func _draw_clock(title: String, dial: Dictionary) -> void:
 	draw_rect(clock, Color(1, 1, 1, 0.10), false, 2.0)
 	_text(clock.position + Vector2(0, 32), dial["title"] if dial["title"] != "" else title, 22, COL_DIM, HORIZONTAL_ALIGNMENT_CENTER, clock.size.x)
 	_text(clock.position + Vector2(0, 90), dial["text"], 58, COL_FIRE if dial["hot"] else COL_TEXT, HORIZONTAL_ALIGNMENT_CENTER, clock.size.x)
+	if dial.get("heart", false):
+		draw_colored_polygon(Transform2D(0.0, Vector2.ONE * 25.0, 0.0, clock.position + Vector2(90, 69)) * Hearts.shape(), COL_FIRE)
 
 
 ## Match between two players: the boards show what has been collected since the

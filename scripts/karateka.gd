@@ -120,6 +120,8 @@ var _stopping := false
 var _holding := false
 ## seconds for which he still stands frozen (see `freeze`)
 var _frozen := 0.0
+## how fast the running move is played (see `mime`)
+var _gently := 1.0
 ## change into another technique: which one ("" = none), the frames of the
 ## running one that still come before, and the frame at which it is entered
 var _change: StringName = &""
@@ -271,6 +273,20 @@ func play_move(anim: StringName) -> bool:
 	busy = true
 	_play(anim)
 	move_started.emit(anim)
+	return true
+
+
+## The same as a mere gesture: slowly, and nobody is told, so that there is no shout
+## and no hit (bonus rounds).
+func mime(anim: StringName, pace: float) -> bool:
+	if busy or not has_move(anim) or anims[String(anim)]["loop"]:
+		return false
+	walking = 0
+	_stopping = false
+	busy = true
+	_play(anim)
+	_gently = pace
+	_set_speed()
 	return true
 
 
@@ -452,6 +468,7 @@ func stop_now() -> void:
 
 func _play(anim: StringName) -> void:
 	_change = &""
+	_gently = 1.0
 	current = anim
 	sprite.position = Vector2.ZERO
 	shadow.position = Vector2(0.0, -SHADOW_LIFT)
@@ -467,7 +484,7 @@ func _play(anim: StringName) -> void:
 ## Playback speed: slow motion, held or frozen, duration of the picture shown.
 func _set_speed() -> void:
 	var speed := 0.0 if _holding or _frozen > 0.0 else time_scale * (1.7 if _stopping else 1.0)
-	sprite.speed_scale = speed * Motion.pace(anims[String(current)], sprite.frame)
+	sprite.speed_scale = speed * _gently * Motion.pace(anims[String(current)], sprite.frame)
 
 
 func _process(delta: float) -> void:

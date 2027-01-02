@@ -370,14 +370,10 @@ func _computer() -> void:
 	main.fight.auto_player = false
 
 
-## Everybody has this round; a figure can get one of its own in data/levels.json.
+## Everybody has this round but Mona, whose own is tested in bull_friend.gd.
 func _own_rounds() -> void:
 	var old: String = Settings.figures[0]
-	var normal := camp.bonus_round(LEVEL)
-	Settings.figures[0] = "mona"
-	_check(camp.bonus_round(LEVEL)["script"] == normal["script"], "Mona too, for the time being")
-	camp.levels[LEVEL]["bonus"]["mona"] = "duel"
-	camp._data["modes"]["duel"]["title"] = "Bonusrunde %d"
-	_check(camp.bonus_round(LEVEL)["script"] != normal["script"], "until there is another one for her")
+	for id: String in Roster.all().map(func(f: Dictionary) -> String: return f["id"]):
+		Settings.figures[0] = id
+		_check(camp.bonus_round(LEVEL)["script"].ends_with("bull_friend.gd" if id == "mona" else "bull_run.gd"), "%s: which round" % id)
 	Settings.figures[0] = old
-	_check(camp.bonus_round(LEVEL)["script"] == normal["script"], "the others keep this one")
