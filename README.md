@@ -154,7 +154,7 @@ Fertige Pakete für Linux und Steam Deck liegen unter
 [Releases](https://github.com/MBAdept/Way-of-International-World-Champ-Karate/releases): auspacken,
 `WOIWCHAK.x86_64` starten. Wie das Spiel mit Bildern in die Steam-Bibliothek kommt, steht in der
 [`LIESMICH.txt`](tools/release/LIESMICH.txt) des Pakets. Was neu ist, steht in den
-[Notizen](docs/releases/v0.2.3.md) zur Version.
+[Notizen](docs/releases/v0.2.4.md) zur Version.
 
 ## Ausprobieren
 
