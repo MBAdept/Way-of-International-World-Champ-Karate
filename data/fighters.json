@@ -19,7 +19,7 @@
   {"id": "joost", "name": "Joost", "from": "Niederlande", "like": "weinrot"},
   {"id": "ramiro", "name": "Ramiro", "from": "Kuba", "like": "nachtblau"},
   {"id": "wen", "name": "Wen", "from": "China", "like": "schwarz"},
-  {"id": "mona", "name": "Mona", "from": "Deutschland", "gi": [0.66, 0.91, 0.79], "color": "Mint", "shade": "mintgrün", "voice": "bright",
+  {"id": "mona", "name": "Mona", "from": "Österreich", "gi": [0.66, 0.91, 0.79], "color": "Mint", "shade": "mintgrün", "voice": "bright",
    "look": {"face": "mona", "hair": "tail", "beard": "glasses", "hair_color": [0.09, 0.08, 0.09], "skin": [0.86, 0.70, 0.60]}}
  ]
 }
