@@ -1,6 +1,6 @@
 # Streiche: was dem Schiedsrichter passiert
 
-Zwölf kurze Filme, in denen der Schiedsrichter aus dem Spiel gestört wird, bevor er
+Dreizehn kurze Filme, in denen der Schiedsrichter aus dem Spiel gestört wird, bevor er
 den Sieger nennt. Im Spiel stecken daraus nur die freigestellten Bilder und die
 Geräusche ([`assets/pranks`](../../assets/pranks)), siehe „Streiche“ in der
 [README](../../README.md#streiche).
@@ -28,6 +28,11 @@ leer, `cut.py` findet es in jedem Bild und schreibt den Text in der passenden Ne
 darauf. In Sydney duckt sich der Schiedsrichter im Film nur einmal; der Schnitt zeigt
 diese Stelle zweimal. Musik und Stimmen kommen in keinem der Filme vor.
 
+In Toronto läuft der Mann im Film nur an der kurzen Strecke vorbei, die das Filmbild zeigt.
+Sein Gang wiederholt sich aber alle 28 Bilder. `cut.py` trennt ihn deshalb vom Schiedsrichter
+und behält einen Umlauf davon; das Spiel setzt die Umläufe aneinander, sodass er den ganzen
+Bildschirm überquert. Seine Schritte wandern dabei von links nach rechts.
+
 ## Aufträge bei Higgsfield
 
 | Film | Inhalt | Länge | Credits | Job |
@@ -45,6 +50,7 @@ diese Stelle zweimal. Musik und Stimmen kommen in keinem der Filme vor.
 | `bergen.mp4` | Ein Fisch fliegt durchs Bild, er fängt ihn | 5 s | 22,5 | `d550f16b-25d8-4ea9-a19e-469f411b4abf` |
 | `rio.mp4` | Eine Sambatänzerin setzt ihm einen riesigen Federschmuck auf | 6 s | 27 | `844451a6-6df6-47ba-829a-eb14b6f53121` |
 | `istanbul.mp4` | Eine Katze springt auf seinen Arm und rollt sich ein | 7 s | 31,5 | `294acded-cb44-48ee-8872-1b030e3aa196` |
+| `toronto.mp4` | Ein Mann im weißen Glitzeranzug läuft vorbei, der Schiedsrichter schaut ihm nach | 7 s | 31,5 | `a636b35c-28a0-4e79-9ca2-fd59348bd72e` |
 
 Zehn Endbilder zu je 1,5 Credits:
 
@@ -61,4 +67,4 @@ Zehn Endbilder zu je 1,5 Credits:
 | Federschmuck, stehend (nicht gebraucht) | `18b06782-1931-4129-8cf0-659ad0dafe6a` |
 | Katze | `87b05908-f15d-4a8e-bb67-e5c22242ce88` |
 
-Zusammen 393 Credits: 378 für die Filme, 15 für die Bilder.
+Zusammen 424,5 Credits: 409,5 für die Filme, 15 für die Bilder.

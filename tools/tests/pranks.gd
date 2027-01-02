@@ -2,14 +2,15 @@ extends SceneTree
 ## Test of the referee's misfortunes: only after the last fight at a place, about one
 ## time in eight, never at a draw; every place but those in WITHOUT has one and its files are complete; he
 ## raises the arm on the winner's side; winner and points are the same as without;
-## fire skips to the verdict; what he says; the feathers stay on until the bow.
+## fire skips to the verdict; what he says; the feathers stay on until the bow; the man
+## in Toronto walks from one edge of the screen to the other.
 ##
 ## Run:  godot --headless --path . --fixed-fps 60 -s tools/tests/pranks.gd
 
 const LASTS := {"dojo": 4, "sevilla": 6, "krakau": 8, "machu_picchu": 10, "madagaskar": 12, "memphis": 15,
-	"bukhansan": 18, "sydney": 21, "sakkara": 24, "bergen": 27, "rio": 30, "istanbul": 33}
-## last levels of the places where nothing happens to him
-const WITHOUT := {"toronto": 36}
+	"bukhansan": 18, "sydney": 21, "sakkara": 24, "bergen": 27, "rio": 30, "istanbul": 33, "toronto": 36}
+## last levels of the places where nothing happens to him (none at present)
+const WITHOUT := {}
 
 var fails := 0
 var main: Node
@@ -154,13 +155,13 @@ func side(n: int, who: int) -> void:
 	for f in fight.fighters:
 		clear = clear and absf(f.ground_x() - 960.0) > 450.0 and f.current == &"stand"
 	check(clear, place + ": fighters in the way")
-	var arm := p.facing * int(p._clip["arm"])
-	check(arm == (-1 if who == 0 else 1) or place == "memphis", "%s: wrong arm for %d" % [place, who])
 	check(place != "memphis" or p.facing == 1, "the sign is mirrored")
 	await until(func() -> bool: return p.step() == int(p.steps() / 2.0), "middle")
 	check(phase() == "PRANK" and not p.done, place + ": middle")
 	await until(func() -> bool: return phase() == "RESULT", "result after the prank")
 	check(p.done and p.step() == p.steps() - 1 and p.place == place and not camp.referee.visual.visible, place + ": arm up at the verdict")
+	var arm := p.facing * int(p._clip["arm"])
+	check(arm == (-1 if who == 0 else 1) or place == "memphis", "%s: wrong arm for %d" % [place, who])
 	check(camp.mode.banner == banner, "%s: %s instead of %s" % [place, camp.mode.banner, banner])
 	check(fight.points == points, place + ": points")
 	await until(func() -> bool: return phase() == "LEAVE", "the winner bows", 2500)
@@ -249,6 +250,36 @@ func feathers() -> void:
 	check(ref.keeps == "" and prank().place == "", "feathers gone after the bow")
 
 
+## He comes in on the left and leaves on the right, whoever has won; the referee always
+## has something to say about it, looks after him meanwhile and then raises the right arm.
+func walker() -> void:
+	Prank.when = Prank.ALWAYS
+	talk(0.0, 0.0)
+	for who in [0, 1, 2]:
+		said.clear()
+		await play(36, who)
+		var p := prank()
+		await until(func() -> bool: return p.place == "toronto" and p._t > 0.0, "begin")
+		var half := 960.0 / camp.referee.scale.x
+		check(p.guest_x() < -half and p._walks(), "begins at %.0f" % p.guest_x())
+		var x := p.guest_x()
+		var jump := 0.0
+		var mirrored := false
+		var spoke := INF
+		while p._walks() and phase() == "PRANK":
+			jump = maxf(jump, absf(p.guest_x() - x))
+			x = p.guest_x()
+			mirrored = mirrored or p.facing != 1
+			if p.saying != "": spoke = minf(spoke, x)
+			await process_frame
+		check(x > half and jump < 30.0, "ends at %.0f, steps of %.0f" % [x, jump])
+		check(spoke > 300.0 and spoke < half, "speaks when he is at %.0f" % spoke)
+		check(not mirrored, "looks the wrong way")
+		check(said == ["A wop baba loo bop\na wop bam boom!"], "said: %s" % [said])
+		await until(func() -> bool: return phase() == "RESULT", "result after the walk")
+		check(p.facing == (-1 if who == 0 else 1), "arm for %d: %d" % [who, p.facing])
+
+
 ## The level begins again, or something else is played, in the middle of it.
 func breaks() -> void:
 	Prank.when = Prank.ALWAYS
@@ -290,6 +321,7 @@ func _initialize() -> void:
 		await words()
 		await skip()
 		await feathers()
+		await walker()
 		await breaks()
 		if main.play != "levels": main.set_play("levels", 1)
 		await other_looks()

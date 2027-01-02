@@ -1,5 +1,5 @@
 {
-  "_comment": "Streiche, die dem Schiedsrichter passieren, bevor er den Sieger des letzten Kampfes an einem Ort nennt (scripts/prank.gd; Bilder und Klänge in assets/pranks, geschnitten mit tools/pranks/cut.py). Sie haben auf nichts Einfluss. chance = Wahrscheinlichkeit, volume = Lautstärke der Geräusche in dB (die Musik tritt solange zurück), marks = wohin die Kämpfer solange treten (zwei, drei Kämpfer). talk: chance = so oft sagt er etwas dazu, own = davon so oft die Zeilen des Ortes statt der allgemeinen lines, show = Sekunden je Sprechblase (bei langem Text etwas mehr), pause = Sekunden dazwischen. mouth = sein Mund von den Füßen aus, side = Seite der Sprechblase (-1 links). places: clip = Name in clips.json, mouth und side wie oben, flip = darf gespiegelt werden, damit der Arm auf der Seite des Siegers oben ist, keeps = er trägt es noch, wenn der nächste Kampf beginnt.",
+  "_comment": "Streiche, die dem Schiedsrichter passieren, bevor er den Sieger des letzten Kampfes an einem Ort nennt (scripts/prank.gd; Bilder und Klänge in assets/pranks, geschnitten mit tools/pranks/cut.py). Sie haben auf nichts Einfluss. chance = Wahrscheinlichkeit, volume = Lautstärke der Geräusche in dB (die Musik tritt solange zurück), marks = wohin die Kämpfer solange treten (zwei, drei Kämpfer). talk: chance = so oft sagt er etwas dazu, own = davon so oft die Zeilen des Ortes statt der allgemeinen lines, show = Sekunden je Sprechblase (bei langem Text etwas mehr), pause = Sekunden dazwischen. mouth = sein Mund von den Füßen aus, side = Seite der Sprechblase (-1 links). places: clip = Name in clips.json, mouth und side wie oben, flip = darf gespiegelt werden, damit der Arm auf der Seite des Siegers oben ist, keeps = er trägt es noch, wenn der nächste Kampf beginnt, always = er sagt die Zeilen des Ortes jedes Mal.",
   "chance": 0.125,
   "volume": 0,
   "marks": {"2": [420, 1500], "3": [420, 1480, 1670]},
@@ -18,6 +18,7 @@
     "sakkara": {"clip": "sakkara", "lines": ["Ich bin nicht befangen.", "Nur verbunden."]},
     "bergen": {"clip": "bergen", "lines": ["Ein sauberer Fang.", "Kein Punkt."]},
     "rio": {"clip": "rio", "keeps": true, "lines": ["Kein Kommentar."]},
-    "istanbul": {"clip": "istanbul", "lines": ["Wir warten, bis sie schläft.", "Sie schläft."]}
+    "istanbul": {"clip": "istanbul", "lines": ["Wir warten, bis sie schläft.", "Sie schläft."]},
+    "toronto": {"clip": "toronto", "mouth": [14, -312], "side": 1, "always": true, "lines": ["A wop baba loo bop\na wop bam boom!"]}
   }
 }

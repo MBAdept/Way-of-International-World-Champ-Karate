@@ -19,6 +19,16 @@ tools/pranks/frames.py and end with his arm raised. Writes to assets/pranks:
                  arm     on which side of the picture he raises it, 1 = right
                  still   what he looks like with arms down when it is over (if he keeps
                          something)
+                 speak   from here on he may speak, before calm: things go on meanwhile
+                 front   from here on he looks at us again with his arms down, so he may
+                         be mirrored
+                 guest   somebody who walks through the whole picture, on a line of his
+                         own: pictures a second, first and last picture (0 = the first
+                         of the clip), cycle = his pictures, over and over again, stride
+                         = pixels from one round to the next, ground = how far below the
+                         referee's line he walks, x = where he is in picture 0, glints =
+                         points of his suit, seen from there, and a bit for each of
+                         his pictures in which there is white cloth
 
 Needs numpy, scipy, Pillow and ffmpeg.
 """
@@ -51,6 +61,15 @@ SAME = 0.55                   # mean difference (0..255) up to which two picture
 # sink = he falls a little behind the line he stood on; from, to (seconds of the clip)
 #        and by how many pixels of the sprites the picture is moved down meanwhile
 # sign = text for the empty board
+# walk = somebody crosses the picture. In the clip he is there only as long as he is
+#        inside of it; here he comes in at one edge of the screen and leaves at the other.
+#        All in pictures of the clip (24 a second): cycle = after so many he is in the
+#        same position again, clean = where he is whole and touches nobody, first, last =
+#        when he comes and goes, behind = the referee is hidden, apart = he is free again,
+#        look = the last picture in which he looks after him, speak = when he may begin to
+#        speak, rest = [from, to] what follows when the man is gone, front = the first of
+#        those in which he looks at us. big = size of the man, ground = how far in front
+#        of the referee he walks, heard = the parts of the sound track.
 CLIPS = {
     "dojo": {"cut": [[0.0, 2.55], [2.95, 5.2]], "calm": 5.1, "arm": -1},
     "sevilla": {"cut": [[0.6, 2.75], [3.25, 5.15]], "calm": 4.3, "arm": 1},
@@ -65,6 +84,10 @@ CLIPS = {
     "bergen": {"cut": [[0.85, 4.6]], "calm": 3.4, "arm": 1, "fps": 24},
     "rio": {"wait": 0.4, "cut": [[0.0, 4.6], [4.85, 5.8]], "calm": 4.55, "arm": -1, "still": 4.55},
     "istanbul": {"cut": [[0.4, 0.95], [1.2, 4.3], [5.3, 6.5]], "calm": 4.2, "arm": -1},
+    "toronto": {"fps": 15, "arm": 1, "walk": {
+        "cycle": 28, "clean": [[21, 35], [64, 81]], "first": -52, "last": 150, "behind": 48, "apart": 64, "look": 100, "speak": 96,
+        "rest": [[102, 118], [126, 142]], "front": 126, "big": 0.86, "ground": 58,
+        "heard": [[4, 28], [28, 56], [0, 88], [60, 88], [60, 88], [60, 66], [102, 118], [126, 142]]}},
 }
 
 
@@ -86,19 +109,24 @@ def alone(shot):
     return out
 
 
-def sounds(path, cut, wait, out):
-    """The same parts of the sound track, as loud as those of the other clips."""
+def sounds(path, cut, wait, out, tempo=1.0, across=0.0, most=9.0):
+    """The same parts of the sound track, as loud as those of the other clips.
+    across = so many seconds it takes somebody to walk from left to right; most = dB."""
     parts, names = [], ""
     for i, (start, end) in enumerate(cut):
         n = end - start
         parts.append("[0:a]atrim=%g:%g,asetpts=PTS-STARTPTS,afade=t=in:d=0.01,afade=t=out:st=%g:d=0.01[p%d]" % (start, end, n - 0.01, i))
         names += "[p%d]" % i
     chain = ";".join(parts) + ";%sconcat=n=%d:v=0:a=1,aformat=sample_rates=44100:channel_layouts=mono,highpass=f=60,adelay=%d" % (names, len(cut), round(wait * 1000))
+    if across:
+        way = "min(t/%.3f\\,1)" % across
+        near = "(0.35+0.65*sin(PI*%s))" % way
+        chain += ",atempo=%.5f,asplit[l][r];[l]volume='%s*cos(PI*(0.12+0.26*%s))':eval=frame[l2];[r]volume='%s*sin(PI*(0.12+0.26*%s))':eval=frame[r2];[l2][r2]join=inputs=2:channel_layout=stereo" % (tempo, near, way, near, way)
     log = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", path, "-filter_complex", chain + ",ebur128=peak=true", "-f", "null", "-"],
                          capture_output=True, text=True).stderr.split("Summary:")[1]
     loud = float(log.split("I:")[1].split("LUFS")[0])
     peak = float(log.split("Peak:")[1].split("dBFS")[0])
-    gain = min(LOUD - loud, 9.0)
+    gain = min(LOUD - loud, most)
     subprocess.check_call(["ffmpeg", "-v", "error", "-y", "-i", path, "-filter_complex",
                            chain + ",volume=%.2fdB,alimiter=limit=0.8:level=disabled" % gain, "-c:a", "libvorbis", "-q:a", "4", out])
     return loud, peak, gain
@@ -265,11 +293,82 @@ def same(a, b):
     return diff.mean() < SAME * 4 and ndi.uniform_filter(diff.mean(axis=2), 9).max() < 26
 
 
+def apart(shot):
+    """The referee and the other one, each alone on the green."""
+    rgb = shot.astype(np.int16)
+    solid = rgb[..., 1] - np.maximum(rgb[..., 0], rgb[..., 2]) < 100
+    label, n = ndi.label(solid)
+    h, w = solid.shape
+    his = label[h * 2 // 3, w // 2 - 20:w // 2 + 20].max()
+    size = ndi.sum(solid, label, np.arange(1, n + 1))
+    size[his - 1] = 0
+    back = np.median(shot[:20].reshape(-1, 3), axis=0)
+    out = []
+    for one in (his, 1 + int(np.argmax(size))):
+        near = ndi.binary_dilation(label == one, iterations=4) & ((label == one) | (label == 0))
+        out.append(np.where(near[..., None], shot, back).astype(np.uint8))
+    return out
+
+
+def walk(every, way, k, ox, oy):
+    """Somebody walks by: what the referee does step by step (numbers of pictures), and
+    the other one as [cells, entry]."""
+    n, first, last = way["cycle"], way["first"], way["last"]
+    steps = [0 if i < way["behind"] else max(way["apart"], min(i, way["look"])) for i in range(first, last + 1, 2)]
+    calm = len(steps) - 1
+    for a, b in way["rest"]:
+        steps += list(range(a, b + 1, 2))
+    clean = {i % n: i for a, b in way["clean"] for i in range(a, b + 1)}
+    assert len(clean) == n, "pictures missing: %s" % sorted(set(range(n)) - set(clean))
+    h = every.shape[1]
+    alone_ = {p: apart(every[i])[1] for p, i in clean.items()}
+    # his quiff: the black at the very top; he walks at an even pace
+    top = {}
+    for p, shot in alone_.items():
+        dark = (shot.max(axis=2) < 60)[:h * 190 // 720]
+        top[p] = np.where(dark)[1].mean()
+    i = np.array([clean[p] for p in range(n)])
+    pace, start = np.polyfit(i, [top[p] for p in range(n)], 1)
+    stride = pace * n
+    f = k * way["big"]
+    feet = max(np.where((s[..., 1].astype(int) - np.maximum(s[..., 0], s[..., 2])) < 60)[0].max() for s in alone_.values()) + 1
+    cells, white = [], []
+    for p in range(n):
+        some, x0, y0, back = part(alone_[p])
+        small = shrink(key(some, back), f).round().astype(np.uint8)
+        small[small[..., 3] < 5] = 0
+        ys, xs = np.where(small[..., 3] > 0)
+        box = (xs.min(), ys.min(), xs.max() + 1, ys.max() + 1)
+        small = small[box[1]:box[3], box[0]:box[2]]
+        left = x0 * f + box[0] - ox * way["big"] - (clean[p] - p) * pace * f
+        upper = y0 * f + box[1] - feet * f + way["ground"] + LOWEST
+        cells.append((small, (round(float(left), 1), round(float(upper), 1))))
+        # where his suit is white all the time, seen from where he is
+        field = np.zeros((600, 400), bool)
+        y, x = np.where(ndi.binary_erosion((small[..., :3].min(axis=2) > 150) & (small[..., 3] > 250), iterations=1))
+        x = np.round(x + left - (start + p * pace - MIDDLE * h / TALL) * f).astype(int) + 200
+        y = np.round(y + upper).astype(int) + 500
+        ok = (x >= 0) & (x < 400) & (y >= 0) & (y < 600)
+        field[y[ok], x[ok]] = True
+        white.append(field)
+    white = np.array(white)
+    ys, xs = np.where(white.sum(axis=0) > 0.3 * n)
+    pick, rnd = [], np.random.default_rng(3)
+    for j in rnd.permutation(len(xs)):
+        if all(np.hypot(xs[j] - a, ys[j] - b) > 20 for a, b in pick):
+            pick.append((int(xs[j]), int(ys[j])))
+    return steps, calm, cells, {
+        "fps": 30, "first": first, "last": last, "stride": round(float(stride * f), 2), "ground": way["ground"],
+        "x": round(float((start - MIDDLE * h / TALL) * f), 1), "pace": round(float(pace * f), 3),
+        "glints": [[a - 200, b - 500, sum(1 << p for p in range(n) if white[p, b, a])] for a, b in pick[:60]]}
+
+
 def make(name, clips, sheets):
     spec = CLIPS[name]
     fps = spec.get("fps", 12)
     clip = os.path.join(clips, name + ".mp4")
-    shots, when = frames(clip, fps, spec["cut"])
+    way = spec.get("walk")
+    shots, when = frames(clip, 24 if way else fps, spec.get("cut", [[0.0, 7.0]]))
     if "sign" in spec:
         shots = letter(shots, spec["sign"])
     before = round(spec.get("wait", 0) * fps)
@@ -277,10 +376,20 @@ def make(name, clips, sheets):
     h, w = shots[0].shape[:2]
     k = SPRITE / HEIGHT * TALL / h                       # pixels of the clip -> of the sprites
     ox, oy = MIDDLE * h / TALL * k, FEET * h / TALL * k - LOWEST
+    guest = []
+    if way:
+        every = np.array(shots)
+        numbers, calm, guest, walker = walk(every, way, k, ox, oy)
+        free = {i: apart(every[i])[0] if i < way["rest"][0][0] else alone(every[i]) for i in set(numbers)}
+        shots, when = [free[i] for i in numbers], [i / 24 for i in numbers]
     fade = np.clip(np.minimum(np.arange(w + GRID), w - 1 - np.arange(w + GRID)) * k / SIDE, 0, 1)
     kept, play = [], []
     sink = spec.get("sink", [0, 1, 0])
+    done = {}
     for shot, t in zip(shots, when):
+        if way and t in done:
+            play.append(done[t])
+            continue
         some, x0, y0, back = part(shot)
         rgba = key(some, back)
         rgba[..., 3] *= fade[x0:x0 + rgba.shape[1]]
@@ -295,15 +404,23 @@ def make(name, clips, sheets):
             at = len(kept)
             kept.append(cell)
         play.append(at)
+        done[t] = at
+    man, kept = len(kept), kept + guest
     page, at = pack([c for c, _ in kept])
     os.makedirs(OUT, exist_ok=True)
     Image.fromarray(page, "RGBA").save(os.path.join(OUT, name + ".webp"), quality=88, method=4)
     near = lambda t: len(when) - 1 - int(np.argmin(np.abs(np.array(when[::-1]) - t)))
-    entry = {"fps": fps, "calm": near(spec["calm"]), "arm": spec["arm"], "play": play,
+    entry = {"fps": fps, "calm": calm if way else near(spec["calm"]), "arm": spec["arm"], "play": play,
              "frames": [[x, y, c.shape[1], c.shape[0], l, t] for (x, y), (c, (l, t)) in zip(at, kept)]}
     if "still" in spec:
         entry["still"] = play[near(spec["still"])]
-    loud, peak, gain = sounds(clip, spec["cut"], spec.get("wait", 0), os.path.join(OUT, name + ".ogg"))
+    if way:
+        entry["speak"] = (way["speak"] - way["first"]) // 2
+        entry["front"] = len(numbers) - 1 - numbers[::-1].index(way["front"])
+        entry["guest"] = dict(walker, cycle=list(range(man, len(kept))))
+    parts = [[a / 24, b / 24] for a, b in way["heard"]] if way else spec["cut"]
+    loud, peak, gain = sounds(clip, parts, spec.get("wait", 0), os.path.join(OUT, name + ".ogg"),
+                              *((fps / 12, (way["last"] - way["first"]) / 24 / (fps / 12), 20.0) if way else ()))
     text = "%-12s %.1f s, %d steps, %d pictures, %d x %d, %d KB, calm at step %d, %.1f LUFS %+.1f dB" % (
         name, len(play) / fps, len(play), len(kept), page.shape[1], page.shape[0],
         os.path.getsize(os.path.join(OUT, name + ".webp")) // 1024, entry["calm"], loud, gain)

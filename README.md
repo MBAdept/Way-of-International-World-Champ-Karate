@@ -114,7 +114,7 @@ Titelscreen mit Musik: [docs/titel.mp4](docs/titel.mp4). Charakterwahl und zwei 
 zwei Spieler: [docs/zwei_spieler.mp4](docs/zwei_spieler.mp4). Alle Gürtel im Kampf, mit
 Meldung und Klang: [docs/guertel.mp4](docs/guertel.mp4). Staub, Spritzer und Bildwackeln auf sechs
 Böden: [docs/effekte.mp4](docs/effekte.mp4). Was dem Schiedsrichter so alles passiert:
-[docs/streiche.mp4](docs/streiche.mp4).
+[docs/streiche.mp4](docs/streiche.mp4), und in Toronto: [docs/streich_toronto.mp4](docs/streich_toronto.mp4).
 Level 1 bis 4 im Dojo mit Gartenblick, mit Musik und Klängen (vom Computer gespielt):
 [docs/dojo.mp4](docs/dojo.mp4). Level 34 bis 36, Dreikampf in Toronto:
 [docs/toronto.mp4](docs/toronto.mp4). Level 31 bis 33, Endurance-Modus in Istanbul:
@@ -781,10 +781,13 @@ godot --headless --path . --fixed-fps 60 -s tools/tests/bull_friend.gd
 ### Streiche
 
 Im letzten Kampf an einem Ort kann dem Schiedsrichter etwas dazwischenkommen, bevor er
-den Sieger nennt ([Video mit allen zwölf](docs/streiche.mp4)). Er trägt es mit Würde und
+den Sieger nennt ([Video mit den ersten zwölf](docs/streiche.mp4),
+[der dreizehnte in Toronto](docs/streich_toronto.mp4)). Er trägt es mit Würde und
 hebt danach den Arm, als wäre nichts gewesen.
 
-![Die zwölf Streiche](docs/streiche.jpg)
+![Die ersten zwölf Streiche](docs/streiche.jpg)
+
+![Der dreizehnte: Ein Mann im weißen Glitzeranzug läuft vorbei, der Schiedsrichter schaut ihm nach](docs/streich_toronto.jpg)
 
 | Ort | Level | Das Schicksal des Schiedsrichters | Was er dazu sagt |
 |---|---|---|---|
@@ -800,24 +803,27 @@ hebt danach den Arm, als wäre nichts gewesen.
 | Bergen | 27 | Ein Fisch fliegt durchs Bild. Er fängt ihn und verkündet das Urteil mit dem Fisch in der Hand. | „Ein sauberer Fang.“ – „Kein Punkt.“ |
 | Copacabana | 30 | Eine Sambatänzerin setzt ihm einen gigantischen Federschmuck auf. Er trägt ihn noch, wenn der nächste Kampf angesagt wird. | „Kein Kommentar.“ |
 | Istanbul | 33 | Eine Katze rollt sich auf seinem Arm ein. Er wertet mit dem anderen. | „Wir warten, bis sie schläft.“ – „Sie schläft.“ |
+| Scarborough Bluffs | 36 | Ein schwarzhaariger Mann mit Sonnenbrille und weißem Glitzeranzug schlendert vorbei. Er schaut ihm nach. Der Fan aus Memphis hatte wohl recht. | „A wop baba loo bop a wop bam boom!“ |
 
 - **Wie oft:** mit 12,5 % Wahrscheinlichkeit, also etwa jedes achte Mal, und nur wenn es
   einen Sieger gibt. Auch wer verliert, bekommt ihn zu sehen.
 - **Ablauf:** Das Bild wird kurz schwarz, die Kämpfer treten zur Seite, der
-  Schiedsrichter steht in der Mitte. Der Streich dauert knapp 4 bis 7,5 Sekunden, die Musik
+  Schiedsrichter steht in der Mitte. Der Streich dauert 4 bis 8 Sekunden, die Musik
   tritt solange zurück. Dann bleibt der Arm auf der Seite des Siegers oben, und die
   gewohnte Ansage folgt.
 - **Sprechblasen:** In vier von zehn Fällen hält er vor dem Urteil inne und sagt etwas: zur
   Hälfte den Satz des Ortes, zur Hälfte „Geduld ist eine Tugend.“ und nach zwei Sekunden
-  Pause „Oder so.“
+  Pause „Oder so.“ In Toronto gehört der Satz zur Geschichte, dort sagt er ihn jedes Mal.
 - **Keine Auswirkungen:** Sieger, Punkte, Bonus und Uhr bleiben gleich. Feuer überspringt
   den Streich.
 - **Zum Ansehen:** Taste O (oder der Startparameter `--prank`) lässt ihn nach jedem Kampf
   passieren, auch in den übrigen Leveln eines Ortes. Mit Bild ↑ kommt man schnell zum
   nächsten Ort.
 - Es gibt die Streiche nur im gezeichneten Aussehen.
-- An den Scarborough Bluffs (Level 36) hat er bisher seine Ruhe. Ein Ort ohne Eintrag in der
-  Liste hat einfach keinen Streich.
+- Der Mann im Glitzeranzug ist eine eigene Figur neben dem Schiedsrichter: 28 Bilder für zwei
+  Schritte, immer wieder hintereinander. So läuft er hinter den Kämpfern vorbei von einem
+  Bildrand zum anderen, egal wer gewonnen hat, und der Arm geht trotzdem auf der Seite des
+  Siegers hoch. Das Glitzern zeichnet das Spiel.
 
 Wahrscheinlichkeit, Lautstärke, Sätze und Plätze stehen in
 [`data/pranks.json`](data/pranks.json), gezeigt wird alles von [`prank.gd`](scripts/prank.gd),

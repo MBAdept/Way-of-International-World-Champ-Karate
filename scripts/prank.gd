@@ -3,6 +3,8 @@ extends Node2D
 ## Now and then something happens to the referee before he names the winner of the
 ## last fight at a place: a short drawn clip in which he is standing where he always
 ## stands, and which ends with his arm raised. It has no influence on anything.
+## Once somebody only walks by: he is a figure of his own (guest), comes in at one edge
+## of the screen and leaves at the other.
 ##
 ## The pictures and sounds are in assets/pranks (written by tools/pranks/cut.py),
 ## what belongs to which place in data/pranks.json. The game mode decides when
@@ -18,6 +20,11 @@ const RULES := "res://data/pranks.json"
 const DIR := "res://assets/pranks/"
 ## as with the fighters: the same picture, squashed onto the ground
 const SHADOW := Color(0.02, 0.03, 0.08, 0.30)
+## glitter: so many points flash at a time, each for so many pictures of the guest
+const GLINTS := 9
+const FLASH := 6
+## steps in which he is mirrored when he looks at us again
+const TURN := 3
 
 ## BY_CHANCE: as in data/pranks.json, only after the last fight at a place;
 ## ALWAYS: after every fight (key O, --prank); NEVER: for tests and films
@@ -42,6 +49,7 @@ var _lines: Array = []
 var _t := 0.0             # in the clip
 var _talk := -1.0         # seconds since he began to speak, -1 = not yet
 var _step := 0
+var _arm := 1             # facing when he raises it
 var _still := -1          # this picture only
 var _sound := AudioStreamPlayer.new()
 var _balloon := Balloon.new()
@@ -69,11 +77,14 @@ func due(where: String, last: bool) -> bool:
 
 
 ## Now and then he has something to say: [line, line, ...] with a pause in between.
+## Where the line belongs to the story he always says it.
 func pick_lines(where: String) -> Array:
 	var talk: Dictionary = rules["talk"]
+	var own: Array = rules["places"][where].get("lines", [])
+	if rules["places"][where].get("always", false):
+		return own
 	if rng.randf() >= float(talk["chance"]):
 		return []
-	var own: Array = rules["places"][where].get("lines", [])
 	return own if not own.is_empty() and rng.randf() < float(talk["own"]) else talk["lines"]
 
 
@@ -120,7 +131,9 @@ func still(where: String) -> void:
 func _show(where: String, looks: int) -> void:
 	place = where
 	_clip = _clips[_entry()["clip"]]
-	facing = looks * int(_clip["arm"]) if _entry().get("flip", true) else 1
+	_arm = looks * int(_clip["arm"]) if _entry().get("flip", true) else 1
+	_step = 0
+	_look()
 	var path := _file(where)
 	_texture = ResourceLoader.load_threaded_get(path) if path == _wanted and not ResourceLoader.has_cached(path) else load(path)
 	_wanted = ""
@@ -147,6 +160,7 @@ func close() -> void:
 func finish() -> void:
 	if place != "" and not done:
 		_step = steps() - 1
+		_look()
 		_sound.stop()
 		_end()
 
@@ -158,6 +172,11 @@ func steps() -> int:
 
 func step() -> int:
 	return _step
+
+
+## Where somebody walks by he cannot be mirrored before he looks at us again.
+func _look() -> void:
+	facing = _arm if _step >= int(_clip.get("front", 0)) else 1
 
 
 func _entry() -> Dictionary:
@@ -179,12 +198,13 @@ func advance(dt: float) -> void:
 	_sound.pitch_scale = clampf(dt / maxf(get_process_delta_time(), 0.0001), 0.05, 1.0)
 	var fps := float(_clip["fps"])
 	var calm := mini(int(_clip["calm"]), steps() - 1)
-	if not _lines.is_empty() and _talk_time() > _talk and _step >= calm:
-		_speak(dt)
-		return
+	if not _lines.is_empty() and _talk_time() > _talk and _step >= int(_clip.get("speak", calm)):
+		_speak(dt, _step >= calm)
+		if _step >= calm:
+			return
 	_t += dt
 	var now := int(_t * fps)
-	if not _lines.is_empty() and _talk < 0.0:
+	if not _lines.is_empty() and _talk < _talk_time():
 		now = mini(now, calm)
 	if now >= steps():
 		_step = steps() - 1
@@ -193,15 +213,18 @@ func advance(dt: float) -> void:
 		return
 	if now != _step:
 		_step = now
+		_look()
+		queue_redraw()
+	elif _walks():
 		queue_redraw()
 
 
 # --------------------------------------------------------------- balloon ----
-## Nobody moves while he speaks.
-func _speak(dt: float) -> void:
+## Nobody moves while he speaks, unless somebody is still walking away.
+func _speak(dt: float, quiet: bool) -> void:
 	if _talk < 0.0:
 		_talk = 0.0
-		_sound.stream_paused = true
+	_sound.stream_paused = quiet
 	_talk += dt
 	var at := 0.0
 	var text := ""
@@ -243,9 +266,60 @@ func _draw() -> void:
 	if place == "" or _texture == null:
 		return
 	var f: Array = _clip["frames"][_still if _still >= 0 else int(_clip["play"][_step])]
+	_figure(f, Vector2.ZERO, facing)
+	var left := int(_clip.get("front", 0)) - _step
+	if left > 0 and left <= TURN and _arm != facing:
+		_figure(f, Vector2.ZERO, _arm, 1.0 - float(left) / (TURN + 1))
+	if _walks():
+		_guest()
+
+
+## ground = how far below the line of the referee.
+func _figure(f: Array, at: Vector2, side: int, alpha := 1.0, ground := 0.0) -> void:
 	var from := Rect2(f[0], f[1], f[2], f[3])
 	var to := Rect2(f[4], f[5], f[2], f[3])
-	draw_set_transform(Vector2(0.0, -Karateka.SHADOW_LIFT), 0.0, Vector2(facing, -Karateka.SHADOW_SQUASH))
-	draw_texture_rect_region(_texture, to, from, SHADOW)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2(facing, 1.0))
-	draw_texture_rect_region(_texture, to, from)
+	var squash := Karateka.SHADOW_SQUASH
+	draw_set_transform(at + Vector2(0.0, ground * (1.0 + squash) - Karateka.SHADOW_LIFT), 0.0, Vector2(side, -squash))
+	draw_texture_rect_region(_texture, to, from, Color(SHADOW, SHADOW.a * alpha))
+	draw_set_transform(at, 0.0, Vector2(side, 1.0))
+	draw_texture_rect_region(_texture, to, from, Color(1, 1, 1, alpha))
+	draw_set_transform(Vector2.ZERO)
+
+
+# ----------------------------------------------------------------- guest ----
+## The number of his picture, counted from the first of the clip.
+func _guest_at() -> int:
+	var g: Dictionary = _clip["guest"]
+	return int(g["first"]) + int(_t * float(g["fps"]))
+
+
+func _walks() -> bool:
+	return _clip.has("guest") and not done and _still < 0 and _guest_at() <= int(_clip["guest"]["last"])
+
+
+## Where he is, seen from the referee.
+func guest_x() -> float:
+	return float(_clip["guest"]["x"]) + float(_clip["guest"]["pace"]) * _guest_at()
+
+
+func _guest() -> void:
+	var g: Dictionary = _clip["guest"]
+	var cycle: Array = g["cycle"]
+	var i := _guest_at()
+	var round_ := floori(float(i) / cycle.size())
+	_figure(_clip["frames"][int(cycle[posmod(i, cycle.size())])], Vector2(round_ * float(g["stride"]), 0.0), 1, 1.0, float(g["ground"]))
+	var points: Array = g["glints"]
+	for n in GLINTS:
+		var age := i - int(g["first"]) + n * FLASH / GLINTS
+		var p: Array = points[hash(Vector2i(age / FLASH, n)) % points.size()]
+		var size := sin(PI * (age % FLASH + 0.5) / FLASH)
+		if int(p[2]) >> posmod(i, cycle.size()) & 1:
+			_star(Vector2(guest_x() + float(p[0]), float(p[1])), 24.0 * size, size)
+
+
+func _star(at: Vector2, size: float, alpha: float) -> void:
+	var tips := PackedVector2Array()
+	for k in 8:
+		tips.append(at + Vector2.from_angle(k * PI / 4.0) * (size if k % 2 == 0 else size * 0.22))
+	draw_circle(at, size * 0.55, Color(1.0, 0.97, 0.80, 0.30 * alpha))
+	draw_colored_polygon(tips, Color(1.0, 1.0, 0.96, alpha))
